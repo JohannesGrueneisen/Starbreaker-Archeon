@@ -1,11 +1,11 @@
-/* STARBREAKER: VOID RUN — MODULE 1: CORE SHELL, ASSET/STORY LOADER, 4.5-MIN AUDIO & CONVOY MAP */
+/* STARBREAKER: VOID RUN — MODULE 1 (v3.0): ASSET ALIAS LOADER, PARALLAX SPACE, CUTSCENE THEATER, TUTORIAL & CONVOY */
 (function() {
   'use strict';
 
   const memMap = new Map();
   const SafeStore = {
     get(k, fb) {
-      try { const v = window.localStorage.getItem(k); return v ? JSON.parse(v) : fb; }
+      try { const v = window.localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; }
       catch (_) { return memMap.has(k) ? memMap.get(k) : fb; }
     },
     set(k, v) {
@@ -19,9 +19,9 @@
       return new Promise((resolve) => {
         let done = false;
         const finish = (db) => { if (!done) { done = true; resolve(db); } };
-        const timer = setTimeout(() => finish(null), 450);
+        const timer = setTimeout(() => finish(null), 500);
         try {
-          const req = window.indexedDB.open('StarbreakerRuntimeCache_v2', 1);
+          const req = window.indexedDB.open('StarbreakerRuntimeCache_v3', 1);
           req.onupgradeneeded = () => { req.result.createObjectStore('packs'); };
           req.onsuccess = () => { clearTimeout(timer); finish(req.result); };
           req.onerror = () => { clearTimeout(timer); finish(null); };
@@ -41,11 +41,23 @@
     },
     async set(key, val) {
       const db = await this.open();
-      if (!db) return;
+      if (!db) return false;
       return new Promise((res) => {
         try {
           const tx = db.transaction('packs', 'readwrite');
           tx.objectStore('packs').put(val, key);
+          tx.oncomplete = () => res(true);
+          tx.onerror = () => res(false);
+        } catch (_) { res(false); }
+      });
+    },
+    async clear() {
+      const db = await this.open();
+      if (!db) return false;
+      return new Promise((res) => {
+        try {
+          const tx = db.transaction('packs', 'readwrite');
+          tx.objectStore('packs').clear();
           tx.oncomplete = () => res(true);
           tx.onerror = () => res(false);
         } catch (_) { res(false); }
@@ -56,26 +68,45 @@
   const FALLBACK_SHIPS = [
     { id: 'vanguard', name: 'Vanguard-Class Dreadnought', sprite: 'ship_vanguard', hp: 84, fuel: 7, subsys: 'autoloader', tag: '3.1km Heavy Spinal & Broadside Dreadnought', desc: 'Bolts heavy spinal rail-lances and rotary turrets directly to dorsal hardpoints. Scales Plating and Shield-Ram kinetic slams.', starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram'] },
     { id: 'spectre', name: 'Spectre-7 Stealth Cruiser', sprite: 'ship_spectre', hp: 68, fuel: 8, subsys: 'cloak_coil', tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser', desc: 'High-agility stealth hull with 0-cost Micro-Dart pods, Evasion phase shrouds, and stacking Plasma Burn torpedoes.', starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_dart_pod'] },
-    { id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign', hp: 78, fuel: 7, subsys: 'flight_uplink', tag: '3.6km Twin-Prong Deep-Space Squadron Mothership', desc: 'Features animated sliding blast-door hangars launching autonomous Viper Fighters, Aegis Drones, and Ion Heavy Bombers.', starter: ['c_point','c_point','c_point','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble'] },
+    { id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign', hp: 78, fuel: 7, subsys: 'flight_uplink', tag: '3.6km Twin-Prong Deep-Space Squadron Mothership', desc: 'Features artworked sliding blast-door hangars launching autonomous Viper Fighters, Aegis Drones, and Ion Heavy Bombers.', starter: ['c_point','c_point','c_point','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble'] },
     { id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon', hp: 72, fuel: 7, subsys: 'tachyon_prism', tag: '2.8km Experimental Horizon-Stance Capital Craft', desc: 'Shifts reactor geometry between Solar Flare (2x weapon output), Void Shell (+50% shields & +2⚡ exit burst), and Apex Singularity.', starter: ['a_bolt','a_bolt','a_bolt','a_bolt','a_ward','a_ward','a_ward','a_solar','a_void','a_flip'] }
   ];
 
   const FALLBACK_STORY = {
-    version: '2.0-fallback',
+    version: '3.0-fallback',
     title: 'The Solarius Cull',
     crew: [
-      { id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62, traits: ['Tactics', 'Ordnance'], portraits: { neutral: 'crew_kael' }, bio: 'Ex-Solarius Navy line captain searching for Transport 04, where his daughter was manifested before the Dyson collapse.', cards: ['crew_kael_strike', 'crew_kael_brace'] },
-      { id: 'saba', name: 'Dr. Saba Venn', role: 'Chief Cryo-Surgeon', starter: true, trust: 68, traits: ['Cryo-Med', 'Empathy'], portraits: { neutral: 'crew_saba' }, bio: 'Guardian of the 1,200 sleeper pods in Lower Vault 07. First to detect neural tachyon-loop echoes across the bridge crew.', cards: ['crew_saba_triage', 'crew_saba_purge'] },
-      { id: 'sable', name: 'SABLE-9', role: 'Captured Archon Sub-Mind', starter: true, trust: 55, traits: ['Synth-Link', 'Astrogation'], portraits: { neutral: 'crew_sable' }, bio: 'Severed Archon navigation node carrying an encrypted partition of High Admiralty pre-cull directives.', cards: ['crew_sable_hack', 'crew_sable_lock'] },
-      { id: 'jax', name: 'Chief Jax Mora', role: 'Damage-Control Savant', starter: false, trust: 65, traits: ['Engineering', 'Salvage'], portraits: { neutral: 'crew_jax' }, bio: 'Trapped aboard the derelict foundry ship Iron Lung. Recruited via Away Mission.', cards: ['crew_jax_weld', 'crew_jax_overclock'] }
+      { id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62, traits: ['Tactics', 'Ordnance'], portraits: { neutral: 'crew_kael_neutral', loyal: 'crew_kael_loyal', defiant: 'crew_kael_defiant' }, bio: 'Ex-Solarius Navy line captain searching for Transport 04, where his daughter was manifested before the Dyson collapse.', cards: ['crew_kael_strike', 'crew_kael_brace'] },
+      { id: 'saba', name: 'Dr. Saba Venn', role: 'Chief Cryo-Surgeon', starter: true, trust: 68, traits: ['Cryo-Med', 'Empathy'], portraits: { neutral: 'crew_saba_neutral', loyal: 'crew_saba_loyal', defiant: 'crew_saba_defiant' }, bio: 'Guardian of the 1,200 sleeper pods in Lower Vault 07. First to detect neural tachyon-loop echoes across the bridge crew.', cards: ['crew_saba_triage', 'crew_saba_purge'] },
+      { id: 'sable', name: 'SABLE-9', role: 'Captured Archon Sub-Mind', starter: true, trust: 55, traits: ['Synth-Link', 'Astrogation'], portraits: { neutral: 'crew_sable_neutral', loyal: 'crew_sable_loyal', defiant: 'crew_sable_defiant' }, bio: 'Severed Archon navigation node carrying an encrypted partition of High Admiralty pre-cull directives.', cards: ['crew_sable_hack', 'crew_sable_lock'] },
+      { id: 'jax', name: 'Chief Jax Mora', role: 'Damage-Control Savant', starter: false, trust: 65, traits: ['Engineering', 'Salvage'], portraits: { neutral: 'crew_jax_neutral', loyal: 'crew_jax_loyal', defiant: 'crew_jax_defiant' }, bio: 'Trapped aboard the derelict foundry ship Iron Lung. Recruited via Away Mission.', cards: ['crew_jax_weld', 'crew_jax_overclock'] }
     ],
-    nodes: [],
-    awayRooms: [],
-    customEnemies: [],
-    customShips: []
+    nodes: [], awayRooms: [], customEnemies: [], customShips: []
   };
 
-  /* SINGLE OFFSCREEN SCRATCH CANVAS FOR 100% OPAQUE 2X PBR PROCEDURAL FALLBACKS */
+  /* CROSS-VERSION ASSET ALIAS TABLE (BRIDGES APP 1, APP 2 v2/v3 & APP 3) */
+  const ASSET_ALIASES = {
+    crew_kael: ['crew_kael_neutral'],
+    crew_saba: ['crew_saba_neutral'],
+    crew_sable: ['crew_sable_neutral'],
+    crew_jax: ['crew_jax_neutral'],
+    enemy_raider: ['ship_enemy_raider', 'enemy_cutter', 'enemy_interceptor', 'ship_raider'],
+    enemy_cruiser: ['ship_enemy_cruiser', 'enemy_marauder', 'enemy_frigate', 'ship_cruiser'],
+    enemy_weaver: ['ship_enemy_weaver', 'enemy_choir', 'enemy_jammer', 'ship_weaver'],
+    enemy_carrier: ['ship_enemy_carrier', 'ship_corsair_carrier', 'enemy_hive_carrier'],
+    enemy_elite: ['ship_enemy_elite', 'enemy_dreadnought', 'enemy_galleon'],
+    boss_omega: ['ship_boss_omega', 'boss_act1', 'boss_act1_omega'],
+    boss_leviathan: ['ship_boss_leviathan', 'boss_act2', 'boss_act2_leviathan'],
+    boss_archon: ['ship_boss_archon', 'boss_act3', 'boss_act3_archon'],
+    planet_act1: ['bg_planet_act1', 'planet_rim', 'planet_1'],
+    planet_act2: ['bg_planet_act2', 'planet_nebula', 'planet_2'],
+    planet_act3: ['bg_planet_act3', 'planet_dyson', 'planet_3'],
+    cutscene_exodus: ['bg_cutscene_exodus', 'cutscene_prologue', 'bg_act1'],
+    cutscene_bridge: ['deck_bridge', 'bg_act1'],
+    cutscene_dyson: ['bg_act3', 'planet_act3']
+  };
+
+  /* 100% OPAQUE 2X PROCEDURAL FALLBACK GENERATOR (INCLUDES HANGARS, TORPEDOES & PARALLAX PLANETS) */
   const scratch = document.createElement('canvas');
   const sctx = scratch.getContext('2d');
 
@@ -88,18 +119,76 @@
   function makeProceduralAsset(id) {
     const h = hashStr(id);
     const hue = h % 360;
-    if (id.startsWith('bg_') || id.startsWith('room_') || id.startsWith('deck_')) {
+
+    if (id.startsWith('planet_')) {
+      scratch.width = 280; scratch.height = 280; sctx.clearRect(0, 0, 280, 280);
+      const cx = 140, cy = 140, r = 92;
+      const halo = sctx.createRadialGradient(cx, cy, r * 0.82, cx, cy, r * 1.35);
+      halo.addColorStop(0, id.includes('3') ? 'rgba(251,191,36,0.38)' : 'rgba(56,189,248,0.32)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      sctx.fillStyle = halo; sctx.beginPath(); sctx.arc(cx, cy, r * 1.35, 0, Math.PI * 2); sctx.fill();
+
+      const pg = sctx.createRadialGradient(cx - 32, cy - 30, 12, cx, cy, r);
+      pg.addColorStop(0, id.includes('3') ? '#f59e0b' : id.includes('2') ? '#a78bfa' : '#38bdf8');
+      pg.addColorStop(0.65, id.includes('3') ? '#7c2d12' : id.includes('2') ? '#3b0764' : '#0c4a6e');
+      pg.addColorStop(1, '#020617');
+      sctx.fillStyle = pg; sctx.beginPath(); sctx.arc(cx, cy, r, 0, Math.PI * 2); sctx.fill();
+
+      if (!id.includes('3')) {
+        sctx.strokeStyle = 'rgba(186,230,253,0.34)'; sctx.lineWidth = 7;
+        sctx.beginPath(); sctx.ellipse(cx, cy, 130, 28, -0.24, 0, Math.PI * 2); sctx.stroke();
+      } else {
+        sctx.strokeStyle = 'rgba(251,191,36,0.6)'; sctx.lineWidth = 3;
+        sctx.beginPath(); sctx.ellipse(cx, cy, 118, 42, 0.32, 0, Math.PI * 2); sctx.stroke();
+        sctx.beginPath(); sctx.ellipse(cx, cy, 118, 42, -0.52, 0, Math.PI * 2); sctx.stroke();
+      }
+    } else if (id === 'wpn_hangar_bay') {
+      scratch.width = 140; scratch.height = 76; sctx.clearRect(0, 0, 140, 76);
+      sctx.fillStyle = '#090f1d'; sctx.strokeStyle = '#475569'; sctx.lineWidth = 3;
+      sctx.fillRect(4, 4, 132, 68); sctx.strokeRect(4, 4, 132, 68);
+      const hg = sctx.createLinearGradient(10, 38, 130, 38);
+      hg.addColorStop(0, 'rgba(251,191,36,0.25)'); hg.addColorStop(0.5, 'rgba(56,189,248,0.85)'); hg.addColorStop(1, 'rgba(251,191,36,0.95)');
+      sctx.fillStyle = hg; sctx.fillRect(12, 16, 116, 44);
+      sctx.fillStyle = '#fef08a';
+      for (let x = 20; x < 122; x += 18) { sctx.fillRect(x, 22, 8, 3); sctx.fillRect(x, 51, 8, 3); }
+    } else if (id === 'wpn_hangar_door') {
+      scratch.width = 140; scratch.height = 40; sctx.clearRect(0, 0, 140, 40);
+      const dg = sctx.createLinearGradient(0, 0, 0, 40);
+      dg.addColorStop(0, '#475569'); dg.addColorStop(1, '#1e293b');
+      sctx.fillStyle = dg; sctx.fillRect(2, 2, 136, 36);
+      sctx.strokeStyle = '#94a3b8'; sctx.lineWidth = 2; sctx.strokeRect(2, 2, 136, 36);
+      sctx.fillStyle = '#f59e0b';
+      for (let x = 10; x < 130; x += 20) sctx.fillRect(x, 30, 10, 5);
+    } else if (id === 'wpn_torpedo_bay') {
+      scratch.width = 96; scratch.height = 48; sctx.clearRect(0, 0, 96, 48);
+      sctx.fillStyle = '#1e293b'; sctx.strokeStyle = '#64748b'; sctx.lineWidth = 2;
+      sctx.fillRect(6, 8, 84, 32); sctx.strokeRect(6, 8, 84, 32);
+      sctx.fillStyle = '#090d16';
+      sctx.beginPath(); sctx.arc(72, 18, 5, 0, Math.PI * 2); sctx.arc(72, 30, 5, 0, Math.PI * 2); sctx.fill();
+      sctx.strokeStyle = '#fb923c'; sctx.lineWidth = 1.5; sctx.stroke();
+    } else if (id === 'wpn_torpedo_proj') {
+      /* Armored Torpedo Warhead Aimed Nose-RIGHT (+X = 0 rad) */
+      scratch.width = 72; scratch.height = 28; sctx.clearRect(0, 0, 72, 28);
+      sctx.fillStyle = '#334155';
+      sctx.beginPath();
+      sctx.moveTo(12, 7); sctx.lineTo(52, 7); sctx.lineTo(68, 14); sctx.lineTo(52, 21); sctx.lineTo(12, 21); sctx.closePath();
+      sctx.fill();
+      sctx.strokeStyle = '#cbd5e1'; sctx.lineWidth = 1.5; sctx.stroke();
+      sctx.fillStyle = '#f97316';
+      sctx.beginPath(); sctx.moveTo(52, 8); sctx.lineTo(67, 14); sctx.lineTo(52, 20); sctx.closePath(); sctx.fill();
+      sctx.fillStyle = '#38bdf8'; sctx.fillRect(26, 11, 14, 6);
+    } else if (id.startsWith('bg_') || id.startsWith('room_') || id.startsWith('deck_') || id.startsWith('cutscene_')) {
       scratch.width = 640; scratch.height = 360;
       const g = sctx.createLinearGradient(0, 0, 640, 360);
-      g.addColorStop(0, `hsl(${(hue + 210) % 360}, 52%, 8%)`);
+      g.addColorStop(0, `hsl(${(hue + 210) % 360}, 54%, 8%)`);
       g.addColorStop(0.55, `hsl(${(hue + 235) % 360}, 48%, 14%)`);
       g.addColorStop(1, '#03060f');
       sctx.fillStyle = g; sctx.fillRect(0, 0, 640, 360);
       if (id.startsWith('room_') || id.startsWith('deck_')) {
-        sctx.strokeStyle = 'rgba(56,189,248,0.22)'; sctx.lineWidth = 2;
-        for (let x = 40; x < 640; x += 80) { sctx.strokeRect(x, 36, 60, 288); }
-        const lg = sctx.createRadialGradient(320, 160, 10, 320, 160, 260);
-        lg.addColorStop(0, 'rgba(56,189,248,0.22)'); lg.addColorStop(1, 'rgba(0,0,0,0.65)');
+        sctx.strokeStyle = 'rgba(56,189,248,0.24)'; sctx.lineWidth = 2;
+        for (let x = 36; x < 640; x += 76) sctx.strokeRect(x, 32, 58, 296);
+        const lg = sctx.createRadialGradient(320, 165, 12, 320, 165, 280);
+        lg.addColorStop(0, 'rgba(56,189,248,0.25)'); lg.addColorStop(1, 'rgba(0,0,0,0.68)');
         sctx.fillStyle = lg; sctx.fillRect(0, 0, 640, 360);
       } else {
         for (let i = 0; i < 95; i++) {
@@ -107,22 +196,19 @@
           sctx.fillStyle = i % 6 === 0 ? '#7dd3fc' : 'rgba(255,255,255,0.72)';
           sctx.fillRect(sx, sy, i % 9 === 0 ? 2.2 : 1.2, i % 9 === 0 ? 2.2 : 1.2);
         }
-        const px = 440 + (h % 110), py = 110 + (h % 110), pr = 56 + (h % 48);
-        const pg = sctx.createRadialGradient(px - pr * 0.3, py - pr * 0.3, pr * 0.1, px, py, pr);
-        pg.addColorStop(0, `hsl(${hue}, 62%, 52%)`);
-        pg.addColorStop(0.75, `hsl(${(hue + 25) % 360}, 58%, 22%)`);
-        pg.addColorStop(1, '#040812');
-        sctx.fillStyle = pg; sctx.beginPath(); sctx.arc(px, py, pr, 0, Math.PI * 2); sctx.fill();
       }
     } else if (id.startsWith('crew_')) {
       scratch.width = 160; scratch.height = 160;
+      const baseKey = id.replace(/_(neutral|loyal|defiant)$/, '');
+      const ch = hashStr(baseKey) % 360;
       const g = sctx.createLinearGradient(0, 0, 160, 160);
-      g.addColorStop(0, `hsl(${(hue + 195) % 360}, 48%, 18%)`); g.addColorStop(1, '#050b18');
+      g.addColorStop(0, `hsl(${(ch + 195) % 360}, 48%, 20%)`); g.addColorStop(1, '#050b18');
       sctx.fillStyle = g; sctx.fillRect(0, 0, 160, 160);
-      sctx.fillStyle = '#1e293b'; sctx.beginPath(); sctx.arc(80, 148, 54, Math.PI, 0); sctx.fill();
-      sctx.fillStyle = id.includes('sable') ? '#38bdf8' : '#cbd5e1';
+      sctx.fillStyle = '#1e293b'; sctx.beginPath(); sctx.arc(80, 150, 54, Math.PI, 0); sctx.fill();
+      sctx.fillStyle = baseKey.includes('sable') ? '#38bdf8' : '#cbd5e1';
       sctx.beginPath(); sctx.arc(80, 64, 28, 0, Math.PI * 2); sctx.fill();
-      sctx.strokeStyle = 'rgba(56,189,248,0.6)'; sctx.lineWidth = 3; sctx.strokeRect(3, 3, 154, 154);
+      sctx.strokeStyle = id.endsWith('_loyal') ? '#34d399' : id.endsWith('_defiant') ? '#f43f5e' : '#38bdf8';
+      sctx.lineWidth = 4; sctx.strokeRect(3, 3, 154, 154);
     } else if (id.startsWith('card_')) {
       scratch.width = 220; scratch.height = 132;
       const g = sctx.createLinearGradient(0, 0, 220, 132);
@@ -134,35 +220,33 @@
       sctx.beginPath(); sctx.arc(145, 52, 34, 0, Math.PI * 2); sctx.fill();
     } else if (id.startsWith('wpn_')) {
       scratch.width = 96; scratch.height = 48; sctx.clearRect(0, 0, 96, 48);
-      sctx.fillStyle = '#1e293b'; sctx.strokeStyle = '#64748b'; sctx.lineWidth = 2;
-      sctx.fillRect(10, 14, 46, 20); sctx.strokeRect(10, 14, 46, 20);
-      sctx.fillStyle = '#94a3b8'; sctx.fillRect(52, 18, 36, 5); sctx.fillRect(52, 25, 36, 5);
+      sctx.fillStyle = '#1e293b'; sctx.strokeStyle = '#94a3b8'; sctx.lineWidth = 2;
+      sctx.fillRect(10, 14, 44, 20); sctx.strokeRect(10, 14, 44, 20);
+      sctx.fillStyle = '#cbd5e1'; sctx.fillRect(52, 17, 38, 5); sctx.fillRect(52, 26, 38, 5);
     } else {
-      /* 100% OPAQUE DARK-TITANIUM CAPITAL HULL SILHOUETTE (NO TRANSPARENT HOLES) */
+      /* 100% OPAQUE 3KM CAPITAL HULL SILHOUETTE (PLAYER FACES RIGHT, ENEMY FACES LEFT) */
       scratch.width = 300; scratch.height = 170; sctx.clearRect(0, 0, 300, 170);
       const isCarrier = id.includes('sovereign') || id.includes('carrier') || id.includes('hive');
       const isEnemy = id.includes('enemy') || id.includes('raider') || id.includes('corsair') || id.includes('boss') || id.includes('archon');
       sctx.save();
       if (isEnemy) { sctx.translate(300, 0); sctx.scale(-1, 1); }
-      sctx.fillStyle = '#0f172a';
+      const hg = sctx.createLinearGradient(0, 30, 0, 142);
+      hg.addColorStop(0, '#475569'); hg.addColorStop(0.5, '#1e293b'); hg.addColorStop(1, '#111c33');
+      sctx.fillStyle = hg;
       sctx.beginPath();
       if (isCarrier) {
-        sctx.moveTo(24, 48); sctx.lineTo(196, 32); sctx.lineTo(278, 52); sctx.lineTo(278, 70);
-        sctx.lineTo(182, 72); sctx.lineTo(182, 98); sctx.lineTo(278, 100); sctx.lineTo(278, 118);
-        sctx.lineTo(196, 138); sctx.lineTo(24, 122); sctx.closePath();
+        sctx.moveTo(22, 46); sctx.lineTo(198, 30); sctx.lineTo(280, 50); sctx.lineTo(280, 70);
+        sctx.lineTo(180, 72); sctx.lineTo(180, 98); sctx.lineTo(280, 100); sctx.lineTo(280, 120);
+        sctx.lineTo(198, 140); sctx.lineTo(22, 124); sctx.closePath();
       } else {
-        sctx.moveTo(22, 62); sctx.lineTo(118, 38); sctx.lineTo(232, 56); sctx.lineTo(284, 85);
-        sctx.lineTo(232, 114); sctx.lineTo(118, 132); sctx.lineTo(22, 108); sctx.closePath();
+        sctx.moveTo(22, 60); sctx.lineTo(118, 36); sctx.lineTo(234, 54); sctx.lineTo(286, 85);
+        sctx.lineTo(234, 116); sctx.lineTo(118, 134); sctx.lineTo(22, 110); sctx.closePath();
       }
       sctx.fill();
-      const hg = sctx.createLinearGradient(0, 32, 0, 140);
-      hg.addColorStop(0, '#475569'); hg.addColorStop(0.5, '#1e293b'); hg.addColorStop(1, '#0b1222');
-      sctx.fillStyle = hg; sctx.fill();
-      sctx.strokeStyle = isEnemy ? '#f43f5e' : '#38bdf8'; sctx.lineWidth = 2; sctx.stroke();
-      /* 3KM SCALE MICRO-LIT DECK WINDOWS */
+      sctx.strokeStyle = isEnemy ? '#f43f5e' : '#38bdf8'; sctx.lineWidth = 2.2; sctx.stroke();
       sctx.fillStyle = isEnemy ? '#fda4af' : '#bae6fd';
-      for (let wx = 56; wx < 220; wx += 14) {
-        sctx.fillRect(wx, 82, 5, 2);
+      for (let wx = 54; wx < 224; wx += 14) {
+        sctx.fillRect(wx, 83, 5, 2);
         if (wx % 28 === 0) sctx.fillRect(wx + 3, 64, 4, 2);
       }
       sctx.restore();
@@ -234,17 +318,14 @@
       while (this.nextNoteTime < this.ctx.currentTime + 0.22) {
         this.playStep(this.step, this.nextNoteTime, stepDur);
         this.nextNoteTime += stepDur;
-        this.step = (this.step + 1) % (112 * 8); /* 112 BARS = ~4.5 MINUTES BEFORE LOOP */
+        this.step = (this.step + 1) % (112 * 8);
       }
     },
     playStep(stepIdx, t, dur) {
-      const bar = Math.floor(stepIdx / 8);
-      const beat = stepIdx % 8;
-      const mvt = Math.floor(bar / 14); /* 8 distinct 14-bar macro movements */
+      const bar = Math.floor(stepIdx / 8), beat = stepIdx % 8, mvt = Math.floor(bar / 14);
       const progSet = this.progs[this.mood] || this.progs.menu;
       const chord = progSet[(Math.floor(bar / 2) + mvt) % progSet.length];
 
-      /* Warm Analog Pad on Bar Downbeats */
       if (beat === 0 && bar % 2 === 0) {
         chord.forEach((n, idx) => {
           const o = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
@@ -252,22 +333,20 @@
           o.frequency.value = this.m2f(n + (mvt === 4 ? 12 : 0));
           f.type = 'lowpass'; f.frequency.value = 340 + mvt * 95;
           g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(0.048, t + dur * 2.5);
+          g.gain.linearRampToValueAtTime(0.046, t + dur * 2.5);
           g.gain.exponentialRampToValueAtTime(0.0008, t + dur * 15.5);
           o.connect(f); f.connect(g); g.connect(this.musicBus);
           o.start(t); o.stop(t + dur * 16);
         });
       }
-      /* Deep Sub-Bass Ostinato (Movements 2..7) */
       if (mvt >= 1 && mvt !== 4 && (beat === 0 || beat === 3 || (mvt >= 5 && beat === 6))) {
         const o = this.ctx.createOscillator(), f = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
         o.type = 'sawtooth'; o.frequency.value = this.m2f(chord[0] - 12);
         f.type = 'lowpass'; f.frequency.value = 190 + mvt * 30;
-        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.8);
+        g.gain.setValueAtTime(0.088, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.8);
         o.connect(f); f.connect(g); g.connect(this.musicBus);
         o.start(t); o.stop(t + dur * 1.9);
       }
-      /* Evolving Seeded Dorian/Phrygian Arpeggio & Lead Motifs */
       const seed = (bar * 13 + beat * 5 + mvt * 7) % 11;
       if ((mvt >= 2 && seed < 6) || (mvt === 4 && beat % 2 === 0)) {
         const note = chord[seed % chord.length] + 12 + (mvt >= 6 && seed === 2 ? 12 : 0);
@@ -276,7 +355,7 @@
         o.frequency.value = this.m2f(note);
         f.type = 'lowpass'; f.frequency.value = 820 + ((bar * 73) % 900);
         g.gain.setValueAtTime(0.001, t);
-        g.gain.linearRampToValueAtTime(0.036, t + 0.02);
+        g.gain.linearRampToValueAtTime(0.034, t + 0.02);
         g.gain.exponentialRampToValueAtTime(0.0008, t + dur * 2.4);
         o.connect(f); f.connect(g); g.connect(this.musicBus);
         o.start(t); o.stop(t + dur * 2.5);
@@ -306,6 +385,7 @@
       };
 
       if (kind === 'ui') tone('triangle', 240, 310, 0.06, 0.08);
+      else if (kind === 'comms') tone('sine', 420 + Math.random() * 90, 390, 0.035, 0.035);
       else if (kind === 'confirm') { tone('triangle', 220, 440, 0.14, 0.14); burst(1100, 3, 0.09, 0.06); }
       else if (kind === 'warp') { tone('sawtooth', 42, 165, 0.62, 0.22); burst(420, 1.4, 0.65, 0.25); }
       else if (kind === 'kinetic') { tone('sine', 78, 30, 0.14, 0.34); burst(1450, 1.8, 0.11, 0.28); }
@@ -313,7 +393,7 @@
       else if (kind === 'plasma') { tone('sawtooth', 95, 62, 0.32, 0.26); burst(780, 2.5, 0.34, 0.24); }
       else if (kind === 'torpedo') { burst(520, 2.2, 0.26, 0.26); tone('sine', 66, 26, 0.36, 0.32); }
       else if (kind === 'emp') { tone('square', 320, 74, 0.25, 0.18); burst(2800, 3.5, 0.22, 0.2); }
-      else if (kind === 'hangar') { burst(320, 1.8, 0.34, 0.24); tone('sawtooth', 64, 92, 0.3, 0.16); }
+      else if (kind === 'hangar') { burst(320, 1.8, 0.38, 0.26); tone('sawtooth', 60, 96, 0.34, 0.18); }
       else if (kind === 'shieldUp') { tone('triangle', 140, 280, 0.34, 0.18); tone('sine', 280, 420, 0.36, 0.12); }
       else if (kind === 'shieldBreak') { burst(1900, 1.4, 0.35, 0.32); tone('sawtooth', 190, 44, 0.32, 0.24); }
       else if (kind === 'explode') { tone('sine', 62, 20, 0.72, 0.48); burst(280, 0.8, 0.75, 0.44); }
@@ -321,18 +401,217 @@
     }
   };
 
+  /* PARALLAX PARTICLE POOLS */
+  const PARALLAX_STARS = Array.from({ length: 90 }, (_, i) => ({
+    x: ((i * 73) % 1000) / 1000,
+    y: ((i * 137) % 1000) / 1000,
+    s: (i % 4 === 0) ? 2.1 : 1.2,
+    sp: 0.004 + (i % 5) * 0.0028,
+    tw: i * 0.7
+  }));
+  const PARALLAX_DUST = Array.from({ length: 28 }, (_, i) => ({
+    x: ((i * 91) % 1000) / 1000,
+    y: ((i * 59) % 1000) / 1000,
+    len: 8 + (i % 4) * 7,
+    sp: 0.022 + (i % 4) * 0.011
+  }));
+
+  /* WIDESCREEN CINEMATIC CUTSCENE ENGINE */
+  const Cutscene = {
+    active: false,
+    beats: [],
+    idx: 0,
+    charPos: 0,
+    fullText: '',
+    lastTick: 0,
+    rafId: null,
+    onDone: null,
+
+    play(beats, onDone) {
+      if (!Array.isArray(beats) || !beats.length) { if (onDone) onDone(); return; }
+      this.beats = beats;
+      this.idx = 0;
+      this.onDone = onDone || null;
+      this.active = true;
+      document.getElementById('cutscene-host').classList.remove('hidden');
+      this.loadBeat(0);
+      if (!this.rafId) this.rafId = requestAnimationFrame((t) => this.loop(t));
+    },
+
+    loadBeat(i) {
+      this.idx = i;
+      const b = this.beats[i];
+      if (!b) { this.finish(); return; }
+      this.fullText = b.text || '';
+      this.charPos = 0;
+      document.getElementById('cs-chyron').textContent = b.chyron || 'SOLARIUS EXODUS TELEMETRY';
+      document.getElementById('cs-step-indicator').textContent = `SCENE ${i + 1} / ${this.beats.length}`;
+      document.getElementById('cs-speaker').textContent = b.speaker || 'BRIDGE TELEMETRY';
+      document.getElementById('cs-mood-pill').textContent = b.badge || 'ENCRYPTED CHANNEL';
+      document.getElementById('cs-portrait').src = SB.getImg(b.portrait || 'crew_kael_neutral').src;
+      document.getElementById('cs-text').textContent = '';
+      document.getElementById('cs-next-btn').textContent = i >= this.beats.length - 1 ? 'BEGIN ▸' : 'NEXT ▸';
+      AudioEngine.playSfx('ui');
+    },
+
+    advance() {
+      if (!this.active) return;
+      if (this.charPos < this.fullText.length) {
+        this.charPos = this.fullText.length;
+        document.getElementById('cs-text').textContent = this.fullText;
+        return;
+      }
+      if (this.idx + 1 < this.beats.length) this.loadBeat(this.idx + 1);
+      else this.finish();
+    },
+
+    finish() {
+      this.active = false;
+      document.getElementById('cutscene-host').classList.add('hidden');
+      const cb = this.onDone;
+      this.onDone = null;
+      if (cb) cb();
+    },
+
+    loop(now) {
+      if (!this.active) { this.rafId = null; return; }
+      this.rafId = requestAnimationFrame((t) => this.loop(t));
+      const b = this.beats[this.idx];
+      if (!b) return;
+
+      /* Typewriter progression */
+      if (this.charPos < this.fullText.length && now - this.lastTick > 19) {
+        this.lastTick = now;
+        this.charPos = Math.min(this.fullText.length, this.charPos + 2);
+        document.getElementById('cs-text').textContent = this.fullText.slice(0, this.charPos);
+        if (this.charPos % 8 === 0) AudioEngine.playSfx('comms');
+      }
+
+      /* Animated Ken Burns + Multi-Layer Parallax Cinema Canvas */
+      const cv = document.getElementById('cutscene-canvas');
+      if (cv.width !== window.innerWidth || cv.height !== window.innerHeight) {
+        cv.width = window.innerWidth; cv.height = window.innerHeight;
+      }
+      const ctx = cv.getContext('2d');
+      const tSec = now * 0.001;
+      SB.drawParallaxSpace(ctx, cv.width, cv.height, tSec, b.bg || 'cutscene_exodus', b.planet || 'planet_act1', { kenBurns: true });
+
+      if (b.shipSprite) {
+        const sImg = SB.getImg(b.shipSprite);
+        if (sImg && sImg.complete) {
+          const sw = Math.min(460, cv.width * 0.48), sh = sw * 0.56;
+          const sx = cv.width * 0.5 - sw * 0.5 + Math.sin(tSec * 0.6) * 18;
+          const sy = cv.height * 0.43 - sh * 0.5 + Math.cos(tSec * 0.9) * 7;
+          ctx.drawImage(sImg, sx, sy, sw, sh);
+        }
+      }
+    }
+  };
+
+  /* INTERACTIVE GUIDED TUTORIAL & CONTEXTUAL ONBOARDING COACH */
+  const Tutorial = {
+    slideIdx: 0,
+    slides: [
+      {
+        title: '1/5 • THE EXODUS CONVOY & ARCHON PURGE WAVE',
+        art: 'bg_act1',
+        body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Cryo-Souls (🧬)</strong> across 3 Sectors.<br><br>
+          • Every jump forward consumes <strong>1 Hyper-Fuel (⛽)</strong>. Running out of Fuel forces Emergency Drift Jumps (-8 Hull).<br>
+          • Behind you on the left of the Star Chart, the crimson <strong>Archon Purge Wave (🚨)</strong> advances every jump. Stay ahead of it or Rear-Guard Interceptors will ambush your convoy!`
+      },
+      {
+        title: '2/5 • 3KM HARDPOINT DECK COMBAT (PREVIEW & DRAG)',
+        art: 'card_railgun',
+        body: `Nothing triggers by accident—every action lets you preview before confirming:<br><br>
+          • <strong>Hover or Touch-Hold</strong> any card in your hand to lift it and read plain-English keyword definitions.<br>
+          • <strong>Drag Weapon Cards</strong> onto an enemy ship using the targeting arc, or drag Shield/Module cards upward across the <strong>Deploy Line</strong>.<br>
+          • Putting <em>Spinal Mount</em>, <em>Torpedo Bay</em>, or <em>Hangar</em> cards in your deck <strong>physically bolts those weapons onto your ship hull</strong>!`
+      },
+      {
+        title: '3/5 • TARGETING WEAPONS / CORE / ENGINES & BOARDING',
+        art: 'card_bomber',
+        body: `When dragging a single-target weapon onto an enemy warship, aim at one of <strong>3 Subsystem Reticles</strong>:<br><br>
+          • <strong>🎯 WEAPONS (Bow):</strong> Deals 85% hull damage and <strong>Jams</strong> enemy weapon output.<br>
+          • <strong>💥 CORE (Midship):</strong> Deals full <strong>100% Hull Damage</strong>.<br>
+          • <strong>🪝 ENGINES (Stern):</strong> Cripples enemy drives at low HP so you can <strong>Board &amp; Capture</strong> their Trophy Weapon, spare them for Faction Allies, or loot their Black Box!`
+      },
+      {
+        title: '4/5 • WHAT IS "🚀 FLAGSHIP DECKS"? (INTERNAL SIDE QUESTS)',
+        art: 'deck_bridge',
+        body: `Your flagship is a 3km city in space carrying surviving humanity. Clicking <strong>🚀 FLAGSHIP DECKS</strong> on the Star Chart takes the turbolift inside your own hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Sealed Hold 00</em>):<br><br>
+          • Resolve crew disputes and conspiracies between jumps.<br>
+          • Raising a Bridge Officer's Trust to <strong>80+ permanently evolves (★)</strong> their deck cards; dropping Trust to <strong>30 or below corrupts (⚠)</strong> them!<br>
+          • Unsealing <strong>Hold 00</strong> unlocks the secret Dyson Core True Ending.`
+      },
+      {
+        title: '5/5 • DERELICT AWAY MISSIONS & TACHYON LOOPS',
+        art: 'room_airlock',
+        body: `At <strong>🛸 Derelict</strong> beacons, you dispatch 1 Bridge Officer + Breaching Squads room-by-room through dark hulks:<br><br>
+          • Match your Officer's traits (<em>Engineering, Synth-Link, Cryo-Med, Tactics</em>) to room hazards for zero-damage salvage and <strong>new recruitable Bridge Officers</strong>!<br>
+          • Even if your flagship is destroyed, your <strong>Tachyon Black-Box (🔁)</strong> preserves recovered story logs across loops, unlocking hidden dialogue shortcuts.`
+      }
+    ],
+
+    open(startSlide = 0) {
+      this.slideIdx = Math.max(0, Math.min(this.slides.length - 1, startSlide));
+      this.render();
+    },
+
+    render() {
+      const s = this.slides[this.slideIdx];
+      const tipsOn = SB.state.tipsEnabled !== false;
+      SB.openModal(`TACTICAL COMMAND ACADEMY // ${s.title}`, `
+        <img class="scene-plate" src="${SB.getImg(s.art).src}" alt="${s.title}">
+        <div style="font-size:13px;line-height:1.58;color:#e2e8f0;">${s.body}</div>
+        <div class="kw-box" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span>Contextual First-Time Tips during gameplay: <strong>${tipsOn ? 'ENABLED' : 'OFF'}</strong></span>
+          <button data-action="toggle-tips" style="font-size:11px;padding:4px 9px;">${tipsOn ? '🔕 TURN OFF AUTO-TIPS' : '🔔 ENABLE AUTO-TIPS'}</button>
+        </div>
+      `, `
+        <div class="pill-row">
+          <button data-action="tut-prev" ${this.slideIdx === 0 ? 'disabled' : ''}>← PREVIOUS</button>
+          <span class="pill">${this.slideIdx + 1} / ${this.slides.length}</span>
+          <button data-action="tut-next" class="${this.slideIdx < this.slides.length - 1 ? 'btn-cyan' : ''}" ${this.slideIdx >= this.slides.length - 1 ? 'disabled' : ''}>NEXT TOPIC →</button>
+        </div>
+        <button data-action="close-modal" class="btn-gold">✓ UNDERSTOOD</button>
+      `);
+    },
+
+    maybeCoach(topicKey, slideIndex) {
+      if (SB.state.tipsEnabled === false) return;
+      SB.state.seenTips = SB.state.seenTips || {};
+      if (SB.state.seenTips[topicKey]) return;
+      SB.state.seenTips[topicKey] = true;
+      SB.saveAll();
+      this.open(slideIndex);
+    }
+  };
+
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
+    Cutscene,
+    Tutorial,
     SafeStore, SafeCacheDB,
     actions: {},
-    assets: { images: {}, rigs: {}, planetBgs: ['bg_act1', 'bg_act2', 'bg_act3'], loadedPack: false },
+    assets: {
+      customImages: {},
+      procImages: {},
+      rigs: {},
+      planetBgs: ['bg_act1', 'bg_act2', 'bg_act3'],
+      loadedPack: false,
+      loadedCount: 0,
+      sourceLabel: 'Procedural 2x Fallback'
+    },
     story: Object.assign({}, FALLBACK_STORY),
     storyLoaded: false,
+    convoyRaf: null,
     ui: { selShip: 'vanguard', selDiff: 1.0, selNodeId: null, modalChoice: null, endTurnConfirm: false },
     state: {
       activeSlot: 0,
+      tipsEnabled: true,
+      seenTips: {},
       archive: { loops: 1, unlockedLogs: ['LOG-00: Tachyon Black-Box online. Telemetry persists across hull losses.'], bestAct: 1 },
       slots: [
         { callsign: 'CMDR. VALEN', wins: 0, runs: 0, run: null },
@@ -346,6 +625,8 @@
     saveAll() {
       SafeStore.set('sb_v2_state', {
         activeSlot: this.state.activeSlot,
+        tipsEnabled: this.state.tipsEnabled,
+        seenTips: this.state.seenTips,
         archive: this.state.archive,
         slots: this.state.slots
       });
@@ -355,6 +636,8 @@
       const s = SafeStore.get('sb_v2_state', null);
       if (s && Array.isArray(s.slots) && s.slots.length === 3) {
         this.state.activeSlot = s.activeSlot || 0;
+        if (s.tipsEnabled !== undefined) this.state.tipsEnabled = s.tipsEnabled;
+        this.state.seenTips = s.seenTips || {};
         this.state.archive = Object.assign(this.state.archive, s.archive || {});
         this.state.slots = s.slots;
       }
@@ -369,31 +652,131 @@
       return base.concat(custom);
     },
 
-    getImg(id) {
-      if (!id) id = 'ship_vanguard';
-      if (!this.assets.images[id]) this.assets.images[id] = makeProceduralAsset(id);
-      return this.assets.images[id];
+    /* EXPRESSION-LOCKED PORTRAIT RESOLVER (SAME CHARACTER ACROSS TRUST STATES) */
+    getCrewPortraitId(officer) {
+      if (!officer) return 'crew_kael_neutral';
+      const baseId = officer.id || 'kael';
+      const trust = typeof officer.trust === 'number' ? officer.trust : 65;
+      const mood = trust >= 78 ? 'loyal' : trust <= 35 ? 'defiant' : 'neutral';
+      const candidates = [
+        `crew_${baseId}_${mood}`,
+        officer.portraits && officer.portraits[mood],
+        `crew_${baseId}_neutral`,
+        officer.portraits && officer.portraits.neutral,
+        officer.portrait,
+        `crew_${baseId}`
+      ].filter(Boolean);
+      for (const cid of candidates) {
+        if (this.assets.customImages[cid]) return cid;
+      }
+      return candidates[0] || `crew_${baseId}_neutral`;
     },
 
-    ingestAssetsJSON(raw) {
+    /* SMART ASSET & ALIAS RESOLVER (CUSTOM AI ART ALWAYS OVERRIDES PROCEDURAL) */
+    getImg(id) {
+      if (!id) id = 'ship_vanguard';
+      if (this.assets.customImages[id]) return this.assets.customImages[id];
+
+      const aliases = ASSET_ALIASES[id];
+      if (aliases) {
+        for (const alt of aliases) {
+          if (this.assets.customImages[alt]) return this.assets.customImages[alt];
+        }
+      }
+      if (id.startsWith('crew_') && !id.match(/_(neutral|loyal|defiant)$/)) {
+        const neu = id + '_neutral';
+        if (this.assets.customImages[neu]) return this.assets.customImages[neu];
+      }
+      if (!this.assets.procImages[id]) this.assets.procImages[id] = makeProceduralAsset(id);
+      return this.assets.procImages[id];
+    },
+
+    /* UNIVERSAL starbreaker_assets.json PARSER (SUPPORTS APP 2 v1, v2 & v3 SCHEMAS) */
+    ingestAssetsJSON(raw, sourceLabel = 'Repository JSON') {
       if (!raw || typeof raw !== 'object') return 0;
-      const map = raw.assets || raw.images || raw;
       if (raw.shipRigs || raw.rigs) Object.assign(this.assets.rigs, raw.shipRigs || raw.rigs);
+
+      const entries = [];
+      const pushContainer = (container) => {
+        if (!container) return;
+        if (Array.isArray(container)) {
+          container.forEach(item => {
+            if (item && item.id) entries.push([item.id, item]);
+          });
+        } else if (typeof container === 'object') {
+          Object.keys(container).forEach(k => {
+            if (['shipRigs', 'rigs', 'version', 'exportedAt', 'meta', 'assets', 'images', 'items'].includes(k)) return;
+            entries.push([k, container[k]]);
+          });
+        }
+      };
+
+      if (raw.assets) pushContainer(raw.assets);
+      if (raw.images) pushContainer(raw.images);
+      if (raw.items) pushContainer(raw.items);
+      if (!entries.length) pushContainer(raw);
+
       let count = 0;
-      Object.keys(map).forEach((k) => {
-        if (k === 'shipRigs' || k === 'rigs' || k === 'version') return;
-        const entry = map[k];
-        const src = typeof entry === 'string' ? entry : (entry && (entry.dataUrl || entry.src || entry.url));
+      let pendingDecodes = 0;
+      const triggerRefresh = () => {
+        clearTimeout(this._refreshTimer);
+        this._refreshTimer = setTimeout(() => this.refreshAllViews(), 60);
+      };
+
+      entries.forEach(([key, val]) => {
+        let src = null;
+        if (typeof val === 'string') src = val;
+        else if (val && typeof val === 'object') {
+          src = val.dataUrl || val.src || val.url || val.image || val.data || null;
+          if (!src && typeof val.base64 === 'string') {
+            const mime = val.mimeType || val.mime || 'image/png';
+            src = `data:${mime};base64,${val.base64}`;
+          }
+          if (val.rig) this.assets.rigs[key] = val.rig;
+        }
+        if (typeof src === 'string' && !src.startsWith('data:image') && src.length > 120 && /^[A-Za-z0-9+/=\s]+$/.test(src.slice(0, 100))) {
+          src = 'data:image/png;base64,' + src.trim();
+        }
         if (typeof src === 'string' && src.startsWith('data:image')) {
           const img = new Image();
+          pendingDecodes++;
+          img.onload = () => { pendingDecodes--; triggerRefresh(); };
+          img.onerror = () => { pendingDecodes--; };
           img.src = src;
-          this.assets.images[k] = img;
-          if (k.startsWith('bg_') && !this.assets.planetBgs.includes(k)) this.assets.planetBgs.push(k);
+          this.assets.customImages[key] = img;
+
+          /* Auto-bind base crew_<id> whenever crew_<id>_neutral is loaded */
+          const m = key.match(/^(crew_[a-z0-9]+)_neutral$/i);
+          if (m) this.assets.customImages[m[1]] = img;
+
+          if (key.startsWith('bg_') && !key.startsWith('bg_planet') && !this.assets.planetBgs.includes(key)) {
+            this.assets.planetBgs.push(key);
+          }
           count++;
         }
       });
-      if (count > 0) this.assets.loadedPack = true;
+
+      if (count > 0) {
+        this.assets.loadedPack = true;
+        this.assets.loadedCount = Object.keys(this.assets.customImages).length;
+        this.assets.sourceLabel = sourceLabel;
+        triggerRefresh();
+      }
       return count;
+    },
+
+    refreshAllViews() {
+      this.renderModulePills();
+      if (!document.getElementById('screen-title').classList.contains('hidden')) this.renderTitle();
+      if (!document.getElementById('screen-select').classList.contains('hidden')) this.renderShipSelect();
+      if (!document.getElementById('screen-convoy').classList.contains('hidden')) {
+        this.renderConvoyHUD();
+        this.drawConvoyMap();
+      }
+      if (!document.getElementById('screen-combat').classList.contains('hidden') && this.Combat && this.Combat.renderHand) {
+        this.Combat.updateHUD();
+        this.Combat.renderHand();
+      }
     },
 
     ingestStoryJSON(raw) {
@@ -402,14 +785,14 @@
       const normNodes = Array.isArray(raw.nodes) ? raw.nodes : Object.values(raw.nodes || {});
       const normRooms = Array.isArray(raw.awayRooms) ? raw.awayRooms : Object.values(raw.awayRooms || {});
       this.story = {
-        version: raw.version || '2.0',
+        version: raw.version || '3.0',
         title: raw.title || 'The Solarius Cull',
         crew: normCrew.length ? normCrew.map(c => ({
           id: c.id, name: c.name || c.id, role: c.role || 'Bridge Officer',
           starter: c.starter !== undefined ? !!c.starter : (c.isStarter !== false),
           trust: typeof c.trust === 'number' ? c.trust : 60,
           traits: Array.isArray(c.traits) ? c.traits : (c.skills || ['Tactics']),
-          portraits: c.portraits || { neutral: 'crew_' + c.id },
+          portraits: c.portraits || { neutral: `crew_${c.id}_neutral`, loyal: `crew_${c.id}_loyal`, defiant: `crew_${c.id}_defiant` },
           bio: c.bio || c.backstory || 'Exodus Fleet Officer.',
           cards: Array.isArray(c.cards) ? c.cards : (c.signatureCards || [])
         })) : FALLBACK_STORY.crew,
@@ -423,31 +806,126 @@
       return true;
     },
 
-    async loadExternalPacks() {
-      const cachedStory = await SafeCacheDB.get('story_json');
-      if (cachedStory) this.ingestStoryJSON(cachedStory);
-      const cachedAssets = await SafeCacheDB.get('assets_json');
-      if (cachedAssets) this.ingestAssetsJSON(cachedAssets);
+    async loadExternalPacks(forceRepoFetch = false) {
+      const bust = '?v=' + Date.now();
+      let hasManualAssets = false;
+
+      if (!forceRepoFetch) {
+        const cachedStory = await SafeCacheDB.get('story_json');
+        if (cachedStory) this.ingestStoryJSON(cachedStory);
+        const manualAssets = await SafeCacheDB.get('manual_assets_json');
+        if (manualAssets) {
+          const c = this.ingestAssetsJSON(manualAssets, 'Manual Uploaded JSON');
+          if (c > 0) hasManualAssets = true;
+        } else {
+          const cachedAssets = await SafeCacheDB.get('repo_assets_json');
+          if (cachedAssets) this.ingestAssetsJSON(cachedAssets, 'Cached Repo JSON');
+        }
+      }
 
       try {
-        const rs = await fetch('./starbreaker_story.json', { cache: 'no-cache' });
-        if (rs.ok) { const j = await rs.json(); this.ingestStoryJSON(j); }
+        const rs = await fetch('./starbreaker_story.json' + bust, { cache: 'no-store' });
+        if (rs.ok) {
+          const j = await rs.json();
+          this.ingestStoryJSON(j);
+          await SafeCacheDB.set('story_json', j);
+        }
       } catch (_) {}
-      try {
-        const ra = await fetch('./starbreaker_assets.json', { cache: 'no-cache' });
-        if (ra.ok) { const j = await ra.json(); this.ingestAssetsJSON(j); }
-      } catch (_) {}
-      this.renderModulePills();
-      if (!document.getElementById('screen-convoy').classList.contains('hidden')) this.drawConvoyMap();
+
+      /* Always fetch fresh repo starbreaker_assets.json unless user explicitly overrode with a manual file */
+      if (!hasManualAssets || forceRepoFetch) {
+        try {
+          const ra = await fetch('./starbreaker_assets.json' + bust, { cache: 'no-store' });
+          if (ra.ok) {
+            const j = await ra.json();
+            this.ingestAssetsJSON(j, 'starbreaker_assets.json');
+            await SafeCacheDB.set('repo_assets_json', j);
+          }
+        } catch (_) {}
+      }
+      this.refreshAllViews();
+    },
+
+    /* 4-LAYER MOVING PARALLAX SPACE RENDERER (NEBULA + STARS + ORBITING PLANET + FOREGROUND DUST) */
+    drawParallaxSpace(ctx, w, h, tSec, bgId, planetId, opts = {}) {
+      ctx.fillStyle = '#030711';
+      ctx.fillRect(0, 0, w, h);
+
+      /* Layer 1: Slowly Panning / Breathing Nebula Backdrop */
+      const bg = this.getImg(bgId || 'bg_act1');
+      if (bg && bg.complete) {
+        const pad = opts.kenBurns ? 0.14 : 0.08;
+        const dw = w * (1 + pad * 2), dh = h * (1 + pad * 2);
+        const ox = -w * pad + Math.sin(tSec * (opts.kenBurns ? 0.18 : 0.11)) * (w * pad * 0.78);
+        const oy = -h * pad + Math.cos(tSec * (opts.kenBurns ? 0.14 : 0.09)) * (h * pad * 0.65);
+        ctx.globalAlpha = opts.bgAlpha !== undefined ? opts.bgAlpha : 0.82;
+        ctx.drawImage(bg, Math.round(ox), Math.round(oy), Math.round(dw), Math.round(dh));
+        ctx.globalAlpha = 1;
+      }
+
+      /* Layer 2: Deep Twinkling Starfield */
+      for (let i = 0; i < PARALLAX_STARS.length; i++) {
+        const st = PARALLAX_STARS[i];
+        const sx = ((st.x - tSec * st.sp) % 1 + 1) % 1 * w;
+        const sy = st.y * h;
+        const alpha = 0.4 + Math.sin(tSec * 2.2 + st.tw) * 0.3;
+        ctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`;
+        ctx.fillRect(Math.round(sx), Math.round(sy), st.s, st.s);
+      }
+
+      /* Layer 3: Mid-Orbit Drifting Planet / Dyson Megastructure */
+      if (planetId) {
+        const pImg = this.getImg(planetId);
+        if (pImg && pImg.complete) {
+          const pSize = Math.round(Math.min(w, h) * (opts.planetScale || 0.46));
+          const driftX = w * 0.72 + Math.sin(tSec * 0.08) * (w * 0.055) - (tSec * 1.4 % (w * 0.18)) * 0.15;
+          const driftY = h * 0.34 + Math.cos(tSec * 0.07) * 12;
+          ctx.globalAlpha = opts.planetAlpha !== undefined ? opts.planetAlpha : 0.72;
+          ctx.drawImage(pImg, Math.round(driftX - pSize / 2), Math.round(driftY - pSize / 2), pSize, pSize);
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      /* Layer 4: Faster Foreground Orbital Dust & Parallax Streaks */
+      ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (let i = 0; i < PARALLAX_DUST.length; i++) {
+        const d = PARALLAX_DUST[i];
+        const dx = ((d.x - tSec * d.sp) % 1 + 1) % 1 * w;
+        const dy = d.y * h;
+        ctx.moveTo(Math.round(dx), Math.round(dy));
+        ctx.lineTo(Math.round(dx + d.len), Math.round(dy));
+      }
+      ctx.stroke();
     },
 
     showScreen(id) {
+      if (id !== 'screen-combat' && this.Combat) this.Combat.active = false;
       ['screen-title', 'screen-select', 'screen-convoy', 'screen-combat'].forEach(s => {
         document.getElementById(s).classList.toggle('hidden', s !== id);
       });
       if (id === 'screen-title') { AudioEngine.setMood('menu'); this.renderTitle(); }
       else if (id === 'screen-select') { AudioEngine.setMood('menu'); this.renderShipSelect(); }
-      else if (id === 'screen-convoy') { AudioEngine.setMood('convoy'); this.renderConvoyHUD(); this.drawConvoyMap(); }
+      else if (id === 'screen-convoy') {
+        AudioEngine.setMood('convoy');
+        this.renderConvoyHUD();
+        this.startConvoyParallaxLoop();
+        setTimeout(() => Tutorial.maybeCoach('convoy_intro', 0), 320);
+      }
+    },
+
+    startConvoyParallaxLoop() {
+      if (this.convoyRaf) return;
+      const tick = (now) => {
+        if (document.getElementById('screen-convoy').classList.contains('hidden')) {
+          this.convoyRaf = null;
+          return;
+        }
+        this.drawConvoyMap(now * 0.001);
+        this.convoyRaf = requestAnimationFrame(tick);
+      };
+      this.convoyRaf = requestAnimationFrame(tick);
     },
 
     warpTo(bannerText, cb) {
@@ -456,7 +934,7 @@
       cv.width = window.innerWidth; cv.height = window.innerHeight;
       cv.style.display = 'block';
       const ctx = cv.getContext('2d');
-      const t0 = performance.now(), dur = 720;
+      const t0 = performance.now(), dur = 740;
       const step = (now) => {
         const p = Math.min(1, (now - t0) / dur);
         ctx.fillStyle = `rgba(3, 8, 20, ${p < 0.7 ? 0.38 : 1 - (p - 0.7) / 0.3})`;
@@ -466,7 +944,7 @@
         for (let i = 0; i < 64; i++) {
           const a = (i / 64) * Math.PI * 2;
           const r1 = 20 + p * cv.width * 0.35;
-          const r2 = r1 + 35 + p * 160;
+          const r2 = r1 + 35 + p * 165;
           ctx.beginPath();
           ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
           ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
@@ -475,11 +953,88 @@
         ctx.fillStyle = '#f8fafc'; ctx.font = '800 15px -apple-system, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillText(bannerText, cx, cy);
-        if (p < 0.52 && cb) { const fn = cb; cb = null; fn(); }
+        if (p >= 0.50 && cb) { const fn = cb; cb = null; fn(); }
         if (p < 1) requestAnimationFrame(step);
-        else { cv.style.display = 'none'; }
+        else cv.style.display = 'none';
       };
       requestAnimationFrame(step);
+    },
+
+    /* CAMPAIGN PROLOGUE & ACT TRANSITION CUTSCENES */
+    buildPrologueBeats(ship) {
+      const s = ship || this.getShips()[0];
+      return [
+        {
+          chyron: '2384.11 // SOLARIUS DYSON COLLAPSE — T-MINUS 04 HOURS',
+          speaker: 'FLEET EMERGENCY BROADCAST',
+          badge: 'PRIORITY OMEGA',
+          portrait: 'crew_sable_neutral',
+          bg: 'cutscene_exodus',
+          planet: 'planet_act1',
+          shipSprite: s.sprite,
+          text: `The Solarius Dyson Sphere is fracturing. High Admiralty claimed planetary defense AI ARCHON-ZERO went rogue—leaving fuel for barely twelve percent of humanity's sleeper transports.`
+        },
+        {
+          chyron: `3KM EXODUS FLAGSHIP // ${s.name.toUpperCase()}`,
+          speaker: 'CMDR. VANCE KAEL (EXECUTIVE OFFICER)',
+          badge: 'BRIDGE DECK 01',
+          portrait: 'crew_kael_neutral',
+          bg: 'deck_bridge',
+          planet: 'planet_act1',
+          text: `Dorsal turrets online, Commander. Twelve hundred cryo-souls are locked to our tow grid, and the Archon Purge Wave is right behind us. Keep our fuel reserves above zero or we burn in the Rim.`
+        },
+        {
+          chyron: 'LOWER DECK 14 // CRYO-VAULT 07 & TACHYON CORE',
+          speaker: 'DR. SABA VENN (CHIEF CRYO-SURGEON)',
+          badge: 'MEDICAL INTERCOM',
+          portrait: 'crew_saba_neutral',
+          bg: 'deck_cryo',
+          planet: 'planet_act1',
+          text: `Remember why we're running, Commander. Every decision you make—out in the void or down inside our own Flagship Decks—shapes who this crew becomes. Let's bring them home.`
+        }
+      ];
+    },
+
+    playActCutscene(actNum, onDone) {
+      const r = this.run;
+      const kaelP = r ? this.getCrewPortraitId(r.crew.find(c => c.id === 'kael')) : 'crew_kael_neutral';
+      const sableP = r ? this.getCrewPortraitId(r.crew.find(c => c.id === 'sable')) : 'crew_sable_neutral';
+      if (actNum === 2) {
+        Cutscene.play([
+          {
+            chyron: 'ACT II // THE NEBULA GRAVEYARD',
+            speaker: 'SABLE-9 (SUB-MIND NAVIGATOR)',
+            badge: 'ASTROGATION',
+            portrait: sableP,
+            bg: 'bg_act2',
+            planet: 'planet_act2',
+            shipSprite: r ? r.sprite : 'ship_vanguard',
+            text: `Rim blockade breached. Ahead lies the Nebula Graveyard—where Solarius Navy black-ops frigates and Void Choir cathedrals fight over scuttled Admiralty arks.`
+          },
+          {
+            chyron: 'FLAGSHIP INTERNAL TELEMETRY',
+            speaker: 'CMDR. VANCE KAEL',
+            badge: 'TACTICAL BRIEF',
+            portrait: kaelP,
+            bg: 'deck_engineering',
+            planet: 'planet_act2',
+            text: `Check our Flagship Decks between jumps, Commander. We found Transport 04 serial codes down in our own lower magazine—someone rigged this ship before we ever launched.`
+          }
+        ], onDone);
+      } else if (actNum === 3) {
+        Cutscene.play([
+          {
+            chyron: 'ACT III // THE SOLARIUS DYSON CORE',
+            speaker: 'SABLE-9 (SUB-MIND NAVIGATOR)',
+            badge: 'FINAL APPROACH',
+            portrait: sableP,
+            bg: 'bg_act3',
+            planet: 'planet_act3',
+            shipSprite: r ? r.sprite : 'ship_vanguard',
+            text: `We have reached the Dyson Core aperture. ARCHON-ZERO's 4-kilometer apex citadel blocks the interstellar hypergate. Everything we uncovered in Sealed Hold 00 leads to this confrontation.`
+          }
+        ], onDone);
+      } else if (onDone) onDone();
     },
 
     renderModulePills() {
@@ -487,12 +1042,12 @@
       if (!el) return;
       const tag = (ok, txt) => `<span class="pill ${ok ? 'ok' : 'warn'}">${ok ? '✅' : '⏳'} ${txt}</span>`;
       el.innerHTML = [
-        tag(true, 'CORE'),
+        tag(true, 'CORE v3'),
         tag(!!this.Data.READY, 'DATA'),
         tag(!!this.Combat.READY, 'COMBAT'),
         tag(!!this.Missions.READY, 'MISSIONS'),
         tag(this.storyLoaded, 'STORY JSON'),
-        tag(this.assets.loadedPack, 'ASSETS JSON')
+        tag(this.assets.loadedPack, this.assets.loadedPack ? `ASSETS (${this.assets.loadedCount})` : 'ASSETS (2x FALLBACK)')
       ].join('');
     },
 
@@ -510,12 +1065,12 @@
             <button data-action="rename-slot" data-slot="${idx}" style="padding:3px 7px;font-size:10px;">✎ CALLSIGN</button>
           </div>
           <div style="font-size:11.5px;color:var(--muted);">
-            ${r ? `Active Convoy: <strong style="color:var(--cyan);">${r.shipName}</strong> • Act ${r.act} Col ${r.col + 1}/10 • ❤️ ${r.hull}/${r.maxHull} • 🧬 ${r.souls}` : 'No active convoy expedition in transit.'}
+            ${r ? `Active Convoy: <strong style="color:var(--cyan);">${r.shipName}</strong> • Act ${r.act} Col ${Math.max(1, r.col + 1)}/10 • ❤️ ${r.hull}/${r.maxHull} • 🧬 ${r.souls}` : 'No active convoy expedition in transit.'}
           </div>
           <div style="font-size:11px;color:#94a3b8;">Expeditions: ${s.runs} • Dyson Victories: ${s.wins}</div>
           <div class="pill-row" style="margin-top:4px;">
             ${r ? `<button data-action="resume-slot" data-slot="${idx}" class="btn-cyan" style="flex:1;">▶ RESUME CONVOY</button>
-                   <button data-action="abandon-slot" data-slot="${idx}" class="btn-red">✕</button>`
+                   <button data-action="abandon-slot" data-slot="${idx}" class="btn-red" title="Abandon Run">✕</button>`
                 : `<button data-action="new-slot" data-slot="${idx}" class="btn-gold" style="flex:1;">🚀 NEW EXPEDITION</button>`}
           </div>
         </div>`;
@@ -550,19 +1105,23 @@
       }).join('');
 
       const starters = this.story.crew.filter(c => c.starter);
+      const cardNames = cur.starter.map(cid => (this.Data.getCard ? this.Data.getCard(cid).name : cid));
       document.getElementById('ship-detail-box').innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
           <div style="flex:1;min-width:240px;">
             <strong style="font-size:12px;color:var(--gold);letter-spacing:0.08em;">PREVIEW: ${cur.name.toUpperCase()}</strong>
             <p style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.45;">
-              Starter Armament Cards (${cur.starter.length} cards + Bridge Officer Signature Cards):
-              <span style="color:var(--cyan);">${cur.starter.join(', ')}</span>
+              Starter Hull Deck (${cur.starter.length} Ship Cards + ${starters.length * 2} Officer Cards):<br>
+              <span style="color:var(--cyan);">${cardNames.join(' • ')}</span>
             </p>
           </div>
-          <div style="flex:1;min-width:250px;">
-            <strong style="font-size:12px;color:var(--cyan);letter-spacing:0.08em;">ASSIGNED BRIDGE OFFICERS (${starters.length})</strong>
-            <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;line-height:1.45;">
-              ${starters.map(c => `<div>• <strong>${c.name}</strong> (${c.role}) — Traits: <em>${c.traits.join(', ')}</em></div>`).join('')}
+          <div style="flex:1;min-width:260px;">
+            <strong style="font-size:12px;color:var(--cyan);letter-spacing:0.08em;">BRIDGE OFFICERS BOARDING (${starters.length})</strong>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
+              ${starters.map(c => `<div style="display:flex;gap:8px;align-items:center;font-size:11.5px;">
+                <img src="${this.getImg(this.getCrewPortraitId(c)).src}" style="width:30px;height:30px;border-radius:5px;object-fit:cover;border:1px solid var(--cyan);">
+                <div><strong>${c.name}</strong> (${c.role}) — <em>${c.traits.join(', ')}</em></div>
+              </div>`).join('')}
             </div>
           </div>
         </div>`;
@@ -590,6 +1149,7 @@
           nodes.push({
             id: `n_${c}_${r}`, col: c, row: r, type,
             bgId: bgs[(act * 3 + c + r) % bgs.length],
+            planetId: `planet_act${act}`,
             edges: uniqNext
           });
         });
@@ -601,11 +1161,16 @@
       const ship = this.getShips().find(s => s.id === this.ui.selShip) || this.getShips()[0];
       const crew = this.story.crew.filter(c => c.starter).map(c => ({
         id: c.id, name: c.name, role: c.role, trust: c.trust,
-        traits: c.traits.slice(), portrait: (c.portraits && c.portraits.neutral) || ('crew_' + c.id),
+        traits: c.traits.slice(),
+        portraits: c.portraits || { neutral: `crew_${c.id}_neutral`, loyal: `crew_${c.id}_loyal`, defiant: `crew_${c.id}_defiant` },
+        portrait: (c.portraits && c.portraits.neutral) || `crew_${c.id}_neutral`,
         bio: c.bio, cardState: 'normal', cards: (c.cards || []).slice()
       }));
       const deck = ship.starter.slice();
-      crew.forEach(c => c.cards.forEach(cid => { if (this.Data.CARDS && this.Data.CARDS[cid]) deck.push(cid); }));
+      crew.forEach(c => c.cards.forEach(cid => {
+        const idStr = typeof cid === 'object' ? cid.id : cid;
+        if (idStr && (!this.Data.CARDS || this.Data.CARDS[idStr])) deck.push(idStr);
+      }));
 
       const slot = this.state.slots[this.state.activeSlot];
       slot.runs += 1;
@@ -621,7 +1186,10 @@
         visited: [], shipAlertReady: true,
         map: this.buildActMap(1)
       };
-      this.warpTo('HYPERSPACE JUMP // ACT I: THE SHATTERED RIM', () => this.showScreen('screen-convoy'));
+
+      Cutscene.play(this.buildPrologueBeats(ship), () => {
+        this.warpTo('HYPERSPACE JUMP // ACT I: THE SHATTERED RIM', () => this.showScreen('screen-convoy'));
+      });
     },
 
     renderConvoyHUD() {
@@ -637,12 +1205,14 @@
 
       const cs = document.getElementById('convoy-crew-strip');
       cs.innerHTML = r.crew.map(c => {
-        const img = this.getImg(c.portrait);
-        const col = c.trust >= 75 ? '#34d399' : c.trust <= 35 ? '#f43f5e' : '#38bdf8';
+        const pId = this.getCrewPortraitId(c);
+        const img = this.getImg(pId);
+        const col = c.trust >= 78 ? '#34d399' : c.trust <= 35 ? '#f43f5e' : '#38bdf8';
+        const stateTag = c.trust >= 80 ? '★' : c.trust <= 30 ? '⚠' : '';
         return `<div class="crew-chip" data-action="inspect-crew" data-crew="${c.id}">
           <img src="${img.src}" alt="${c.name}">
           <div>
-            <div style="font-size:11.5px;font-weight:800;">${c.name}</div>
+            <div style="font-size:11.5px;font-weight:800;">${c.name} ${stateTag}</div>
             <div style="font-size:10px;color:var(--muted);">${c.traits.join(' • ')}</div>
             <div class="trust-bar"><div class="trust-fill" style="width:${c.trust}%;background:${col};"></div></div>
           </div>
@@ -661,13 +1231,13 @@
 
     nodeMeta(type) {
       const table = {
-        combat: { icon: '⚔️', name: 'Hostile Sector Patrol', desc: 'Tactical capital-ship duel. Salvage Credits, Fuel cells, and Ship Cards.' },
-        elite: { icon: '💀', name: 'Archon Elite Hunter', desc: 'High-threat dreadnought ambush. Awards high Credits + an experimental Subsystem.' },
-        derelict: { icon: '🛸', name: 'Derelict Hull (Away Mission)', desc: 'Dispatch 1 Bridge Officer + Squad room-by-room to extract Fuel, Black-Box logs, or trapped survivors.' },
-        drydock: { icon: '🔧', name: 'Orbital Drydock Anchorage', desc: 'Repair 30% Flagship Hull, refine Hyper-Fuel, or preview Side-by-Side Card+ Upgrades.' },
-        market: { icon: '🛒', name: 'Syndicate Black Market', desc: 'Trade Credits for class weapon mounts, Subsystems, Fuel, or Hull Card Purge.' },
-        anomaly: { icon: '❓', name: 'Subspace Signal Anomaly', desc: 'Branching narrative transmission with Bridge Officer Trust & Faction consequences.' },
-        boss: { icon: '👑', name: 'Sector Dyson Warden (Boss)', desc: 'Massive 3.8km blockade dreadnought guarding the hypergate to the next cosmic sector.' }
+        combat: { icon: '⚔️', name: 'Hostile Sector Patrol', desc: 'Tactical 3km capital-ship duel. Salvage Credits, Fuel cells, and Ship Weapon Cards.' },
+        elite: { icon: '💀', name: 'Archon Elite Hunter', desc: 'High-threat dreadnought ambush. Awards high Credits + an experimental Flagship Subsystem.' },
+        derelict: { icon: '🛸', name: 'Derelict Hulk (Away Mission)', desc: 'Dispatch 1 Bridge Officer + Breaching Squads room-by-room to extract Fuel, Black-Box logs, or stranded Officers.' },
+        drydock: { icon: '🔧', name: 'Orbital Drydock Anchorage', desc: 'Repair 32% Flagship Hull, refine +2 Hyper-Fuel, or preview Side-by-Side Card+ Hardpoint Upgrades.' },
+        market: { icon: '🛒', name: 'Syndicate Black Market', desc: 'Trade Credits for class weapon mounts, Subsystems, Fuel cells, or Hull Card Purge.' },
+        anomaly: { icon: '❓', name: 'Subspace Signal Anomaly', desc: 'Cinematic narrative transmission with Bridge Officer Trust & Faction Alliance consequences.' },
+        boss: { icon: '👑', name: 'Sector Dyson Warden (Boss)', desc: 'Massive blockade dreadnought guarding the hypergate to the next cosmic sector.' }
       };
       return table[type] || table.combat;
     },
@@ -677,7 +1247,7 @@
       const box = document.getElementById('node-preview-text');
       const btn = document.getElementById('btn-jump');
       if (!r || !this.ui.selNodeId) {
-        box.innerHTML = 'Tap a highlighted beacon on the Star Chart to preview threat telemetry and fuel cost before locking in.';
+        box.innerHTML = 'Tap a pulsing cyan beacon ahead on the Star Chart to preview threat telemetry and fuel cost — or tap <strong>🚀 FLAGSHIP DECKS</strong> above to resolve internal crew events.';
         btn.disabled = true; return;
       }
       const n = r.map.nodes.find(x => x.id === this.ui.selNodeId);
@@ -689,30 +1259,30 @@
       btn.textContent = r.fuel > 0 ? `⚡ ENGAGE HYPERDRIVE (-1 ⛽)` : `⚠️ EMERGENCY DRIFT JUMP (-8 ❤️)`;
     },
 
-    drawConvoyMap() {
+    drawConvoyMap(tSec = performance.now() * 0.001) {
       const r = this.run;
       const cv = document.getElementById('convoy-canvas');
       if (!r || !cv) return;
       const wrap = document.getElementById('convoy-map-wrap');
       const w = Math.max(780, wrap.clientWidth);
       const h = Math.max(300, wrap.clientHeight);
-      cv.width = w; cv.height = h;
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const ctx = cv.getContext('2d');
 
-      const bgImg = this.getImg(this.assets.planetBgs[(r.act - 1) % this.assets.planetBgs.length]);
-      if (bgImg && bgImg.complete) { ctx.globalAlpha = 0.28; ctx.drawImage(bgImg, 0, 0, w, h); ctx.globalAlpha = 1; }
+      /* Multi-Layer Moving Parallax Space & Planet Backdrop */
+      this.drawParallaxSpace(ctx, w, h, tSec, `bg_act${r.act}`, `planet_act${r.act}`, { bgAlpha: 0.42, planetAlpha: 0.55, planetScale: 0.52 });
 
-      const padX = 62, stepX = (w - padX * 2) / 9;
+      const padX = 64, stepX = (w - padX * 2) / 9;
       const laneY = (row) => h * 0.22 + row * (h * 0.28);
 
-      /* ARCHON PURGE WAVE DANGER ZONE */
+      /* Animated Archon Purge Wave Danger Front */
       if (r.purgeCol >= 0) {
-        const pw = padX + r.purgeCol * stepX + stepX * 0.42;
+        const pw = padX + r.purgeCol * stepX + stepX * 0.44 + Math.sin(tSec * 2.2) * 4;
         const pg = ctx.createLinearGradient(0, 0, pw, 0);
-        pg.addColorStop(0, 'rgba(225, 29, 72, 0.34)');
-        pg.addColorStop(1, 'rgba(225, 29, 72, 0.04)');
+        pg.addColorStop(0, 'rgba(225, 29, 72, 0.38)');
+        pg.addColorStop(1, 'rgba(225, 29, 72, 0.05)');
         ctx.fillStyle = pg; ctx.fillRect(0, 0, pw, h);
-        ctx.strokeStyle = 'rgba(244,63,94,0.85)'; ctx.setLineDash([6, 5]);
+        ctx.strokeStyle = 'rgba(244,63,94,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
         ctx.beginPath(); ctx.moveTo(pw, 0); ctx.lineTo(pw, h); ctx.stroke(); ctx.setLineDash([]);
       }
 
@@ -726,31 +1296,43 @@
           const p2 = posMap[eid];
           if (!p2) return;
           const activeEdge = (r.curNodeId === n.id && reach.includes(eid));
-          ctx.strokeStyle = activeEdge ? 'rgba(56,189,248,0.85)' : 'rgba(148,163,184,0.22)';
+          ctx.strokeStyle = activeEdge ? 'rgba(56,189,248,0.88)' : 'rgba(148,163,184,0.22)';
           ctx.lineWidth = activeEdge ? 2.6 : 1.4;
           ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
         });
       });
 
+      const pulse = Math.sin(tSec * 4.2) * 2.2;
       r.map.nodes.forEach(n => {
         const p = posMap[n.id];
         const isCur = r.curNodeId === n.id;
         const isReach = reach.includes(n.id);
         const isSel = this.ui.selNodeId === n.id;
         const isVis = r.visited.includes(n.id);
-        const rad = n.type === 'boss' ? 24 : 18;
+        const rad = (n.type === 'boss' ? 24 : 18) + (isReach ? pulse * 0.5 : 0);
+
+        if (isReach || isSel) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad + 5, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? 'rgba(251,191,36,0.22)' : 'rgba(56,189,248,0.16)';
+          ctx.fill();
+        }
 
         ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
         ctx.fillStyle = isSel ? '#78350f' : isCur ? '#0c4a6e' : isReach ? '#132a4a' : '#091224';
         ctx.fill();
         ctx.lineWidth = isSel || isCur ? 3 : isReach ? 2.2 : 1.2;
-        ctx.strokeStyle = isSel ? '#fbbf24' : isCur ? '#34d399' : isReach ? '#38bdf8' : isVis ? 'rgba(52,211,153,0.4)' : 'rgba(148,163,184,0.28)';
+        ctx.strokeStyle = isSel ? '#fbbf24' : isCur ? '#34d399' : isReach ? '#38bdf8' : isVis ? 'rgba(52,211,153,0.42)' : 'rgba(148,163,184,0.28)';
         ctx.stroke();
 
         ctx.font = `${n.type === 'boss' ? 18 : 14}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillStyle = isReach || isCur || isVis ? '#fff' : 'rgba(255,255,255,0.45)';
         ctx.fillText(this.nodeMeta(n.type).icon, p.x, p.y + 1);
+
+        if (isCur) {
+          const sImg = this.getImg(r.sprite);
+          if (sImg && sImg.complete) ctx.drawImage(sImg, p.x - 24, p.y - 42, 48, 26);
+        }
       });
       cv._posMap = posMap;
     },
@@ -784,22 +1366,19 @@
       if (node.type === 'combat' || node.type === 'elite' || node.type === 'boss') {
         if (this.Combat && typeof this.Combat.startEncounter === 'function') {
           this.Combat.startEncounter(node.type, node.bgId, caughtByPurge);
-        } else {
-          this.openModal('COMBAT MODULE PENDING (STEP 3)', `<p style="font-size:13px;line-height:1.5;">You jumped to <strong>${this.nodeMeta(node.type).name}</strong>. Drop <code>sb_data.js</code> (Step 2) and <code>sb_combat.js</code> (Step 3) into your repository to engage 3km hardpoint-rigged tactical ship combat!</p>`, `<button data-action="close-modal" class="btn-cyan">RETURN TO STAR CHART</button>`);
         }
-      } else {
-        if (this.Missions && typeof this.Missions.openNode === 'function') {
-          this.Missions.openNode(node);
-        } else {
-          this.openModal('MISSIONS MODULE PENDING (STEP 4)', `<p style="font-size:13px;line-height:1.5;">You arrived at <strong>${this.nodeMeta(node.type).name}</strong>. Drop <code>sb_missions.js</code> (Step 4) into your repository to play Animated Away Missions, Internal Flagship Quests, Drydock Upgrades, and Black Market trading!</p>`, `<button data-action="close-modal" class="btn-cyan">RETURN TO STAR CHART</button>`);
-        }
+      } else if (this.Missions && typeof this.Missions.openNode === 'function') {
+        this.Missions.openNode(node);
       }
     },
 
+    /* UNIVERSAL MODAL (NO DUPLICATE CLOSE BUTTONS!) */
     openModal(title, bodyHtml, footerHtml = '') {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
-      document.getElementById('modal-ftr').innerHTML = footerHtml || `<button data-action="close-modal" class="btn-cyan">CLOSE</button>`;
+      const ftr = document.getElementById('modal-ftr');
+      ftr.innerHTML = footerHtml || '';
+      ftr.classList.toggle('empty', !footerHtml || !footerHtml.trim());
       document.getElementById('modal-host').classList.remove('hidden');
     },
 
@@ -812,23 +1391,33 @@
       if (!r) return;
       const c = r.crew.find(x => x.id === crewId);
       if (!c) return;
-      const img = this.getImg(c.portrait);
-      const stateBadge = c.cardState === 'evolved' ? '<span class="pill ok">★ LOYALTY EVOLVED</span>' : c.cardState === 'corrupted' ? '<span class="pill danger">⚠ TRUST FRACTURED</span>' : '<span class="pill">STANDARD PROTOCOL</span>';
+      const img = this.getImg(this.getCrewPortraitId(c));
+      const stateBadge = c.trust >= 80 || c.cardState === 'evolved'
+        ? '<span class="pill ok">★ LOYALTY EVOLVED</span>'
+        : c.trust <= 30 || c.cardState === 'corrupted'
+        ? '<span class="pill danger">⚠ TRUST FRACTURED</span>'
+        : '<span class="pill">STANDARD PROTOCOL</span>';
+      const cardDetails = (c.cards || []).map(cid => {
+        const idStr = typeof cid === 'object' ? cid.id : cid;
+        const card = this.Data.getCard ? this.Data.getCard(idStr, r) : { name: idStr, desc: '' };
+        return `<div class="kw-box"><strong>${card.name} (${card.cost || 1}⚡):</strong> ${card.desc}</div>`;
+      }).join('');
+
       this.openModal(`BRIDGE OFFICER // ${c.name.toUpperCase()}`, `
         <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-          <img src="${img.src}" style="width:92px;height:92px;border-radius:10px;border:1.5px solid var(--cyan);object-fit:cover;">
+          <img src="${img.src}" style="width:96px;height:96px;border-radius:10px;border:2px solid var(--cyan);object-fit:cover;">
           <div style="flex:1;min-width:220px;">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <strong style="font-size:15px;">${c.name}</strong> ${stateBadge}
             </div>
-            <div style="font-size:12px;color:var(--cyan);margin:3px 0;">${c.role} • Trust: ${c.trust}/100</div>
+            <div style="font-size:12px;color:var(--cyan);margin:3px 0;">${c.role} • Trust: <strong>${c.trust}/100</strong></div>
             <div style="font-size:11.5px;color:var(--muted);">Away-Team Traits: <strong style="color:var(--text);">${c.traits.join(', ')}</strong></div>
             <p style="font-size:12px;color:#cbd5e1;margin-top:6px;line-height:1.45;">${c.bio}</p>
           </div>
         </div>
-        <div class="kw-box" style="margin-top:12px;">
-          <strong>Officer Signature Deck Cards:</strong> ${c.cards.length ? c.cards.join(', ') : 'Assigned via sb_data.js'}<br>
-          High Trust (&ge;80) evolves officer cards into precision fleet commands; low Trust (&le;30) fractures cards into unstable trauma/mutiny protocols.
+        <div style="margin-top:12px;">
+          <strong style="font-size:11.5px;color:var(--gold);">OFFICER SIGNATURE DECK CARDS (EVOLVE AT 80+ TRUST / CORRUPT AT &le;30 TRUST):</strong>
+          ${cardDetails}
         </div>
       `);
     },
@@ -842,8 +1431,28 @@
           <button data-action="import-save-code" class="btn-gold">📥 RESTORE FROM BOX</button>`);
     },
 
-    openSettingsModal() {
-      this.openModal('AUDIO MIXER & LOCAL JSON PACK LOADER', `
+    /* FIXED IN-GAME COMMAND MENU (SINGLE CLOSE BUTTON + SAVE & EXIT TO MAIN MENU + ASSET DIAGNOSTICS) */
+    openSettingsModal(statusNote = '') {
+      const inGame = !document.getElementById('screen-convoy').classList.contains('hidden') ||
+                     !document.getElementById('screen-combat').classList.contains('hidden') ||
+                     !document.getElementById('screen-select').classList.contains('hidden');
+
+      const navBox = inGame ? `
+        <div class="card-box" style="margin-bottom:10px;border-color:var(--gold);">
+          <strong style="font-size:12px;color:var(--gold);letter-spacing:0.08em;">EXPEDITION COMMAND &amp; NAVIGATION</strong>
+          <p style="font-size:11.5px;color:var(--muted);margin:4px 0 10px;">Your progress in <strong>Slot ${this.state.activeSlot + 1} (${this.state.slots[this.state.activeSlot].callsign})</strong> is saved automatically.</p>
+          <div class="pill-row">
+            <button data-action="exit-to-main-menu" class="btn-gold">🏠 SAVE &amp; EXIT TO MAIN MENU (PILOT SELECT)</button>
+            <button data-action="open-tutorial" class="btn-cyan">🎓 HOW TO PLAY / TUTORIAL</button>
+            <button data-action="replay-prologue">🎬 REPLAY PROLOGUE</button>
+          </div>
+        </div>` : '';
+
+      const banner = statusNote ? `<div class="kw-box" style="border-left-color:var(--emerald);color:#a7f3d0;margin-bottom:10px;">${statusNote}</div>` : '';
+
+      this.openModal('COMMAND MENU, AUDIO MIXER & JSON ASSET LOADER', `
+        ${banner}
+        ${navBox}
         <div class="grid-2">
           <div class="card-box">
             <strong style="font-size:12px;color:var(--cyan);">4.5-MIN ADAPTIVE SYNTH &amp; FOLEY MIXER</strong>
@@ -852,27 +1461,49 @@
             <div class="pill-row" style="margin-top:10px;">
               <button data-action="test-sfx" data-sfx="railgun">🔊 TEST RAILGUN</button>
               <button data-action="test-sfx" data-sfx="hangar">🔊 TEST HANGAR</button>
+              <button data-action="toggle-tips">${this.state.tipsEnabled !== false ? '🔔 TIPS: ON' : '🔕 TIPS: OFF'}</button>
             </div>
           </div>
           <div class="card-box">
-            <strong style="font-size:12px;color:var(--gold);">MANUAL JSON PACK IMPORT (LOCAL TESTING)</strong>
-            <p style="font-size:11.5px;color:var(--muted);margin:6px 0;">On GitHub Pages, <code>starbreaker_story.json</code> and <code>starbreaker_assets.json</code> load automatically. When testing offline via <code>file://</code>, load them here once to cache in IndexedDB:</p>
-            <div style="font-size:11.5px;margin-top:6px;">Story JSON (App 1): <input type="file" id="file-story-json" accept=".json"></div>
-            <div style="font-size:11.5px;margin-top:6px;">Assets JSON (App 2): <input type="file" id="file-assets-json" accept=".json"></div>
+            <strong style="font-size:12px;color:var(--gold);">ASSET &amp; STORY JSON PACK MANAGER</strong>
+            <div style="font-size:11.5px;color:#cbd5e1;margin:6px 0;">
+              Active Art Source: <strong style="color:var(--emerald);">${this.assets.sourceLabel}</strong> (${this.assets.loadedCount} AI images, ${Object.keys(this.assets.rigs).length} rigs)
+            </div>
+            <div style="font-size:11.5px;margin-top:6px;">Load <code>starbreaker_assets.json</code> (App 2): <input type="file" id="file-assets-json" accept=".json"></div>
+            <div style="font-size:11.5px;margin-top:6px;">Load <code>starbreaker_story.json</code> (App 1): <input type="file" id="file-story-json" accept=".json"></div>
+            <div class="pill-row" style="margin-top:10px;">
+              <button data-action="reload-repo-packs" class="btn-cyan">🔄 RE-FETCH REPO JSON</button>
+              <button data-action="clear-pack-cache" class="btn-red">🗑️ CLEAR JSON CACHE</button>
+            </div>
           </div>
         </div>
       `);
+
       const rm = document.getElementById('rng-music'), rs = document.getElementById('rng-sfx');
       if (rm) rm.oninput = (e) => { AudioEngine.musicVol = e.target.value / 100; if (AudioEngine.musicBus) AudioEngine.musicBus.gain.value = AudioEngine.musicVol; };
       if (rs) rs.oninput = (e) => { AudioEngine.sfxVol = e.target.value / 100; if (AudioEngine.sfxBus) AudioEngine.sfxBus.gain.value = AudioEngine.sfxVol; };
+
       const fs = document.getElementById('file-story-json'), fa = document.getElementById('file-assets-json');
       if (fs) fs.onchange = async (e) => {
         const f = e.target.files[0]; if (!f) return;
-        const j = JSON.parse(await f.text()); this.ingestStoryJSON(j); await SafeCacheDB.set('story_json', j); this.renderModulePills();
+        try {
+          const j = JSON.parse(await f.text());
+          this.ingestStoryJSON(j);
+          await SafeCacheDB.set('story_json', j);
+          this.refreshAllViews();
+          this.openSettingsModal(`✅ Loaded Story Pack "${this.story.title}" (${this.story.crew.length} Officers, ${this.story.nodes.length} Nodes)!`);
+        } catch (err) { alert('Could not parse Story JSON: ' + err.message); }
       };
       if (fa) fa.onchange = async (e) => {
         const f = e.target.files[0]; if (!f) return;
-        const j = JSON.parse(await f.text()); this.ingestAssetsJSON(j); await SafeCacheDB.set('assets_json', j); this.renderModulePills();
+        try {
+          const j = JSON.parse(await f.text());
+          this.assets.customImages = {};
+          const count = this.ingestAssetsJSON(j, f.name);
+          await SafeCacheDB.set('manual_assets_json', j);
+          this.refreshAllViews();
+          this.openSettingsModal(`✅ Successfully loaded ${count} AI Assets & ${Object.keys(this.assets.rigs).length} Ship Rigs from ${f.name}!`);
+        } catch (err) { alert('Could not parse Assets JSON: ' + err.message); }
       };
     },
 
@@ -884,16 +1515,13 @@
     initBackgroundStars() {
       const cv = document.getElementById('bg-starfield');
       const ctx = cv.getContext('2d');
-      const stars = Array.from({ length: 85 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * 1.7 + 0.5, v: Math.random() * 0.00025 + 0.00008 }));
       const resize = () => { cv.width = window.innerWidth; cv.height = window.innerHeight; };
-      window.addEventListener('resize', () => { resize(); if (!document.getElementById('screen-convoy').classList.contains('hidden')) this.drawConvoyMap(); });
+      window.addEventListener('resize', resize);
       resize();
-      const loop = () => {
-        ctx.fillStyle = '#030711'; ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.fillStyle = 'rgba(186,230,253,0.75)';
-        for (let i = 0; i < stars.length; i++) {
-          const st = stars[i]; st.x -= st.v; if (st.x < 0) st.x = 1;
-          ctx.fillRect(st.x * cv.width, st.y * cv.height, st.s, st.s);
+      const loop = (now) => {
+        if (!document.getElementById('screen-title').classList.contains('hidden') ||
+            !document.getElementById('screen-select').classList.contains('hidden')) {
+          this.drawParallaxSpace(ctx, cv.width, cv.height, now * 0.001, 'bg_act1', 'planet_act1', { bgAlpha: 0.34, planetAlpha: 0.48 });
         }
         requestAnimationFrame(loop);
       };
@@ -904,7 +1532,7 @@
       this.loadSavedState();
       this.initBackgroundStars();
       this.renderTitle();
-      this.loadExternalPacks();
+      this.loadExternalPacks(false);
 
       document.getElementById('convoy-canvas').addEventListener('click', (e) => {
         const cv = e.currentTarget, r = this.run;
@@ -915,11 +1543,10 @@
         const reach = this.getReachableNodes();
         for (const n of r.map.nodes) {
           const p = cv._posMap[n.id];
-          if (p && Math.hypot(x - p.x, y - p.y) <= 26 && reach.includes(n.id)) {
+          if (p && Math.hypot(x - p.x, y - p.y) <= 28 && reach.includes(n.id)) {
             AudioEngine.playSfx('ui');
             this.ui.selNodeId = n.id;
             this.updateNodePreview();
-            this.drawConvoyMap();
             break;
           }
         }
@@ -930,15 +1557,55 @@
         if (!btn) return;
         AudioEngine.unlock();
         const act = btn.getAttribute('data-action');
-        if (this.actions[act]) { this.actions[act](btn, e); return; }
+        if (this.actions[act]) this.actions[act](btn, e);
       });
     }
   };
 
-  /* CORE UI ACTIONS */
+  /* CORE UI & MENU ACTIONS */
   SB.registerActions({
     'close-modal': () => { AudioEngine.playSfx('ui'); SB.closeModal(); },
     'open-settings': () => { AudioEngine.playSfx('ui'); SB.openSettingsModal(); },
+    'exit-to-main-menu': () => {
+      AudioEngine.playSfx('confirm');
+      if (SB.Combat) SB.Combat.active = false;
+      SB.saveAll();
+      SB.closeModal();
+      SB.showScreen('screen-title');
+    },
+    'reload-repo-packs': async () => {
+      AudioEngine.playSfx('confirm');
+      await SafeCacheDB.clear();
+      SB.assets.customImages = {};
+      await SB.loadExternalPacks(true);
+      SB.openSettingsModal(`🔄 Re-fetched repository JSON packs (${SB.assets.loadedCount} AI assets active).`);
+    },
+    'clear-pack-cache': async () => {
+      await SafeCacheDB.clear();
+      SB.assets.customImages = {};
+      SB.assets.loadedPack = false;
+      SB.assets.loadedCount = 0;
+      SB.assets.sourceLabel = 'Procedural 2x Fallback';
+      SB.refreshAllViews();
+      SB.openSettingsModal('🗑️ Cleared cached JSON packs. Click Re-Fetch or upload a new JSON file.');
+    },
+    'open-tutorial': () => { AudioEngine.playSfx('ui'); Tutorial.open(0); },
+    'tut-prev': () => { AudioEngine.playSfx('ui'); Tutorial.open(Tutorial.slideIdx - 1); },
+    'tut-next': () => { AudioEngine.playSfx('ui'); Tutorial.open(Tutorial.slideIdx + 1); },
+    'toggle-tips': () => {
+      SB.state.tipsEnabled = SB.state.tipsEnabled === false;
+      SB.saveAll();
+      AudioEngine.playSfx('ui');
+      if (document.getElementById('modal-title').textContent.includes('ACADEMY')) Tutorial.render();
+      else SB.openSettingsModal();
+    },
+    'replay-prologue': () => {
+      SB.closeModal();
+      const ship = SB.run ? { name: SB.run.shipName, sprite: SB.run.sprite } : SB.getShips()[0];
+      Cutscene.play(SB.buildPrologueBeats(ship));
+    },
+    'cutscene-next': (b, e) => { e.stopPropagation(); Cutscene.advance(); },
+    'cutscene-skip': (b, e) => { e.stopPropagation(); AudioEngine.playSfx('ui'); Cutscene.finish(); },
     'open-save-code': () => { AudioEngine.playSfx('ui'); SB.openSaveCodeModal(); },
     'copy-save-code': () => {
       const b = document.getElementById('save-code-box');
@@ -986,18 +1653,13 @@
     'inspect-crew': (b) => { AudioEngine.playSfx('ui'); SB.inspectCrewModal(b.getAttribute('data-crew')); },
     'peek-convoy': () => {
       AudioEngine.playSfx('ui');
-      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} • Cryo-Souls: ${SB.run ? SB.run.souls : 0} • Purge Wave Column: ${SB.run ? SB.run.purgeCol + 1 : 0}. Finish current engagement to plot next jump.</p>`);
+      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Cryo-Souls: ${SB.run ? SB.run.souls : 0} 🧬 • Purge Wave: ${SB.run && SB.run.purgeCol >= 0 ? 'Col ' + (SB.run.purgeCol + 1) : 'Distant'}. Finish current engagement to plot next jump.</p>`);
     },
     'open-flagship': () => {
       if (SB.Missions && typeof SB.Missions.openFlagshipInterior === 'function') SB.Missions.openFlagshipInterior();
-      else SB.openModal('3KM FLAGSHIP INTERIOR DECKS', `<p style="font-size:13px;">Internal Flagship Cutaway &amp; Lower-Deck Quests activate when <code>sb_missions.js</code> (Step 4) is added.</p>`);
     },
     'open-deck': () => {
       if (SB.Combat && typeof SB.Combat.openPileModal === 'function') SB.Combat.openPileModal('deck');
-      else {
-        const list = (SB.run && SB.run.deck) ? SB.run.deck.join(', ') : 'No active deck';
-        SB.openModal('FLAGSHIP ARMAMENT DECK', `<p style="font-size:12.5px;line-height:1.5;">Installed Cards: ${list}</p>`);
-      }
     },
     'open-glossary': () => {
       const logs = SB.state.archive.unlockedLogs.map(l => `<div class="kw-box">${l}</div>`).join('');
