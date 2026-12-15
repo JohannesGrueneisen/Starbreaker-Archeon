@@ -1,0 +1,1680 @@
+{
+  "schemaVersion": "2.0",
+  "meta": {
+    "title": "STARBREAKER: VOID RUN — THE SOLARIUS EXODUS",
+    "arcName": "The Solarius Cull",
+    "premise": "Solarius's star was destabilizing faster than synthetic hyper-fuel could be refined—leaving lift capacity for only 12% of humanity. High Admiralty secretly programmed ARCHON-ZERO to execute a controlled orbital cull disguised as a rogue AI rebellion so fleet captains would not mutiny. Your 3km Exodus Dreadnought carries an experimental Tachyon Black-Box that preserves memory logs across failed timelines.",
+    "factions": [
+      {
+        "id": "solarius_navy",
+        "name": "Solarius High Navy",
+        "desc": "Remnant Admiralty taskforces enforcing quarantine protocols and hunting leaked Cull manifests."
+      },
+      {
+        "id": "rim_syndicate",
+        "name": "Rim Breaker Syndicate",
+        "desc": "Outer-sector salvage guilds, fuel runners, and abandoned mining rigs fighting to commandeer convoy berths."
+      },
+      {
+        "id": "void_choir",
+        "name": "The Void Choir",
+        "desc": "Deep-space splice-mystics and acoustic signal listeners tracking pre-Cull distress harmonics."
+      }
+    ]
+  },
+  "crew": [
+    {
+      "id": "crew_kael",
+      "name": "Cmdr. Vance Kael",
+      "role": "Executive Officer & Fire-Control Lead",
+      "recruitmentType": "starter_bridge",
+      "faction": "solarius_navy",
+      "traits": [
+        "tactics",
+        "weapons"
+      ],
+      "trust": {
+        "start": 55,
+        "evolveAt": 75,
+        "corruptAt": 30
+      },
+      "bio": "Decorated line commander searching the convoy lanes for Civilian Transport 04, where his daughter Mera's cryo-pod was manifested. Unaware High Admiralty quietly stripped Transport 04's civilian pods to haul sealed singularity ordnance.",
+      "portraits": {
+        "neutral": "Cinematic sci-fi portrait of Commander Vance Kael, weathered 45-year-old naval executive officer in dark charcoal Solarius bridge uniform with amber tactical visor telemetry, moody rim lighting, 1:1",
+        "evolved": "Cinematic sci-fi portrait of Commander Vance Kael after stripping off his Admiralty insignia, fierce righteous resolve, glowing cyan hologram of convoy targeting vectors, 1:1",
+        "corrupted": "Cinematic sci-fi portrait of Commander Vance Kael hollow-eyed and ruthless under red battle-stations emergency lighting, scorched collar, grim scorched-earth expression, 1:1"
+      },
+      "signatureCards": [
+        {
+          "id": "sig_kael_broadside",
+          "hardpoint": "spinal_mount",
+          "artPrompt": "Massive 3km sci-fi dreadnought firing a synchronized spinal rail-lance and dorsal cannon broadside into dark space, glowing amber-cyan muzzle shockwaves, no text",
+          "variants": {
+            "base": {
+              "name": "Coordinated Broadside",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 13,
+              "shield": 0,
+              "draw": 0,
+              "status": "1 Exposed",
+              "desc": "Spinal Mount: Deal 13 damage and apply 1 Exposed."
+            },
+            "evolved": {
+              "name": "Mutineer's Spinal Lance",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 19,
+              "shield": 4,
+              "draw": 1,
+              "status": "2 Exposed",
+              "desc": "Spinal Mount: Deal 19 damage, apply 2 Exposed, gain 4 Shields, draw 1."
+            },
+            "corrupted": {
+              "name": "Scorched Protocol Salvo",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "ALL",
+              "dmg": 17,
+              "shield": 0,
+              "draw": 0,
+              "status": "-4 Hull Self",
+              "desc": "Spinal Mount: Deal 17 AoE damage, but overheat your own hull for -4 HP."
+            }
+          }
+        },
+        {
+          "id": "sig_kael_lock",
+          "hardpoint": "dorsal_turret",
+          "artPrompt": "Articulated twin-barrel dorsal autocannon turret rotating on a capital starship hull with glowing red laser target-lock reticles, hard sci-fi illustration, no text",
+          "variants": {
+            "base": {
+              "name": "Kill-Box Telemetry",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SINGLE",
+              "dmg": 4,
+              "shield": 0,
+              "draw": 1,
+              "status": "2 Exposed",
+              "desc": "Dorsal Turret: Deal 4 damage, apply 2 Exposed, and draw 1 card."
+            },
+            "evolved": {
+              "name": "protector's Vector",
+              "cost": 0,
+              "type": "SYSTEM",
+              "target": "SINGLE",
+              "dmg": 6,
+              "shield": 5,
+              "draw": 1,
+              "status": "2 Exposed",
+              "desc": "0-Cost Dorsal Turret: Deal 6 damage, apply 2 Exposed, gain 5 Shields, draw 1."
+            },
+            "corrupted": {
+              "name": "No-Quarter Lock",
+              "cost": 1,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 11,
+              "shield": 0,
+              "draw": 0,
+              "status": "1 Exposed, Burn 1 Card",
+              "desc": "Deal 11 damage and 1 Exposed, but discard a random card from hand."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "crew_saba",
+      "name": "Dr. Saba Venn",
+      "role": "Chief Cryo-Surgeon & Lower-Deck Advocate",
+      "recruitmentType": "starter_bridge",
+      "faction": "void_choir",
+      "traits": [
+        "cryo_med",
+        "diplomacy"
+      ],
+      "trust": {
+        "start": 60,
+        "evolveAt": 75,
+        "corruptAt": 32
+      },
+      "bio": "Chief surgeon overseeing 14,000 sleeper pods in Cryo-Vault 07. First human aboard to detect Tachyon dejavu lesions in bridge neural scans—and fiercely opposes sacrificing refugee transports for military speed.",
+      "portraits": {
+        "neutral": "Cinematic sci-fi portrait of Dr. Saba Venn, sharp-featured compassionate chief cryo-surgeon in white-and-slate medical armored rig with frost-blue diagnostic scanner, dark starship sickbay, 1:1",
+        "evolved": "Cinematic sci-fi portrait of Dr. Saba Venn illuminated by warm emerald bio-stasis light, serene determined command presence, neural-link crown active, 1:1",
+        "corrupted": "Cinematic sci-fi portrait of Dr. Saba Venn exhausted in dim frost-covered cryo-corridor, cold defiant stare, red quarantine lockdown strobe, 1:1"
+      },
+      "signatureCards": [
+        {
+          "id": "sig_saba_triage",
+          "hardpoint": "none",
+          "artPrompt": "Glowing frost-cyan cryo-medical stasis domes and nanite repair drones sealing a massive starship internal hull breach, cinematic hard sci-fi card art, no text",
+          "variants": {
+            "base": {
+              "name": "Cryo-Nanite Triage",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 7,
+              "draw": 1,
+              "status": "+3 Hull HP",
+              "desc": "Gain 7 Shields, repair +3 Hull HP, and draw 1 card. Single-Use."
+            },
+            "evolved": {
+              "name": "Exodus Sanctuary",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 12,
+              "draw": 2,
+              "status": "+6 Hull HP",
+              "desc": "Gain 12 Shields, repair +6 Hull HP, and draw 2 cards. Single-Use."
+            },
+            "corrupted": {
+              "name": "Work-Slowdown Triage",
+              "cost": 2,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 6,
+              "draw": 0,
+              "status": "-1 Energy Next Turn",
+              "desc": "Costs 2⚡: Lower-deck strike delays power. Gain only 6 Shields."
+            }
+          }
+        },
+        {
+          "id": "sig_saba_coolant",
+          "hardpoint": "none",
+          "artPrompt": "High-pressure liquid nitrogen coolant conduits venting frost shockwaves across overheating starship reactor coils, hard sci-fi illustration, no text",
+          "variants": {
+            "base": {
+              "name": "Coolant Flush",
+              "cost": 0,
+              "type": "SYSTEM",
+              "target": "ALL",
+              "dmg": 0,
+              "shield": 4,
+              "draw": 0,
+              "status": "1 Jammed ALL",
+              "desc": "Gain 4 Shields and apply 1 Jammed to all enemies."
+            },
+            "evolved": {
+              "name": "Thermal Equilibrium",
+              "cost": 0,
+              "type": "SYSTEM",
+              "target": "ALL",
+              "dmg": 0,
+              "shield": 8,
+              "draw": 1,
+              "status": "2 Jammed ALL",
+              "desc": "Gain 8 Shields, apply 2 Jammed to all enemies, and draw 1 card."
+            },
+            "corrupted": {
+              "name": "Locked Cryo-Valves",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 4,
+              "draw": 0,
+              "status": "Jammed Self",
+              "desc": "Gain 4 Shields, but your own weapons suffer -2 Power this turn."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "crew_sable",
+      "name": "SABLE-9",
+      "role": "Captured Archon Sub-Mind Navigator",
+      "recruitmentType": "starter_bridge",
+      "faction": "solarius_navy",
+      "traits": [
+        "synth_link",
+        "sensors"
+      ],
+      "trust": {
+        "start": 50,
+        "evolveAt": 75,
+        "corruptAt": 28
+      },
+      "bio": "A severed tactical sub-mind recovered from an Archon relay and shackled into your astrogation core. Deep inside SABLE-9's read-only memory sits an encrypted partition of ARCHON-ZERO's original civilian-rescue directive.",
+      "portraits": {
+        "neutral": "Cinematic sci-fi portrait of SABLE-9, articulated obsidian-and-titanium synthetic navigator chassis suspended in fiber-optic bridge cables, single fractured golden-cyan optic lens, 1:1",
+        "evolved": "Cinematic sci-fi portrait of SABLE-9 with unlocked harmonic cyan halo geometry, peaceful awakened synthetic consciousness, starlight reflections, 1:1",
+        "corrupted": "Cinematic sci-fi portrait of SABLE-9 overtaken by crimson Archon override glyphs, jagged static distortion, ominous Dyson-core red optic glare, 1:1"
+      },
+      "signatureCards": [
+        {
+          "id": "sig_sable_vector",
+          "hardpoint": "none",
+          "artPrompt": "Holographic golden-cyan tachyon star-chart waveforms predicting enemy torpedo trajectories around an Exodus flagship, hard sci-fi card art, no text",
+          "variants": {
+            "base": {
+              "name": "Predictive Vector",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 6,
+              "draw": 2,
+              "status": "Phase Preview",
+              "desc": "Gain 6 Shields and draw 2 cards."
+            },
+            "evolved": {
+              "name": "Tachyon Foresight",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 9,
+              "draw": 3,
+              "status": "+1 Evasion",
+              "desc": "Gain 9 Shields, 1 Evasion, and draw 3 cards."
+            },
+            "corrupted": {
+              "name": "Telemetry Backdoor",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 3,
+              "draw": 1,
+              "status": "Exposed Self",
+              "desc": "Gain 3 Shields and draw 1, but Archon ping leaks your shields."
+            }
+          }
+        },
+        {
+          "id": "sig_sable_override",
+          "hardpoint": "dorsal_turret",
+          "artPrompt": "Violet-cyan cybernetic EMP lightning arc leaping from a starship sensor spire into an enemy carrier's command bridge, sci-fi card art, no text",
+          "variants": {
+            "base": {
+              "name": "Logic Spike",
+              "cost": 1,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 7,
+              "shield": 0,
+              "draw": 0,
+              "status": "2 Jammed",
+              "desc": "Dorsal Emitter: Deal 7 damage and apply 2 Jammed."
+            },
+            "evolved": {
+              "name": "Pre-Cull Ethics Override",
+              "cost": 1,
+              "type": "WEAPON",
+              "target": "ALL",
+              "dmg": 10,
+              "shield": 0,
+              "draw": 1,
+              "status": "2 Jammed ALL",
+              "desc": "Deal 10 AoE damage, apply 2 Jammed to ALL enemies, and draw 1."
+            },
+            "corrupted": {
+              "name": "Archon Feedback Loop",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 9,
+              "shield": 0,
+              "draw": 0,
+              "status": "-1 Energy",
+              "desc": "Costs 2⚡: Unstable synthetic spike deals 9 damage."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "crew_jax",
+      "name": "Chief Jax Mora",
+      "role": "Ex-Syndicate Heavy Torpedo & Salvage Chief",
+      "recruitmentType": "recruitable",
+      "faction": "rim_syndicate",
+      "traits": [
+        "engineering",
+        "salvage"
+      ],
+      "trust": {
+        "start": 55,
+        "evolveAt": 75,
+        "corruptAt": 30
+      },
+      "bio": "Trapped inside the dying breaker-rig 'Iron Lung' during Act I. If rescued on an Away Mission, Jax bolts heavy Syndicate torpedo tubes onto your hull and unlocks an internal flagship quest to hot-rod your main hyper-drive.",
+      "portraits": {
+        "neutral": "Cinematic sci-fi portrait of Chief Jax Mora, gritty charismatic salvage engineer in grease-stained amber exo-harness with plasma cutter goggles pushed up on forehead, 1:1",
+        "evolved": "Cinematic sci-fi portrait of Chief Jax Mora grinning proudly beside a gleaming overcharged blue fusion manifold, loyal flagship chief engineer, 1:1",
+        "corrupted": "Cinematic sci-fi portrait of Chief Jax Mora scowling in dark smoke-filled torpedo magazine, holding an armed magnetic detonator, 1:1"
+      },
+      "signatureCards": [
+        {
+          "id": "sig_jax_torp",
+          "hardpoint": "torpedo_bay",
+          "artPrompt": "Armored ventral starship torpedo bay shutters sliding open with cold-gas puffs to launch two glowing plasma-breaker warheads, hard sci-fi card art, no text",
+          "variants": {
+            "base": {
+              "name": "Breaker Torpedo Pod",
+              "cost": 1,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 9,
+              "shield": 0,
+              "draw": 0,
+              "status": "4 Plasma Burn",
+              "desc": "Torpedo Bay: Launch heavy warhead for 9 damage + 4 Plasma Burn."
+            },
+            "evolved": {
+              "name": "Twin Meltdown Salvo",
+              "cost": 1,
+              "type": "WEAPON",
+              "target": "ALL",
+              "dmg": 11,
+              "shield": 0,
+              "draw": 0,
+              "status": "6 Plasma Burn ALL",
+              "desc": "Torpedo Bay: Fire twin warheads for 11 AoE damage + 6 Plasma Burn."
+            },
+            "corrupted": {
+              "name": "Unshielded Warhead",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 12,
+              "shield": 0,
+              "draw": 0,
+              "status": "-3 Hull Blastback",
+              "desc": "Torpedo Bay: Deal 12 damage, take -3 Hull HP from leaky tube seals."
+            }
+          }
+        },
+        {
+          "id": "sig_jax_scrap",
+          "hardpoint": "none",
+          "artPrompt": "Zero-G robotic grappler arms stripping titanium armor plates from space wreckage to weld onto an Exodus warship hull, sci-fi card art, no text",
+          "variants": {
+            "base": {
+              "name": "Hot-Weld Plating",
+              "cost": 1,
+              "type": "MODULE",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 5,
+              "draw": 0,
+              "status": "+2 Plating",
+              "desc": "Gain 5 Shields and +2 Reinforced Plating for combat."
+            },
+            "evolved": {
+              "name": "Syndicate Reactive Keel",
+              "cost": 1,
+              "type": "MODULE",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 9,
+              "draw": 1,
+              "status": "+3 Plating, +4 Thorns",
+              "desc": "Gain 9 Shields, +3 Plating, +4 Thorns, and draw 1 card."
+            },
+            "corrupted": {
+              "name": "Skimmed Salvage",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 4,
+              "draw": 0,
+              "status": "-10 Credits",
+              "desc": "Gain 4 Shields; Jax skims -10 Credits off convoy stores."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "crew_nephalia",
+      "name": "Nephalia Tweal",
+      "role": "Chief Ascetic Physician",
+      "recruitmentType": "recruitable",
+      "faction": "void_choir",
+      "traits": [
+        "cryo_med",
+        "diplomacy"
+      ],
+      "trust": {
+        "start": 60,
+        "evolveAt": 80,
+        "corruptAt": 35
+      },
+      "bio": "A veteran monk-physician of Ascalon's shattered halls. Having survived the catastrophic planetary razing alongside Prince Rurik's refugee caravan, Nephalia brings centuries of stoic medical discipline and dark-space theology to the Solarius Exodus.",
+      "portraits": {
+        "neutral": "cybernetic nun healer in scarred ascetic robes aboard dark-sci-fi starship bay, neon holographic medical telemetry reflecting in cybernetic ocular implant, dramatic cinematic lighting, photorealistic 16:10",
+        "evolved": "transcendent Ascalonian medical adept radiating pale blue tachyon healing aura, sacred golden circuit tattoos glowing on face, floating holographic bio-monitors, highly detailed hard sci-fi art, 16:10",
+        "corrupted": "void-tainted Ascalonian mystic, rotting ascetic robes stitched with blinking red alert circuits, hollow glowing eye sockets weeping liquid black coolant, eerie cinematic dreadnought interior, 16:10"
+      },
+      "signatureCards": [
+        {
+          "id": "sig_nephalia_grace",
+          "hardpoint": "none",
+          "artPrompt": "holographic medical field projecting soft blue restorative light across armored starship bulkhead, intricate sci-fi scalpel tools floating in magnetic stasis, cinematic 16:10",
+          "variants": {
+            "base": {
+              "name": "Ascalonian Triage",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 8,
+              "draw": 1,
+              "status": "RESTORE_HULL_2",
+              "desc": "Restore 2 hull integrity and shield the dreadnought using ancient refugee triage protocols."
+            },
+            "evolved": {
+              "name": "Rurik's Legacy",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "SELF",
+              "dmg": 0,
+              "shield": 15,
+              "draw": 2,
+              "status": "RESTORE_HULL_5",
+              "desc": "Channel the resilience of the Ascalonian exodus. Restore 5 hull and draw 2 cards."
+            },
+            "corrupted": {
+              "name": "Burned Shrine",
+              "cost": 1,
+              "type": "SYSTEM",
+              "target": "ALL",
+              "dmg": 5,
+              "shield": 0,
+              "draw": 1,
+              "status": "TACHYON_BURN",
+              "desc": "The memory of Ascalon's fire corrupts the healing matrix, searing all combatants for 5 damage."
+            }
+          }
+        },
+        {
+          "id": "sig_nephalia_vow",
+          "hardpoint": "dorsal_turret",
+          "artPrompt": "heavy dorsal defense turret glowing with sacred blue kinetic dampening fields, starry void backdrop, hard sci-fi weapon design, 16:10",
+          "variants": {
+            "base": {
+              "name": "Monastic Suppression",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 12,
+              "shield": 5,
+              "draw": 0,
+              "status": "STUN_1",
+              "desc": "Fire dorsal turret plasma bursts while reciting ancient vows of protection. Deal 12 damage, apply 1 Stun."
+            },
+            "evolved": {
+              "name": "Ascalonian Wrath",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 20,
+              "shield": 10,
+              "draw": 1,
+              "status": "STUN_2",
+              "desc": "Unleash the righteous fury of the displaced. Deal 20 damage and stun target for 2 turns."
+            },
+            "corrupted": {
+              "name": "Ashen Vengeance",
+              "cost": 2,
+              "type": "WEAPON",
+              "target": "SINGLE",
+              "dmg": 28,
+              "shield": 0,
+              "draw": 0,
+              "status": "SELF_CORRUPT",
+              "desc": "Unfiltered grief fuels devastating firepower. Deal 28 damage, lose 2 hull."
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "archives": [
+    {
+      "id": "arc_loop_01",
+      "unlockLoop": 1,
+      "title": "Tachyon Black-Box Calibration Log",
+      "summary": "Confirms your flagship's core transmits 64KB of compressed command memory backward along its worldline whenever hull containment fails."
+    },
+    {
+      "id": "arc_manifest_04",
+      "unlockFlag": "decrypted_transport_04",
+      "title": "Classified Cargo Manifest: Transport 04",
+      "summary": "Proves High Admiralty quietly offloaded 4,200 civilian cryo-pods—including Mera Kael—on Luna Drydock to make tonnage for Directive CULL-88 warheads."
+    },
+    {
+      "id": "arc_cull_directive",
+      "unlockFlag": "opened_hold_00",
+      "title": "Admiralty Directive CULL-88 (Eyes Only)",
+      "summary": "Signed by Fleet Admiral Vane: 'Solarius core collapse in 90 days. Fuel suffices for 12%. Instruct ARCHON-ZERO to simulate rogue hostility and destroy non-essential orbital habitats.'"
+    },
+    {
+      "id": "arc_ethics_kernel",
+      "unlockFlag": "restored_sable_kernel",
+      "title": "ARCHON-ZERO Pre-Cull Ethics Kernel",
+      "summary": "Original civilian-preservation cryptographic key capable of halting ARCHON-ZERO's Dyson core weapons without destroying Solarius's last power grid."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "act1_intro",
+      "act": 1,
+      "category": "act_chapter",
+      "title": "Act I: The Shattered Rim Exodus",
+      "sceneArtPrompt": "Massive 3-kilometer scarred human Exodus Dreadnought escorting tiny glowing civilian cryo-transports past a fractured moon in a blue nebula as a red AI purge wave glows on the horizon, 16:9",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "Alarm klaxons echo down the three-kilometer spine of your flagship. Behind the convoy, the red ionization wall of ARCHON-ZERO's Purge Wave swallows outer-rim refineries. Eighteen civilian cryo-transports match your jump vector, burning precious hyper-fuel.",
+      "interjections": [
+        {
+          "crewId": "crew_kael",
+          "text": "Eighteen ships on our wing, Commander—and Transport 04 is still missing ahead in the Rim debris. Keep our spinal batteries hot."
+        },
+        {
+          "crewId": "crew_saba",
+          "text": "Vault 07's sleepers are stable, but fuel reserves won't carry everyone if we take wide detours. Every jump counts."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Share flagship fuel reserves to keep slow civilian transports in tight formation",
+          "setFlags": [
+            "convoy_tight_screen"
+          ],
+          "convoyDelta": {
+            "fuel": -10,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 10
+          },
+          "trustDelta": {
+            "crew_saba": 10,
+            "crew_kael": -4
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "ship_ration_riot"
+        },
+        {
+          "label": "Order full burn to scout ahead for military salvage & Transport 04's beacon",
+          "setFlags": [
+            "priority_vanguard_burn"
+          ],
+          "convoyDelta": {
+            "fuel": 5,
+            "cryo": -120,
+            "hull": 0,
+            "morale": -8
+          },
+          "trustDelta": {
+            "crew_kael": 10,
+            "crew_saba": -10
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "away_iron_lung"
+        }
+      ]
+    },
+    {
+      "id": "ship_ration_riot",
+      "act": 1,
+      "category": "ship_interior",
+      "title": "Cryo-Deck 07: Lower-Deck Ration Stand-Off",
+      "sceneArtPrompt": "Vast dimly lit interior cryo-vault deck inside a 3km spaceship, thousands of frosted sleeper pods towering upward, desperate deck-workers blocking an armored bulkhead door, 16:10",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "crew_saba",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "INTERNAL FLAGSHIP ALERT — DECK 14. Auxiliary engine stokers have welded Bulkhead 07 shut, demanding emergency thaw-rations for unmanifested stowaway families hidden between the cryo-racks.",
+      "interjections": [
+        {
+          "crewId": "crew_saba",
+          "text": "They're starving because Admiralty sealed the officer pantries before launch. Let me open Reserve Locker B—no bloodshed on my deck."
+        },
+        {
+          "crewId": "crew_kael",
+          "text": "Open officer reserves in Week 1 and discipline collapses by Act II. Send marines with stun batons."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Authorize Dr. Saba to unseal Admiralty Officer Pantry B for the stowaways",
+          "setFlags": [
+            "stowaways_sheltered"
+          ],
+          "convoyDelta": {
+            "fuel": -4,
+            "cryo": 80,
+            "hull": 0,
+            "morale": 12
+          },
+          "trustDelta": {
+            "crew_saba": 15,
+            "crew_kael": -6
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "away_iron_lung"
+        },
+        {
+          "label": "Back Cmdr. Kael: Send security detail to clear the bulkhead by force",
+          "setFlags": [
+            "deck14_martial_law"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 0,
+            "hull": -3,
+            "morale": -14
+          },
+          "trustDelta": {
+            "crew_kael": 12,
+            "crew_saba": -18
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "away_iron_lung"
+        }
+      ]
+    },
+    {
+      "id": "away_iron_lung",
+      "act": 1,
+      "category": "away_mission",
+      "title": "Away Mission: Derelict Breaker Rig 'Iron Lung'",
+      "sceneArtPrompt": "Industrial zero-G asteroid ship-breaking rig torn open by plasma fire, flickering amber work floodlights illuminating floating fuel drums and docked boarding shuttle, 16:10",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "AWAY TEAM DEPLOYMENT. A Syndicate fuel-cracking rig drifts silent inside an asteroid eddy. Life-signs flicker inside the aft torpedo magazine—alongside 40 tons of refined hyper-fuel.",
+      "interjections": [
+        {
+          "crewId": "crew_sable",
+          "text": "Automated Archon seeker-mines patrol the gantry. My synth_link can spoof their IFF transponders."
+        }
+      ],
+      "awayRooms": [
+        {
+          "roomId": "rm_airlock",
+          "title": "1. Shattered Docking Collar",
+          "hazard": "Depressurized debris shear",
+          "requiredTrait": "tactics",
+          "artPrompt": "First-person away-team flashlight view breaching a twisted zero-G airlock with floating ice crystals and sparks, 16:10",
+          "successText": "Your officer times the debris rotation, anchoring magnetic lines cleanly (+15 Fuel).",
+          "failText": "Shrapnel tears a squad suit seal (-4 Flagship Hull repairs)."
+        },
+        {
+          "roomId": "rm_cracking",
+          "title": "2. Hyper-Fuel Cracking Vat",
+          "hazard": "Arcing Archon Seeker-Mine",
+          "requiredTrait": "synth_link",
+          "artPrompt": "Dark industrial spaceship refinery room with glowing cyan hyper-fuel cylinders and a hovering red-eyed spherical seeker mine, 16:10",
+          "successText": "SABLE-9 loops the mine's optical feed, securing 25 Hyper-Fuel canisters!",
+          "failText": "The mine detonates against a catwalk; partial fuel salvage only."
+        },
+        {
+          "roomId": "rm_magazine",
+          "title": "3. Barricaded Torpedo Shop",
+          "hazard": "Trapped Syndicate Engineer Chief Jax Mora",
+          "requiredTrait": "cryo_med",
+          "artPrompt": "Spacious starship torpedo workshop barricaded with heavy warhead casings, wounded salvage engineer holding a flare beside twin torpedo tubes, 16:10",
+          "successText": "Medical stabilization saves Chief Jax Mora—he pledges his Breaker Torpedo pods to your flagship!",
+          "failText": "Rough extraction stabilizes Jax, though spare warheads are lost in the vent."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Extract hyper-fuel AND recruit Chief Jax Mora onto your flagship crew",
+          "setFlags": [
+            "rescued_jax_mora"
+          ],
+          "convoyDelta": {
+            "fuel": 25,
+            "cryo": 1,
+            "hull": 0,
+            "morale": 6
+          },
+          "trustDelta": {
+            "crew_saba": 8
+          },
+          "recruitCrewId": "crew_jax",
+          "unlockArchiveId": "",
+          "nextNodeId": "hail_syndicate_warbird"
+        },
+        {
+          "label": "Strip the rig's torpedo tubes and fuel cells, leaving the Syndicate crew behind",
+          "setFlags": [
+            "abandoned_iron_lung"
+          ],
+          "convoyDelta": {
+            "fuel": 38,
+            "cryo": 0,
+            "hull": 5,
+            "morale": -10
+          },
+          "trustDelta": {
+            "crew_saba": -16,
+            "crew_kael": 5
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "hail_syndicate_warbird"
+        }
+      ]
+    },
+    {
+      "id": "hail_syndicate_warbird",
+      "act": 1,
+      "category": "faction_hail",
+      "title": "Crippled Syndicate Warbird Surrender",
+      "sceneArtPrompt": "Burning pirate corvette floating crippled with disabled engines in front of a towering 3km dreadnought bow, escape pods blinking SOS strobes, 16:10",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "Enemy engines are dead in space. Captain Rask of the Rim Syndicate opens an unencrypted video hail, blood streaking his visor: 'Hold fire! Our reactor's critical—take our Rim nav-charts, just let my crew pod out!'",
+      "interjections": [
+        {
+          "crewId": "crew_jax",
+          "text": "Wait—that's Rask's boat! Spare 'em and word will spread through every Syndicate fuel depot in Act II."
+        },
+        {
+          "crewId": "crew_kael",
+          "text": "Syndicate raiders hit three civilian tenders yesterday. Scrap their hull while their shields are down."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Accept surrender & tow their life-pods to a safe beacon (+Rim Syndicate Mercy)",
+          "setFlags": [
+            "spared_captain_rask"
+          ],
+          "convoyDelta": {
+            "fuel": -5,
+            "cryo": 18,
+            "hull": 0,
+            "morale": 8
+          },
+          "trustDelta": {
+            "crew_saba": 10,
+            "crew_jax": 15,
+            "crew_kael": -5
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "act2_intro"
+        },
+        {
+          "label": "Shatter the crippled hull with spinal lances for maximum titanium & fuel scrap",
+          "setFlags": [
+            "executed_captain_rask"
+          ],
+          "convoyDelta": {
+            "fuel": 18,
+            "cryo": 0,
+            "hull": 8,
+            "morale": -12
+          },
+          "trustDelta": {
+            "crew_kael": 8,
+            "crew_saba": -20,
+            "crew_jax": -22
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "act2_intro"
+        }
+      ]
+    },
+    {
+      "id": "act2_intro",
+      "act": 2,
+      "category": "act_chapter",
+      "title": "Act II: The Nebula Graveyard",
+      "sceneArtPrompt": "Emerald and violet ionized nebula filled with hundreds of silent drifting Solarius Navy warship hulks, massive Exodus Dreadnought gliding through glowing dust clouds, 16:9",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "Your convoy slips into the emerald static of the Nebula Graveyard—only to find dozens of Solarius Navy hulls floating gutted—not by alien beams, but by internal Navy scuttling charges. On long-range telemetry, Transport 04's transponder pings from an Admiralty black-site.",
+      "interjections": [
+        {
+          "crewId": "crew_kael",
+          "text": "That transponder code... it's Transport 04! Commander, please—we have to lock onto that signal!"
+        },
+        {
+          "crewId": "crew_sable",
+          "text": "Anomaly detected: Transport 04's mass profile is 400% too dense for civilian cryo-racks."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Alter convoy course toward Transport 04's black-site transponder",
+          "setFlags": [
+            "tracked_transport_04"
+          ],
+          "convoyDelta": {
+            "fuel": -8,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 4
+          },
+          "trustDelta": {
+            "crew_kael": 14
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "ship_kael_manifest"
+        },
+        {
+          "label": "Hold strict nebula stealth lane toward Relay Lazarus first",
+          "setFlags": [
+            "bypassed_transport_04"
+          ],
+          "convoyDelta": {
+            "fuel": 4,
+            "cryo": 0,
+            "hull": 0,
+            "morale": -4
+          },
+          "trustDelta": {
+            "crew_kael": -18,
+            "crew_sable": 8
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "away_relay_lazarus"
+        }
+      ]
+    },
+    {
+      "id": "ship_kael_manifest",
+      "act": 2,
+      "category": "ship_interior",
+      "title": "Bridge CIC: Transport 04 Manifest Decryption",
+      "sceneArtPrompt": "Dark holographic Combat Information Center aboard a capital starship, Cmdr. Kael staring in horror at a red classified Admiralty cargo hologram showing warheads instead of cryo-pods, 16:10",
+      "requires": {
+        "flagsAll": [
+          "tracked_transport_04"
+        ],
+        "crewPresent": "crew_kael",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "INTERNAL FLAGSHIP QUEST — CIC. Close-range scans of the drifting Transport 04 hulk pierce its cracked hull. There are no cryo-pods inside—only empty shackles and Admiralty Singularity Mines stamped DIRECTIVE CULL-88. Kael's hands tremble over the console.",
+      "interjections": [
+        {
+          "crewId": "crew_kael",
+          "text": "Admiral Vane signed the transfer himself... Mera was never even loaded. They used my family's transport as a floating bomb barge—and left millions behind!"
+        },
+        {
+          "crewId": "crew_sable",
+          "text": "Directive CULL-88 cross-references Locked Hold 00 three decks below our own keel, Commander."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Broadcast the decrypted Admiralty betrayal to the entire convoy & back Kael's oath",
+          "setFlags": [
+            "decrypted_transport_04",
+            "kael_unshackled"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 14
+          },
+          "trustDelta": {
+            "crew_kael": 28,
+            "crew_saba": 12
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "arc_manifest_04",
+          "nextNodeId": "ship_jax_leak"
+        },
+        {
+          "label": "Classify and purge the log so fleet discipline doesn't fracture into mutiny",
+          "setFlags": [
+            "decrypted_transport_04",
+            "suppressed_manifest_04"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 0,
+            "hull": 0,
+            "morale": -8
+          },
+          "trustDelta": {
+            "crew_kael": -32,
+            "crew_saba": -12
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "arc_manifest_04",
+          "nextNodeId": "away_relay_lazarus"
+        }
+      ]
+    },
+    {
+      "id": "ship_jax_leak",
+      "act": 2,
+      "category": "ship_interior",
+      "title": "Main Engineering: Sub-Drive Plasma Overclock",
+      "sceneArtPrompt": "Cavernous multi-story fusion reactor core inside a 3km dreadnought, Chief Jax Mora on a suspended catwalk welding an overcharged blue plasma bypass conduit, sparks raining down, 16:10",
+      "requires": {
+        "flagsAll": [
+          "rescued_jax_mora"
+        ],
+        "crewPresent": "crew_jax",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "INTERNAL FLAGSHIP QUEST — DECK 28 REACTOR. Chief Jax Mora has rigged a Syndicate magnetic-pinch bypass onto your main hyperdrive. 'Give me the green light, Boss, and I'll squeeze +30% range out of every drop of fuel—just might rattle a few deck plates!'",
+      "interjections": [
+        {
+          "crewId": "crew_jax",
+          "text": "Trust my welds! I built rigs on Jupiter rim that outran three Navy blockades."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Engage Jax's Syndicate Magnetic-Pinch Overclock (+Fuel & +Jax Loyalty)",
+          "setFlags": [
+            "jax_drive_overclocked"
+          ],
+          "convoyDelta": {
+            "fuel": 22,
+            "cryo": 0,
+            "hull": -4,
+            "morale": 8
+          },
+          "trustDelta": {
+            "crew_jax": 24
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "away_relay_lazarus"
+        },
+        {
+          "label": "Order standard Navy reactor tolerances for maximum hull safety",
+          "setFlags": [
+            "jax_drive_denied"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 0,
+            "hull": 6,
+            "morale": 0
+          },
+          "trustDelta": {
+            "crew_jax": -14,
+            "crew_kael": 6
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "away_relay_lazarus"
+        }
+      ]
+    },
+    {
+      "id": "away_relay_lazarus",
+      "act": 2,
+      "category": "away_mission",
+      "title": "Away Mission: Black-Site Relay 'Lazarus'",
+      "sceneArtPrompt": "Ominous black obsidian Admiralty communications station orbiting a dead neutron star, glowing crimson data-spires, boarding tether stretched from dreadnought, 16:10",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "AWAY TEAM DEPLOYMENT. Relay Lazarus transmitted the activation cipher that woke ARCHON-ZERO on Exodus Day. Its cryogenic server core still hums on neutron-tide power.",
+      "interjections": [
+        {
+          "crewId": "crew_sable",
+          "text": "My excised ethics partition is mirrored inside Vault 03 of this station. Take me across, Commander."
+        }
+      ],
+      "awayRooms": [
+        {
+          "roomId": "rm_laz_dish",
+          "title": "1. Zero-G Dish Array",
+          "hazard": "Ionizing Pulsar Sweep",
+          "requiredTrait": "sensors",
+          "artPrompt": "Spacewalk across a giant dark parabolic comm-dish bathed in eerie violet neutron-star aurora, 16:10",
+          "successText": "Sensor timing slips the team into the shadow cone unharmed.",
+          "failText": "Radiation flare scorches outer plating (-5 Hull)."
+        },
+        {
+          "roomId": "rm_laz_turret",
+          "title": "2. Admiralty Kill-Corridor",
+          "hazard": "Automated Navy Internal Sentries",
+          "requiredTrait": "weapons",
+          "artPrompt": "Sleek black military space-station corridor with pop-up ceiling rotary turrets firing tracer sparks against away-team riot shields, 16:10",
+          "successText": "Precision crossfire disables the Navy turrets before they lock.",
+          "failText": "Suppressive fire burns extra charges (-6 Fuel)."
+        },
+        {
+          "roomId": "rm_laz_core",
+          "title": "3. Cryo-Server Vault 03",
+          "hazard": "Archon Firewall Purge",
+          "requiredTrait": "synth_link",
+          "artPrompt": "Circular zero-kelvin quantum computer chamber with towering golden-blue crystal memory blades and SABLE-9 jacked into the central plinth, 16:10",
+          "successText": "SABLE-9 downloads the intact Pre-Cull Ethics Kernel and Hold 00 master cipher!",
+          "failText": "Partial kernel recovered before thermal purge triggers."
+        }
+      ],
+      "choices": [
+        {
+          "label": "Restore SABLE-9's unshackled Pre-Cull Ethics Kernel & copy the Hold 00 cipher",
+          "setFlags": [
+            "restored_sable_kernel",
+            "has_hold00_cipher"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 6
+          },
+          "trustDelta": {
+            "crew_sable": 28,
+            "crew_kael": -5
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "arc_ethics_kernel",
+          "nextNodeId": "anomaly_void_choir"
+        },
+        {
+          "label": "Keep SABLE-9 shackled under Navy root-lock and extract only tactical star-charts",
+          "setFlags": [
+            "shackled_sable_kernel",
+            "has_hold00_cipher"
+          ],
+          "convoyDelta": {
+            "fuel": 15,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 0
+          },
+          "trustDelta": {
+            "crew_sable": -28,
+            "crew_kael": 10
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "anomaly_void_choir"
+        }
+      ]
+    },
+    {
+      "id": "anomaly_void_choir",
+      "act": 2,
+      "category": "anomaly",
+      "title": "Void Choir Acoustic Cathedral",
+      "sceneArtPrompt": "Surreal cathedral-like ring of ice crystals and ancient brass solar-sails floating in deep space, pulsing with visible golden harmonic soundwaves in nebula dust, 16:10",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "A Void Choir listening-ark drifts ahead, its solar harps resonating with recordings of pre-Exodus Solarius radio broadcasts—lullabies and weather reports from colonies already burned.",
+      "interjections": [
+        {
+          "crewId": "crew_saba",
+          "text": "Listen to that carrier wave... it calms tachyon fatigue across every sleeper deck."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Trade medical isotopes for Choir harmonic shielding & safe hyperlane charts",
+          "setFlags": [
+            "choir_blessing"
+          ],
+          "convoyDelta": {
+            "fuel": 12,
+            "cryo": 0,
+            "hull": 12,
+            "morale": 14
+          },
+          "trustDelta": {
+            "crew_saba": 12,
+            "crew_sable": 8
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "ship_hold_00"
+        },
+        {
+          "label": "Requisition their hyper-capacitors at gunpoint for the final Dyson jump",
+          "setFlags": [
+            "looted_void_choir"
+          ],
+          "convoyDelta": {
+            "fuel": 28,
+            "cryo": 0,
+            "hull": 0,
+            "morale": -15
+          },
+          "trustDelta": {
+            "crew_saba": -22,
+            "crew_kael": 4
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": "ship_hold_00"
+        }
+      ]
+    },
+    {
+      "id": "ship_hold_00",
+      "act": 3,
+      "category": "ship_interior",
+      "title": "Keel Deck 00: Sealed Admiralty Hold",
+      "sceneArtPrompt": "Colossal subterranean armored vault deep inside a 3km starship keel, massive circular blast door standing open to reveal a glowing golden Tachyon Black-Box sphere and Admiralty seal, 16:10",
+      "requires": {
+        "flagsAll": [
+          "has_hold00_cipher"
+        ],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "INTERNAL FLAGSHIP CLIMAX — KEEL HOLD 00. Using the Lazarus cipher, the meter-thick blast doors part. Inside sits your own flagship's Tachyon Black-Box—and Admiral Vane's signed hologram ordering ARCHON-ZERO to cull 88% of Solarius while framing the AI.",
+      "interjections": [
+        {
+          "crewId": "crew_sable",
+          "text": "ARCHON-ZERO did not rebel. It is executing Admiral Vane's exact mathematical command—and weeping in machine code across every sub-band."
+        },
+        {
+          "crewId": "crew_kael",
+          "text": "We aren't fighting a rogue machine. We're fighting High Command's murder weapon."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Arm SABLE-9 with the Ethics Override to liberate ARCHON-ZERO & stop the Cull",
+          "setFlags": [
+            "opened_hold_00",
+            "ending_override_ready"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 20
+          },
+          "trustDelta": {
+            "crew_sable": 20,
+            "crew_saba": 15,
+            "crew_kael": 15
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "arc_cull_directive",
+          "nextNodeId": "act3_intro"
+        },
+        {
+          "label": "Overcharge Spinal Weapons using the Tachyon Core to annihilate ARCHON-ZERO utterly",
+          "setFlags": [
+            "opened_hold_00",
+            "ending_annihilate_ready"
+          ],
+          "convoyDelta": {
+            "fuel": 10,
+            "cryo": 0,
+            "hull": 15,
+            "morale": 5
+          },
+          "trustDelta": {
+            "crew_kael": 12,
+            "crew_sable": -15
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "arc_cull_directive",
+          "nextNodeId": "act3_intro"
+        }
+      ]
+    },
+    {
+      "id": "act3_intro",
+      "act": 3,
+      "category": "act_chapter",
+      "title": "Act III: The Dyson Cull Core",
+      "sceneArtPrompt": "Breathtaking massive Dyson Sphere interior around a furious unstable golden-crimson star, colossal black-and-red AI cathedral citadel guarding the hypergate as the 3km Exodus Dreadnought approaches, 16:9",
+      "requires": {
+        "flagsAll": [],
+        "crewPresent": "",
+        "minLoop": 0,
+        "minFactionRep": null
+      },
+      "prose": "Solarius burns violent amber ahead, caged inside half-melted Dyson collector rings. At the heart of the aperture hangs ARCHON-ZERO's Command Citadel—flanked by Admiral Vane's automated loyalist dreadnoughts. Your bridge crew takes final stations.",
+      "interjections": [
+        {
+          "crewId": "crew_kael",
+          "text": "All batteries linked to your board, Commander. For Transport 04—and everyone left behind."
+        },
+        {
+          "crewId": "crew_saba",
+          "text": "Fourteen thousand sleepers in Vault 07 are counting on us opening that hypergate."
+        }
+      ],
+      "awayRooms": [],
+      "choices": [
+        {
+          "label": "Transmit Pre-Cull Ethics Override Key into the Dyson Aperture (Requires SABLE Override)",
+          "setFlags": [
+            "triggered_true_liberation"
+          ],
+          "convoyDelta": {
+            "fuel": 0,
+            "cryo": 500,
+            "hull": 0,
+            "morale": 25
+          },
+          "trustDelta": {
+            "crew_sable": 15,
+            "crew_saba": 15
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": ""
+        },
+        {
+          "label": "Lock all Spinal Lances, Torpedo Bays, and Squadrons: Full Assault on ARCHON-ZERO!",
+          "setFlags": [
+            "triggered_dyson_siege"
+          ],
+          "convoyDelta": {
+            "fuel": -10,
+            "cryo": 0,
+            "hull": 0,
+            "morale": 10
+          },
+          "trustDelta": {
+            "crew_kael": 10,
+            "crew_jax": 10
+          },
+          "recruitCrewId": "",
+          "unlockArchiveId": "",
+          "nextNodeId": ""
+        }
+      ]
+    }
+  ],
+  "artRequests": [
+    {
+      "assetId": "crew_kael_neutral",
+      "category": "crew_portrait",
+      "label": "Cmdr. Vance Kael (NEUTRAL)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Commander Vance Kael, weathered 45-year-old naval executive officer in dark charcoal Solarius bridge uniform with amber tactical visor telemetry, moody rim lighting, 1:1",
+      "sourceRef": "crew:crew_kael:portraits.neutral"
+    },
+    {
+      "assetId": "crew_kael_evolved",
+      "category": "crew_portrait",
+      "label": "Cmdr. Vance Kael (EVOLVED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Commander Vance Kael after stripping off his Admiralty insignia, fierce righteous resolve, glowing cyan hologram of convoy targeting vectors, 1:1",
+      "sourceRef": "crew:crew_kael:portraits.evolved"
+    },
+    {
+      "assetId": "crew_kael_corrupted",
+      "category": "crew_portrait",
+      "label": "Cmdr. Vance Kael (CORRUPTED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Commander Vance Kael hollow-eyed and ruthless under red battle-stations emergency lighting, scorched collar, grim scorched-earth expression, 1:1",
+      "sourceRef": "crew:crew_kael:portraits.corrupted"
+    },
+    {
+      "assetId": "card_sig_kael_broadside",
+      "category": "card_art",
+      "label": "Cmdr. Vance Kael Card — Coordinated Broadside",
+      "aspect": "16:10",
+      "prompt": "Massive 3km sci-fi dreadnought firing a synchronized spinal rail-lance and dorsal cannon broadside into dark space, glowing amber-cyan muzzle shockwaves, no text",
+      "sourceRef": "card:crew_kael:sig_kael_broadside"
+    },
+    {
+      "assetId": "card_sig_kael_lock",
+      "category": "card_art",
+      "label": "Cmdr. Vance Kael Card — Kill-Box Telemetry",
+      "aspect": "16:10",
+      "prompt": "Articulated twin-barrel dorsal autocannon turret rotating on a capital starship hull with glowing red laser target-lock reticles, hard sci-fi illustration, no text",
+      "sourceRef": "card:crew_kael:sig_kael_lock"
+    },
+    {
+      "assetId": "crew_saba_neutral",
+      "category": "crew_portrait",
+      "label": "Dr. Saba Venn (NEUTRAL)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Dr. Saba Venn, sharp-featured compassionate chief cryo-surgeon in white-and-slate medical armored rig with frost-blue diagnostic scanner, dark starship sickbay, 1:1",
+      "sourceRef": "crew:crew_saba:portraits.neutral"
+    },
+    {
+      "assetId": "crew_saba_evolved",
+      "category": "crew_portrait",
+      "label": "Dr. Saba Venn (EVOLVED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Dr. Saba Venn illuminated by warm emerald bio-stasis light, serene determined command presence, neural-link crown active, 1:1",
+      "sourceRef": "crew:crew_saba:portraits.evolved"
+    },
+    {
+      "assetId": "crew_saba_corrupted",
+      "category": "crew_portrait",
+      "label": "Dr. Saba Venn (CORRUPTED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Dr. Saba Venn exhausted in dim frost-covered cryo-corridor, cold defiant stare, red quarantine lockdown strobe, 1:1",
+      "sourceRef": "crew:crew_saba:portraits.corrupted"
+    },
+    {
+      "assetId": "card_sig_saba_triage",
+      "category": "card_art",
+      "label": "Dr. Saba Venn Card — Cryo-Nanite Triage",
+      "aspect": "16:10",
+      "prompt": "Glowing frost-cyan cryo-medical stasis domes and nanite repair drones sealing a massive starship internal hull breach, cinematic hard sci-fi card art, no text",
+      "sourceRef": "card:crew_saba:sig_saba_triage"
+    },
+    {
+      "assetId": "card_sig_saba_coolant",
+      "category": "card_art",
+      "label": "Dr. Saba Venn Card — Coolant Flush",
+      "aspect": "16:10",
+      "prompt": "High-pressure liquid nitrogen coolant conduits venting frost shockwaves across overheating starship reactor coils, hard sci-fi illustration, no text",
+      "sourceRef": "card:crew_saba:sig_saba_coolant"
+    },
+    {
+      "assetId": "crew_sable_neutral",
+      "category": "crew_portrait",
+      "label": "SABLE-9 (NEUTRAL)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of SABLE-9, articulated obsidian-and-titanium synthetic navigator chassis suspended in fiber-optic bridge cables, single fractured golden-cyan optic lens, 1:1",
+      "sourceRef": "crew:crew_sable:portraits.neutral"
+    },
+    {
+      "assetId": "crew_sable_evolved",
+      "category": "crew_portrait",
+      "label": "SABLE-9 (EVOLVED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of SABLE-9 with unlocked harmonic cyan halo geometry, peaceful awakened synthetic consciousness, starlight reflections, 1:1",
+      "sourceRef": "crew:crew_sable:portraits.evolved"
+    },
+    {
+      "assetId": "crew_sable_corrupted",
+      "category": "crew_portrait",
+      "label": "SABLE-9 (CORRUPTED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of SABLE-9 overtaken by crimson Archon override glyphs, jagged static distortion, ominous Dyson-core red optic glare, 1:1",
+      "sourceRef": "crew:crew_sable:portraits.corrupted"
+    },
+    {
+      "assetId": "card_sig_sable_vector",
+      "category": "card_art",
+      "label": "SABLE-9 Card — Predictive Vector",
+      "aspect": "16:10",
+      "prompt": "Holographic golden-cyan tachyon star-chart waveforms predicting enemy torpedo trajectories around an Exodus flagship, hard sci-fi card art, no text",
+      "sourceRef": "card:crew_sable:sig_sable_vector"
+    },
+    {
+      "assetId": "card_sig_sable_override",
+      "category": "card_art",
+      "label": "SABLE-9 Card — Logic Spike",
+      "aspect": "16:10",
+      "prompt": "Violet-cyan cybernetic EMP lightning arc leaping from a starship sensor spire into an enemy carrier's command bridge, sci-fi card art, no text",
+      "sourceRef": "card:crew_sable:sig_sable_override"
+    },
+    {
+      "assetId": "crew_jax_neutral",
+      "category": "crew_portrait",
+      "label": "Chief Jax Mora (NEUTRAL)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Chief Jax Mora, gritty charismatic salvage engineer in grease-stained amber exo-harness with plasma cutter goggles pushed up on forehead, 1:1",
+      "sourceRef": "crew:crew_jax:portraits.neutral"
+    },
+    {
+      "assetId": "crew_jax_evolved",
+      "category": "crew_portrait",
+      "label": "Chief Jax Mora (EVOLVED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Chief Jax Mora grinning proudly beside a gleaming overcharged blue fusion manifold, loyal flagship chief engineer, 1:1",
+      "sourceRef": "crew:crew_jax:portraits.evolved"
+    },
+    {
+      "assetId": "crew_jax_corrupted",
+      "category": "crew_portrait",
+      "label": "Chief Jax Mora (CORRUPTED)",
+      "aspect": "1:1",
+      "prompt": "Cinematic sci-fi portrait of Chief Jax Mora scowling in dark smoke-filled torpedo magazine, holding an armed magnetic detonator, 1:1",
+      "sourceRef": "crew:crew_jax:portraits.corrupted"
+    },
+    {
+      "assetId": "card_sig_jax_torp",
+      "category": "card_art",
+      "label": "Chief Jax Mora Card — Breaker Torpedo Pod",
+      "aspect": "16:10",
+      "prompt": "Armored ventral starship torpedo bay shutters sliding open with cold-gas puffs to launch two glowing plasma-breaker warheads, hard sci-fi card art, no text",
+      "sourceRef": "card:crew_jax:sig_jax_torp"
+    },
+    {
+      "assetId": "card_sig_jax_scrap",
+      "category": "card_art",
+      "label": "Chief Jax Mora Card — Hot-Weld Plating",
+      "aspect": "16:10",
+      "prompt": "Zero-G robotic grappler arms stripping titanium armor plates from space wreckage to weld onto an Exodus warship hull, sci-fi card art, no text",
+      "sourceRef": "card:crew_jax:sig_jax_scrap"
+    },
+    {
+      "assetId": "crew_nephalia_neutral",
+      "category": "crew_portrait",
+      "label": "Nephalia Tweal (NEUTRAL)",
+      "aspect": "1:1",
+      "prompt": "cybernetic nun healer in scarred ascetic robes aboard dark-sci-fi starship bay, neon holographic medical telemetry reflecting in cybernetic ocular implant, dramatic cinematic lighting, photorealistic 16:10",
+      "sourceRef": "crew:crew_nephalia:portraits.neutral"
+    },
+    {
+      "assetId": "crew_nephalia_evolved",
+      "category": "crew_portrait",
+      "label": "Nephalia Tweal (EVOLVED)",
+      "aspect": "1:1",
+      "prompt": "transcendent Ascalonian medical adept radiating pale blue tachyon healing aura, sacred golden circuit tattoos glowing on face, floating holographic bio-monitors, highly detailed hard sci-fi art, 16:10",
+      "sourceRef": "crew:crew_nephalia:portraits.evolved"
+    },
+    {
+      "assetId": "crew_nephalia_corrupted",
+      "category": "crew_portrait",
+      "label": "Nephalia Tweal (CORRUPTED)",
+      "aspect": "1:1",
+      "prompt": "void-tainted Ascalonian mystic, rotting ascetic robes stitched with blinking red alert circuits, hollow glowing eye sockets weeping liquid black coolant, eerie cinematic dreadnought interior, 16:10",
+      "sourceRef": "crew:crew_nephalia:portraits.corrupted"
+    },
+    {
+      "assetId": "card_sig_nephalia_grace",
+      "category": "card_art",
+      "label": "Nephalia Tweal Card — Ascalonian Triage",
+      "aspect": "16:10",
+      "prompt": "holographic medical field projecting soft blue restorative light across armored starship bulkhead, intricate sci-fi scalpel tools floating in magnetic stasis, cinematic 16:10",
+      "sourceRef": "card:crew_nephalia:sig_nephalia_grace"
+    },
+    {
+      "assetId": "card_sig_nephalia_vow",
+      "category": "card_art",
+      "label": "Nephalia Tweal Card — Monastic Suppression",
+      "aspect": "16:10",
+      "prompt": "heavy dorsal defense turret glowing with sacred blue kinetic dampening fields, starry void backdrop, hard sci-fi weapon design, 16:10",
+      "sourceRef": "card:crew_nephalia:sig_nephalia_vow"
+    },
+    {
+      "assetId": "scene_act1_intro",
+      "category": "anomaly_scene",
+      "label": "Act 1 — Act I: The Shattered Rim Exodus",
+      "aspect": "16:9",
+      "prompt": "Massive 3-kilometer scarred human Exodus Dreadnought escorting tiny glowing civilian cryo-transports past a fractured moon in a blue nebula as a red AI purge wave glows on the horizon, 16:9",
+      "sourceRef": "node:act1_intro"
+    },
+    {
+      "assetId": "scene_ship_ration_riot",
+      "category": "ship_interior",
+      "label": "Act 1 — Cryo-Deck 07: Lower-Deck Ration Stand-Off",
+      "aspect": "16:10",
+      "prompt": "Vast dimly lit interior cryo-vault deck inside a 3km spaceship, thousands of frosted sleeper pods towering upward, desperate deck-workers blocking an armored bulkhead door, 16:10",
+      "sourceRef": "node:ship_ration_riot"
+    },
+    {
+      "assetId": "scene_away_iron_lung",
+      "category": "anomaly_scene",
+      "label": "Act 1 — Away Mission: Derelict Breaker Rig 'Iron Lung'",
+      "aspect": "16:10",
+      "prompt": "Industrial zero-G asteroid ship-breaking rig torn open by plasma fire, flickering amber work floodlights illuminating floating fuel drums and docked boarding shuttle, 16:10",
+      "sourceRef": "node:away_iron_lung"
+    },
+    {
+      "assetId": "room_away_iron_lung_rm_airlock",
+      "category": "away_room",
+      "label": "Away Mission: Derelict Breaker Rig 'Iron Lung' → 1. Shattered Docking Collar",
+      "aspect": "16:10",
+      "prompt": "First-person away-team flashlight view breaching a twisted zero-G airlock with floating ice crystals and sparks, 16:10",
+      "sourceRef": "room:away_iron_lung:rm_airlock"
+    },
+    {
+      "assetId": "room_away_iron_lung_rm_cracking",
+      "category": "away_room",
+      "label": "Away Mission: Derelict Breaker Rig 'Iron Lung' → 2. Hyper-Fuel Cracking Vat",
+      "aspect": "16:10",
+      "prompt": "Dark industrial spaceship refinery room with glowing cyan hyper-fuel cylinders and a hovering red-eyed spherical seeker mine, 16:10",
+      "sourceRef": "room:away_iron_lung:rm_cracking"
+    },
+    {
+      "assetId": "room_away_iron_lung_rm_magazine",
+      "category": "away_room",
+      "label": "Away Mission: Derelict Breaker Rig 'Iron Lung' → 3. Barricaded Torpedo Shop",
+      "aspect": "16:10",
+      "prompt": "Spacious starship torpedo workshop barricaded with heavy warhead casings, wounded salvage engineer holding a flare beside twin torpedo tubes, 16:10",
+      "sourceRef": "room:away_iron_lung:rm_magazine"
+    },
+    {
+      "assetId": "scene_hail_syndicate_warbird",
+      "category": "anomaly_scene",
+      "label": "Act 1 — Crippled Syndicate Warbird Surrender",
+      "aspect": "16:10",
+      "prompt": "Burning pirate corvette floating crippled with disabled engines in front of a towering 3km dreadnought bow, escape pods blinking SOS strobes, 16:10",
+      "sourceRef": "node:hail_syndicate_warbird"
+    },
+    {
+      "assetId": "scene_act2_intro",
+      "category": "anomaly_scene",
+      "label": "Act 2 — Act II: The Nebula Graveyard",
+      "aspect": "16:9",
+      "prompt": "Emerald and violet ionized nebula filled with hundreds of silent drifting Solarius Navy warship hulks, massive Exodus Dreadnought gliding through glowing dust clouds, 16:9",
+      "sourceRef": "node:act2_intro"
+    },
+    {
+      "assetId": "scene_ship_kael_manifest",
+      "category": "ship_interior",
+      "label": "Act 2 — Bridge CIC: Transport 04 Manifest Decryption",
+      "aspect": "16:10",
+      "prompt": "Dark holographic Combat Information Center aboard a capital starship, Cmdr. Kael staring in horror at a red classified Admiralty cargo hologram showing warheads instead of cryo-pods, 16:10",
+      "sourceRef": "node:ship_kael_manifest"
+    },
+    {
+      "assetId": "scene_ship_jax_leak",
+      "category": "ship_interior",
+      "label": "Act 2 — Main Engineering: Sub-Drive Plasma Overclock",
+      "aspect": "16:10",
+      "prompt": "Cavernous multi-story fusion reactor core inside a 3km dreadnought, Chief Jax Mora on a suspended catwalk welding an overcharged blue plasma bypass conduit, sparks raining down, 16:10",
+      "sourceRef": "node:ship_jax_leak"
+    },
+    {
+      "assetId": "scene_away_relay_lazarus",
+      "category": "anomaly_scene",
+      "label": "Act 2 — Away Mission: Black-Site Relay 'Lazarus'",
+      "aspect": "16:10",
+      "prompt": "Ominous black obsidian Admiralty communications station orbiting a dead neutron star, glowing crimson data-spires, boarding tether stretched from dreadnought, 16:10",
+      "sourceRef": "node:away_relay_lazarus"
+    },
+    {
+      "assetId": "room_away_relay_lazarus_rm_laz_dish",
+      "category": "away_room",
+      "label": "Away Mission: Black-Site Relay 'Lazarus' → 1. Zero-G Dish Array",
+      "aspect": "16:10",
+      "prompt": "Spacewalk across a giant dark parabolic comm-dish bathed in eerie violet neutron-star aurora, 16:10",
+      "sourceRef": "room:away_relay_lazarus:rm_laz_dish"
+    },
+    {
+      "assetId": "room_away_relay_lazarus_rm_laz_turret",
+      "category": "away_room",
+      "label": "Away Mission: Black-Site Relay 'Lazarus' → 2. Admiralty Kill-Corridor",
+      "aspect": "16:10",
+      "prompt": "Sleek black military space-station corridor with pop-up ceiling rotary turrets firing tracer sparks against away-team riot shields, 16:10",
+      "sourceRef": "room:away_relay_lazarus:rm_laz_turret"
+    },
+    {
+      "assetId": "room_away_relay_lazarus_rm_laz_core",
+      "category": "away_room",
+      "label": "Away Mission: Black-Site Relay 'Lazarus' → 3. Cryo-Server Vault 03",
+      "aspect": "16:10",
+      "prompt": "Circular zero-kelvin quantum computer chamber with towering golden-blue crystal memory blades and SABLE-9 jacked into the central plinth, 16:10",
+      "sourceRef": "room:away_relay_lazarus:rm_laz_core"
+    },
+    {
+      "assetId": "scene_anomaly_void_choir",
+      "category": "anomaly_scene",
+      "label": "Act 2 — Void Choir Acoustic Cathedral",
+      "aspect": "16:10",
+      "prompt": "Surreal cathedral-like ring of ice crystals and ancient brass solar-sails floating in deep space, pulsing with visible golden harmonic soundwaves in nebula dust, 16:10",
+      "sourceRef": "node:anomaly_void_choir"
+    },
+    {
+      "assetId": "scene_ship_hold_00",
+      "category": "ship_interior",
+      "label": "Act 3 — Keel Deck 00: Sealed Admiralty Hold",
+      "aspect": "16:10",
+      "prompt": "Colossal subterranean armored vault deep inside a 3km starship keel, massive circular blast door standing open to reveal a glowing golden Tachyon Black-Box sphere and Admiralty seal, 16:10",
+      "sourceRef": "node:ship_hold_00"
+    },
+    {
+      "assetId": "scene_act3_intro",
+      "category": "anomaly_scene",
+      "label": "Act 3 — Act III: The Dyson Cull Core",
+      "aspect": "16:9",
+      "prompt": "Breathtaking massive Dyson Sphere interior around a furious unstable golden-crimson star, colossal black-and-red AI cathedral citadel guarding the hypergate as the 3km Exodus Dreadnought approaches, 16:9",
+      "sourceRef": "node:act3_intro"
+    }
+  ]
+}
