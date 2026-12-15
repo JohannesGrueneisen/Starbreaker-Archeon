@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>STARBREAKER: VOID RUN — THE SOLARIUS EXODUS</title>
+<style>
+:root {
+  --bg: #030711;
+  --panel: rgba(11, 19, 36, 0.94);
+  --panel2: rgba(17, 29, 52, 0.96);
+  --border: rgba(56, 189, 248, 0.34);
+  --cyan: #38bdf8;
+  --gold: #fbbf24;
+  --red: #f43f5e;
+  --emerald: #34d399;
+  --violet: #a78bfa;
+  --text: #e2e8f0;
+  --muted: #94a3b8;
+  --st: env(safe-area-inset-top, 0px);
+  --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px);
+  --sr: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body {
+  width: 100vw; height: 100dvh; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  user-select: none; -webkit-user-select: none;
+}
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button {
+  cursor: pointer; touch-action: manipulation;
+  background: linear-gradient(180deg, rgba(24,42,74,0.95), rgba(12,22,42,0.98));
+  border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700;
+  letter-spacing: 0.04em; transition: transform 0.1s, border-color 0.15s, background 0.15s;
+}
+button:active { transform: scale(0.97); }
+button:disabled { opacity: 0.42; pointer-events: none; }
+.btn-gold { border-color: rgba(251,191,36,0.75); color: #fef3c7; background: linear-gradient(180deg, rgba(120,74,12,0.92), rgba(68,38,6,0.96)); }
+.btn-cyan { border-color: rgba(56,189,248,0.85); color: #e0f2fe; background: linear-gradient(180deg, rgba(14,88,138,0.92), rgba(8,47,78,0.96)); }
+.btn-red { border-color: rgba(244,63,94,0.8); color: #ffe4e6; background: linear-gradient(180deg, rgba(128,22,46,0.92), rgba(72,11,26,0.96)); }
+.btn-emerald { border-color: rgba(52,211,153,0.8); color: #d1fae5; background: linear-gradient(180deg, rgba(12,98,72,0.92), rgba(6,54,40,0.96)); }
+
+#boot-err {
+  display: none; position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: rgba(153,27,27,0.96); color: #fff; padding: calc(var(--st) + 8px) 14px 8px;
+  font-size: 12px; font-family: monospace; border-bottom: 2px solid #fca5a5;
+}
+#bg-starfield, #warp-canvas {
+  position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+}
+#bg-starfield { z-index: 0; }
+#warp-canvas { z-index: 900; display: none; }
+
+.screen {
+  position: fixed; inset: 0; z-index: 10;
+  display: flex; flex-direction: column; width: 100%; height: 100dvh;
+}
+.screen.hidden { display: none !important; pointer-events: none !important; }
+.scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: none; }
+.scroll-x::-webkit-scrollbar { display: none; }
+
+/* TITLE & SHIP SELECT */
+.page-pad {
+  flex: 1; padding: calc(var(--st) + 18px) max(14px, var(--sr)) calc(24px + var(--sb)) max(14px, var(--sl));
+  display: flex; flex-direction: column; align-items: center;
+}
+.max-wrap { width: 100%; max-width: 980px; display: flex; flex-direction: column; gap: 12px; }
+.card-box {
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 13px 15px; backdrop-filter: blur(8px);
+}
+.hero-banner {
+  background: linear-gradient(135deg, rgba(12,24,48,0.96), rgba(7,46,74,0.9));
+  border: 1px solid rgba(56,189,248,0.55); border-radius: 14px; padding: 15px 16px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+}
+.title-h1 { font-size: clamp(20px, 4.5vw, 29px); font-weight: 900; letter-spacing: 0.08em; color: #f8fafc; }
+.title-h1 span { color: var(--gold); }
+.sub-tag { font-size: 11px; letter-spacing: 0.14em; color: var(--cyan); font-weight: 700; margin-top: 2px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: rgba(15,23,42,0.9); border: 1px solid rgba(148,163,184,0.3); color: var(--text);
+  white-space: nowrap;
+}
+.pill.ok { border-color: rgba(52,211,153,0.6); color: #a7f3d0; }
+.pill.warn { border-color: rgba(251,191,36,0.6); color: #fde68a; }
+.pill.danger { border-color: rgba(244,63,94,0.65); color: #fecdd3; }
+
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 10px; }
+.slot-card, .ship-card {
+  background: var(--panel2); border: 1px solid rgba(148,163,184,0.28);
+  border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.slot-card.selected, .ship-card.selected {
+  border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 8px 24px rgba(251,191,36,0.16);
+}
+.ship-preview-img {
+  width: 100%; height: 96px; object-fit: contain;
+  background: radial-gradient(circle at 50% 50%, rgba(14,46,82,0.5), rgba(3,7,17,0.95));
+  border-radius: 8px; border: 1px solid rgba(56,189,248,0.2); padding: 6px;
+}
+
+/* CONVOY OVERWORLD SCREEN */
+.top-hud {
+  flex: 0 0 auto; background: var(--panel); border-bottom: 1px solid var(--border);
+  padding: calc(var(--st) + 6px) max(10px, var(--sr)) 6px max(12px, var(--sl));
+  display: flex; flex-direction: column; gap: 5px; z-index: 30;
+}
+.hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+.crew-strip {
+  display: flex; gap: 8px; padding: 6px max(12px, var(--sl));
+  background: rgba(7, 13, 26, 0.92); border-bottom: 1px solid rgba(56,189,248,0.2); flex: 0 0 auto;
+}
+.crew-chip {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+  background: rgba(17,29,52,0.92); border: 1px solid rgba(56,189,248,0.32);
+  border-radius: 9px; padding: 4px 9px 4px 5px; cursor: pointer;
+}
+.crew-chip img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; border: 1px solid var(--cyan); background: #091326; }
+.trust-bar { width: 58px; height: 5px; background: rgba(15,23,42,0.95); border-radius: 3px; overflow: hidden; margin-top: 3px; }
+.trust-fill { height: 100%; background: var(--emerald); transition: width 0.25s; }
+.legend-bar {
+  flex: 0 0 auto; display: flex; gap: 10px; padding: 5px 12px;
+  background: rgba(4, 9, 20, 0.92); border-bottom: 1px solid rgba(148,163,184,0.16);
+  font-size: 11px; color: var(--muted);
+}
+#convoy-map-wrap {
+  flex: 1 1 auto; position: relative; min-height: 0; overflow: auto;
+  touch-action: pan-x pan-y; background: radial-gradient(ellipse at center, rgba(12,31,58,0.42), rgba(3,7,17,0.96));
+}
+#convoy-canvas { display: block; min-width: 760px; width: 100%; height: 100%; cursor: pointer; }
+.preview-dock {
+  flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--border);
+  padding: 9px max(12px, var(--sr)) calc(9px + var(--sb)) max(12px, var(--sl));
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; z-index: 25;
+}
+
+/* STRICT 4-ZONE NON-OVERLAPPING COMBAT SCREEN */
+#zone2-arena { flex: 1 1 auto; position: relative; min-height: 0; width: 100%; overflow: hidden; touch-action: none; }
+#arena-canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+#arena-tooltip {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  max-width: min(92vw, 560px); background: rgba(8,15,30,0.94); border: 1px solid var(--cyan);
+  border-radius: 9px; padding: 6px 11px; font-size: 11px; pointer-events: none; z-index: 35; display: none;
+}
+#enemy-inspector {
+  position: absolute; top: 8px; right: 10px; width: min(270px, 78vw);
+  background: rgba(9,17,34,0.95); border: 1px solid rgba(244,63,94,0.65);
+  border-radius: 10px; padding: 8px 10px; font-size: 11px; z-index: 36; display: none;
+}
+#zone3-controls {
+  flex: 0 0 auto; background: rgba(9, 16, 32, 0.97);
+  border-top: 1px solid rgba(56,189,248,0.32); border-bottom: 1px solid rgba(56,189,248,0.2);
+  padding: 6px max(10px, var(--sr)) 6px max(10px, var(--sl));
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; z-index: 35;
+}
+#zone4-hand {
+  flex: 0 0 clamp(174px, 24.5dvh, 228px); position: relative; width: 100%;
+  padding-bottom: var(--sb);
+  background: linear-gradient(180deg, rgba(6,12,24,0.95) 0%, #02050b 100%);
+  overflow: visible; z-index: 40;
+}
+.hand-card {
+  position: absolute; width: 116px; height: 164px;
+  background: linear-gradient(180deg, #13223d 0%, #091224 100%);
+  border: 1.5px solid rgba(56,189,248,0.55); border-radius: 10px;
+  padding: 5px; display: flex; flex-direction: column; gap: 3px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+  touch-action: none; cursor: grab; transition: transform 0.14s ease-out, border-color 0.14s;
+  transform-origin: 50% 100%;
+}
+.hand-card.lifted { z-index: 80 !important; border-color: var(--gold); box-shadow: 0 14px 32px rgba(251,191,36,0.3); }
+.hand-card.unplayable { opacity: 0.58; border-color: rgba(148,163,184,0.3); }
+.card-hdr { display: flex; justify-content: space-between; align-items: center; font-size: 10px; font-weight: 800; }
+.card-cost {
+  width: 19px; height: 19px; border-radius: 50%; background: #0ea5e9; color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 900;
+}
+.card-art { width: 100%; height: 62px; border-radius: 5px; object-fit: cover; border: 1px solid rgba(148,163,184,0.22); background: #050b16; }
+.card-type { font-size: 8.5px; letter-spacing: 0.08em; color: var(--cyan); text-transform: uppercase; font-weight: 700; }
+.card-desc { font-size: 9.5px; line-height: 1.24; color: #dbeafe; flex: 1; overflow: hidden; }
+
+/* PINNED 3-ZONE UNIVERSAL MODAL */
+#modal-host {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(2, 6, 15, 0.84); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--st) + 10px) max(10px, var(--sr)) calc(var(--sb) + 10px) max(10px, var(--sl));
+}
+#modal-host.hidden { display: none !important; pointer-events: none !important; }
+.modal-shell {
+  width: 100%; max-width: 880px; max-height: 100%;
+  background: var(--panel); border: 1px solid rgba(56,189,248,0.55);
+  border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 22px 60px rgba(0,0,0,0.85);
+}
+.modal-hdr {
+  flex: 0 0 auto; padding: 11px 14px; background: rgba(7,14,28,0.96);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.modal-body { flex: 1 1 auto; padding: 14px; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; }
+.modal-ftr {
+  flex: 0 0 auto; padding: 10px 14px; background: rgba(7,14,28,0.96);
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.scene-plate {
+  width: 100%; height: clamp(140px, 26dvh, 220px); object-fit: cover;
+  border-radius: 10px; border: 1px solid var(--border); background: #060d1c; margin-bottom: 10px;
+}
+.choice-btn {
+  width: 100%; text-align: left; padding: 10px 12px; border-radius: 9px;
+  background: rgba(17,29,52,0.85); border: 1px solid rgba(148,163,184,0.3);
+  display: flex; flex-direction: column; gap: 3px; margin-bottom: 7px;
+}
+.choice-btn.selected { border-color: var(--gold); background: rgba(58,42,14,0.65); }
+.kw-box {
+  background: rgba(8,18,36,0.92); border-left: 3px solid var(--cyan);
+  padding: 7px 10px; border-radius: 6px; font-size: 11.5px; color: #cbd5e1; margin-top: 6px;
+}
+input[type="text"], textarea {
+  background: rgba(6,12,24,0.95); border: 1px solid var(--border);
+  border-radius: 7px; padding: 7px 9px; font-size: 12px; width: 100%;
+}
+</style>
+</head>
+<body>
+<div id="boot-err"></div>
+<canvas id="bg-starfield"></canvas>
+<canvas id="warp-canvas"></canvas>
+
+<!-- SCREEN 1: TITLE & PILOT SAVE SLOTS -->
+<section id="screen-title" class="screen">
+  <div class="page-pad scroll-y">
+    <div class="max-wrap">
+      <div class="hero-banner">
+        <div>
+          <div class="title-h1">STARBREAKER: <span>VOID RUN</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CONVOY RPG</div>
+        </div>
+        <div class="pill-row">
+          <button data-action="open-save-code">📋 SAVE CODE</button>
+          <button data-action="open-settings" class="btn-cyan">🎵 AUDIO &amp; FILES</button>
+          <button data-action="toggle-fullscreen">⛶ FULLSCREEN</button>
+        </div>
+      </div>
+
+      <div class="card-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <strong style="font-size:12px;color:var(--cyan);letter-spacing:0.08em;">TACHYON BLACK-BOX TELEMETRY &amp; MODULE STATUS</strong>
+          <div id="module-pills" class="pill-row"></div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.48;color:#cbd5e1;">
+          <strong>2384 A.D. — SOLARIUS DYSON COLLAPSE:</strong> Escort humanity's surviving cryo-arks ahead of the <em>Archon Purge Wave</em>. Command a 3-kilometer hardpoint-rigged flagship, lead your Bridge Officers on derelict away missions, uncover sealed lower-deck conspiracies, and preserve cross-loop truths inside your Tachyon Black Box.
+        </p>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="font-size:12px;letter-spacing:0.1em;color:var(--cyan);">PILOT COMMAND PROFILES (3 INDEPENDENT SLOTS)</strong>
+        <span id="archive-badge" class="pill ok">🔁 LOOP 1 • 0 LOGS</span>
+      </div>
+      <div id="slots-grid" class="grid-3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 2: TWO-STEP SHIP, DIFFICULTY & CREW SELECT -->
+<section id="screen-select" class="screen hidden">
+  <div class="page-pad scroll-y" style="padding-bottom:96px;">
+    <div class="max-wrap">
+      <div class="card-box" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div>
+          <strong style="font-size:14px;color:var(--gold);letter-spacing:0.08em;">COMMISSION EXODUS FLAGSHIP</strong>
+          <div style="font-size:11.5px;color:var(--muted);">Tap any flagship or difficulty to preview full deck hardpoints &amp; Bridge Officers before launching.</div>
+        </div>
+        <div class="pill-row" id="diff-pills"></div>
+      </div>
+
+      <div id="ships-grid" class="grid-2"></div>
+
+      <div id="ship-detail-box" class="card-box"></div>
+    </div>
+  </div>
+  <div class="preview-dock" style="position:fixed;bottom:0;left:0;right:0;">
+    <button data-action="back-to-title">← PILOT SLOTS</button>
+    <div id="select-summary" style="font-size:12px;color:var(--text);font-weight:700;"></div>
+    <button data-action="confirm-launch" class="btn-gold">🚀 LAUNCH EXODUS CONVOY</button>
+  </div>
+</section>
+
+<!-- SCREEN 3: EXODUS CONVOY & PURGE-WAVE STAR CHART -->
+<section id="screen-convoy" class="screen hidden">
+  <div class="top-hud">
+    <div class="hud-row scroll-x">
+      <div class="pill-row">
+        <span id="cv-hull" class="pill ok">❤️ 80/80</span>
+        <span id="cv-fuel" class="pill warn">⛽ 6 FUEL</span>
+        <span id="cv-souls" class="pill">🧬 1,200 SOULS</span>
+        <span id="cv-morale" class="pill">⚖️ 75% MORALE</span>
+        <span id="cv-cred" class="pill">💳 99 CR</span>
+        <span id="cv-sector" class="pill">ACT 1 • COL 1/10</span>
+        <span id="cv-purge" class="pill danger">🚨 PURGE: -2</span>
+      </div>
+      <div class="pill-row">
+        <button data-action="open-flagship" class="btn-gold">🚀 FLAGSHIP DECKS</button>
+        <button data-action="open-deck">📦 DECK</button>
+        <button data-action="open-glossary">📖 ARCHIVE (?)</button>
+        <button data-action="toggle-music" id="btn-music-cv">🎵 ON</button>
+        <button data-action="open-settings">☰</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="convoy-crew-strip" class="crew-strip scroll-x"></div>
+
+  <div class="legend-bar scroll-x">
+    <span>⚔️ Patrol</span>
+    <span>💀 Elite Warship</span>
+    <span>🛸 Derelict (Away Team)</span>
+    <span>🔧 Orbital Drydock</span>
+    <span>🛒 Black Market</span>
+    <span>❓ Subspace Anomaly</span>
+    <span style="color:var(--red);">🚨 Archon Purge Wave</span>
+    <span style="color:var(--gold);">👑 Sector Boss</span>
+  </div>
+
+  <div id="convoy-map-wrap">
+    <canvas id="convoy-canvas"></canvas>
+  </div>
+
+  <div class="preview-dock">
+    <div id="node-preview-text" style="font-size:12px;line-height:1.38;max-width:650px;color:#cbd5e1;">
+      Select a connected beacon ahead on the Star Chart to preview threat telemetry and fuel consumption.
+    </div>
+    <div class="pill-row">
+      <button data-action="engage-jump" id="btn-jump" class="btn-cyan" disabled>⚡ ENGAGE HYPERDRIVE (-1 ⛽)</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 4: STRICT 4-ZONE NON-OVERLAPPING COMBAT ARENA -->
+<section id="screen-combat" class="screen hidden">
+  <div id="zone1-hud" class="top-hud">
+    <div class="hud-row scroll-x">
+      <div class="pill-row">
+        <span id="cb-hull" class="pill ok">❤️ 80/80</span>
+        <span id="cb-cred" class="pill">💳 99 CR</span>
+        <span id="cb-convoy" class="pill warn">⛽ 6 • 🧬 1200</span>
+        <span id="cb-sector" class="pill">ACT 1</span>
+      </div>
+      <div class="pill-row">
+        <button data-action="peek-convoy">🗺️ MAP</button>
+        <button data-action="open-deck" id="cb-deck-btn">📦 DECK</button>
+        <button data-action="open-glossary">?</button>
+        <button data-action="toggle-music" id="btn-music-cb">🎵</button>
+        <button data-action="open-settings">☰</button>
+      </div>
+    </div>
+    <div id="cb-subsys-row" class="pill-row scroll-x" style="padding-top:2px;"></div>
+  </div>
+
+  <div id="zone2-arena">
+    <canvas id="arena-canvas"></canvas>
+    <div id="arena-tooltip"></div>
+    <div id="enemy-inspector"></div>
+  </div>
+
+  <div id="zone3-controls">
+    <div class="pill-row">
+      <span id="cb-energy" class="pill" style="border-color:var(--gold);color:var(--gold);font-size:13px;">⚡ 3/3</span>
+      <button data-action="inspect-class-mech" id="cb-mech-pill" class="pill">🛡 READY</button>
+      <button data-action="open-pile" data-pile="draw" id="cb-draw-btn">DRAW (0)</button>
+    </div>
+    <div class="pill-row">
+      <button data-action="open-pile" data-pile="discard" id="cb-disc-btn">DISC (0)</button>
+      <button data-action="open-pile" data-pile="exhaust" id="cb-burn-btn">BURN (0)</button>
+      <button data-action="end-turn" id="cb-end-btn" class="btn-gold">END TURN</button>
+    </div>
+  </div>
+
+  <div id="zone4-hand"></div>
+</section>
+
+<!-- UNIVERSAL PINNED 3-ZONE MODAL HOST -->
+<div id="modal-host" class="hidden">
+  <div class="modal-shell">
+    <div class="modal-hdr">
+      <strong id="modal-title" style="font-size:13.5px;letter-spacing:0.08em;color:var(--cyan);">TERMINAL</strong>
+      <button data-action="close-modal" id="modal-close-btn">CLOSE / UNDOCK ✕</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+    <div id="modal-ftr" class="modal-ftr"></div>
+  </div>
+</div>
+
+<script id="boot-guard">
+window.addEventListener('error', function(e) {
+  var b = document.getElementById('boot-err');
+  if (b) { b.style.display = 'block'; b.textContent = 'Diagnostic: ' + e.message + ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ')'; }
+});
+window.addEventListener('unhandledrejection', function(e) {
+  var b = document.getElementById('boot-err');
+  if (b) { b.style.display = 'block'; b.textContent = 'Async Notice: ' + (e.reason && e.reason.message ? e.reason.message : e.reason); }
+});
+</script>
+<script src="sb_core.js"></script>
+<script src="sb_data.js"></script>
+<script src="sb_combat.js"></script>
+<script src="sb_missions.js"></script>
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  if (window.SB && typeof SB.boot === 'function') SB.boot();
+});
+</script>
+</body>
+</html>
