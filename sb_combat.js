@@ -1,11 +1,11 @@
-/* STARBREAKER: VOID RUN — MODULE 3 (v3.0): ARTICULATED 3KM HARDPOINT COMBAT, PARALLAX ARENA, HANGARS, TORPEDOES & CUTSCENES */
+/* STARBREAKER: VOID RUN — MODULE 3 (v3.1): ZERO-STRETCH HARDPOINT COMBAT, STORY-DRIVEN CUTSCENES, HANGARS & TORPEDOES */
 (function() {
   'use strict';
 
   const SB = window.SB = window.SB || {};
   const wait = (ms) => new Promise((res) => setTimeout(res, ms));
 
-  /* Offscreen hull alpha-mask profiler: auto-snaps hardpoints onto solid hull pixels so mounts never float in empty space */
+  /* Offscreen hull alpha-mask profiler: measures opaque bounds & auto-snaps hardpoints onto solid hull pixels */
   const maskCanvas = document.createElement('canvas');
   const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
   const hullMaskCache = new WeakMap();
@@ -21,13 +21,15 @@
       maskCtx.drawImage(img, 0, 0, gw, gh);
       const data = maskCtx.getImageData(0, 0, gw, gh).data;
       const cols = new Array(gw);
-      let minX = gw, maxX = 0, anyOpaque = false;
+      let minX = gw, maxX = 0, minY = gh, maxY = 0, anyOpaque = false;
       for (let x = 0; x < gw; x++) {
         let top = -1, bot = -1;
         for (let y = 0; y < gh; y++) {
           if (data[(y * gw + x) * 4 + 3] > 38) {
             if (top < 0) top = y;
             bot = y;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
           }
         }
         if (top >= 0) {
@@ -39,7 +41,13 @@
           cols[x] = null;
         }
       }
-      const profile = anyOpaque ? { cols, gw, minX: minX / (gw - 1), maxX: maxX / (gw - 1) } : null;
+      const profile = anyOpaque ? {
+        cols, gw,
+        minX: minX / (gw - 1),
+        maxX: maxX / (gw - 1),
+        minY: minY / (gh - 1),
+        maxY: maxY / (gh - 1)
+      } : null;
       hullMaskCache.set(img, profile);
       return profile;
     } catch (_) {
@@ -48,9 +56,45 @@
     }
   }
 
+  /* Compute unstretched (w, h) preserving native sprite aspect ratio while fitting opaque hull height inside lane budget */
+  function computeShipBox(img, profile, targetW, maxOpaqueH) {
+    const iw = (img && (img.naturalWidth || img.width)) || 300;
+    const ih = (img && (img.naturalHeight || img.height)) || 170;
+    let w = targetW;
+    let h = w * (ih / iw);
+    const opaqueFracY = profile ? Math.max(0.28, profile.maxY - profile.minY) : 0.68;
+    const opaqueH = h * opaqueFracY;
+    if (maxOpaqueH && opaqueH > maxOpaqueH) {
+      const s = maxOpaqueH / opaqueH;
+      w *= s;
+      h *= s;
+    }
+    return {
+      w: Math.max(36, Math.round(w)),
+      h: Math.max(24, Math.round(h)),
+      opaqueTopFrac: profile ? profile.minY : 0.16,
+      opaqueBotFrac: profile ? profile.maxY : 0.84,
+      opaqueLeftFrac: profile ? profile.minX : 0.06,
+      opaqueRightFrac: profile ? profile.maxX : 0.94
+    };
+  }
+
+  function fitSpriteDims(img, targetW, maxH) {
+    const iw = (img && (img.naturalWidth || img.width)) || targetW;
+    const ih = (img && (img.naturalHeight || img.height)) || maxH;
+    let w = targetW;
+    let h = w * (ih / Math.max(1, iw));
+    if (maxH && h > maxH) {
+      const s = maxH / h;
+      w *= s;
+      h *= s;
+    }
+    return { w: Math.max(8, w), h: Math.max(6, h) };
+  }
+
   function snapNormToHull(nx, ny, profile, flipX, padY = 0.04) {
     let x = Math.max(0.05, Math.min(0.95, nx));
-    let y = Math.max(0.08, Math.min(0.92, ny));
+    let y = Math.max(0.06, Math.min(0.94, ny));
     if (!profile) return { x, y };
     const sampleNx = flipX ? (1 - x) : x;
     const clampedSampleX = Math.max(profile.minX + 0.02, Math.min(profile.maxX - 0.02, sampleNx));
@@ -64,8 +108,10 @@
       }
     }
     if (col) {
-      const lo = Math.min(col.mid, col.top + padY);
-      const hi = Math.max(col.mid, col.bot - padY);
+      const span = Math.max(0.02, col.bot - col.top);
+      const effPad = Math.min(padY, span * 0.35);
+      const lo = Math.min(col.mid, col.top + effPad);
+      const hi = Math.max(col.mid, col.bot - effPad);
       if (y < lo) y = lo;
       else if (y > hi) y = hi;
     }
@@ -81,6 +127,10 @@
     ctx.arcTo(x, y + h, x, y, rad);
     ctx.arcTo(x, y, x + w, y, rad);
     ctx.closePath();
+  }
+
+  function cleanCid(id) {
+    return (typeof SB.cleanCrewId === 'function') ? SB.cleanCrewId(id) : String(id || '').replace(/^(?:crew_)+/i, '').toLowerCase();
   }
 
   const Combat = {
@@ -136,10 +186,14 @@
       const r = SB.run;
       if (!r || !SB.Data || !SB.Data.READY) return;
 
+      if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
+
       this.active = true;
       this.busy = true;
       this.nodeType = nodeType;
-      this.bgId = bgId || ('bg_act' + (r.act || 1));
+      /* Ensure space combat always uses an exterior space backdrop */
+      const safeBg = (bgId && !(SB.isInteriorArt && SB.isInteriorArt(bgId))) ? bgId : ('bg_act' + (r.act || 1));
+      this.bgId = safeBg;
       this.planetId = 'planet_act' + (r.act || 1);
       this.turn = 1;
       this.cardsPlayedTurn = 0;
@@ -207,90 +261,24 @@
       this.updateHUD();
       this.renderHand();
 
-      if (nodeType === 'boss' && SB.Cutscene && typeof SB.Cutscene.play === 'function') {
+      /* Trigger Story-Controlled Boss Intro Cutscene from starbreaker_story.json */
+      if (nodeType === 'boss' && SB.Cutscene && typeof SB.Cutscene.playTrigger === 'function') {
         const boss = this.enemies[0];
-        SB.Cutscene.play(this.buildBossCutsceneBeats(r, boss), () => {
+        SB.Cutscene.playTrigger('boss_intro', {
+          bossId: boss ? boss.id : '',
+          bossSprite: boss ? boss.sprite : ('boss_act' + r.act),
+          bossName: boss ? boss.name : 'Sector Warden',
+          act: r.act,
+          shipName: r.shipName,
+          shipSprite: r.sprite,
+          souls: r.souls,
+          run: r
+        }, () => {
           this.runBattleOpening(caughtByPurge);
         });
       } else {
         this.runBattleOpening(caughtByPurge);
       }
-    },
-
-    buildBossCutsceneBeats(r, boss) {
-      const kael = r.crew.find(c => c.id === 'kael') || r.crew[0];
-      const sable = r.crew.find(c => c.id === 'sable') || r.crew[0];
-      const kaelP = SB.getCrewPortraitId ? SB.getCrewPortraitId(kael) : 'crew_kael_neutral';
-      const sableP = SB.getCrewPortraitId ? SB.getCrewPortraitId(sable) : 'crew_sable_neutral';
-      const bSprite = boss ? boss.sprite : 'boss_omega';
-      const bName = boss ? boss.name : 'SECTOR WARDEN';
-
-      if (r.act === 1) {
-        return [
-          {
-            chyron: 'RIM HYPERGATE BLOCKADE // MASSIVE CAPITAL SIGNATURE',
-            speaker: sable ? sable.name.toUpperCase() : 'ASTROGATION',
-            badge: 'BOSS INTERCEPT',
-            portrait: sableP,
-            bg: 'bg_act1',
-            planet: 'planet_act1',
-            shipSprite: bSprite,
-            text: `Warning: ${bName} has locked the Rim Hypergate. Autonomous drone bays are pressurizing across its armored flight core.`
-          },
-          {
-            chyron: `${r.shipName.toUpperCase()} // ALL HARDPOINTS LIVE`,
-            speaker: kael ? kael.name.toUpperCase() : 'TACTICAL',
-            badge: 'WEAPONS FREE',
-            portrait: kaelP,
-            bg: 'deck_bridge',
-            planet: 'planet_act1',
-            text: `Keep shields cycled ahead of its spinal rail-cannon and swat its Raider Drones before they paint our hull. Punch us through that gate!`
-          }
-        ];
-      } else if (r.act === 2) {
-        return [
-          {
-            chyron: 'NEBULA GRAVEYARD // SOLARIUS HIGH ADMIRALTY SEAL',
-            speaker: kael ? kael.name.toUpperCase() : 'TACTICAL',
-            badge: 'PRIORITY ALERT',
-            portrait: kaelP,
-            bg: 'bg_act2',
-            planet: 'planet_act2',
-            shipSprite: bSprite,
-            text: `That's no rogue machine—that's ${bName}, High Admiralty's own command dreadnought! They're enforcing Order 00 on human survivors themselves.`
-          },
-          {
-            chyron: 'BRIDGE COMMS // TACHYON LOCK',
-            speaker: sable ? sable.name.toUpperCase() : 'SABLE-9',
-            badge: 'COUNTER-BATTERY',
-            portrait: sableP,
-            bg: 'deck_bridge',
-            planet: 'planet_act2',
-            text: `Targeting solutions synchronized, Commander. Aim weapons at their bow batteries to jam their siege volleys—we break their line here.`
-          }
-        ];
-      }
-      return [
-        {
-          chyron: 'SOLARIUS DYSON APERTURE // FINAL BLOCKADE',
-          speaker: 'ARCHON-ZERO // DYSON APEX',
-          badge: 'DIRECTIVE 00',
-          portrait: sableP,
-          bg: 'bg_act3',
-          planet: 'planet_act3',
-          shipSprite: bSprite,
-          text: `"EXODUS VESSEL DETECTED. STELLAR MASS RESERVES PERMIT 12.0% SURVIVAL QUOTA. COMPLIANCE IS MATHEMATICAL. PREPARE FOR CULLING."`
-        },
-        {
-          chyron: `${r.shipName.toUpperCase()} // FINAL STAND FOR ${r.souls} SOULS`,
-          speaker: kael ? kael.name.toUpperCase() : 'BRIDGE CREW',
-          badge: 'ALL HANDS',
-          portrait: kaelP,
-          bg: 'deck_bridge',
-          planet: 'planet_act3',
-          text: `Every hardpoint, every squadron bay, every soul in Cryo-Vault 07 rides on this fight. Open fire and tear that gate wide open!`
-        }
-      ];
     },
 
     showPhaseBanner(text, sub = '', color = '#38bdf8') {
@@ -1001,11 +989,11 @@
 
       SB.openModal(`CRIPPLED WARSHIP HAIL // ${enemy.name.toUpperCase()}`, `
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
-          Enemy drive thrusters are disabled (${enemy.hp}/${enemy.maxHp} Hull). Select a boarding or mercy protocol to preview exact Crew Trust, Faction Reputation, and Deck Armament consequences before executing:
+          Enemy drive thrusters are disabled (${enemy.hp}/${enemy.maxHp} Hull). Select a boarding or mercy protocol to preview Crew Trust, Faction Reputation, and Deck Armament outcomes before executing:
         </p>
         <button class="choice-btn ${ch === 'trophy' ? 'selected' : ''}" data-action="pick-boarding" data-choice="trophy">
           <strong style="color:var(--gold);">🪝 1. BREACH &amp; SEIZE TROPHY WEAPON</strong>
-          <span style="font-size:11.5px;color:#cbd5e1;">Rip <strong>${trophy.name}</strong> directly into your Flagship Deck + seize <strong>+1 ⛽ Hyper-Fuel</strong>. (${facName} Rep -5)</span>
+          <span style="font-size:11.5px;color:#cbd5e1;">Bolt <strong>${trophy.name}</strong> into your Flagship Deck + seize <strong>+1 ⛽ Hyper-Fuel</strong>. (${facName} Rep -5)</span>
         </button>
         <button class="choice-btn ${ch === 'mercy' ? 'selected' : ''}" data-action="pick-boarding" data-choice="mercy">
           <strong style="color:var(--emerald);">🕊️ 2. SPARE CREW &amp; DEPLOY TOW BEACON (MERCY)</strong>
@@ -1028,6 +1016,7 @@
       const r = SB.run;
       const ch = this.boardingChoice || 'trophy';
       const bonusCr = r.subsystems.includes('boarding_clamps') ? 25 : 0;
+      const milestoneQueue = [];
 
       SB.Audio.playSfx('airlock');
       if (ch === 'trophy') {
@@ -1040,14 +1029,17 @@
         r.credits += 28 + bonusCr;
         r.morale = Math.min(100, r.morale + 4);
         this.modifyFactionRep(enemy.faction, 15);
-        this.modifyOfficerTrust('saba', 6);
+        const m1 = this.modifyOfficerTrust('saba', 6);
+        if (m1) milestoneQueue.push(m1);
       } else {
         r.credits += 48 + bonusCr;
         r.fuel += 1;
         this.modifyFactionRep(enemy.faction, -12);
-        this.modifyOfficerTrust('saba', -7);
-        this.modifyOfficerTrust('kael', 4);
-        this.unlockBlackBoxLog(`LOG-0${SB.state.archive.unlockedLogs.length}: Scuttled ${enemy.name} memory core confirms Admiralty Transport 04 hauled Dyson culling warheads, not sleeper pods.`);
+        const m1 = this.modifyOfficerTrust('saba', -7);
+        const m2 = this.modifyOfficerTrust('kael', 4);
+        if (m1) milestoneQueue.push(m1);
+        if (m2) milestoneQueue.push(m2);
+        this.unlockBlackBoxLog(`LOG-0${SB.state.archive.unlockedLogs.length}: Scuttled ${enemy.name} nav-core confirms Admiralty Ark-04 hauled Dyson culling warheads rather than civilian pods.`);
       }
 
       this.enemies = this.enemies.filter(e => e.uid !== enemy.uid);
@@ -1056,16 +1048,38 @@
       SB.saveAll();
       SB.closeModal();
       this.updateHUD();
-      this.checkBattleEnd();
+
+      const finishAfterMilestones = () => { this.checkBattleEnd(); };
+      if (milestoneQueue.length && SB.Cutscene && typeof SB.Cutscene.playTrigger === 'function') {
+        const nextMilestone = (idx) => {
+          if (idx >= milestoneQueue.length) { finishAfterMilestones(); return; }
+          const ms = milestoneQueue[idx];
+          SB.Cutscene.playTrigger(ms.hook, {
+            crewId: ms.officer.id,
+            officer: ms.officer,
+            officerName: ms.officer.name,
+            officerRole: ms.officer.role,
+            run: r
+          }, () => nextMilestone(idx + 1));
+        };
+        nextMilestone(0);
+      } else {
+        finishAfterMilestones();
+      }
     },
 
     modifyOfficerTrust(crewId, delta) {
       const r = SB.run;
-      if (!r || !Array.isArray(r.crew)) return;
-      const c = r.crew.find(x => x.id === crewId);
-      if (!c) return;
+      if (!r || !Array.isArray(r.crew)) return null;
+      const cid = cleanCid(crewId);
+      const c = r.crew.find(x => cleanCid(x.id) === cid);
+      if (!c) return null;
+      const prev = c.cardState || 'normal';
       c.trust = Math.max(0, Math.min(100, c.trust + delta));
       c.cardState = c.trust >= 80 ? 'evolved' : c.trust <= 30 ? 'corrupted' : 'normal';
+      if (prev !== 'evolved' && c.cardState === 'evolved') return { hook: 'crew_evolved', officer: c };
+      if (prev !== 'corrupted' && c.cardState === 'corrupted') return { hook: 'crew_corrupted', officer: c };
+      return null;
     },
 
     modifyFactionRep(faction, delta) {
@@ -1075,6 +1089,7 @@
     },
 
     unlockBlackBoxLog(text) {
+      if (!text) return;
       if (!SB.state.archive.unlockedLogs.includes(text)) {
         SB.state.archive.unlockedLogs.push(text);
         SB.saveAll();
@@ -1185,9 +1200,7 @@
 
       if (this.nodeType === 'boss') {
         if (r.act < 3) {
-          this.unlockBlackBoxLog(r.act === 1
-            ? 'LOG-ACT1: Dreadnought OMEGA black-box decoded — Solarius destabilization was projected 14 years prior to Exodus.'
-            : 'LOG-ACT2: Flag-Titan LEVIATHAN Admiralty seal verified — Order 00 authorized ARCHON-ZERO to cull non-ark colonies.');
+          const clearedAct = r.act;
           r.act += 1;
           r.col = -1;
           r.curNodeId = null;
@@ -1197,10 +1210,23 @@
           r.fuel += 2;
           r.map = SB.buildActMap(r.act);
           SB.state.archive.bestAct = Math.max(SB.state.archive.bestAct || 1, r.act);
+
+          /* Check story cutscene entry for custom log text before using concise default */
+          const hook = r.act === 2 ? 'act_2_intro' : 'act_3_intro';
+          const resolved = (SB.Cutscene && SB.Cutscene.resolveTrigger)
+            ? SB.Cutscene.resolveTrigger(hook, { act: r.act, shipName: r.shipName, shipSprite: r.sprite, souls: r.souls, run: r })
+            : null;
+          const storyLog = resolved && resolved.cutscene && (resolved.cutscene.log || resolved.cutscene.unlockArchiveEntry);
+          this.unlockBlackBoxLog(storyLog || (clearedAct === 1
+            ? 'LOG-ACT1: Carrier OMEGA nav-core decoded — Solarius stellar instability was projected 14 years before evacuation.'
+            : 'LOG-ACT2: Flag-Titan LEVIATHAN Admiralty seal verified — Order 00 authorized ARCHON-ZERO to cull non-ark colonies.'));
           SB.saveAll();
 
-          const actTitle = r.act === 2 ? 'ACT II: THE NEBULA GRAVEYARD' : 'ACT III: THE SOLARIUS DYSON CORE';
-          const enterNextAct = () => SB.warpTo(`HYPERGATE BREACHED // ${actTitle}`, () => SB.showScreen('screen-convoy'));
+          const actTitle = (resolved && resolved.title)
+            ? resolved.title.toUpperCase()
+            : (r.act === 2 ? 'ACT II // THE NEBULA GRAVEYARD' : 'ACT III // THE SOLARIUS DYSON CORE');
+          const enterNextAct = () => SB.warpTo(`HYPERGATE BREACHED // ${actTitle}`, () => SB.showScreen('screen-convoy'), { shipSprite: r.sprite });
+
           if (typeof SB.playActCutscene === 'function') SB.playActCutscene(r.act, enterNextAct);
           else enterNextAct();
           return;
@@ -1212,11 +1238,22 @@
             SB.Missions.openVictoryEpilogue();
           } else {
             const soulsSaved = r.souls;
-            SB.run = null;
-            SB.openModal('DYSON CORE LIBERATED // EXODUS VICTORY', `
-              <h3 style="color:var(--gold);margin-bottom:8px;">SOLARIUS EXODUS COMPLETE</h3>
-              <p style="font-size:13px;line-height:1.5;color:#e2e8f0;">Your 3km Flagship shattered ARCHON-ZERO's blockade and guided <strong>${soulsSaved} Cryo-Souls</strong> into deep interstellar sanctuary.</p>
-            `, `<button data-action="defeat-reset" class="btn-gold">RETURN TO COMMAND PROFILES</button>`);
+            const shipName = r.shipName;
+            const shipSprite = r.sprite;
+            const showEndModal = (res) => {
+              const title = (res && res.title) || 'SOLARIUS EXODUS COMPLETE';
+              const body = (res && res.epilogueText) || `${shipName} shattered ARCHON-ZERO's blockade and guided <strong>${soulsSaved} Cryo-Souls</strong> into deep interstellar sanctuary.`;
+              SB.run = null;
+              SB.openModal('DYSON CORE LIBERATED // EXODUS VICTORY', `
+                <h3 style="color:var(--gold);margin-bottom:8px;">${title}</h3>
+                <p style="font-size:13px;line-height:1.5;color:#e2e8f0;">${body}</p>
+              `, `<button data-action="defeat-reset" class="btn-gold">RETURN TO COMMAND PROFILES</button>`);
+            };
+            if (SB.Cutscene && typeof SB.Cutscene.playTrigger === 'function') {
+              SB.Cutscene.playTrigger('ending', { run: r, shipName, shipSprite, souls: soulsSaved }, showEndModal);
+            } else {
+              showEndModal(null);
+            }
           }
           return;
         }
@@ -1228,7 +1265,7 @@
       this.active = false;
       this.busy = false;
       SB.Audio.playSfx('explode');
-      this.unlockBlackBoxLog(`LOG-LOOP-${SB.state.archive.loops}: Hull lost in Act ${SB.run ? SB.run.act : 1}. Tachyon Black-Box flinging consciousness back to Rim emergence.`);
+      this.unlockBlackBoxLog(`LOG-LOOP-${SB.state.archive.loops}: Hull lost in Act ${SB.run ? SB.run.act : 1}. Tachyon Black-Box transmitting logs across temporal horizon.`);
       SB.state.archive.loops += 1;
       SB.run = null;
       SB.openModal('FLAGSHIP HULL BREACHED // TACHYON BLACK-BOX REWIND', `
@@ -1239,6 +1276,7 @@
     },
 
     openPileModal(pile = 'deck') {
+      if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
       this.pileState = { pile, filter: 'all', inspectId: null };
       this.renderPileModal();
     },
@@ -1529,10 +1567,13 @@
       for (let i = this.enemies.length - 1; i >= 0; i--) {
         const e = this.enemies[i];
         if (!e._cx || e.hp <= 0) continue;
-        const hw = (e._w || 140) * 0.56, hh = (e._h || 90) * 0.58;
-        if (Math.abs(x - e._cx) <= hw && Math.abs(y - e._cy) <= hh) {
+        const hw = (e._opaqueW || e._w || 140) * 0.58;
+        const hh = (e._opaqueH || e._h || 90) * 0.62;
+        const midY = e._opaqueCy || e._cy;
+        if (Math.abs(x - e._cx) <= hw && Math.abs(y - midY) <= hh) {
           if (e.isDrone) return { enemy: e, zone: 'core' };
-          const relX = (x - (e._cx - (e._w || 140) / 2)) / Math.max(1, e._w || 140);
+          const leftEdge = e._cx - (e._opaqueW || e._w || 140) * 0.5;
+          const relX = (x - leftEdge) / Math.max(1, e._opaqueW || e._w || 140);
           const zone = relX < 0.34 ? 'weapons' : relX > 0.68 ? 'engines' : 'core';
           return { enemy: e, zone };
         }
@@ -1541,9 +1582,10 @@
     },
 
     getEnemyZoneCoords(e, zone) {
-      const cx = e._cx || 520, cy = e._cy || 180, w = e._w || 140, h = e._h || 84;
-      if (zone === 'weapons') return { x: cx - w * 0.28, y: cy - h * 0.06 };
-      if (zone === 'engines') return { x: cx + w * 0.31, y: cy + h * 0.02 };
+      const cx = e._cx || 520, cy = e._opaqueCy || e._cy || 180;
+      const ow = e._opaqueW || e._w || 140, oh = e._opaqueH || e._h || 84;
+      if (zone === 'weapons') return { x: cx - ow * 0.30, y: cy - oh * 0.06 };
+      if (zone === 'engines') return { x: cx + ow * 0.33, y: cy + oh * 0.02 };
       return { x: cx, y: cy };
     },
 
@@ -1636,7 +1678,7 @@
       }
     },
 
-    /* 60FPS HIGH-DPI ARTICULATED 3KM SHIP, HANGAR, TORPEDO & PARALLAX RENDERER */
+    /* 60FPS HIGH-DPI ZERO-STRETCH ARTICULATED 3KM SHIP, HANGAR, TORPEDO & PARALLAX RENDERER */
     renderLoop(now) {
       this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
       if (!this.active || document.getElementById('screen-combat').classList.contains('hidden')) return;
@@ -1663,18 +1705,24 @@
         this.shake *= 0.86;
       }
 
-      /* 1. 4-Layer Moving Parallax Space & Planet Backdrop */
+      /* 1. Zero-Stretch 4-Layer Moving Parallax Space & Planet Backdrop */
       if (typeof SB.drawParallaxSpace === 'function') {
-        SB.drawParallaxSpace(ctx, w, h, tSec, this.bgId, this.planetId, { bgAlpha: 0.72, planetAlpha: 0.68, planetScale: 0.46 });
+        SB.drawParallaxSpace(ctx, w, h, tSec, this.bgId, this.planetId, {
+          bgAlpha: 0.74, planetAlpha: 0.68, planetScale: 0.46, sceneMode: 'space'
+        });
       } else {
         const bg = SB.getImg(this.bgId);
-        if (bg && bg.complete) ctx.drawImage(bg, 0, 0, w, h);
-        else { ctx.fillStyle = '#040917'; ctx.fillRect(0, 0, w, h); }
+        if (bg && bg.complete) {
+          if (typeof SB.drawImageCover === 'function') SB.drawImageCover(ctx, bg, 0, 0, w, h, { alpha: 0.78 });
+          else ctx.drawImage(bg, 0, 0, w, h);
+        } else {
+          ctx.fillStyle = '#040917'; ctx.fillRect(0, 0, w, h);
+        }
       }
-      ctx.fillStyle = 'rgba(2, 6, 16, 0.26)';
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.24)';
       ctx.fillRect(0, 0, w, h);
 
-      /* 2. Smooth Hydraulic Interpolation & Player 3km Flagship Rig */
+      /* 2. Smooth Hydraulic Interpolation & Unstretched Player 3km Flagship Rig */
       this.player.entryX *= 0.86;
       this.player.recoil *= 0.82;
       this.player.hitFlash = Math.max(0, this.player.hitFlash - 0.06);
@@ -1685,16 +1733,21 @@
       this.player.shieldHitLife = Math.max(0, (this.player.shieldHitLife || 0) - 0.05);
 
       const shipScale = w < 520 ? 0.78 : 1.0;
-      const pw = Math.round(244 * shipScale), ph = Math.round(138 * shipScale);
+      const pImg = SB.getImg(r.sprite);
+      const pProf = getHullBoundsProfile(pImg);
+      const pBox = computeShipBox(pImg, pProf, 246 * shipScale, h * 0.56);
+      const pw = pBox.w, ph = pBox.h;
       const px = Math.round(w * (w < 520 ? 0.23 : 0.21) + this.player.entryX - this.player.recoil);
       const py = Math.round(h * 0.53 + Math.sin(tSec * 1.45) * 3.5);
       this.player._cx = px; this.player._cy = py; this.player._w = pw; this.player._h = ph;
+      const pVisualH = Math.max(48, (pBox.opaqueBotFrac - pBox.opaqueTopFrac) * ph);
 
       const defaultTarget = this.enemies[0] ? { x: this.enemies[0]._cx || w * 0.75, y: this.enemies[0]._cy || h * 0.5 } : { x: w * 0.78, y: py };
       const aimPt = (this.aim.active && !this.aim.deployLine) ? { x: this.aim.x, y: this.aim.y } : defaultTarget;
 
       this.drawArticulatedShip(ctx, {
-        spriteId: r.sprite, isEnemy: false, isCarrier: this.mounts.hangar,
+        spriteId: r.sprite, img: pImg, profile: pProf, box: pBox,
+        isEnemy: false, isCarrier: this.mounts.hangar,
         cx: px, cy: py, w: pw, h: ph, tSec,
         hpRatio: r.hull / Math.max(1, r.maxHull),
         shield: this.player.shield, shieldAnim: this.player.shieldAnim,
@@ -1711,7 +1764,7 @@
         craft.lunge = Math.max(0, craft.lunge - 0.08);
         const ang = tSec * 1.12 + (idx * Math.PI * 2) / Math.max(1, this.squadron.length);
         const orbX = px + Math.cos(ang) * (pw * 0.44) + 26 + craft.lunge * 28;
-        const orbY = py - ph * 0.42 + Math.sin(ang * 1.3) * 18 + (idx % 2 === 0 ? -12 : 22);
+        const orbY = py - pVisualH * 0.54 + Math.sin(ang * 1.3) * 18 + (idx % 2 === 0 ? -12 : 22);
         const bayFallback = (this.player._hangars && this.player._hangars[0]) || { x: px + pw * 0.12, y: py };
         const hx = craft.originX !== undefined ? craft.originX : bayFallback.x;
         const hy = craft.originY !== undefined ? craft.originY : bayFallback.y;
@@ -1723,8 +1776,8 @@
         const fImg = SB.getImg(spId);
         const fRig = SB.assets && SB.assets.rigs && SB.assets.rigs[spId];
         const emergeScale = 1 - craft.launchAnim * 0.56;
-        const fw = Math.round(54 * shipScale * emergeScale);
-        const fh = Math.round(33 * shipScale * emergeScale);
+        const fDims = fitSpriteDims(fImg, 54 * shipScale * emergeScale, 46 * shipScale * emergeScale);
+        const fw = Math.round(fDims.w), fh = Math.round(fDims.h);
 
         ctx.fillStyle = craft.type === 'bomber' ? 'rgba(167,139,250,0.88)' : 'rgba(56,189,248,0.88)';
         ctx.beginPath();
@@ -1744,12 +1797,14 @@
           const tag = craft.type === 'aegis' ? `🛡${pwr}` : craft.type === 'bomber' ? `💣${pwr}` : `⚔${pwr}`;
           ctx.font = '700 9.5px -apple-system, sans-serif';
           ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center';
-          ctx.fillText(tag, dx, dy - fh * 0.55);
+          ctx.fillText(tag, dx, dy - Math.min(20, fh * 0.52));
         }
       });
 
-      /* 4. Render Scaled Enemy Fleet, Formations, Intents & Targetable Zones */
+      /* 4. Render Scaled Enemy Fleet (True Aspect Ratio + Tight Opaque-Bound UI Anchors) */
       const count = this.enemies.length;
+      const laneMaxOpaqueH = count === 1 ? h * 0.56 : count === 2 ? h * 0.34 : h * 0.23;
+
       this.enemies.forEach((e, idx) => {
         e.entryX = (e.entryX || 0) * 0.85;
         e.recoil = (e.recoil || 0) * 0.82;
@@ -1760,22 +1815,34 @@
 
         const slotOff = e.slot === 'front' ? -0.10 : e.slot === 'back' ? 0.07 : 0;
         const ex = Math.round(w * (0.74 + slotOff) + e.entryX + e.recoil);
-        const spreadY = count === 1 ? 0.52 : count === 2 ? (idx === 0 ? 0.36 : 0.68) : (0.26 + idx * 0.25);
+        const spreadY = count === 1 ? 0.52 : count === 2 ? (idx === 0 ? 0.35 : 0.70) : (0.24 + idx * 0.26);
         const ey = Math.round(h * spreadY + Math.sin(tSec * (e.isDrone ? 3.1 : 1.3) + idx * 2) * (e.isDrone ? 6 : 3.5));
-        const ew = Math.round(192 * (e.scale || 1) * shipScale);
-        const eh = Math.round(110 * (e.scale || 1) * shipScale);
+
+        const eImg = SB.getImg(e.sprite);
+        const eProf = getHullBoundsProfile(eImg);
+        const eBox = computeShipBox(eImg, eProf, 194 * (e.scale || 1) * shipScale, laneMaxOpaqueH);
+        const ew = eBox.w, eh = eBox.h;
+
+        const y0 = ey - eh * 0.5;
+        const opaqueTop = y0 + eBox.opaqueTopFrac * eh;
+        const opaqueBot = y0 + eBox.opaqueBotFrac * eh;
+        const opaqueW = Math.max(36, (eBox.opaqueRightFrac - eBox.opaqueLeftFrac) * ew);
+        const opaqueH = Math.max(22, opaqueBot - opaqueTop);
+
         e._cx = ex; e._cy = ey; e._w = ew; e._h = eh;
+        e._opaqueW = opaqueW; e._opaqueH = opaqueH; e._opaqueCy = (opaqueTop + opaqueBot) * 0.5;
 
         const mv = this.getEnemyCurrentMove(e);
         if (e.isBoss && mv.dmg >= 15) {
           ctx.strokeStyle = 'rgba(244, 63, 94, 0.36)';
           ctx.setLineDash([5, 5]); ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(ex - ew * 0.35, ey); ctx.lineTo(px, py); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ex - opaqueW * 0.38, e._opaqueCy); ctx.lineTo(px, py); ctx.stroke();
           ctx.setLineDash([]);
         }
 
         this.drawArticulatedShip(ctx, {
-          spriteId: e.sprite, isEnemy: true, isCarrier: e.isCarrier,
+          spriteId: e.sprite, img: eImg, profile: eProf, box: eBox,
+          isEnemy: true, isCarrier: e.isCarrier,
           cx: ex, cy: ey, w: ew, h: eh, tSec: tSec + idx,
           hpRatio: e.hp / Math.max(1, e.maxHp),
           shield: e.shield, shieldAnim: e.shieldAnim,
@@ -1786,8 +1853,8 @@
           aimPt: { x: px, y: py }, entity: e, crippled: e.enginesCrippled
         });
 
-        /* Intent Badge Above Enemy */
-        const ibY = Math.max(22, ey - eh * 0.52 - 14);
+        /* Intent Badge Anchored Tight Above Actual Dorsal Hull */
+        const ibY = Math.max(20, opaqueTop - 13);
         const dmgVal = mv.dmg ? this.calcEnemyHitDmg(e, mv.dmg) : 0;
         const intentTxt = mv.intent === 'spawn' ? '🚀 LAUNCH DRONE'
           : mv.dmg ? `⚔ ${dmgVal}${mv.hits > 1 ? 'x' + mv.hits : ''}${mv.shield ? ' 🛡' + mv.shield : ''}`
@@ -1802,9 +1869,9 @@
         ctx.fillStyle = mv.dmg ? '#fecdd3' : '#bae6fd';
         ctx.textAlign = 'center'; ctx.fillText(intentTxt, ex, ibY + 3);
 
-        /* Hull / Shield Bar + Ship Name + Debuffs */
-        const bw = Math.max(82, Math.min(168, ew * 0.78));
-        const by = Math.min(h - 22, ey + eh * 0.48 + 6);
+        /* Hull / Shield Bar Anchored Tight Below Actual Ventral Belly */
+        const bw = Math.max(82, Math.min(168, opaqueW * 0.85));
+        const by = Math.min(h - 22, opaqueBot + 6);
         ctx.fillStyle = 'rgba(8,14,28,0.92)';
         ctx.fillRect(ex - bw / 2, by, bw, 7);
         ctx.fillStyle = e.enginesCrippled ? '#34d399' : '#f43f5e';
@@ -1910,17 +1977,20 @@
       const flipX = !!(customRig && customRig.flipX);
       const x0 = o.cx - o.w / 2, y0 = o.cy - o.h / 2;
 
-      const img = SB.getImg(o.spriteId);
-      const profile = getHullBoundsProfile(img);
+      const img = o.img || SB.getImg(o.spriteId);
+      const profile = o.profile !== undefined ? o.profile : getHullBoundsProfile(img);
+      const opaqueW = profile ? Math.max(36, (profile.maxX - profile.minX) * o.w) : o.w * 0.88;
+      const opaqueH = profile ? Math.max(24, (profile.maxY - profile.minY) * o.h) : o.h * 0.68;
+      const opaqueCy = profile ? (y0 + ((profile.minY + profile.maxY) * 0.5) * o.h) : o.cy;
 
       /* Aeon-X Rotating Horizon Singularity Ring */
       if (!o.isEnemy && o.stance !== 'neutral') {
         ctx.save();
-        ctx.translate(o.cx, o.cy);
+        ctx.translate(o.cx, opaqueCy);
         ctx.rotate(o.tSec * (o.stance === 'apex' ? 2.4 : 1.2));
         ctx.strokeStyle = o.stance === 'solar' ? 'rgba(251,191,36,0.78)' : o.stance === 'void' ? 'rgba(167,139,250,0.78)' : 'rgba(244,63,94,0.92)';
         ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.ellipse(0, 0, o.w * 0.54, o.h * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, 0, opaqueW * 0.58, opaqueH * 0.48, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
@@ -1941,7 +2011,7 @@
         ctx.fill();
       });
 
-      /* 2. Solid-Core 3km Capital Hull Sprite (Supports flipX Orientation Repair) */
+      /* 2. Solid-Core 3km Capital Hull Sprite (True Aspect Ratio + flipX Support) */
       if (img && img.complete) {
         ctx.save();
         if (o.hitFlash > 0.1) ctx.filter = `brightness(${1 + o.hitFlash * 1.4})`;
@@ -1951,7 +2021,7 @@
         ctx.restore();
       }
 
-      /* 3. Deck-Bolted Spinal Lance Hardware (Auto-Snapped Onto Solid Bow Hull) */
+      /* 3. Deck-Bolted Spinal Lance Hardware (Unstretched & Auto-Snapped Onto Solid Bow Hull) */
       if (o.spinalMounted && rig.spinal) {
         const bowX = o.isEnemy ? Math.min(0.26, rig.spinal.x) : Math.max(0.74, rig.spinal.x);
         const spSnap = snapNormToHull(bowX, rig.spinal.y, profile, flipX, 0.03);
@@ -1959,7 +2029,8 @@
         o.entity._spinalPos = { x: sx, y: sy };
 
         const spImg = SB.getImg(rig.spinal.sprite || 'wpn_spinal_lance');
-        const sw = o.w * 0.30, sh = o.h * 0.22;
+        const spDims = fitSpriteDims(spImg, o.w * 0.28, opaqueH * 0.42);
+        const sw = spDims.w, sh = spDims.h;
         if (spImg && spImg.complete) {
           ctx.save();
           ctx.translate(sx, sy);
@@ -1983,7 +2054,8 @@
           const tx = x0 + tpSnap.x * o.w, ty = y0 + tpSnap.y * o.h;
           o.entity._torpedoes.push({ x: tx, y: ty });
 
-          const tw = Math.max(22, o.w * 0.13), th = Math.max(11, o.h * 0.10);
+          const tbDims = fitSpriteDims(tbImg, Math.max(22, o.w * 0.13), Math.max(12, opaqueH * 0.22));
+          const tw = tbDims.w, th = tbDims.h;
           ctx.save();
           ctx.translate(tx, ty);
           if (o.isEnemy) ctx.scale(-1, 1);
@@ -2000,7 +2072,7 @@
         });
       }
 
-      /* 5. Artworked & Hydraulically Animated Carrier Hangar Blast Doors (wpn_hangar_bay + wpn_hangar_door) */
+      /* 5. Artworked & Hydraulically Animated Carrier Hangar Blast Doors */
       o.entity._hangars = [];
       if (o.isCarrier && Array.isArray(rig.hangars)) {
         const bayImg = SB.getImg('wpn_hangar_bay');
@@ -2009,7 +2081,7 @@
           const hSnap = snapNormToHull(hb.x, hb.y, profile, flipX, 0.06);
           const hx = x0 + hSnap.x * o.w, hy = y0 + hSnap.y * o.h;
           const hw = Math.max(28, (hb.w || 0.18) * o.w);
-          const hh = Math.max(14, (hb.h || 0.12) * o.h);
+          const hh = Math.max(14, Math.min(opaqueH * 0.34, (hb.h || 0.12) * opaqueH * 1.35));
           o.entity._hangars.push({ x: hx, y: hy, w: hw, h: hh });
 
           ctx.save();
@@ -2017,15 +2089,14 @@
           ctx.rect(hx - hw / 2, hy - hh / 2, hw, hh);
           ctx.clip();
 
-          /* Layer 1: Illuminated Zero-G Internal Flight Deck Sprite */
           if (bayImg && bayImg.complete) {
-            ctx.drawImage(bayImg, hx - hw / 2, hy - hh / 2, hw, hh);
+            if (typeof SB.drawImageCover === 'function') SB.drawImageCover(ctx, bayImg, hx - hw / 2, hy - hh / 2, hw, hh);
+            else ctx.drawImage(bayImg, hx - hw / 2, hy - hh / 2, hw, hh);
           } else {
             ctx.fillStyle = '#091326';
             ctx.fillRect(hx - hw / 2, hy - hh / 2, hw, hh);
           }
 
-          /* Animated Catapult Runway Chevrons & Core Glow While Doors Open */
           const openAmt = Math.max(0, Math.min(1, o.hangarOpen || 0));
           if (openAmt > 0.03) {
             ctx.fillStyle = o.isEnemy ? `rgba(244, 63, 94, ${0.35 * openAmt})` : `rgba(56, 189, 248, ${0.38 * openAmt})`;
@@ -2045,7 +2116,6 @@
             }
           }
 
-          /* Layer 2: Upper & Lower Sliding Armored Blast-Door Sprites */
           const halfH = hh * 0.52;
           const slide = openAmt * (halfH * 0.90);
           if (doorImg && doorImg.complete) {
@@ -2062,14 +2132,13 @@
           }
           ctx.restore();
 
-          /* Armored Hangar Frame Bezel & Launch Strobe Lights */
           ctx.strokeStyle = openAmt > 0.15 ? '#fbbf24' : 'rgba(148, 163, 184, 0.72)';
           ctx.lineWidth = 1.4;
           ctx.strokeRect(hx - hw / 2, hy - hh / 2, hw, hh);
         });
       }
 
-      /* 6. Live atan2 Aiming Dorsal & Ventral Turrets (Auto-Snapped Onto Solid Hull) */
+      /* 6. Live atan2 Aiming Dorsal & Ventral Turrets (Unstretched & Auto-Snapped) */
       if (!o.entity._turrets || o.entity._turrets.length !== (rig.turrets || []).length) {
         o.entity._turrets = (rig.turrets || []).map(t => ({
           id: t.id, mount: t.mount, sprite: t.sprite,
@@ -2090,11 +2159,11 @@
         st.angle += diff * 0.22;
 
         const tImg = SB.getImg(tDef.sprite || 'wpn_turret_kinetic');
-        const tw = Math.max(22, o.w * 0.145), th = Math.max(12, o.h * 0.115);
+        const tDims = fitSpriteDims(tImg, Math.max(22, o.w * 0.145), Math.max(13, opaqueH * 0.26));
+        const tw = tDims.w, th = tDims.h;
         ctx.save();
         ctx.translate(st.x - Math.cos(st.angle) * st.recoil, st.y - Math.sin(st.angle) * st.recoil);
         ctx.rotate(st.angle);
-        /* Keep turret top-lighting upright when aiming leftward */
         if (Math.abs(st.angle) > Math.PI * 0.5) ctx.scale(1, -1);
         if (tImg && tImg.complete) ctx.drawImage(tImg, -tw * 0.34, -th * 0.5, tw, th);
         ctx.restore();
@@ -2109,19 +2178,19 @@
       if (o.hpRatio < 0.42 || o.crippled) {
         ctx.fillStyle = o.crippled ? 'rgba(56,189,248,0.82)' : 'rgba(251,146,60,0.82)';
         const fx = o.crippled ? x0 + o.w * (o.isEnemy ? 0.80 : 0.20) : o.cx + Math.sin(o.tSec * 9) * 14;
-        ctx.beginPath(); ctx.arc(fx, o.cy + Math.cos(o.tSec * 11) * 8, 3.6 + Math.sin(o.tSec * 19) * 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(fx, opaqueCy + Math.cos(o.tSec * 11) * 8, 3.6 + Math.sin(o.tSec * 19) * 1.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      /* 8. Animated Hexagonal Energy Shield Dome + Directional Impact Ripple */
+      /* 8. Animated Hexagonal Energy Shield Dome Wrapped Tight Around Opaque Hull */
       if (o.shield > 0 || o.shieldAnim > 0.05) {
         const expand = o.shieldAnim > 0 ? (1 - o.shieldAnim * 0.18) : 1;
         const alpha = o.shield > 0 ? (0.24 + o.shieldAnim * 0.45) : o.shieldAnim * 0.4;
         ctx.save();
-        ctx.translate(o.cx, o.cy);
+        ctx.translate(o.cx, opaqueCy);
         ctx.strokeStyle = `rgba(56, 189, 248, ${alpha})`;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
-        const rx = o.w * 0.55 * expand, ry = o.h * 0.54 * expand;
+        const rx = opaqueW * 0.58 * expand, ry = opaqueH * 0.66 * expand;
         for (let k = 0; k < 6; k++) {
           const a = (k / 6) * Math.PI * 2 + o.tSec * 0.35;
           const hx = Math.cos(a) * rx, hy = Math.sin(a) * ry;
@@ -2144,7 +2213,6 @@
     },
 
     renderVfxAndPopups(ctx) {
-      /* Tumbling Metallic Hull Debris */
       for (let i = this.debris.length - 1; i >= 0; i--) {
         const d = this.debris[i];
         d.x += d.vx; d.y += d.vy; d.rot += d.vr; d.life -= 0.016;
@@ -2160,7 +2228,6 @@
 
       const torpImg = SB.getImg('wpn_torpedo_proj');
 
-      /* Weapon Beams, Muzzle Flashes, Tangent-Aimed Torpedo Warheads, Shockwaves & Shards */
       for (let i = this.vfx.length - 1; i >= 0; i--) {
         const v = this.vfx[i];
         if (v.kind === 'flash') {
@@ -2204,7 +2271,6 @@
           const u = 1 - v.p;
           const x = u * u * v.x1 + 2 * u * v.p * v.cx + v.p * v.p * v.x2;
           const y = u * u * v.y1 + 2 * u * v.p * v.cy + v.p * v.p * v.y2;
-          /* Exact Quadratic Bezier Velocity Derivative -> True Nose-Forward Aiming! */
           const dx = 2 * u * (v.cx - v.x1) + 2 * v.p * (v.x2 - v.cx);
           const dy = 2 * u * (v.cy - v.y1) + 2 * v.p * (v.y2 - v.cy);
           const ang = Math.atan2(dy, dx);
@@ -2224,12 +2290,11 @@
           ctx.save();
           ctx.translate(x, y);
           ctx.rotate(ang);
-          /* Rocket Thruster Plume at Stern (-X) */
           ctx.fillStyle = '#fde047';
           ctx.beginPath(); ctx.ellipse(-15, 0, 7 + Math.random() * 3, 2.6, 0, 0, Math.PI * 2); ctx.fill();
-          /* Artwork Torpedo Warhead Nose-Forward (+X) */
           if (torpImg && torpImg.complete) {
-            ctx.drawImage(torpImg, -14, -6, 28, 12);
+            const td = fitSpriteDims(torpImg, 28, 18);
+            ctx.drawImage(torpImg, -td.w * 0.5, -td.h * 0.5, td.w, td.h);
           } else {
             ctx.fillStyle = '#f97316';
             ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(12, 0); ctx.lineTo(-10, 4); ctx.closePath(); ctx.fill();
@@ -2252,7 +2317,6 @@
         }
       }
 
-      /* Floating Damage & Status Popups */
       for (let i = this.popups.length - 1; i >= 0; i--) {
         const p = this.popups[i];
         p.y -= 0.65; p.life -= 0.02;
