@@ -1,10 +1,24 @@
-/* STARBREAKER: VOID RUN — MODULE 2: 3KM SHIP RIGS, 83+ CARDS, CREW MUTATIONS, SUBSYSTEMS & SCALED ENEMIES */
+/* STARBREAKER: VOID RUN — MODULE 2 (v3.2): 118+ UPGRADABLE CARDS, DORSAL/VENTRAL RIGS, SMART STORY CARD COMPILER & SCALED ENEMIES */
 (function() {
   'use strict';
 
   const SB = window.SB = window.SB || {};
 
-  /* 1. TACTICAL KEYWORD GLOSSARY (PLAIN-ENGLISH PREVIEW DEFINITIONS) */
+  function cleanCid(raw) {
+    if (typeof SB.cleanCrewId === 'function') return SB.cleanCrewId(raw);
+    return String(raw || '').trim().toLowerCase()
+      .replace(/^card_/, '')
+      .replace(/^(?:crew_|sig_)+/, '')
+      .replace(/_(neutral|loyal|defiant)$/, '')
+      .replace(/[^a-z0-9_]/g, '');
+  }
+
+  function normArtKey(raw) {
+    if (typeof SB.normalizeAssetKey === 'function') return SB.normalizeAssetKey(raw);
+    return String(raw || '').trim().replace(/^card_(?:crew_){2,}/i, 'card_crew_').replace(/^(?:crew_){2,}/i, 'crew_');
+  }
+
+  /* 1. TACTICAL KEYWORD GLOSSARY */
   const KEYWORDS = {
     'Shields': 'Temporary hexagonal energy barrier that absorbs incoming damage until the start of your next turn.',
     'Power': 'Boosts damage dealt by every Weapon card hit by +X for the rest of combat.',
@@ -22,7 +36,9 @@
     'Ion Bomber': 'Heavy torpedo spacecraft: drops AoE Ion Warheads across ALL enemies at end of turn (or on Scramble).',
     'Wing Focus': 'Carrier Uplink: adds +X bonus damage/shields to every Viper Fighter, Aegis Drone, and Ion Bomber.',
     'Crippled': 'Enemy Engines disabled at low Hull! Allows Boarding Capture to seize intact Fuel, Logs & Trophy Weapons.',
-    'Spinal Mount': 'Bolts a massive forward spinal lance directly onto your 3km Flagship bow while present in your deck.',
+    'Dorsal Mount': 'Fires from upper-superstructure dorsal turret batteries on your 3km Flagship.',
+    'Ventral Mount': 'Fires from lower-belly ventral turret batteries beneath your 3km Flagship.',
+    'Spinal Mount': 'Bolts a massive forward spinal lance directly onto your Flagship bow while present in your deck.',
     'Torpedo Bay': 'Installs armored cold-launch torpedo shutters onto your Flagship hull while present in your deck.'
   };
 
@@ -31,66 +47,67 @@
     {
       id: 'vanguard', name: 'Vanguard-Class Dreadnought', sprite: 'ship_vanguard',
       hp: 84, fuel: 7, subsys: 'autoloader', maxBays: 2,
-      tag: '3.1km Heavy Spinal & Broadside Dreadnought',
-      desc: 'Bolts heavy spinal rail-lances and rotary PDC turrets to armored hardpoints. Excels at Plating fortification and kinetic Shield-Ram slams.',
-      starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram']
+      tag: '3.1km Heavy Spinal & Dorsal/Ventral Broadside Dreadnought',
+      desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Excels at Plating fortification and kinetic Shield-Ram slams.',
+      starter: ['v_autocannon','v_autocannon','v_ventral_flak','v_ventral_flak','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram']
     },
     {
       id: 'spectre', name: 'Spectre-7 Stealth Cruiser', sprite: 'ship_spectre',
       hp: 68, fuel: 8, subsys: 'cloak_coil', maxBays: 2,
       tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser',
-      desc: 'Agile black-ops cruiser using 0-cost Micro-Dart swarms, Evasion ambush multipliers, and stacking Plasma Burn torpedoes.',
-      starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_dart_pod']
+      desc: 'Agile black-ops cruiser pairing dorsal pulse lasers with ventral plasma needles, 0-cost Micro-Dart swarms, and Evasion ambush multipliers.',
+      starter: ['s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_belly_laser','s_dart_pod']
     },
     {
       id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign',
       hp: 78, fuel: 7, subsys: 'flight_uplink', maxBays: 4,
       tag: '3.6km Twin-Prong Deep-Space Squadron Mothership',
-      desc: 'Pure deep-space carrier with animated sliding blast-door hangars launching autonomous Viper Fighters, Aegis Drones & Ion Heavy Bombers.',
-      starter: ['c_point','c_point','c_point','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble']
+      desc: 'Deep-space carrier with hydraulically sliding blast-door hangars, dorsal/ventral CIWS turrets, Viper Fighters, Aegis Drones & Ion Heavy Bombers.',
+      starter: ['c_point','c_point','c_ventral_ciws','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble']
     },
     {
       id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon',
       hp: 72, fuel: 7, subsys: 'tachyon_prism', maxBays: 2,
       tag: '2.8km Experimental Horizon-Stance Capital Craft',
-      desc: 'Dances between Solar Flare (2x weapon damage), Void Shell (+50% Shields & +2⚡ exit burst), and 3x Apex Singularity.',
-      starter: ['a_bolt','a_bolt','a_bolt','a_bolt','a_ward','a_ward','a_ward','a_solar','a_void','a_flip']
+      desc: 'Cycles dorsal solar emitters and ventral void projectors between Solar Flare (2x weapon output), Void Shell (+50% Shields & +2⚡ exit burst), and 3x Apex Singularity.',
+      starter: ['a_bolt','a_bolt','a_ventral_shear','a_ventral_shear','a_ward','a_ward','a_ward','a_solar','a_void','a_flip']
     }
   ];
 
-  /* 3. DEFAULT NORMALIZED (0..1) ARTICULATED HARDPOINT & HANGAR RIGS */
+  /* 3. DEFAULT NORMALIZED (0..1) ARTICULATED HARDPOINT & HANGAR RIGS (DISTINCT DORSAL TOP & VENTRAL BELLY MOUNTS) */
   const DEFAULT_RIGS = {
     ship_vanguard: {
       spinal: { x: 0.86, y: 0.50, sprite: 'wpn_spinal_lance' },
       turrets: [
-        { id: 't1', x: 0.44, y: 0.34, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
-        { id: 't2', x: 0.62, y: 0.37, mount: 'dorsal_turret', sprite: 'wpn_turret_rail' },
-        { id: 't3', x: 0.52, y: 0.67, mount: 'ventral_turret', sprite: 'wpn_turret_kinetic' }
+        { id: 't1', x: 0.44, y: 0.31, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+        { id: 't2', x: 0.63, y: 0.34, mount: 'dorsal_turret', sprite: 'wpn_turret_rail' },
+        { id: 't3', x: 0.50, y: 0.69, mount: 'ventral_turret', sprite: 'wpn_turret_kinetic' },
+        { id: 't4', x: 0.67, y: 0.66, mount: 'ventral_turret', sprite: 'wpn_turret_rail' }
       ],
-      torpedoes: [{ id: 'tp1', x: 0.70, y: 0.58 }, { id: 'tp2', x: 0.56, y: 0.61 }],
-      hangars: [{ id: 'h1', x: 0.36, y: 0.52, w: 0.12, h: 0.09 }],
-      thrusters: [{ x: 0.08, y: 0.43, r: 1.1, col: '#38bdf8' }, { x: 0.08, y: 0.57, r: 1.1, col: '#38bdf8' }]
+      torpedoes: [{ id: 'tp1', x: 0.72, y: 0.54 }, { id: 'tp2', x: 0.57, y: 0.57 }],
+      hangars: [{ id: 'h1', x: 0.35, y: 0.50, w: 0.13, h: 0.10 }],
+      thrusters: [{ x: 0.08, y: 0.42, r: 1.1, col: '#38bdf8' }, { x: 0.08, y: 0.58, r: 1.1, col: '#38bdf8' }]
     },
     ship_spectre: {
       spinal: { x: 0.89, y: 0.50, sprite: 'wpn_spinal_lance' },
       turrets: [
-        { id: 't1', x: 0.52, y: 0.38, mount: 'dorsal_turret', sprite: 'wpn_turret_beam' },
-        { id: 't2', x: 0.66, y: 0.62, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+        { id: 't1', x: 0.52, y: 0.34, mount: 'dorsal_turret', sprite: 'wpn_turret_beam' },
+        { id: 't2', x: 0.64, y: 0.66, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
       ],
-      torpedoes: [{ id: 'tp1', x: 0.72, y: 0.53 }, { id: 'tp2', x: 0.60, y: 0.56 }],
-      hangars: [{ id: 'h1', x: 0.40, y: 0.50, w: 0.10, h: 0.08 }],
+      torpedoes: [{ id: 'tp1', x: 0.73, y: 0.52 }, { id: 'tp2', x: 0.59, y: 0.55 }],
+      hangars: [{ id: 'h1', x: 0.39, y: 0.50, w: 0.11, h: 0.09 }],
       thrusters: [{ x: 0.09, y: 0.50, r: 1.25, col: '#a78bfa' }]
     },
     ship_sovereign: {
       spinal: { x: 0.84, y: 0.50, sprite: 'wpn_spinal_lance' },
       turrets: [
-        { id: 't1', x: 0.48, y: 0.27, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
-        { id: 't2', x: 0.48, y: 0.73, mount: 'ventral_turret', sprite: 'wpn_turret_kinetic' }
+        { id: 't1', x: 0.49, y: 0.25, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+        { id: 't2', x: 0.49, y: 0.75, mount: 'ventral_turret', sprite: 'wpn_turret_kinetic' }
       ],
-      torpedoes: [{ id: 'tp1', x: 0.66, y: 0.32 }, { id: 'tp2', x: 0.66, y: 0.68 }],
+      torpedoes: [{ id: 'tp1', x: 0.67, y: 0.31 }, { id: 'tp2', x: 0.67, y: 0.69 }],
       hangars: [
-        { id: 'h1', x: 0.64, y: 0.45, w: 0.18, h: 0.11 },
-        { id: 'h2', x: 0.44, y: 0.55, w: 0.16, h: 0.10 }
+        { id: 'h1', x: 0.64, y: 0.44, w: 0.18, h: 0.11 },
+        { id: 'h2', x: 0.44, y: 0.56, w: 0.16, h: 0.10 }
       ],
       thrusters: [
         { x: 0.08, y: 0.36, r: 1.0, col: '#fbbf24' },
@@ -101,26 +118,70 @@
     ship_aeon: {
       spinal: { x: 0.87, y: 0.50, sprite: 'wpn_spinal_lance' },
       turrets: [
-        { id: 't1', x: 0.50, y: 0.35, mount: 'dorsal_turret', sprite: 'wpn_turret_beam' },
-        { id: 't2', x: 0.54, y: 0.65, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+        { id: 't1', x: 0.51, y: 0.32, mount: 'dorsal_turret', sprite: 'wpn_turret_beam' },
+        { id: 't2', x: 0.56, y: 0.68, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
       ],
-      torpedoes: [{ id: 'tp1', x: 0.68, y: 0.50 }],
+      torpedoes: [{ id: 'tp1', x: 0.69, y: 0.50 }],
       hangars: [{ id: 'h1', x: 0.38, y: 0.50, w: 0.11, h: 0.09 }],
       thrusters: [{ x: 0.10, y: 0.44, r: 1.05, col: '#fbbf24' }, { x: 0.10, y: 0.56, r: 1.05, col: '#a78bfa' }]
     }
   };
 
+  /* Guarantees imported custom shipRigs from art_foundry always have distinct dorsal (top) and ventral (belly) turrets */
+  function normalizeRigTurrets(rawRig, isEnemy) {
+    const rig = Object.assign({}, rawRig);
+    const list = Array.isArray(rig.turrets) ? rig.turrets.map(t => Object.assign({}, t)) : [];
+    if (!list.length) {
+      list.push(
+        { id: 't_dorsal', x: isEnemy ? 0.45 : 0.50, y: 0.33, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+        { id: 't_ventral', x: isEnemy ? 0.38 : 0.54, y: 0.67, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+      );
+    } else if (list.length === 1) {
+      const t0 = list[0];
+      t0.mount = (t0.y <= 0.5) ? 'dorsal_turret' : 'ventral_turret';
+      const mirrorMount = t0.mount === 'dorsal_turret' ? 'ventral_turret' : 'dorsal_turret';
+      const mirrorY = t0.mount === 'dorsal_turret' ? Math.min(0.76, Math.max(0.62, 1 - t0.y)) : Math.max(0.24, Math.min(0.38, 1 - t0.y));
+      list.push({
+        id: (t0.id || 't1') + '_mirror',
+        x: Math.max(0.28, Math.min(0.74, t0.x + 0.04)),
+        y: mirrorY,
+        mount: mirrorMount,
+        sprite: t0.sprite || 'wpn_turret_kinetic'
+      });
+    } else {
+      list.forEach(t => {
+        if (t.mount !== 'dorsal_turret' && t.mount !== 'ventral_turret') {
+          t.mount = (t.y < 0.50) ? 'dorsal_turret' : 'ventral_turret';
+        }
+      });
+      const hasDorsal = list.some(t => t.mount === 'dorsal_turret');
+      const hasVentral = list.some(t => t.mount === 'ventral_turret');
+      if (!hasDorsal) {
+        const topMost = list.reduce((a, b) => (a.y <= b.y ? a : b));
+        topMost.mount = 'dorsal_turret';
+      }
+      if (!hasVentral) {
+        const botMost = list.reduce((a, b) => (a.y > b.y ? a : b));
+        botMost.mount = 'ventral_turret';
+      }
+    }
+    rig.turrets = list;
+    return rig;
+  }
+
   function getShipRig(spriteId, isEnemy, isCarrier) {
     const ext = SB.assets && SB.assets.rigs && SB.assets.rigs[spriteId];
-    if (ext && Array.isArray(ext.turrets)) return ext;
-    if (DEFAULT_RIGS[spriteId]) return DEFAULT_RIGS[spriteId];
-    /* Auto-rig procedural & custom enemy hulls facing left */
+    if (ext && (Array.isArray(ext.turrets) || ext.spinal || Array.isArray(ext.hangars))) {
+      const baseFallback = DEFAULT_RIGS[spriteId] || DEFAULT_RIGS.ship_vanguard;
+      return normalizeRigTurrets(Object.assign({}, baseFallback, ext), isEnemy);
+    }
+    if (DEFAULT_RIGS[spriteId]) return normalizeRigTurrets(DEFAULT_RIGS[spriteId], isEnemy);
     if (isEnemy) {
       return {
         spinal: { x: 0.14, y: 0.50, sprite: 'wpn_spinal_lance' },
         turrets: [
-          { id: 'et1', x: 0.45, y: 0.36, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
-          { id: 'et2', x: 0.36, y: 0.64, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+          { id: 'et1', x: 0.45, y: 0.34, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+          { id: 'et2', x: 0.37, y: 0.66, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
         ],
         torpedoes: [{ id: 'etp1', x: 0.28, y: 0.54 }],
         hangars: isCarrier ? [{ id: 'eh1', x: 0.36, y: 0.50, w: 0.18, h: 0.12 }] : [],
@@ -132,7 +193,7 @@
         thrusters: [{ x: 0.92, y: 0.45, r: 1.0, col: '#f43f5e' }, { x: 0.92, y: 0.56, r: 1.0, col: '#fb923c' }]
       };
     }
-    return DEFAULT_RIGS.ship_vanguard;
+    return normalizeRigTurrets(DEFAULT_RIGS.ship_vanguard, false);
   }
 
   /* 4. FLAGSHIP SUBSYSTEMS (RELICS) */
@@ -157,14 +218,20 @@
     fuel_scoop: { id: 'fuel_scoop', name: 'Bussard Hydrogen Scoop', icon: '⛽', tier: 'common', price: 130, desc: 'Every 3 victorious battles refines +1 Hyper-Fuel for the Exodus Convoy.' }
   };
 
-  /* 5. DECLARATIVE 83-CARD ARMAMENT, MODULE, CREW & TROPHY DATABASE */
+  /* 5. DECLARATIVE 118+ CARD ARMAMENT, MODULE, CREW & TROPHY DATABASE */
   const CARDS = {
-    /* --- VANGUARD-CLASS DREADNOUGHT (15 CARDS) --- */
+    /* ================= VANGUARD-CLASS DREADNOUGHT (21 CARDS) ================= */
     v_autocannon: {
-      id: 'v_autocannon', name: '30mm Rotary PDC', ship: 'vanguard', type: 'weapon', rarity: 'starter',
+      id: 'v_autocannon', name: '30mm Dorsal PDC', ship: 'vanguard', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 6, hits: 1 }, desc: 'Fire dorsal PDC burst for 6 damage.',
-      up: { fx: { dmg: 9, hits: 1 }, desc: 'Fire dorsal PDC burst for 9 damage.' }
+      fx: { dmg: 6, hits: 1 }, desc: 'Dorsal Mount. Fire dorsal rotary burst for 6 damage.',
+      up: { fx: { dmg: 9, hits: 1 }, desc: 'Dorsal Mount. Fire dorsal rotary burst for 9 damage.' }
+    },
+    v_ventral_flak: {
+      id: 'v_ventral_flak', name: 'Ventral Belly Cannon', ship: 'vanguard', type: 'weapon', rarity: 'starter',
+      cost: 1, target: 'enemy', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 5, shield: 2 }, desc: 'Ventral Mount. Fire lower-belly cannon for 5 damage and +2 Shields.',
+      up: { fx: { dmg: 8, shield: 3 }, desc: 'Ventral Mount. Fire lower-belly cannon for 8 damage and +3 Shields.' }
     },
     v_deflector: {
       id: 'v_deflector', name: 'Deflector Grid', ship: 'vanguard', type: 'system', rarity: 'starter',
@@ -175,20 +242,50 @@
     v_railgun: {
       id: 'v_railgun', name: 'Heavy Gauss Railgun', ship: 'vanguard', type: 'weapon', rarity: 'starter',
       cost: 2, target: 'enemy', art: 'card_railgun', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
-      fx: { dmg: 12, exposed: 2 }, desc: 'Deal 12 damage and apply 2 Exposed.',
-      up: { fx: { dmg: 16, exposed: 3 }, desc: 'Deal 16 damage and apply 3 Exposed.' }
+      fx: { dmg: 12, exposed: 2 }, desc: 'Dorsal Mount. Deal 12 damage and apply 2 Exposed.',
+      up: { fx: { dmg: 16, exposed: 3 }, desc: 'Dorsal Mount. Deal 16 damage and apply 3 Exposed.' }
     },
     v_shield_ram: {
       id: 'v_shield_ram', name: 'Aegis Kinetic Slam', ship: 'vanguard', type: 'weapon', rarity: 'common',
-      cost: 1, target: 'enemy', art: 'card_armor', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'rail',
-      fx: { dmg: 0, special: 'shield_slam', shield: 3 }, desc: 'Gain +3 Shields, then deal damage equal to your total Shields.',
-      up: { fx: { dmg: 4, special: 'shield_slam', shield: 5 }, desc: 'Gain +5 Shields, then deal 4 + your total Shields as damage.' }
+      cost: 1, target: 'enemy', art: 'card_armor', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'rail',
+      fx: { dmg: 0, special: 'shield_slam', shield: 3 }, desc: 'Ventral Mount. Gain +3 Shields, then deal damage equal to your total Shields.',
+      up: { fx: { dmg: 4, special: 'shield_slam', shield: 5 }, desc: 'Ventral Mount. Gain +5 Shields, then deal 4 + your total Shields as damage.' }
     },
     v_twin_flak: {
       id: 'v_twin_flak', name: 'Twin Flak Battery', ship: 'vanguard', type: 'weapon', rarity: 'common',
       cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 4, hits: 2 }, desc: 'Fire 2 rapid flak bursts for 4 damage each.',
-      up: { fx: { dmg: 6, hits: 2 }, desc: 'Fire 2 rapid flak bursts for 6 damage each.' }
+      fx: { dmg: 4, hits: 2 }, desc: 'Dorsal Mount. Fire 2 rapid flak bursts for 4 damage each.',
+      up: { fx: { dmg: 6, hits: 2 }, desc: 'Dorsal Mount. Fire 2 rapid flak bursts for 6 damage each.' }
+    },
+    v_crossfire: {
+      id: 'v_crossfire', name: 'Dorsal-Ventral Crossfire', ship: 'vanguard', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_railgun', mount: 'dual_turret', sfx: 'railgun', vfx: 'tracer',
+      fx: { dmg: 5, hits: 2, exposed: 1 }, desc: 'Fire BOTH Dorsal & Ventral batteries for 5 damage x 2 and apply 1 Exposed.',
+      up: { fx: { dmg: 7, hits: 2, exposed: 2 }, desc: 'Fire BOTH Dorsal & Ventral batteries for 7 damage x 2 and apply 2 Exposed.' }
+    },
+    v_keel_mortar: {
+      id: 'v_keel_mortar', name: 'Keel Siege Howitzer', ship: 'vanguard', type: 'weapon', rarity: 'uncommon',
+      cost: 2, target: 'enemy', art: 'card_cannon', mount: 'ventral_turret', sfx: 'railgun', vfx: 'rail',
+      fx: { dmg: 15, jammed: 2 }, desc: 'Ventral Mount. Deal 15 heavy shell damage and apply 2 Jammed.',
+      up: { fx: { dmg: 20, jammed: 3 }, desc: 'Ventral Mount. Deal 20 heavy shell damage and apply 3 Jammed.' }
+    },
+    v_capacitor_bank: {
+      id: 'v_capacitor_bank', name: 'Armored Capacitor Bank', ship: 'vanguard', type: 'system', rarity: 'common',
+      cost: 1, target: 'self', art: 'card_shield', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 7, draw: 1 }, desc: 'Gain +7 Shields and Draw 1 card.',
+      up: { fx: { shield: 10, draw: 1 }, desc: 'Gain +10 Shields and Draw 1 card.' }
+    },
+    v_reactive_slam: {
+      id: 'v_reactive_slam', name: 'Bulkhead Bracing', ship: 'vanguard', type: 'system', rarity: 'common',
+      cost: 1, target: 'self', art: 'card_armor', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 6, plating: 1 }, desc: 'Gain +6 Shields and +1 Plating.',
+      up: { fx: { shield: 9, plating: 2 }, desc: 'Gain +9 Shields and +2 Plating.' }
+    },
+    v_salvo_loader: {
+      id: 'v_salvo_loader', name: 'Torpedo Magazine Pod', ship: 'vanguard', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      fx: { dmg: 10, draw: 1 }, desc: 'Torpedo Bay. Launch armored warhead for 10 damage and Draw 1 card.',
+      up: { fx: { dmg: 14, draw: 1 }, desc: 'Torpedo Bay. Launch armored warhead for 14 damage and Draw 1 card.' }
     },
     v_ablative: {
       id: 'v_ablative', name: 'Ablative Bulkheads', ship: 'vanguard', type: 'module', rarity: 'uncommon',
@@ -211,8 +308,8 @@
     v_broadside: {
       id: 'v_broadside', name: 'Rolling Broadside', ship: 'vanguard', type: 'weapon', rarity: 'common',
       cost: 1, target: 'all', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 7, shield: 4 }, desc: 'Deal 7 damage to ALL enemies and gain +4 Shields.',
-      up: { fx: { dmg: 10, shield: 6 }, desc: 'Deal 10 damage to ALL enemies and gain +6 Shields.' }
+      fx: { dmg: 7, shield: 4 }, desc: 'Ventral Mount. Deal 7 damage to ALL enemies and gain +4 Shields.',
+      up: { fx: { dmg: 10, shield: 6 }, desc: 'Ventral Mount. Deal 10 damage to ALL enemies and gain +6 Shields.' }
     },
     v_overdrive: {
       id: 'v_overdrive', name: 'Weapons Overdrive', ship: 'vanguard', type: 'module', rarity: 'uncommon',
@@ -229,14 +326,14 @@
     v_piercer: {
       id: 'v_piercer', name: 'Sabot Bunker-Buster', ship: 'vanguard', type: 'weapon', rarity: 'uncommon',
       cost: 1, target: 'enemy', art: 'card_railgun', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
-      fx: { stripShield: true, dmg: 9, exposed: 1 }, desc: 'Shatter ALL target Shields, then deal 9 damage and 1 Exposed.',
-      up: { fx: { stripShield: true, dmg: 13, exposed: 2 }, desc: 'Shatter ALL target Shields, then deal 13 damage and 2 Exposed.' }
+      fx: { stripShield: true, dmg: 9, exposed: 1 }, desc: 'Dorsal Mount. Shatter ALL target Shields, then deal 9 damage and 1 Exposed.',
+      up: { fx: { stripShield: true, dmg: 13, exposed: 2 }, desc: 'Dorsal Mount. Shatter ALL target Shields, then deal 13 damage and 2 Exposed.' }
     },
     v_munitions: {
       id: 'v_munitions', name: 'Armored Magazine', ship: 'vanguard', type: 'weapon', rarity: 'common',
       cost: 1, target: 'enemy', art: 'card_armor', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 8, nextShield: 6 }, desc: 'Deal 8 damage. Gain +6 Shields at the start of next turn.',
-      up: { fx: { dmg: 11, nextShield: 9 }, desc: 'Deal 11 damage. Gain +9 Shields at the start of next turn.' }
+      fx: { dmg: 8, nextShield: 6 }, desc: 'Ventral Mount. Deal 8 damage. Gain +6 Shields at the start of next turn.',
+      up: { fx: { dmg: 11, nextShield: 9 }, desc: 'Ventral Mount. Deal 11 damage. Gain +9 Shields at the start of next turn.' }
     },
     v_counter_battery: {
       id: 'v_counter_battery', name: 'Counter-Battery Core', ship: 'vanguard', type: 'module', rarity: 'uncommon',
@@ -251,12 +348,18 @@
       up: { fx: { dmg: 8, hits: 3, addDiscard: 'st_overheat' }, desc: 'Torpedo Bay. Fire 3 waves of 8 damage at ALL enemies. Adds 1 Overheat to Discard.' }
     },
 
-    /* --- SPECTRE-7 STEALTH CRUISER (15 CARDS) --- */
+    /* ================= SPECTRE-7 STEALTH CRUISER (21 CARDS) ================= */
     s_pulse: {
-      id: 's_pulse', name: 'Twin Pulse Laser', ship: 'spectre', type: 'weapon', rarity: 'starter',
+      id: 's_pulse', name: 'Dorsal Pulse Laser', ship: 'spectre', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_stealth', mount: 'dorsal_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 3, hits: 2 }, desc: 'Fire 2 precision laser pulses for 3 damage each.',
-      up: { fx: { dmg: 5, hits: 2 }, desc: 'Fire 2 precision laser pulses for 5 damage each.' }
+      fx: { dmg: 3, hits: 2 }, desc: 'Dorsal Mount. Fire 2 precision laser pulses for 3 damage each.',
+      up: { fx: { dmg: 5, hits: 2 }, desc: 'Dorsal Mount. Fire 2 precision laser pulses for 5 damage each.' }
+    },
+    s_belly_laser: {
+      id: 's_belly_laser', name: 'Ventral Sabotage Beam', ship: 'spectre', type: 'weapon', rarity: 'starter',
+      cost: 1, target: 'enemy', art: 'card_plasma', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
+      fx: { dmg: 5, jammed: 1 }, desc: 'Ventral Mount. Slice lower hull for 5 damage and apply 1 Jammed.',
+      up: { fx: { dmg: 8, jammed: 2 }, desc: 'Ventral Mount. Slice lower hull for 8 damage and apply 2 Jammed.' }
     },
     s_cloak: {
       id: 's_cloak', name: 'Optical Phase Cloak', ship: 'spectre', type: 'system', rarity: 'starter',
@@ -267,8 +370,8 @@
     s_needle: {
       id: 's_needle', name: 'Plasma Needle', ship: 'spectre', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_plasma', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 4, burn: 4 }, desc: 'Deal 4 damage and ignite 4 Plasma Burn.',
-      up: { fx: { dmg: 6, burn: 6 }, desc: 'Deal 6 damage and ignite 6 Plasma Burn.' }
+      fx: { dmg: 4, burn: 4 }, desc: 'Ventral Mount. Deal 4 damage and ignite 4 Plasma Burn.',
+      up: { fx: { dmg: 6, burn: 6 }, desc: 'Ventral Mount. Deal 6 damage and ignite 6 Plasma Burn.' }
     },
     s_dart_pod: {
       id: 's_dart_pod', name: 'Micro-Dart Pod', ship: 'spectre', type: 'system', rarity: 'common',
@@ -276,11 +379,41 @@
       fx: { addHand: ['tok_micro_dart', 'tok_micro_dart'] }, desc: 'Torpedo Bay. Load two 0-cost Micro-Darts into your hand.',
       up: { fx: { addHand: ['tok_micro_dart', 'tok_micro_dart', 'tok_micro_dart'] }, desc: 'Torpedo Bay. Load three 0-cost Micro-Darts into your hand.' }
     },
+    s_shadow_torp: {
+      id: 's_shadow_torp', name: 'Cold-Launch Seekers', ship: 'spectre', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      fx: { dmg: 8, burn: 3 }, desc: 'Torpedo Bay. Cold-launch stealth warhead for 8 damage and 3 Plasma Burn.',
+      up: { fx: { dmg: 11, burn: 5 }, desc: 'Torpedo Bay. Cold-launch stealth warhead for 11 damage and 5 Plasma Burn.' }
+    },
+    s_phase_strike: {
+      id: 's_phase_strike', name: 'Phase-Shift Slash', ship: 'spectre', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_stealth', mount: 'dual_turret', sfx: 'plasma', vfx: 'beam',
+      fx: { dmg: 7, evasion: 1 }, desc: 'Fire Dorsal & Ventral emitters for 7 damage and gain +1 Evasion.',
+      up: { fx: { dmg: 11, evasion: 1 }, desc: 'Fire Dorsal & Ventral emitters for 11 damage and gain +1 Evasion.' }
+    },
+    s_cooling_shroud: {
+      id: 's_cooling_shroud', name: 'Baffled Heat-Sink', ship: 'spectre', type: 'system', rarity: 'common',
+      cost: 0, target: 'self', art: 'card_stealth', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 4, draw: 1 }, desc: '0⚡ Silent Running: Gain +4 Shields and Draw 1 card.',
+      up: { fx: { shield: 7, draw: 1 }, desc: '0⚡ Silent Running: Gain +7 Shields and Draw 1 card.' }
+    },
+    s_emp_needle: {
+      id: 's_emp_needle', name: 'Drive-Crippler Spike', ship: 'spectre', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_railgun', mount: 'ventral_turret', sfx: 'emp', vfx: 'ion_arc',
+      fx: { dmg: 8, exposed: 1, crippleEngines: true }, desc: 'Ventral Mount. Deal 8 damage, 1 Exposed & directly cripple target Engines!',
+      up: { fx: { dmg: 12, exposed: 2, crippleEngines: true }, desc: 'Ventral Mount. Deal 12 damage, 2 Exposed & directly cripple target Engines!' }
+    },
+    s_phantom_coil: {
+      id: 's_phantom_coil', name: 'Mirage Emitter Core', ship: 'spectre', type: 'module', rarity: 'rare',
+      cost: 1, target: 'self', art: 'card_stealth', mount: null, sfx: 'confirm', vfx: 'buff',
+      fx: { plating: 2, evasion: 1, power: 1, exhaust: true }, desc: 'Gain +2 Plating, +1 Evasion, and +1 Power. Single-Use.',
+      up: { fx: { plating: 3, evasion: 2, power: 1, exhaust: true }, desc: 'Gain +3 Plating, +2 Evasion, and +1 Power. Single-Use.' }
+    },
     s_ambush: {
       id: 's_ambush', name: 'Decloak Ambush', ship: 'spectre', type: 'weapon', rarity: 'common',
       cost: 0, target: 'enemy', art: 'card_stealth', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'beam',
-      fx: { dmg: 5, special: 'evasion_double' }, desc: 'Deal 5 damage. Deals DOUBLE damage while you have Evasion!',
-      up: { fx: { dmg: 8, special: 'evasion_double' }, desc: 'Deal 8 damage. Deals DOUBLE damage while you have Evasion!' }
+      fx: { dmg: 5, special: 'evasion_double' }, desc: 'Dorsal Mount. Deal 5 damage. Deals DOUBLE damage while you have Evasion!',
+      up: { fx: { dmg: 8, special: 'evasion_double' }, desc: 'Dorsal Mount. Deal 8 damage. Deals DOUBLE damage while you have Evasion!' }
     },
     s_catalyst: {
       id: 's_catalyst', name: 'Thermal Catalyst', ship: 'spectre', type: 'system', rarity: 'uncommon',
@@ -303,8 +436,8 @@
     s_finisher: {
       id: 's_finisher', name: 'Vector Execution', ship: 'spectre', type: 'weapon', rarity: 'uncommon',
       cost: 1, target: 'enemy', art: 'card_railgun', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
-      fx: { dmg: 5, perCardPlayed: 3 }, desc: 'Deal 5 damage + 3 bonus damage per card played this turn.',
-      up: { fx: { dmg: 6, perCardPlayed: 4 }, desc: 'Deal 6 damage + 4 bonus damage per card played this turn.' }
+      fx: { dmg: 5, perCardPlayed: 3 }, desc: 'Dorsal Mount. Deal 5 damage + 3 bonus damage per card played this turn.',
+      up: { fx: { dmg: 6, perCardPlayed: 4 }, desc: 'Dorsal Mount. Deal 6 damage + 4 bonus damage per card played this turn.' }
     },
     s_ghost_shroud: {
       id: 's_ghost_shroud', name: 'Phantom Shroud', ship: 'spectre', type: 'system', rarity: 'rare',
@@ -338,17 +471,23 @@
     },
     s_phantom_flurry: {
       id: 's_phantom_flurry', name: 'Shadow Barrage', ship: 'spectre', type: 'weapon', rarity: 'rare',
-      cost: 2, target: 'all', art: 'card_stealth', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 4, hits: 4 }, desc: 'Unleash 4 rapid sweeps of 4 damage across ALL enemies.',
-      up: { fx: { dmg: 6, hits: 4 }, desc: 'Unleash 4 rapid sweeps of 6 damage across ALL enemies.' }
+      cost: 2, target: 'all', art: 'card_stealth', mount: 'dual_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 4, hits: 4 }, desc: 'Unleash 4 rapid dorsal/ventral sweeps of 4 damage across ALL enemies.',
+      up: { fx: { dmg: 6, hits: 4 }, desc: 'Unleash 4 rapid dorsal/ventral sweeps of 6 damage across ALL enemies.' }
     },
 
-    /* --- SOVEREIGN-CLASS ARK CARRIER (15 CARDS) --- */
+    /* ================= SOVEREIGN-CLASS ARK CARRIER (21 CARDS) ================= */
     c_point: {
-      id: 'c_point', name: 'Deck Point-Laser', ship: 'sovereign', type: 'weapon', rarity: 'starter',
+      id: 'c_point', name: 'Dorsal Point-Laser', ship: 'sovereign', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 5 }, desc: 'Fire carrier defense turret for 5 damage.',
-      up: { fx: { dmg: 8 }, desc: 'Fire carrier defense turret for 8 damage.' }
+      fx: { dmg: 5 }, desc: 'Dorsal Mount. Fire upper carrier defense turret for 5 damage.',
+      up: { fx: { dmg: 8 }, desc: 'Dorsal Mount. Fire upper carrier defense turret for 8 damage.' }
+    },
+    c_ventral_ciws: {
+      id: 'c_ventral_ciws', name: 'Ventral Flak Screen', ship: 'sovereign', type: 'weapon', rarity: 'starter',
+      cost: 1, target: 'enemy', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 4, shield: 3 }, desc: 'Ventral Mount. Fire lower mandrel CIWS for 4 damage and +3 Shields.',
+      up: { fx: { dmg: 7, shield: 4 }, desc: 'Ventral Mount. Fire lower mandrel CIWS for 7 damage and +4 Shields.' }
     },
     c_barrier: {
       id: 'c_barrier', name: 'Hangar Force-Curtain', ship: 'sovereign', type: 'system', rarity: 'starter',
@@ -366,7 +505,37 @@
       id: 'c_scramble', name: 'Scramble Squadron', ship: 'sovereign', type: 'system', rarity: 'starter',
       cost: 1, target: 'self', art: 'card_carrier', mount: 'hangar_bay', sfx: 'hangar', vfx: 'buff',
       fx: { triggerWing: 1, draw: 1 }, desc: 'Command ALL orbiting craft to fire/shield immediately! Draw 1 card.',
-      up: { cost: 0, fx: { triggerWing: 1, draw: 1 }, desc: 'Command ALL orbiting craft to fire/shield immediately! Draw 1 card.' }
+      up: { cost: 0, fx: { triggerWing: 1, draw: 1 }, desc: '0⚡: Command ALL orbiting craft to fire/shield immediately! Draw 1 card.' }
+    },
+    c_flight_director: {
+      id: 'c_flight_director', name: 'Ventral Target Painter', ship: 'sovereign', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'enemy', art: 'card_carrier', mount: 'ventral_turret', sfx: 'emp', vfx: 'beam',
+      fx: { dmg: 5, exposed: 1, triggerWing: 1 }, desc: 'Ventral Mount. Deal 5 damage, apply 1 Exposed & command Squadron to fire!',
+      up: { fx: { dmg: 8, exposed: 2, triggerWing: 1 }, desc: 'Ventral Mount. Deal 8 damage, apply 2 Exposed & command Squadron to fire!' }
+    },
+    c_torp_escort: {
+      id: 'c_torp_escort', name: 'Mandible Torpedo Pod', ship: 'sovereign', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      fx: { dmg: 8, launch: ['viper'] }, desc: 'Torpedo Bay. Fire 8 torpedo damage and launch 1 Viper Fighter.',
+      up: { fx: { dmg: 12, launch: ['viper'] }, desc: 'Torpedo Bay. Fire 12 torpedo damage and launch 1 Viper Fighter.' }
+    },
+    c_combat_air_patrol: {
+      id: 'c_combat_air_patrol', name: 'CAP Flak Matrix', ship: 'sovereign', type: 'system', rarity: 'common',
+      cost: 1, target: 'self', art: 'card_shield', mount: 'hangar_bay', sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 6, plating: 2 }, desc: 'Establish Combat Air Patrol: Gain +6 Shields and +2 Plating.',
+      up: { fx: { shield: 9, plating: 3 }, desc: 'Establish Combat Air Patrol: Gain +9 Shields and +3 Plating.' }
+    },
+    c_bomber_wing: {
+      id: 'c_bomber_wing', name: 'Heavy Strike Sortie', ship: 'sovereign', type: 'system', rarity: 'rare',
+      cost: 2, target: 'self', art: 'card_bomber', mount: 'hangar_bay', sfx: 'hangar', vfx: 'hangar_launch',
+      fx: { launch: ['bomber'], triggerWing: 1, exhaust: true }, desc: 'Deploy 1 Ion Heavy Bomber, then trigger ALL active craft! Single-Use.',
+      up: { cost: 1, fx: { launch: ['bomber'], triggerWing: 1, exhaust: true }, desc: '1⚡: Deploy 1 Ion Heavy Bomber, then trigger ALL active craft! Single-Use.' }
+    },
+    c_repair_tender: {
+      id: 'c_repair_tender', name: 'Hull-Weld Tender Drone', ship: 'sovereign', type: 'system', rarity: 'uncommon',
+      cost: 1, target: 'self', art: 'card_reactor', mount: 'hangar_bay', sfx: 'hangar', vfx: 'hangar_launch',
+      fx: { launch: ['aegis'], heal: 4, exhaust: true }, desc: 'Launch 1 Aegis Drone and repair +4 Flagship Hull HP. Single-Use.',
+      up: { fx: { launch: ['aegis'], heal: 7, exhaust: true }, desc: 'Launch 1 Aegis Drone and repair +7 Flagship Hull HP. Single-Use.' }
     },
     c_aegis: {
       id: 'c_aegis', name: 'Deploy Aegis Drone', ship: 'sovereign', type: 'system', rarity: 'common',
@@ -395,8 +564,8 @@
     c_alpha_strike: {
       id: 'c_alpha_strike', name: 'Carrier Alpha Strike', ship: 'sovereign', type: 'weapon', rarity: 'rare',
       cost: 2, target: 'enemy', art: 'card_bomber', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
-      fx: { dmg: 7, perCraftDmg: 5, triggerWing: 1 }, desc: 'Deal 7 damage + 5 per active craft, then trigger ALL squadron craft!',
-      up: { fx: { dmg: 10, perCraftDmg: 7, triggerWing: 1 }, desc: 'Deal 10 damage + 7 per active craft, then trigger ALL squadron craft!' }
+      fx: { dmg: 7, perCraftDmg: 5, triggerWing: 1 }, desc: 'Dorsal Mount. Deal 7 damage + 5 per active craft, then trigger ALL squadron craft!',
+      up: { fx: { dmg: 10, perCraftDmg: 7, triggerWing: 1 }, desc: 'Dorsal Mount. Deal 10 damage + 7 per active craft, then trigger ALL squadron craft!' }
     },
     c_escort_screen: {
       id: 'c_escort_screen', name: 'Escort Perimeter', ship: 'sovereign', type: 'system', rarity: 'common',
@@ -435,12 +604,18 @@
       up: { fx: { dmg: 17, launch: ['bomber'] }, desc: 'Spinal Mount. Fire 17 damage across ALL enemies & launch 1 Ion Heavy Bomber!' }
     },
 
-    /* --- AEON-X SINGULARITY VESSEL (15 CARDS) --- */
+    /* ================= AEON-X SINGULARITY VESSEL (21 CARDS) ================= */
     a_bolt: {
-      id: 'a_bolt', name: 'Graviton Shear', ship: 'aeon', type: 'weapon', rarity: 'starter',
+      id: 'a_bolt', name: 'Dorsal Graviton Shear', ship: 'aeon', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_void', mount: 'dorsal_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 6 }, desc: 'Fire graviton turret for 6 damage.',
-      up: { fx: { dmg: 9 }, desc: 'Fire graviton turret for 9 damage.' }
+      fx: { dmg: 6 }, desc: 'Dorsal Mount. Fire upper graviton projector for 6 damage.',
+      up: { fx: { dmg: 9 }, desc: 'Dorsal Mount. Fire upper graviton projector for 9 damage.' }
+    },
+    a_ventral_shear: {
+      id: 'a_ventral_shear', name: 'Ventral Horizon Ray', ship: 'aeon', type: 'weapon', rarity: 'starter',
+      cost: 1, target: 'enemy', art: 'card_solar', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
+      fx: { dmg: 5, shield: 2 }, desc: 'Ventral Mount. Fire lower horizon emitter for 5 damage and +2 Shields.',
+      up: { fx: { dmg: 8, shield: 3 }, desc: 'Ventral Mount. Fire lower horizon emitter for 8 damage and +3 Shields.' }
     },
     a_ward: {
       id: 'a_ward', name: 'Event-Horizon Ward', ship: 'aeon', type: 'system', rarity: 'starter',
@@ -451,8 +626,8 @@
     a_solar: {
       id: 'a_solar', name: 'Solar Ignition', ship: 'aeon', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_solar', mount: 'dorsal_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 6, stance: 'solar' }, desc: 'Deal 6 damage and enter Solar Flare (2x weapon damage).',
-      up: { fx: { dmg: 9, stance: 'solar' }, desc: 'Deal 9 damage and enter Solar Flare (2x weapon damage).' }
+      fx: { dmg: 6, stance: 'solar' }, desc: 'Dorsal Mount. Deal 6 damage and enter Solar Flare (2x weapon damage).',
+      up: { fx: { dmg: 9, stance: 'solar' }, desc: 'Dorsal Mount. Deal 9 damage and enter Solar Flare (2x weapon damage).' }
     },
     a_void: {
       id: 'a_void', name: 'Void Folding', ship: 'aeon', type: 'system', rarity: 'starter',
@@ -463,8 +638,38 @@
     a_flip: {
       id: 'a_flip', name: 'Polarity Inversion', ship: 'aeon', type: 'weapon', rarity: 'common',
       cost: 1, target: 'enemy', art: 'card_solar', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 8, special: 'flip_stance' }, desc: 'Deal 8 damage. Flip Stance between Void Shell and Solar Flare!',
-      up: { fx: { dmg: 11, special: 'flip_stance', draw: 1 }, desc: 'Deal 11 damage, flip Void/Solar Stance, and Draw 1 card!' }
+      fx: { dmg: 8, special: 'flip_stance' }, desc: 'Ventral Mount. Deal 8 damage. Flip Stance between Void Shell and Solar Flare!',
+      up: { fx: { dmg: 11, special: 'flip_stance', draw: 1 }, desc: 'Ventral Mount. Deal 11 damage, flip Void/Solar Stance, and Draw 1 card!' }
+    },
+    a_event_lance: {
+      id: 'a_event_lance', name: 'Twin-Arc Photonic Sweep', ship: 'aeon', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'enemy', art: 'card_solar', mount: 'dual_turret', sfx: 'plasma', vfx: 'beam',
+      fx: { dmg: 4, hits: 2, exposed: 1 }, desc: 'Fire Dorsal & Ventral beams for 4 damage x 2 and apply 1 Exposed.',
+      up: { fx: { dmg: 6, hits: 2, exposed: 2 }, desc: 'Fire Dorsal & Ventral beams for 6 damage x 2 and apply 2 Exposed.' }
+    },
+    a_singularity_well: {
+      id: 'a_singularity_well', name: 'Gravity-Well Torpedo', ship: 'aeon', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_void', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      fx: { dmg: 9, exposed: 2, stance: 'void' }, desc: 'Torpedo Bay. Deal 9 damage, apply 2 Exposed, and enter Void Shell.',
+      up: { fx: { dmg: 13, exposed: 3, stance: 'void' }, desc: 'Torpedo Bay. Deal 13 damage, apply 3 Exposed, and enter Void Shell.' }
+    },
+    a_solar_corona: {
+      id: 'a_solar_corona', name: 'Corona Radiance', ship: 'aeon', type: 'system', rarity: 'common',
+      cost: 1, target: 'self', art: 'card_solar', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 6, power: 1, stance: 'solar' }, desc: 'Gain +6 Shields, +1 Power, and enter Solar Flare.',
+      up: { fx: { shield: 9, power: 1, stance: 'solar' }, desc: 'Gain +9 Shields, +1 Power, and enter Solar Flare.' }
+    },
+    a_void_siphon_card: {
+      id: 'a_void_siphon_card', name: 'Entropy Belly Beam', ship: 'aeon', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_void', mount: 'ventral_turret', sfx: 'plasma', vfx: 'ion_arc',
+      fx: { dmg: 7, burn: 4, draw: 1 }, desc: 'Ventral Mount. Deal 7 damage, 4 Plasma Burn, and Draw 1 card.',
+      up: { fx: { dmg: 10, burn: 6, draw: 1 }, desc: 'Ventral Mount. Deal 10 damage, 6 Plasma Burn, and Draw 1 card.' }
+    },
+    a_prism_array: {
+      id: 'a_prism_array', name: 'Tachyon Relay Array', ship: 'aeon', type: 'module', rarity: 'uncommon',
+      cost: 1, target: 'self', art: 'card_reactor', mount: null, sfx: 'confirm', vfx: 'buff',
+      fx: { plating: 2, power: 1, draw: 1, exhaust: true }, desc: 'Gain +2 Plating, +1 Power, and Draw 1 card. Single-Use.',
+      up: { fx: { plating: 3, power: 2, draw: 1, exhaust: true }, desc: 'Gain +3 Plating, +2 Power, and Draw 1 card. Single-Use.' }
     },
     a_calm_collapse: {
       id: 'a_calm_collapse', name: 'Equilibrium Collapse', ship: 'aeon', type: 'system', rarity: 'common',
@@ -493,8 +698,8 @@
     a_tachyon_step: {
       id: 'a_tachyon_step', name: 'Tachyon Phase-Step', ship: 'aeon', type: 'system', rarity: 'uncommon',
       cost: 0, target: 'self', art: 'card_void', mount: null, sfx: 'emp', vfx: 'buff',
-      fx: { special: 'exit_draw2' }, desc: 'Exit your active Stance; if you exited a Stance, Draw 2 cards.',
-      up: { fx: { special: 'exit_draw2', shield: 4 }, desc: 'Gain +4 Shields and exit Stance; if exited, Draw 2 cards.' }
+      fx: { special: 'exit_draw2' }, desc: 'Exit your active Stance to Draw 2 cards (requires active Stance).',
+      up: { fx: { special: 'exit_draw2', shield: 4 }, desc: 'Gain +4 Shields and exit Stance; if you exited a Stance, Draw 2 cards.' }
     },
     a_supernova: {
       id: 'a_supernova', name: 'Supernova Discharge', ship: 'aeon', type: 'weapon', rarity: 'rare',
@@ -517,36 +722,36 @@
     a_phase_dagger: {
       id: 'a_phase_dagger', name: 'Quantum Echo Bolt', ship: 'aeon', type: 'weapon', rarity: 'uncommon',
       cost: 0, target: 'enemy', art: 'card_void', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 4, returnOnStance: true }, desc: 'Deal 4 damage. Automatically returns from Discard to Hand on Stance change!',
-      up: { fx: { dmg: 7, returnOnStance: true }, desc: 'Deal 7 damage. Automatically returns from Discard to Hand on Stance change!' }
+      fx: { dmg: 4, returnOnStance: true }, desc: 'Ventral Mount. Deal 4 damage. Returns from Discard to Hand on Stance change!',
+      up: { fx: { dmg: 7, returnOnStance: true }, desc: 'Ventral Mount. Deal 7 damage. Returns from Discard to Hand on Stance change!' }
     },
     a_rift_barrage: {
       id: 'a_rift_barrage', name: 'Rift Cascade', ship: 'aeon', type: 'weapon', rarity: 'rare',
       cost: 2, target: 'enemy', art: 'card_solar', mount: 'dorsal_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 5, hits: 3, power: 1 }, desc: 'Fire 3 graviton bolts for 5 damage each and gain +1 Power.',
-      up: { fx: { dmg: 7, hits: 3, power: 2 }, desc: 'Fire 3 graviton bolts for 7 damage each and gain +2 Power.' }
+      fx: { dmg: 5, hits: 3, power: 1 }, desc: 'Dorsal Mount. Fire 3 graviton bolts for 5 damage each and gain +1 Power.',
+      up: { fx: { dmg: 7, hits: 3, power: 2 }, desc: 'Dorsal Mount. Fire 3 graviton bolts for 7 damage each and gain +2 Power.' }
     },
 
-    /* --- BRIDGE OFFICER SIGNATURE CARDS (EVOLVING & CORRUPTING BY TRUST) --- */
+    /* ================= BRIDGE OFFICER SIGNATURE CARDS (CANONICAL crew_* + sig_* ALIASES) ================= */
     crew_kael_strike: {
       id: 'crew_kael_strike', crewId: 'kael', name: 'Kael: Coordinated Fire', ship: 'crew', type: 'weapon', rarity: 'crew',
-      cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 8, exposed: 1 }, desc: '[Cmdr. Kael] Deal 8 damage and apply 1 Exposed.',
-      up: { fx: { dmg: 11, exposed: 2 }, desc: '[Cmdr. Kael+] Deal 11 damage and apply 2 Exposed.' },
+      cost: 1, target: 'enemy', art: 'card_crew_kael_strike', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 8, exposed: 1 }, desc: '[Cmdr. Kael] Dorsal Mount. Deal 8 damage and apply 1 Exposed.',
+      up: { fx: { dmg: 11, exposed: 2 }, desc: '[Cmdr. Kael+] Dorsal Mount. Deal 11 damage and apply 2 Exposed.' },
       evolved: { name: 'Kael: Mutineer\'s Salvo ★', fx: { dmg: 13, exposed: 2, power: 1 }, desc: '[Kael Loyal ★] Deal 13 damage, apply 2 Exposed & gain +1 Power.' },
       corrupted: { name: 'Kael: Scorched Protocol ⚠', fx: { dmg: 14, selfHp: 4 }, desc: '[Kael Fractured ⚠] Reckless fire: Deal 14 damage, but Flagship takes 4 Hull damage.' }
     },
     crew_kael_brace: {
       id: 'crew_kael_brace', crewId: 'kael', name: 'Kael: Brace Bulkheads', ship: 'crew', type: 'system', rarity: 'crew',
-      cost: 1, target: 'self', art: 'card_armor', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      cost: 1, target: 'self', art: 'card_crew_kael_brace', mount: null, sfx: 'shieldUp', vfx: 'shield',
       fx: { shield: 7, plating: 1 }, desc: '[Cmdr. Kael] Gain +7 Shields and +1 Plating.',
       up: { fx: { shield: 10, plating: 2 }, desc: '[Cmdr. Kael+] Gain +10 Shields and +2 Plating.' },
       evolved: { name: 'Kael: Iron Line ★', fx: { shield: 12, plating: 2, draw: 1 }, desc: '[Kael Loyal ★] Gain +12 Shields, +2 Plating & Draw 1 card.' },
-      corrupted: { name: 'Kael: Lockdown Seal ⚠', fx: { shield: 6 }, desc: '[Kael Fractured ⚠] Lower decks sealed: Gain only +6 Shields.' }
+      corrupted: { name: 'Kael: Lockdown Seal ⚠', fx: { shield: 5 }, desc: '[Kael Fractured ⚠] Lower decks sealed: Gain only +5 Shields.' }
     },
     crew_saba_triage: {
       id: 'crew_saba_triage', crewId: 'saba', name: 'Saba: Cryo-Bay Triage', ship: 'crew', type: 'system', rarity: 'crew',
-      cost: 1, target: 'self', art: 'card_reactor', mount: null, sfx: 'confirm', vfx: 'buff',
+      cost: 1, target: 'self', art: 'card_crew_saba_triage', mount: null, sfx: 'confirm', vfx: 'buff',
       fx: { heal: 4, shield: 4, exhaust: true }, desc: '[Dr. Saba] Repair +4 Hull HP and gain +4 Shields. Single-Use.',
       up: { fx: { heal: 6, shield: 6, exhaust: true }, desc: '[Dr. Saba+] Repair +6 Hull HP and gain +6 Shields. Single-Use.' },
       evolved: { name: 'Saba: Sanctuary Nanites ★', fx: { heal: 8, shield: 8, draw: 1, exhaust: true }, desc: '[Saba Loyal ★] Repair +8 Hull HP, +8 Shields & Draw 1. Single-Use.' },
@@ -554,15 +759,15 @@
     },
     crew_saba_purge: {
       id: 'crew_saba_purge', crewId: 'saba', name: 'Saba: Coolant Scrub', ship: 'crew', type: 'system', rarity: 'crew',
-      cost: 0, target: 'self', art: 'card_shield', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      cost: 0, target: 'self', art: 'card_crew_saba_purge', mount: null, sfx: 'shieldUp', vfx: 'shield',
       fx: { shield: 4, cleanse: true, draw: 1 }, desc: '[Dr. Saba] Gain +4 Shields, clear debuffs & Draw 1 card.',
       up: { fx: { shield: 7, cleanse: true, draw: 1 }, desc: '[Dr. Saba+] Gain +7 Shields, clear debuffs & Draw 1 card.' },
       evolved: { name: 'Saba: Aegis Quarantine ★', fx: { shield: 9, cleanse: true, evasion: 1, draw: 1 }, desc: '[Saba Loyal ★] +9 Shields, +1 Evasion, clear debuffs & Draw 1.' },
-      corrupted: { name: 'Saba: Exhausted Crew ⚠', fx: { shield: 3 }, desc: '[Saba Fractured ⚠] Gain +3 Shields (no card draw).' }
+      corrupted: { name: 'Saba: Exhausted Watch ⚠', fx: { shield: 3 }, desc: '[Saba Fractured ⚠] Gain +3 Shields (no card draw).' }
     },
     crew_sable_hack: {
       id: 'crew_sable_hack', crewId: 'sable', name: 'SABLE-9: Sub-Mind Spoof', ship: 'crew', type: 'system', rarity: 'crew',
-      cost: 1, target: 'enemy', art: 'card_stealth', mount: null, sfx: 'emp', vfx: 'ion_arc',
+      cost: 1, target: 'enemy', art: 'card_crew_sable_hack', mount: null, sfx: 'emp', vfx: 'ion_arc',
       fx: { jammed: 2, exposed: 1, draw: 1 }, desc: '[SABLE-9] Apply 2 Jammed, 1 Exposed & Draw 1 card.',
       up: { fx: { jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE-9+] Apply 3 Jammed, 2 Exposed & Draw 1 card.' },
       evolved: { name: 'SABLE-9: Ethics Override ★', cost: 0, fx: { stripShield: true, jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE Loyal ★] 0⚡: Strip enemy Shields, 3 Jammed, 2 Exposed & Draw 1!' },
@@ -570,35 +775,35 @@
     },
     crew_sable_lock: {
       id: 'crew_sable_lock', crewId: 'sable', name: 'SABLE-9: Vector Lock', ship: 'crew', type: 'weapon', rarity: 'crew',
-      cost: 1, target: 'enemy', art: 'card_railgun', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 7, energyOnExposed: 1 }, desc: '[SABLE-9] Deal 7 damage. If target is Exposed, refund +1⚡ Energy.',
-      up: { fx: { dmg: 10, energyOnExposed: 1 }, desc: '[SABLE-9+] Deal 10 damage. If target is Exposed, refund +1⚡ Energy.' },
+      cost: 1, target: 'enemy', art: 'card_crew_sable_lock', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
+      fx: { dmg: 7, energyOnExposed: 1 }, desc: '[SABLE-9] Ventral Mount. Deal 7 damage. If target is Exposed, refund +1⚡ Energy.',
+      up: { fx: { dmg: 10, energyOnExposed: 1 }, desc: '[SABLE-9+] Ventral Mount. Deal 10 damage. If target is Exposed, refund +1⚡ Energy.' },
       evolved: { name: 'SABLE-9: Omniscient Vector ★', fx: { dmg: 12, energy: 1, draw: 1 }, desc: '[SABLE Loyal ★] Deal 12 damage, gain +1⚡ Energy & Draw 1 card.' },
       corrupted: { name: 'SABLE-9: Desynced Shot ⚠', fx: { dmg: 4 }, desc: '[SABLE Fractured ⚠] Firing solution desynced: Deal 4 damage.' }
     },
     crew_jax_weld: {
       id: 'crew_jax_weld', crewId: 'jax', name: 'Jax: Hot-Weld Patch', ship: 'crew', type: 'system', rarity: 'crew',
-      cost: 1, target: 'self', art: 'card_armor', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      cost: 1, target: 'self', art: 'card_crew_jax_weld', mount: null, sfx: 'shieldUp', vfx: 'shield',
       fx: { shield: 8, plating: 2 }, desc: '[Chief Jax] Gain +8 Shields and +2 Plating.',
       up: { fx: { shield: 11, plating: 3 }, desc: '[Chief Jax+] Gain +11 Shields and +3 Plating.' },
       evolved: { name: 'Jax: Foundry Citadel ★', fx: { shield: 13, plating: 3, heal: 3 }, desc: '[Jax Loyal ★] Gain +13 Shields, +3 Plating & repair +3 Hull HP.' },
       corrupted: { name: 'Jax: Slag Weld ⚠', fx: { shield: 5 }, desc: '[Jax Fractured ⚠] Brittle weld: Gain +5 Shields.' }
     },
     crew_jax_overclock: {
-      id: 'crew_jax_overclock', crewId: 'jax', name: 'Jax: Jury-Rigged Torpedo', ship: 'crew', type: 'weapon', rarity: 'crew',
-      cost: 1, target: 'all', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      id: 'crew_jax_overclock', crewId: 'jax', name: 'Jax: Scrap-Torpedo Rig', ship: 'crew', type: 'weapon', rarity: 'crew',
+      cost: 1, target: 'all', art: 'card_crew_jax_overclock', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
       fx: { dmg: 9, energy: 1, exhaust: true }, desc: '[Chief Jax] Torpedo Bay. Deal 9 AoE damage & gain +1⚡ Energy. Single-Use.',
       up: { fx: { dmg: 13, energy: 1, exhaust: true }, desc: '[Chief Jax+] Torpedo Bay. Deal 13 AoE damage & gain +1⚡ Energy. Single-Use.' },
       evolved: { name: 'Jax: Zero-Loss Ordnance ★', fx: { dmg: 15, energy: 2, exhaust: true }, desc: '[Jax Loyal ★] Deal 15 AoE damage & gain +2⚡ Energy. Single-Use.' },
       corrupted: { name: 'Jax: Misfire Pod ⚠', fx: { dmg: 6, addDiscard: 'st_overheat' }, desc: '[Jax Fractured ⚠] Deal 6 AoE damage; adds 1 Overheat to Discard.' }
     },
 
-    /* --- CAPTURED ENEMY TROPHY WEAPONS (UNLOCKED VIA ENGINE CRIPPLE & BOARDING!) --- */
+    /* ================= CAPTURED ENEMY TROPHY WEAPONS (4 CARDS) ================= */
     cap_syndicate_rail: {
       id: 'cap_syndicate_rail', name: 'Captured Corsair Rail-Pod', ship: 'neutral', type: 'weapon', rarity: 'special',
       cost: 1, target: 'enemy', art: 'card_railgun', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
-      fx: { dmg: 12, credits: 8, exhaust: true }, desc: '[Boarding Trophy] Deal 12 damage and plunder +8 Credits. Single-Use.',
-      up: { fx: { dmg: 17, credits: 12, exhaust: true }, desc: '[Boarding Trophy+] Deal 17 damage and plunder +12 Credits. Single-Use.' }
+      fx: { dmg: 12, credits: 8, exhaust: true }, desc: '[Boarding Trophy] Dorsal Mount. Deal 12 damage and plunder +8 Credits. Single-Use.',
+      up: { fx: { dmg: 17, credits: 12, exhaust: true }, desc: '[Boarding Trophy+] Dorsal Mount. Deal 17 damage and plunder +12 Credits. Single-Use.' }
     },
     cap_choir_lance: {
       id: 'cap_choir_lance', name: 'Choir Singularity Beam', ship: 'neutral', type: 'weapon', rarity: 'special',
@@ -619,7 +824,7 @@
       up: { cost: 0, fx: { launch: ['bomber', 'viper'], exhaust: true }, desc: '[Boarding Trophy+] 0⚡: Deploy 1 Ion Heavy Bomber & 1 Viper Fighter! Single-Use.' }
     },
 
-    /* --- NEUTRAL EXODUS TECH CARDS (8 CARDS) --- */
+    /* ================= NEUTRAL EXODUS & CONVOY TECH CARDS (18 CARDS) ================= */
     n_nanite_patch: {
       id: 'n_nanite_patch', name: 'Hull Nanite Sealant', ship: 'neutral', type: 'system', rarity: 'uncommon',
       cost: 1, target: 'self', art: 'card_reactor', mount: null, sfx: 'confirm', vfx: 'buff',
@@ -657,10 +862,10 @@
       up: { fx: { dmg: 29, exhaust: true }, desc: 'Spinal Mount. Fire hyper-velocity antimatter slug for 29 damage. Single-Use.' }
     },
     n_point_defense: {
-      id: 'n_point_defense', name: 'Automated CIWS Grid', ship: 'neutral', type: 'weapon', rarity: 'common',
+      id: 'n_point_defense', name: 'Automated Dorsal CIWS', ship: 'neutral', type: 'weapon', rarity: 'common',
       cost: 1, target: 'all', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 5, shield: 5 }, desc: 'Sweep ALL enemies for 5 damage and raise +5 Shields.',
-      up: { fx: { dmg: 8, shield: 7 }, desc: 'Sweep ALL enemies for 8 damage and raise +7 Shields.' }
+      fx: { dmg: 5, shield: 5 }, desc: 'Dorsal Mount. Sweep ALL enemies for 5 damage and raise +5 Shields.',
+      up: { fx: { dmg: 8, shield: 7 }, desc: 'Dorsal Mount. Sweep ALL enemies for 8 damage and raise +7 Shields.' }
     },
     n_salvage_grapple: {
       id: 'n_salvage_grapple', name: 'Engine-Breaker Grapple', ship: 'neutral', type: 'weapon', rarity: 'uncommon',
@@ -668,8 +873,68 @@
       fx: { dmg: 9, crippleEngines: true }, desc: 'Torpedo Bay. Deal 9 damage & directly damage target Engines for Boarding Capture!',
       up: { fx: { dmg: 13, crippleEngines: true }, desc: 'Torpedo Bay. Deal 13 damage & directly damage target Engines for Boarding Capture!' }
     },
+    n_ventral_turret: {
+      id: 'n_ventral_turret', name: 'Ventral Autogun Pod', ship: 'neutral', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'enemy', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 7, jammed: 1 }, desc: 'Ventral Mount. Fire belly turret for 7 damage and apply 1 Jammed.',
+      up: { fx: { dmg: 10, jammed: 2 }, desc: 'Ventral Mount. Fire belly turret for 10 damage and apply 2 Jammed.' }
+    },
+    n_dorsal_rail: {
+      id: 'n_dorsal_rail', name: 'Dorsal Mass-Driver', ship: 'neutral', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'enemy', art: 'card_railgun', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
+      fx: { dmg: 9, exposed: 1 }, desc: 'Dorsal Mount. Fire mass-driver slug for 9 damage and apply 1 Exposed.',
+      up: { fx: { dmg: 12, exposed: 2 }, desc: 'Dorsal Mount. Fire mass-driver slug for 12 damage and apply 2 Exposed.' }
+    },
+    n_cross_battery: {
+      id: 'n_cross_battery', name: 'Synchronized Bracket Fire', ship: 'neutral', type: 'weapon', rarity: 'uncommon',
+      cost: 2, target: 'enemy', art: 'card_railgun', mount: 'dual_turret', sfx: 'railgun', vfx: 'tracer',
+      fx: { dmg: 8, hits: 2, exposed: 1 }, desc: 'Bracket target with Dorsal & Ventral batteries for 8 damage x 2 and 1 Exposed.',
+      up: { fx: { dmg: 11, hits: 2, exposed: 2 }, desc: 'Bracket target with Dorsal & Ventral batteries for 11 damage x 2 and 2 Exposed.' }
+    },
+    n_fuel_siphon: {
+      id: 'n_fuel_siphon', name: 'Salvage Leech Torpedo', ship: 'neutral', type: 'weapon', rarity: 'uncommon',
+      cost: 1, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      fx: { dmg: 10, credits: 10, exhaust: true }, desc: 'Torpedo Bay. Deal 10 damage and siphon +10 Credits. Single-Use.',
+      up: { fx: { dmg: 14, credits: 16, exhaust: true }, desc: 'Torpedo Bay. Deal 14 damage and siphon +16 Credits. Single-Use.' }
+    },
+    n_emergency_bulkhead: {
+      id: 'n_emergency_bulkhead', name: 'Blast-Door Lockdown', ship: 'neutral', type: 'system', rarity: 'common',
+      cost: 1, target: 'self', art: 'card_armor', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 9, nextShield: 4 }, desc: 'Gain +9 Shields now and +4 Shields at the start of next turn.',
+      up: { fx: { shield: 12, nextShield: 6 }, desc: 'Gain +12 Shields now and +6 Shields at the start of next turn.' }
+    },
+    n_overclock_bus: {
+      id: 'n_overclock_bus', name: 'Reactor Bus Shunt', ship: 'neutral', type: 'system', rarity: 'uncommon',
+      cost: 0, target: 'self', art: 'card_reactor', mount: null, sfx: 'emp', vfx: 'buff',
+      fx: { energy: 1, draw: 2, addDiscard: 'st_overheat', exhaust: true }, desc: '0⚡: Gain +1⚡ Energy & Draw 2 cards. Adds 1 Overheat to Discard. Single-Use.',
+      up: { fx: { energy: 2, draw: 2, addDiscard: 'st_overheat', exhaust: true }, desc: '0⚡: Gain +2⚡ Energy & Draw 2 cards. Adds 1 Overheat to Discard. Single-Use.' }
+    },
+    n_chaff_cloud: {
+      id: 'n_chaff_cloud', name: 'Countermeasure Chaff Pod', ship: 'neutral', type: 'system', rarity: 'uncommon',
+      cost: 1, target: 'self', art: 'card_stealth', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 5, evasion: 1, exhaust: true }, desc: 'Pop radar chaff: Gain +5 Shields and +1 Evasion. Single-Use.',
+      up: { fx: { shield: 8, evasion: 1, draw: 1, exhaust: true }, desc: 'Pop radar chaff: Gain +8 Shields, +1 Evasion & Draw 1. Single-Use.' }
+    },
+    n_flak_curtain: {
+      id: 'n_flak_curtain', name: 'Ventral Shrapnel Curtain', ship: 'neutral', type: 'weapon', rarity: 'common',
+      cost: 1, target: 'all', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 6, jammed: 1 }, desc: 'Ventral Mount. Blanket ALL enemies for 6 damage and apply 1 Jammed.',
+      up: { fx: { dmg: 9, jammed: 1 }, desc: 'Ventral Mount. Blanket ALL enemies for 9 damage and apply 1 Jammed.' }
+    },
+    n_target_painter: {
+      id: 'n_target_painter', name: 'Telemetry Spotlight', ship: 'neutral', type: 'weapon', rarity: 'common',
+      cost: 0, target: 'enemy', art: 'card_stealth', mount: 'ventral_turret', sfx: 'emp', vfx: 'beam',
+      fx: { dmg: 3, exposed: 2 }, desc: '0⚡ Ventral Mount: Paint target for 3 damage and apply 2 Exposed.',
+      up: { fx: { dmg: 5, exposed: 3 }, desc: '0⚡ Ventral Mount: Paint target for 5 damage and apply 3 Exposed.' }
+    },
+    n_auxiliary_drone: {
+      id: 'n_auxiliary_drone', name: ' Tow-Grid Escort Skiff', ship: 'neutral', type: 'system', rarity: 'uncommon',
+      cost: 1, target: 'self', art: 'card_carrier', mount: 'hangar_bay', sfx: 'hangar', vfx: 'hangar_launch',
+      fx: { launch: ['viper'], shield: 4, exhaust: true }, desc: 'Deploy 1 autonomous Viper Fighter and gain +4 Shields. Single-Use.',
+      up: { fx: { launch: ['viper', 'aegis'], shield: 4, exhaust: true }, desc: 'Deploy 1 Viper Fighter + 1 Aegis Drone and gain +4 Shields. Single-Use.' }
+    },
 
-    /* --- TOKENS & UNPLAYABLE HAZARD STATUS CARDS --- */
+    /* ================= TOKENS & HAZARD STATUS CARDS ================= */
     tok_micro_dart: {
       id: 'tok_micro_dart', name: 'Micro-Dart', ship: 'token', type: 'weapon', rarity: 'special',
       cost: 0, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'kinetic', vfx: 'tracer',
@@ -690,59 +955,386 @@
     }
   };
 
-  /* RESOLVE CARD BY ID (SUPPORTS '+' UPGRADES & CREW TRUST EVOLUTION/CORRUPTION) */
-  function getCard(rawId, runRef) {
-    if (!rawId) return CARDS.v_autocannon;
-    const isUp = rawId.endsWith('+');
-    const baseId = isUp ? rawId.slice(0, -1) : rawId;
-    const base = CARDS[baseId];
-    if (!base) {
-      return {
-        id: rawId, baseId, upgraded: isUp, name: rawId, ship: 'neutral', type: 'weapon',
-        cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-        fx: { dmg: isUp ? 9 : 6 }, desc: `Deal ${isUp ? 9 : 6} damage.`
+  /* BUILT-IN ALIAS MAP FOR NARRATIVE ARCHITECT sig_* CREW SIGNATURE CARD IDS */
+  const BUILTIN_SIG_MAP = {
+    sig_kael_broadside: 'crew_kael_strike',
+    sig_kael_strike: 'crew_kael_strike',
+    sig_kael_salvo: 'crew_kael_strike',
+    sig_kael_ordnance: 'crew_kael_strike',
+    sig_kael_brace: 'crew_kael_brace',
+    sig_kael_bulkhead: 'crew_kael_brace',
+    sig_kael_command: 'crew_kael_brace',
+    sig_saba_triage: 'crew_saba_triage',
+    sig_saba_med: 'crew_saba_triage',
+    sig_saba_stasis: 'crew_saba_triage',
+    sig_saba_purge: 'crew_saba_purge',
+    sig_saba_scrub: 'crew_saba_purge',
+    sig_saba_coolant: 'crew_saba_purge',
+    sig_sable_hack: 'crew_sable_hack',
+    sig_sable_spoof: 'crew_sable_hack',
+    sig_sable_override: 'crew_sable_hack',
+    sig_sable_lock: 'crew_sable_lock',
+    sig_sable_vector: 'crew_sable_lock',
+    sig_sable_beam: 'crew_sable_lock',
+    sig_jax_weld: 'crew_jax_weld',
+    sig_jax_patch: 'crew_jax_weld',
+    sig_jax_plate: 'crew_jax_weld',
+    sig_jax_scrap: 'crew_jax_overclock',
+    sig_jax_overclock: 'crew_jax_overclock',
+    sig_jax_torp: 'crew_jax_overclock'
+  };
+
+  /* Pre-seed CARDS with sig_* clones so every built-in sig_* ID resolves with 100% accuracy */
+  Object.keys(BUILTIN_SIG_MAP).forEach((sigId) => {
+    const target = CARDS[BUILTIN_SIG_MAP[sigId]];
+    if (target && !CARDS[sigId]) {
+      CARDS[sigId] = Object.assign({}, target, {
+        id: sigId,
+        art: 'card_' + sigId,
+        fallbackArt: target.art
+      });
+    }
+  });
+
+  /* SMART TEXT-TO-FX COMPILER FOR CARDS AUTHORED IN NARRATIVE ARCHITECT (APP 1) */
+  function parseCardTextToFx(desc, baseFx = {}) {
+    const fx = Object.assign({}, baseFx);
+    if (!desc || typeof desc !== 'string') return fx;
+    const t = desc;
+
+    let m = t.match(/(?:fire|unleash|launch)\s+(\d+)\s+[^.]{0,28}?\s+for\s+(\d+)\s+damage/i) ||
+            t.match(/(\d+)\s+(?:waves|hits|bursts|sweeps|bolts|pulses)\s+of\s+(\d+)\s+damage/i);
+    if (m) {
+      if (fx.hits === undefined) fx.hits = +m[1];
+      if (fx.dmg === undefined) fx.dmg = +m[2];
+    }
+    m = t.match(/deal\s+(\d+)\s+(?:aoe\s+|heavy\s+)?damage(?:\s*[x×]\s*(\d+))?/i);
+    if (m) {
+      if (fx.dmg === undefined) fx.dmg = +m[1];
+      if (m[2] && fx.hits === undefined) fx.hits = +m[2];
+    }
+    m = t.match(/\+?(\d+)\s+shields?/i);
+    if (m && fx.shield === undefined) fx.shield = +m[1];
+
+    m = t.match(/(?:repair|heal|restore)\s+\+?(\d+)\s+(?:flagship\s+)?hull/i);
+    if (m && fx.heal === undefined) fx.heal = +m[1];
+
+    m = t.match(/(?:lose|takes?|suffer)\s+(\d+)\s+hull/i);
+    if (m && fx.selfHp === undefined) fx.selfHp = +m[1];
+
+    m = t.match(/(?:gain|surge|refund)\s+\+?(\d+)\s*(?:⚡|reactor\s+energy|energy)/i);
+    if (m && fx.energy === undefined) fx.energy = +m[1];
+
+    m = t.match(/draw\s+(\d+)/i);
+    if (m && fx.draw === undefined) fx.draw = +m[1];
+
+    m = t.match(/(\d+)\s+exposed/i);
+    if (m && fx.exposed === undefined) fx.exposed = +m[1];
+
+    m = t.match(/(\d+)\s+jammed/i);
+    if (m && fx.jammed === undefined) fx.jammed = +m[1];
+
+    m = t.match(/(\d+)\s+plasma\s+burn/i);
+    if (m && fx.burn === undefined) fx.burn = +m[1];
+
+    m = t.match(/\+(\d+)\s+plating/i);
+    if (m && fx.plating === undefined) fx.plating = +m[1];
+
+    m = t.match(/\+(\d+)\s+power/i);
+    if (m && fx.power === undefined) fx.power = +m[1];
+
+    m = t.match(/\+(\d+)\s+evasion/i);
+    if (m && fx.evasion === undefined) fx.evasion = +m[1];
+
+    m = t.match(/\+(\d+)\s+wing\s+focus/i);
+    if (m && fx.wingFocus === undefined) fx.wingFocus = +m[1];
+
+    m = t.match(/(?:plunder|siphon|gain)\s+\+?(\d+)\s+credits/i);
+    if (m && fx.credits === undefined) fx.credits = +m[1];
+
+    if (/(?:strip|shatter)\s+(?:all\s+)?(?:target\s+|enemy\s+)?shields/i.test(t) && fx.stripShield === undefined) {
+      fx.stripShield = true;
+    }
+    if (/cripple\s+(?:target\s+)?engines/i.test(t) && fx.crippleEngines === undefined) {
+      fx.crippleEngines = true;
+    }
+    if (/clear\s+debuffs|purge\s+all\s+negative/i.test(t) && fx.cleanse === undefined) {
+      fx.cleanse = true;
+    }
+    if (!fx.launch) {
+      const launches = [];
+      if (/viper\s+fighter/i.test(t)) launches.push('viper');
+      if (/aegis\s+drone/i.test(t)) launches.push('aegis');
+      if (/ion\s+(?:heavy\s+)?bomber/i.test(t)) launches.push('bomber');
+      if (launches.length) fx.launch = launches;
+    }
+    if (/single-use|exhaust/i.test(t) && fx.exhaust === undefined) {
+      fx.exhaust = true;
+    }
+    return fx;
+  }
+
+  function compileStoryCardDef(raw, fallbackCrew = null) {
+    if (!raw || typeof raw !== 'object' || !raw.id) return null;
+    const id = String(raw.id).trim();
+    const aliasBase = BUILTIN_SIG_MAP[id] ? CARDS[BUILTIN_SIG_MAP[id]] : CARDS[id];
+    const crewId = raw.crewId ? cleanCid(raw.crewId) : (fallbackCrew ? cleanCid(fallbackCrew.id) : (aliasBase ? aliasBase.crewId : null));
+
+    const baseDesc = raw.desc || raw.baseDesc || raw.normalDesc || (aliasBase && aliasBase.desc) || 'Tactical flagship protocol.';
+    const baseFx = parseCardTextToFx(baseDesc, raw.fx || (aliasBase ? aliasBase.fx : {}));
+    const hasAttack = baseFx.dmg !== undefined || baseFx.stripShield;
+
+    let target = raw.target || (aliasBase && aliasBase.target) || (hasAttack || baseFx.exposed || baseFx.jammed || baseFx.burn ? 'enemy' : 'self');
+    if (/all\s+enemies|\baoe\b/i.test(baseDesc)) target = 'all';
+
+    const type = raw.type || (aliasBase && aliasBase.type) || (hasAttack ? 'weapon' : 'system');
+    let mount = raw.mount !== undefined ? raw.mount : (aliasBase ? aliasBase.mount : (type === 'weapon' ? 'dorsal_turret' : null));
+    if (mount === 'none' || mount === '') mount = null;
+
+    const cost = typeof raw.cost === 'number' ? raw.cost : (aliasBase ? aliasBase.cost : 1);
+    const dedicatedArt = normArtKey(raw.art || ('card_' + id));
+
+    const sfx = raw.sfx || (aliasBase && aliasBase.sfx) || (mount === 'torpedo_bay' ? 'torpedo' : mount === 'spinal_mount' ? 'railgun' : mount === 'hangar_bay' ? 'hangar' : hasAttack ? 'kinetic' : 'shieldUp');
+    const vfx = raw.vfx || (aliasBase && aliasBase.vfx) || (mount === 'torpedo_bay' ? 'torpedo' : mount === 'spinal_mount' ? 'rail' : mount === 'hangar_bay' ? 'hangar_launch' : hasAttack ? 'tracer' : 'shield');
+
+    /* Upgrade (+) state */
+    let up = raw.up ? Object.assign({}, raw.up) : (aliasBase && aliasBase.up ? JSON.parse(JSON.stringify(aliasBase.up)) : null);
+    if (raw.upDesc || (up && up.desc && !up.fx)) {
+      const uDesc = raw.upDesc || up.desc;
+      up = {
+        cost: (up && up.cost !== undefined) ? up.cost : (raw.upCost !== undefined ? raw.upCost : undefined),
+        fx: parseCardTextToFx(uDesc, (up && up.fx) || {}),
+        desc: uDesc
+      };
+    } else if (!up) {
+      const uFx = Object.assign({}, baseFx);
+      if (uFx.dmg !== undefined) uFx.dmg += 3;
+      if (uFx.shield !== undefined) uFx.shield += 3;
+      if (uFx.heal !== undefined) uFx.heal += 2;
+      if (!uFx.dmg && !uFx.shield && !uFx.heal) uFx.draw = (uFx.draw || 0) + 1;
+      up = { fx: uFx, desc: baseDesc + ' (Upgraded+)' };
+    } else if (up.fx) {
+      up.fx = parseCardTextToFx(up.desc || '', up.fx);
+    }
+
+    /* Loyalty Evolved (★) state */
+    let evolved = raw.evolved ? Object.assign({}, raw.evolved) : (aliasBase && aliasBase.evolved ? JSON.parse(JSON.stringify(aliasBase.evolved)) : null);
+    if (raw.evolvedDesc || raw.evolvedName || (evolved && evolved.desc)) {
+      const eDesc = raw.evolvedDesc || (evolved && evolved.desc) || baseDesc;
+      const eName = raw.evolvedName || (evolved && evolved.name) || ((raw.name || id) + ' ★');
+      evolved = {
+        name: eName,
+        cost: raw.evolvedCost !== undefined ? raw.evolvedCost : (evolved && evolved.cost !== undefined ? evolved.cost : undefined),
+        fx: parseCardTextToFx(eDesc, (evolved && evolved.fx) || {}),
+        desc: eDesc
+      };
+    } else if (crewId && !evolved) {
+      const eFx = Object.assign({}, baseFx);
+      if (eFx.dmg !== undefined) eFx.dmg += 5;
+      if (eFx.shield !== undefined) eFx.shield += 5;
+      eFx.draw = (eFx.draw || 0) + 1;
+      evolved = { name: (raw.name || id) + ' ★', fx: eFx, desc: `[Loyal ★] ${baseDesc} Draw +1 card.` };
+    }
+
+    /* Trust Fractured (⚠) state */
+    let corrupted = raw.corrupted ? Object.assign({}, raw.corrupted) : (aliasBase && aliasBase.corrupted ? JSON.parse(JSON.stringify(aliasBase.corrupted)) : null);
+    if (raw.corruptedDesc || raw.corruptedName || (corrupted && corrupted.desc)) {
+      const cDesc = raw.corruptedDesc || (corrupted && corrupted.desc) || baseDesc;
+      const cName = raw.corruptedName || (corrupted && corrupted.name) || ((raw.name || id) + ' ⚠');
+      corrupted = {
+        name: cName,
+        cost: raw.corruptedCost !== undefined ? raw.corruptedCost : (corrupted && corrupted.cost !== undefined ? corrupted.cost : undefined),
+        fx: parseCardTextToFx(cDesc, (corrupted && corrupted.fx) || {}),
+        desc: cDesc
+      };
+    } else if (crewId && !corrupted) {
+      const cFx = hasAttack ? { dmg: Math.max(4, (baseFx.dmg || 7) - 2), selfHp: 2 } : { shield: Math.max(3, (baseFx.shield || 6) - 3) };
+      corrupted = {
+        name: (raw.name || id) + ' ⚠',
+        fx: cFx,
+        desc: hasAttack ? `[Fractured ⚠] Unstable fire: Deal ${cFx.dmg} damage, Flagship loses 2 Hull HP.` : `[Fractured ⚠] Watch protest: Gain only +${cFx.shield} Shields.`
       };
     }
+
+    return {
+      id,
+      crewId,
+      name: raw.name || (aliasBase && aliasBase.name) || id,
+      ship: raw.ship || (crewId ? 'crew' : (aliasBase ? aliasBase.ship : 'neutral')),
+      type,
+      rarity: raw.rarity || (crewId ? 'crew' : (aliasBase ? aliasBase.rarity : 'uncommon')),
+      cost,
+      target,
+      art: dedicatedArt,
+      fallbackArt: (aliasBase && aliasBase.art) || (crewId ? `crew_${crewId}_neutral` : 'card_cannon'),
+      mount,
+      sfx,
+      vfx,
+      fx: baseFx,
+      desc: baseDesc,
+      up,
+      evolved,
+      corrupted
+    };
+  }
+
+  /* Synthesize a meaningful officer-matched card if an ID string appears in crew.cards without an explicit cardDef */
+  function synthesizeCrewCardFromId(cid, officer, idx) {
+    if (BUILTIN_SIG_MAP[cid] && CARDS[BUILTIN_SIG_MAP[cid]]) {
+      const tpl = CARDS[BUILTIN_SIG_MAP[cid]];
+      return Object.assign({}, tpl, { id: cid, crewId: cleanCid(officer.id), art: 'card_' + cid, fallbackArt: tpl.art });
+    }
+    const cleanOffId = cleanCid(officer.id);
+    const shortName = (officer.name || cleanOffId).split(' ').pop();
+    const low = cid.toLowerCase();
+    const isDef = /weld|patch|brace|shield|triage|purge|scrub|ward|cloak|med|armor/.test(low) || (!/strike|salvo|scrap|torp|lance|rail|shot|lock|beam|fire/.test(low) && idx % 2 === 1);
+    const isTorp = /scrap|torp|missile|ordnance|bomb/.test(low);
+    const isHack = /hack|spoof|override|virus|jam/.test(low);
+    const labelWord = cid.replace(/^(?:sig|crew)_[a-z0-9]+_?/i, '').replace(/_/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()) || (isDef ? 'Tactical Support' : 'Precision Salvo');
+
+    if (isHack) {
+      return compileStoryCardDef({
+        id: cid, crewId: cleanOffId, name: `${shortName}: ${labelWord}`,
+        type: 'system', cost: 1, target: 'enemy', mount: null, art: 'card_' + cid,
+        fx: { jammed: 2, exposed: 1, draw: 1 },
+        desc: `[${officer.name}] Apply 2 Jammed, 1 Exposed & Draw 1 card.`,
+        upDesc: `[${officer.name}+] Apply 3 Jammed, 2 Exposed & Draw 1 card.`,
+        evolvedName: `${shortName}: ${labelWord} ★`, evolvedCost: 0,
+        evolvedDesc: `[Loyal ★] 0⚡: Strip target Shields, apply 3 Jammed, 2 Exposed & Draw 1!`,
+        corruptedName: `${shortName}: Telemetry Glitch ⚠`,
+        corruptedDesc: `[Fractured ⚠] Apply 1 Jammed, lose 3 Hull HP.`
+      }, officer);
+    }
+    if (isDef) {
+      return compileStoryCardDef({
+        id: cid, crewId: cleanOffId, name: `${shortName}: ${labelWord}`,
+        type: 'system', cost: 1, target: 'self', mount: null, art: 'card_' + cid,
+        fx: { shield: 8, plating: 1, draw: 1 },
+        desc: `[${officer.name}] Gain +8 Shields, +1 Plating & Draw 1 card.`,
+        upDesc: `[${officer.name}+] Gain +11 Shields, +2 Plating & Draw 1 card.`,
+        evolvedName: `${shortName}: ${labelWord} ★`,
+        evolvedDesc: `[Loyal ★] Gain +13 Shields, +2 Plating, Repair 3 Hull & Draw 1 card.`,
+        corruptedName: `${shortName}: Strained Watch ⚠`,
+        corruptedDesc: `[Fractured ⚠] Gain +5 Shields.`
+      }, officer);
+    }
+    return compileStoryCardDef({
+      id: cid, crewId: cleanOffId, name: `${shortName}: ${labelWord}`,
+      type: 'weapon', cost: 1, target: isTorp ? 'all' : 'enemy',
+      mount: isTorp ? 'torpedo_bay' : (idx % 2 === 0 ? 'dorsal_turret' : 'ventral_turret'),
+      art: 'card_' + cid,
+      fx: isTorp ? { dmg: 9, energy: 1, exhaust: true } : { dmg: 9, exposed: 1 },
+      desc: isTorp
+        ? `[${officer.name}] Torpedo Bay. Deal 9 AoE damage to ALL enemies & gain +1⚡ Energy. Single-Use.`
+        : `[${officer.name}] Deal 9 damage and apply 1 Exposed.`,
+      upDesc: isTorp
+        ? `[${officer.name}+] Torpedo Bay. Deal 13 AoE damage to ALL enemies & gain +1⚡ Energy. Single-Use.`
+        : `[${officer.name}+] Deal 12 damage and apply 2 Exposed.`,
+      evolvedName: `${shortName}: ${labelWord} ★`,
+      evolvedDesc: isTorp
+        ? `[Loyal ★] Deal 15 AoE damage to ALL enemies & gain +2⚡ Energy. Single-Use.`
+        : `[Loyal ★] Deal 14 damage, apply 2 Exposed & Draw 1 card.`,
+      corruptedName: `${shortName}: Unstable Fire ⚠`,
+      corruptedDesc: `[Fractured ⚠] Deal 7 damage, but Flagship loses 3 Hull HP.`
+    }, officer);
+  }
+
+  /* RESOLVE CARD BY ID (SUPPORTS '+' UPGRADES, sig_* ALIASES, CREW ART FALLBACK & LOYALTY/FRACTURE STATES) */
+  function resolveCardArtKey(base) {
+    if (!base) return 'card_cannon';
+    const primary = normArtKey(base.art || ('card_' + base.id));
+    if (typeof SB.hasCustomImg === 'function') {
+      if (SB.hasCustomImg(primary)) return primary;
+      if (base.fallbackArt && SB.hasCustomImg(base.fallbackArt)) return base.fallbackArt;
+      if (base.crewId) {
+        const crewCardAlt = `card_crew_${base.crewId}_strike`;
+        const portraitKey = `crew_${base.crewId}_neutral`;
+        if (SB.hasCustomImg(portraitKey)) return portraitKey;
+        if (SB.hasCustomImg(crewCardAlt)) return crewCardAlt;
+      }
+    }
+    return primary;
+  }
+
+  function getCard(rawId, runRef, forcedCrewState = null) {
+    if (!rawId) return CARDS.v_autocannon;
+    const strId = typeof rawId === 'object' && rawId.id ? String(rawId.id) : String(rawId);
+    const isUp = strId.endsWith('+');
+    const baseId = isUp ? strId.slice(0, -1) : strId;
+    let base = CARDS[baseId] || (BUILTIN_SIG_MAP[baseId] ? CARDS[BUILTIN_SIG_MAP[baseId]] : null);
+
+    /* Last-resort dynamic synthesis if a brand-new sig_/crew_ ID wasn't synced yet */
+    if (!base && /^(?:sig|crew)_([a-z0-9]+)_/i.test(baseId)) {
+      const m = baseId.match(/^(?:sig|crew)_([a-z0-9]+)_/i);
+      const cid = cleanCid(m[1]);
+      const activeRun = runRef || SB.run;
+      const off = (activeRun && Array.isArray(activeRun.crew) && activeRun.crew.find(c => cleanCid(c.id) === cid)) ||
+                  (SB.story && Array.isArray(SB.story.crew) && SB.story.crew.find(c => cleanCid(c.id) === cid)) ||
+                  { id: cid, name: cid.toUpperCase() };
+      base = synthesizeCrewCardFromId(baseId, off, 0);
+      CARDS[baseId] = base;
+    }
+
+    if (!base) {
+      return {
+        id: strId, baseId, upgraded: isUp, name: baseId.replace(/_/g, ' ').toUpperCase(),
+        ship: 'neutral', type: 'weapon', rarity: 'common',
+        cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
+        fx: { dmg: isUp ? 9 : 6 }, desc: `Fire turret burst for ${isUp ? 9 : 6} damage.`
+      };
+    }
+
     const out = {
-      id: rawId, baseId, upgraded: isUp,
+      id: strId, baseId, upgraded: isUp,
       name: isUp ? base.name + '+' : base.name,
       ship: base.ship, type: base.type, rarity: base.rarity,
-      cost: base.cost, target: base.target, art: base.art,
+      cost: base.cost, target: base.target,
+      art: resolveCardArtKey(base),
       mount: base.mount, sfx: base.sfx, vfx: base.vfx,
       crewId: base.crewId || null,
       fx: Object.assign({}, base.fx),
-      desc: base.desc
+      desc: base.desc,
+      basePreview: { name: base.name, cost: base.cost, desc: base.desc },
+      evolvedPreview: base.evolved ? { name: base.evolved.name, cost: base.evolved.cost !== undefined ? base.evolved.cost : base.cost, desc: base.evolved.desc } : null,
+      corruptedPreview: base.corrupted ? { name: base.corrupted.name, cost: base.corrupted.cost !== undefined ? base.corrupted.cost : base.cost, desc: base.corrupted.desc } : null
     };
+
     if (isUp && base.up) {
       if (base.up.cost !== undefined) out.cost = base.up.cost;
       if (base.up.fx) Object.assign(out.fx, base.up.fx);
       if (base.up.desc) out.desc = base.up.desc;
     }
-    /* Apply live Bridge Officer Loyalty Evolution (>=80) or Trust Corruption (<=30) */
+
     const activeRun = runRef || SB.run;
-    if (base.crewId && activeRun && Array.isArray(activeRun.crew)) {
-      const officer = activeRun.crew.find(c => c.id === base.crewId);
+    let state = forcedCrewState;
+    if (!state && base.crewId && activeRun && Array.isArray(activeRun.crew)) {
+      const officer = activeRun.crew.find(c => cleanCid(c.id) === cleanCid(base.crewId));
       if (officer) {
-        const state = officer.trust >= 80 ? 'evolved' : officer.trust <= 30 ? 'corrupted' : officer.cardState;
-        if (state === 'evolved' && base.evolved) {
-          out.name = base.evolved.name;
-          if (base.evolved.cost !== undefined) out.cost = base.evolved.cost;
-          Object.assign(out.fx, base.evolved.fx);
-          out.desc = base.evolved.desc;
-        } else if (state === 'corrupted' && base.corrupted) {
-          out.name = base.corrupted.name;
-          if (base.corrupted.cost !== undefined) out.cost = base.corrupted.cost;
-          out.fx = Object.assign({}, base.corrupted.fx);
-          out.desc = base.corrupted.desc;
+        state = officer.trust >= 80 ? 'evolved' : officer.trust <= 30 ? 'corrupted' : officer.cardState;
+        /* Match card portrait fallback expression to live officer trust state */
+        if (typeof SB.hasCustomImg === 'function' && !SB.hasCustomImg(normArtKey(base.art || ('card_' + base.id)))) {
+          const moodKey = SB.getCrewPortraitId ? SB.getCrewPortraitId(officer) : `crew_${cleanCid(officer.id)}_neutral`;
+          if (SB.hasCustomImg(moodKey)) out.art = moodKey;
         }
       }
+    }
+
+    if (state === 'evolved' && base.evolved) {
+      out.name = isUp ? base.evolved.name + '+' : base.evolved.name;
+      if (base.evolved.cost !== undefined) out.cost = base.evolved.cost;
+      Object.assign(out.fx, base.evolved.fx);
+      out.desc = base.evolved.desc;
+    } else if (state === 'corrupted' && base.corrupted) {
+      out.name = base.corrupted.name;
+      if (base.corrupted.cost !== undefined) out.cost = base.corrupted.cost;
+      out.fx = Object.assign({}, base.corrupted.fx);
+      out.desc = base.corrupted.desc;
     }
     return out;
   }
 
   /* 6. SCALED ENEMY WARSHIPS, AUTONOMOUS DRONES, CARRIERS & SECTOR BOSSES (26 SHIPS) */
   const ENEMIES = {
-    /* Autonomous Drones (0.44x - 0.50x) */
     dr_scout: {
       id: 'dr_scout', name: 'Scout Fighter', faction: 'syndicate', sprite: 'fighter_enemy',
       scale: 0.45, slot: 'front', hp: 7, isDrone: true,
@@ -908,7 +1500,7 @@
       id: 'e3_aegis_bastion', name: 'Dyson Shield Bastion', faction: 'archon', sprite: 'enemy_carrier',
       scale: 1.18, slot: 'front', hp: 76, captureCard: 'cap_archon_drone',
       moves: [
-        { name: ' Citadel Dome', intent: 'defend', allyShield: 14, dmg: 9, sfx: 'shieldUp', vfx: 'tracer' },
+        { name: 'Citadel Dome', intent: 'defend', allyShield: 14, dmg: 9, sfx: 'shieldUp', vfx: 'tracer' },
         { name: 'EMP Shock', intent: 'debuff', dmg: 11, jammed: 2, sfx: 'emp', vfx: 'ion_arc' }
       ]
     },
@@ -983,41 +1575,42 @@
   }
 
   /* 8. DYNAMIC BRIDGE FOR NEW CREW, CARDS & ENEMIES FROM APP 1 (starbreaker_story.json) */
-  function syncStoryData() {
-    const st = SB.story;
+  function syncStoryData(rawOptional) {
+    const st = rawOptional || SB.story;
     if (!st) return;
-    if (Array.isArray(st.customCards)) {
-      st.customCards.forEach(c => { if (c && c.id) CARDS[c.id] = Object.assign({}, CARDS.v_autocannon, c); });
-    }
-    if (Array.isArray(st.crew)) {
-      st.crew.forEach((c) => {
-        /* Support inline signature card objects OR auto-scaffold missing crew card IDs */
-        const defs = Array.isArray(c.cardDefs) ? c.cardDefs : [];
-        defs.forEach(cd => { if (cd && cd.id) CARDS[cd.id] = cd; });
-        (c.cards || []).forEach((cid, idx) => {
-          if (typeof cid === 'object' && cid.id) { CARDS[cid.id] = cid; return; }
-          if (typeof cid === 'string' && !CARDS[cid]) {
-            const isAtk = idx % 2 === 0;
-            CARDS[cid] = {
-              id: cid, crewId: c.id, name: `${c.name.split(' ').pop()}: ${isAtk ? 'Tactical Strike' : 'Bridge Support'}`,
-              ship: 'crew', type: isAtk ? 'weapon' : 'system', rarity: 'crew',
-              cost: 1, target: isAtk ? 'enemy' : 'self',
-              art: isAtk ? 'card_cannon' : 'card_shield',
-              mount: isAtk ? 'dorsal_turret' : null,
-              sfx: isAtk ? 'kinetic' : 'shieldUp', vfx: isAtk ? 'tracer' : 'shield',
-              fx: isAtk ? { dmg: 8, exposed: 1 } : { shield: 7, draw: 1 },
-              desc: `[${c.name}] ${isAtk ? 'Deal 8 damage & apply 1 Exposed.' : 'Gain +7 Shields & Draw 1 card.'}`,
-              up: isAtk ? { fx: { dmg: 11, exposed: 2 }, desc: `[${c.name}+] Deal 11 damage & apply 2 Exposed.` }
-                        : { fx: { shield: 10, draw: 1 }, desc: `[${c.name}+] Gain +10 Shields & Draw 1 card.` },
-              evolved: isAtk ? { name: `${c.name.split(' ').pop()}: Loyal Salvo ★`, fx: { dmg: 13, exposed: 2, draw: 1 }, desc: `[Loyal ★] Deal 13 damage, 2 Exposed & Draw 1.` }
-                             : { name: `${c.name.split(' ').pop()}: Unwavering Ward ★`, fx: { shield: 12, plating: 2, draw: 1 }, desc: `[Loyal ★] +12 Shields, +2 Plating & Draw 1.` },
-              corrupted: isAtk ? { name: `${c.name.split(' ').pop()}: Strained Fire ⚠`, fx: { dmg: 6, selfHp: 2 }, desc: `[Fractured ⚠] Deal 6 damage, lose 2 Hull HP.` }
-                               : { name: `${c.name.split(' ').pop()}: Hesitant Protocol ⚠`, fx: { shield: 4 }, desc: `[Fractured ⚠] Gain +4 Shields.` }
-            };
+
+    const topPools = [st.cardDefs, st.customCards, st.cards].filter(Array.isArray);
+    topPools.forEach(pool => {
+      pool.forEach(cd => {
+        const compiled = compileStoryCardDef(cd, null);
+        if (compiled) CARDS[compiled.id] = compiled;
+      });
+    });
+
+    const rawCrew = Array.isArray(st.crew) ? st.crew : Object.values(st.crew || {});
+    rawCrew.forEach((c) => {
+      if (!c) return;
+      const defs = [c.cardDefs, c.signatureCards, c.cards].filter(Array.isArray);
+      defs.forEach(arr => {
+        arr.forEach(item => {
+          if (item && typeof item === 'object' && item.id) {
+            const compiled = compileStoryCardDef(item, c);
+            if (compiled) CARDS[compiled.id] = compiled;
           }
         });
       });
-    }
+
+      const idList = (Array.isArray(c.cards) ? c.cards : (c.signatureCards || [])).map(x => (typeof x === 'object' && x.id ? x.id : String(x)));
+      idList.forEach((cid, idx) => {
+        if (!cid) return;
+        if (!CARDS[cid]) {
+          CARDS[cid] = synthesizeCrewCardFromId(cid, c, idx);
+        } else if (!CARDS[cid].crewId) {
+          CARDS[cid].crewId = cleanCid(c.id);
+        }
+      });
+    });
+
     if (Array.isArray(st.customEnemies)) {
       st.customEnemies.forEach(e => {
         if (e && e.id) ENEMIES[e.id] = Object.assign({ scale: 1.0, slot: 'mid', hp: 40, faction: 'syndicate', sprite: 'enemy_cruiser', moves: ENEMIES.e1_cutter.moves }, e);
@@ -1049,9 +1642,12 @@
   }
 
   function draftRewardCards(shipId, count = 3) {
+    syncStoryData();
     const pool = Object.values(CARDS).filter(c =>
-      (c.ship === shipId || c.ship === 'neutral') &&
-      c.rarity !== 'starter' && c.rarity !== 'special' && c.type !== 'status'
+      c && !BUILTIN_SIG_MAP[c.id] &&
+      (c.ship === shipId || c.ship === 'neutral' || c.ship === 'any') &&
+      c.rarity !== 'starter' && c.rarity !== 'special' && c.rarity !== 'crew' &&
+      c.type !== 'status' && c.ship !== 'token'
     );
     const out = [];
     const copy = pool.slice();
@@ -1075,26 +1671,32 @@
     return out;
   }
 
-  /* HOOK INTO SB.ingestStoryJSON SO DYNAMIC PACKS AUTO-SYNC */
+  /* HOOK INTO SB.ingestStoryJSON SO DYNAMIC CARDS COMPILE BEFORE & AFTER INGEST */
   if (typeof SB.ingestStoryJSON === 'function') {
     const origIngest = SB.ingestStoryJSON.bind(SB);
-    SB.ingestStoryJSON = function(raw) {
-      const ok = origIngest(raw);
+    SB.ingestStoryJSON = function(raw, label) {
+      syncStoryData(raw);
+      const ok = origIngest(raw, label);
       syncStoryData();
+      if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
       return ok;
     };
   }
 
   SB.Data = {
     READY: true,
+    VERSION: '3.2',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
     SUBSYSTEMS,
     CARDS,
+    BUILTIN_SIG_MAP,
     ENEMIES,
     getCard,
     getShipRig,
+    parseCardTextToFx,
+    compileStoryCardDef,
     pickEncounter,
     instantiateEnemy,
     syncStoryData,

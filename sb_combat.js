@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 3 (v3.1): ZERO-STRETCH HARDPOINT COMBAT, STORY-DRIVEN CUTSCENES, HANGARS & TORPEDOES */
+/* STARBREAKER: VOID RUN — MODULE 3 (v3.2): TRUE PLAYABILITY HAND, DORSAL/VENTRAL HARDPOINTS, PLAYER HULL BAR & CLAMPED BOSS LABELS */
 (function() {
   'use strict';
 
@@ -56,7 +56,6 @@
     }
   }
 
-  /* Compute unstretched (w, h) preserving native sprite aspect ratio while fitting opaque hull height inside lane budget */
   function computeShipBox(img, profile, targetW, maxOpaqueH) {
     const iw = (img && (img.naturalWidth || img.width)) || 300;
     const ih = (img && (img.naturalHeight || img.height)) || 170;
@@ -109,7 +108,7 @@
     }
     if (col) {
       const span = Math.max(0.02, col.bot - col.top);
-      const effPad = Math.min(padY, span * 0.35);
+      const effPad = Math.min(padY, span * 0.24);
       const lo = Math.min(col.mid, col.top + effPad);
       const hi = Math.max(col.mid, col.bot - effPad);
       if (y < lo) y = lo;
@@ -129,12 +128,19 @@
     ctx.closePath();
   }
 
+  function clampX(centerX, elemW, arenaW, pad = 10) {
+    const half = elemW * 0.5;
+    if (elemW + pad * 2 >= arenaW) return arenaW * 0.5;
+    return Math.max(pad + half, Math.min(arenaW - pad - half, centerX));
+  }
+
   function cleanCid(id) {
-    return (typeof SB.cleanCrewId === 'function') ? SB.cleanCrewId(id) : String(id || '').replace(/^(?:crew_)+/i, '').toLowerCase();
+    return (typeof SB.cleanCrewId === 'function') ? SB.cleanCrewId(id) : String(id || '').replace(/^(?:crew_|sig_)+/i, '').toLowerCase();
   }
 
   const Combat = {
     READY: true,
+    VERSION: '3.2',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -158,6 +164,7 @@
     firstHullHitUsed: false,
     retainEnergy: false,
     nextTurnShield: 0,
+    activeCardMount: null,
     phaseBanner: { text: '', sub: '', life: 0, color: '#38bdf8' },
     player: {
       shield: 0, shieldAnim: 0, shieldHitAngle: 0, shieldHitLife: 0,
@@ -186,12 +193,13 @@
       const r = SB.run;
       if (!r || !SB.Data || !SB.Data.READY) return;
 
+      if (SB.Data.syncStoryData) SB.Data.syncStoryData();
       if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
 
       this.active = true;
       this.busy = true;
+      this.activeCardMount = null;
       this.nodeType = nodeType;
-      /* Ensure space combat always uses an exterior space backdrop */
       const safeBg = (bgId && !(SB.isInteriorArt && SB.isInteriorArt(bgId))) ? bgId : ('bg_act' + (r.act || 1));
       this.bgId = safeBg;
       this.planetId = 'planet_act' + (r.act || 1);
@@ -228,7 +236,15 @@
       };
 
       this.refreshDeckMounts();
-      this.drawPile = this.shuffle(r.deck.slice());
+      const baseDeck = r.deck.slice();
+      /* Inject any temporary Reactor Overheat hazards accumulated from 0-Fuel Emergency Burns */
+      let injectedOverheats = 0;
+      if (Array.isArray(r.pendingHazards) && r.pendingHazards.length) {
+        injectedOverheats = r.pendingHazards.length;
+        baseDeck.push(...r.pendingHazards.splice(0));
+        SB.saveAll();
+      }
+      this.drawPile = this.shuffle(baseDeck);
       this.hand = [];
       this.discardPile = [];
       this.exhaustPile = [];
@@ -240,7 +256,8 @@
         this.enemies = SB.Data.pickEncounter(r.act, Math.max(0, r.col), nodeType, r.diff || 1.0);
       }
       if (caughtByPurge && this.enemies.length < 3) {
-        this.enemies.push(SB.Data.instantiateEnemy('dr_archon_node', r.diff || 1.0, 9));
+        const hunterId = r.act >= 2 ? 'e1_picket' : 'dr_archon_node';
+        this.enemies.push(SB.Data.instantiateEnemy(hunterId, (r.diff || 1.0) * 1.1, 9));
       }
       this.enemies.forEach((e, i) => {
         e.entryX = 300 + i * 75;
@@ -261,7 +278,6 @@
       this.updateHUD();
       this.renderHand();
 
-      /* Trigger Story-Controlled Boss Intro Cutscene from starbreaker_story.json */
       if (nodeType === 'boss' && SB.Cutscene && typeof SB.Cutscene.playTrigger === 'function') {
         const boss = this.enemies[0];
         SB.Cutscene.playTrigger('boss_intro', {
@@ -274,10 +290,10 @@
           souls: r.souls,
           run: r
         }, () => {
-          this.runBattleOpening(caughtByPurge);
+          this.runBattleOpening(caughtByPurge, injectedOverheats);
         });
       } else {
-        this.runBattleOpening(caughtByPurge);
+        this.runBattleOpening(caughtByPurge, injectedOverheats);
       }
     },
 
@@ -298,47 +314,51 @@
       this.mounts = { spinal, torpedo, hangar };
     },
 
-    async runBattleOpening(caughtByPurge) {
-      this.showPhaseBanner(
-        this.nodeType === 'boss' ? '👑 SECTOR WARDEN ENGAGEMENT' : this.nodeType === 'elite' ? '💀 ELITE HUNTER INTERCEPT' : '⚔️ TACTICAL ENGAGEMENT // TURN 1',
-        '3KM HARDPOINT TELEMETRY ONLINE',
-        this.nodeType === 'boss' ? '#fbbf24' : '#38bdf8'
-      );
-      await wait(360);
-      const r = SB.run;
-      if (!r || !this.active) return;
+    async runBattleOpening(caughtByPurge, injectedOverheats = 0) {
+      try {
+        this.showPhaseBanner(
+          this.nodeType === 'boss' ? '👑 SECTOR WARDEN ENGAGEMENT' : this.nodeType === 'elite' ? '💀 ELITE HUNTER INTERCEPT' : '⚔️ TACTICAL ENGAGEMENT // TURN 1',
+          caughtByPurge ? '🚨 ARCHON PURGE WAVE AMBUSH!' : '3KM HARDPOINT TELEMETRY ONLINE',
+          caughtByPurge ? '#f43f5e' : (this.nodeType === 'boss' ? '#fbbf24' : '#38bdf8')
+        );
+        await wait(340);
+        const r = SB.run;
+        if (!r || !this.active) return;
 
-      if (caughtByPurge) this.addPopup(220, 90, '🚨 PURGE INTERCEPTOR!', '#f43f5e');
+        if (caughtByPurge) this.addPopup(220, 90, '🚨 PURGE WAVE HUNTER!', '#f43f5e');
+        if (injectedOverheats > 0) this.addPopup(200, 114, `🔥 +${injectedOverheats} OVERHEAT (0-FUEL BURN)`, '#fb923c');
 
-      if (r.subsystems.includes('cryo_capacitor')) { this.energy += 1; this.addPopup(150, 120, '+1⚡ CRYO', '#fbbf24'); }
-      if (r.subsystems.includes('autoloader')) await this.gainPlayerShield(4);
-      if (r.subsystems.includes('flight_uplink')) await this.deploySquadronCraft('viper');
-      if (r.subsystems.includes('admiralty_cipher')) {
-        SB.Audio.playSfx('emp', 0.35);
-        this.enemies.forEach(e => { e.exposed += 2; e.jammed += 1; });
-        this.addPopup(460, 100, '🎯 CIPHER: EXPOSED + JAMMED', '#38bdf8');
-      }
-
-      if ((this.nodeType === 'elite' || this.nodeType === 'boss') && r.factions) {
-        const ally = Object.entries(r.factions).find(([, rep]) => rep >= 25);
-        if (ally) {
-          const fName = ally[0] === 'syndicate' ? 'SYNDICATE CORSAIR' : ally[0] === 'choir' ? 'VOID CHOIR' : 'FREE NAVY';
-          SB.Audio.playSfx('railgun', -0.2);
-          this.addPopup(260, 78, `🕊️ ${fName} ALLY STRIKE!`, '#34d399');
-          await this.gainPlayerShield(10);
-          for (const e of this.enemies) {
-            this.spawnBeam(120, 56, e._cx || 520, e._cy || 170, '#34d399', 5);
-            this.applyDamageToEnemy(e, 12, 'core');
-          }
-          this.cleanupDeadEnemies();
+        if (r.subsystems.includes('cryo_capacitor')) { this.energy += 1; this.addPopup(150, 120, '+1⚡ CRYO', '#fbbf24'); }
+        if (r.subsystems.includes('autoloader')) await this.gainPlayerShield(4);
+        if (r.subsystems.includes('flight_uplink')) await this.deploySquadronCraft('viper');
+        if (r.subsystems.includes('admiralty_cipher')) {
+          SB.Audio.playSfx('emp', 0.35);
+          this.enemies.forEach(e => { e.exposed += 2; e.jammed += 1; });
+          this.addPopup(460, 100, '🎯 CIPHER: EXPOSED + JAMMED', '#38bdf8');
         }
-      }
 
-      const drawCount = 5 + (r.subsystems.includes('autoloader') ? 1 : 0);
-      await this.drawCards(drawCount);
-      this.busy = false;
-      this.updateHUD();
-      this.renderHand();
+        if ((this.nodeType === 'elite' || this.nodeType === 'boss') && r.factions) {
+          const ally = Object.entries(r.factions).find(([, rep]) => rep >= 25);
+          if (ally) {
+            const fName = ally[0] === 'syndicate' ? 'SYNDICATE CORSAIR' : ally[0] === 'choir' ? 'VOID CHOIR' : 'FREE NAVY';
+            SB.Audio.playSfx('railgun', -0.2);
+            this.addPopup(260, 78, `🕊️ ${fName} ALLY STRIKE!`, '#34d399');
+            await this.gainPlayerShield(10);
+            for (const e of this.enemies) {
+              this.spawnBeam(120, 56, e._cx || 520, e._cy || 170, '#34d399', 5);
+              this.applyDamageToEnemy(e, 12, 'core');
+            }
+            this.cleanupDeadEnemies();
+          }
+        }
+
+        const drawCount = 5 + (r.subsystems.includes('autoloader') ? 1 : 0);
+        await this.drawCards(drawCount);
+      } finally {
+        this.busy = false;
+        this.updateHUD();
+        this.renderHand();
+      }
 
       if (SB.Tutorial && typeof SB.Tutorial.maybeCoach === 'function') {
         setTimeout(() => { if (this.active && !this.busy) SB.Tutorial.maybeCoach('combat_intro', 1); }, 380);
@@ -357,6 +377,32 @@
       let c = card.cost;
       if (this.stance === 'solar' && card.fx && card.fx.solarDiscount) c -= card.fx.solarDiscount;
       return Math.max(0, c);
+    },
+
+    /* TRUE PLAYABILITY EVALUATOR: ONLY DIMS CARDS THAT LACK ENERGY OR FAIL A CONDITION */
+    isCardPlayable(card) {
+      if (!card) return { ok: false, reason: 'INVALID', kind: 'cond' };
+      const cost = this.effectiveCost(card);
+      if (cost > this.energy) {
+        return { ok: false, reason: `NEED ${cost}⚡`, kind: 'cost' };
+      }
+      const fx = card.fx || {};
+      if (fx.special === 'recall_craft' && this.squadron.length === 0) {
+        return { ok: false, reason: 'NO CRAFT', kind: 'cond' };
+      }
+      if (fx.special === 'exit_draw2' && !fx.shield && this.stance === 'neutral') {
+        return { ok: false, reason: 'NEED STANCE', kind: 'cond' };
+      }
+      if (fx.special === 'double_shield' && this.player.shield <= 0) {
+        return { ok: false, reason: '0 SHIELD', kind: 'cond' };
+      }
+      if (fx.special === 'double_burn' && !this.enemies.some(e => e.hp > 0 && e.burn > 0)) {
+        return { ok: false, reason: 'NO BURN', kind: 'cond' };
+      }
+      if (card.target === 'enemy' && !this.enemies.some(e => e.hp > 0)) {
+        return { ok: false, reason: 'NO TARGET', kind: 'cond' };
+      }
+      return { ok: true, reason: '', kind: 'ok' };
     },
 
     previewCardDamage(card, targetEnemy, zone = 'core') {
@@ -397,7 +443,7 @@
           SB.Audio.playSfx('ui', -0.35);
           this.renderHand();
           this.updateHUD();
-          await wait(55);
+          await wait(52);
         }
       }
     },
@@ -408,13 +454,16 @@
       const rawId = this.hand[handIdx];
       if (!rawId) return;
       const card = SB.Data.getCard(rawId, SB.run);
-      const cost = this.effectiveCost(card);
-      if (cost > this.energy) {
-        this.addPopup(180, 140, 'INSUFFICIENT ⚡ ENERGY', '#f43f5e');
+      const check = this.isCardPlayable(card);
+      if (!check.ok) {
+        this.addPopup(185, 142, check.kind === 'cost' ? 'INSUFFICIENT ⚡ ENERGY' : `CANNOT PLAY (${check.reason})`, '#f43f5e');
+        this.renderHand();
         return;
       }
 
+      const cost = this.effectiveCost(card);
       this.busy = true;
+      this.activeCardMount = card.mount || null;
       SB.ui.endTurnConfirm = false;
       this.energy -= cost;
       this.hand.splice(handIdx, 1);
@@ -422,161 +471,171 @@
       this.renderHand();
       this.updateHUD();
 
-      const fx = card.fx || {};
-      const px = this.player._cx || 165, py = this.player._cy || 175;
+      let battleEnded = false;
+      try {
+        const fx = card.fx || {};
+        const px = this.player._cx || 165, py = this.player._cy || 175;
 
-      if (fx.selfHp) {
-        SB.run.hull = Math.max(1, SB.run.hull - fx.selfHp);
-        this.player.hitFlash = 1;
-        this.addPopup(px, py - 35, `-${fx.selfHp} HULL`, '#f43f5e');
-      }
-      if (fx.heal) {
-        const gain = Math.min(SB.run.maxHull - SB.run.hull, fx.heal);
-        SB.run.hull += gain;
-        this.addPopup(px, py - 38, `+${gain} HULL`, '#34d399');
-      }
-      if (fx.energy) { this.energy += fx.energy; this.addPopup(px, py - 52, `+${fx.energy}⚡`, '#fbbf24'); }
-      if (fx.cleanse) { this.player.exposed = 0; this.player.jammed = 0; this.player.burn = 0; }
-      if (fx.retainEnergy) this.retainEnergy = true;
-      if (fx.nextShield) this.nextTurnShield += fx.nextShield;
-      if (fx.power) { this.player.power += fx.power; this.addPopup(px, py - 46, `+${fx.power} POWER`, '#fbbf24'); }
-      if (fx.plating) { this.player.plating += fx.plating; this.addPopup(px, py - 46, `+${fx.plating} PLATING`, '#38bdf8'); }
-      if (fx.evasion) { this.player.evasion += fx.evasion; this.addPopup(px, py - 46, `+${fx.evasion} EVASION`, '#a78bfa'); }
-      if (fx.thorns) this.player.thorns += fx.thorns;
-      if (fx.wingFocus) { this.wingFocus += fx.wingFocus; this.addPopup(px, py - 48, `+${fx.wingFocus} WING FOCUS`, '#fbbf24'); }
-      if (fx.maxBays) this.maxBays += fx.maxBays;
-      if (fx.stanceDance) this.player.stanceDance += fx.stanceDance;
-      if (fx.turnDart) this.player.turnDart += fx.turnDart;
-      if (fx.autoCraftTurn) this.player.autoCraftTurn += fx.autoCraftTurn;
-
-      if (fx.shield || fx.perCraftShield) {
-        const sh = this.previewCardShield(card);
-        await this.gainPlayerShield(sh);
-      }
-      if (fx.special === 'double_shield' && this.player.shield > 0) {
-        await this.gainPlayerShield(this.player.shield);
-      }
-      if (fx.special === 'recall_craft' && this.squadron.length > 0) {
-        await this.animateHangarCycle(async () => {
-          const rec = this.squadron.shift();
-          this.addPopup(px + 25, py - 30, `RECALLED ${rec.type.toUpperCase()}`, '#38bdf8');
-        });
-      }
-
-      const targets = card.target === 'all'
-        ? this.enemies.filter(e => e.hp > 0)
-        : (targetEnemy && targetEnemy.hp > 0 ? [targetEnemy] : []);
-
-      if (targets.length && (fx.dmg !== undefined || fx.stripShield || fx.exposed || fx.jammed || fx.burn || fx.special === 'double_burn' || fx.special === 'shield_slam')) {
-        const hits = fx.hits || 1;
-        if (card.mount === 'spinal_mount') {
-          this.player.spinalCharge = 1.0;
-          SB.Audio.playSfx('ui', -0.4);
-          await wait(190);
+        if (fx.selfHp) {
+          SB.run.hull = Math.max(1, SB.run.hull - fx.selfHp);
+          this.player.hitFlash = 1;
+          this.addPopup(px, py - 35, `-${fx.selfHp} HULL`, '#f43f5e');
         }
-        if (card.mount === 'torpedo_bay') {
-          this.player.torpedoOpen = 1.0;
-          await wait(90);
+        if (fx.heal) {
+          const gain = Math.min(SB.run.maxHull - SB.run.hull, fx.heal);
+          SB.run.hull += gain;
+          this.addPopup(px, py - 38, `+${gain} HULL`, '#34d399');
+        }
+        if (fx.energy) { this.energy += fx.energy; this.addPopup(px, py - 52, `+${fx.energy}⚡`, '#fbbf24'); }
+        if (fx.cleanse) { this.player.exposed = 0; this.player.jammed = 0; this.player.burn = 0; }
+        if (fx.retainEnergy) this.retainEnergy = true;
+        if (fx.nextShield) this.nextTurnShield += fx.nextShield;
+        if (fx.power) { this.player.power += fx.power; this.addPopup(px, py - 46, `+${fx.power} POWER`, '#fbbf24'); }
+        if (fx.plating) { this.player.plating += fx.plating; this.addPopup(px, py - 46, `+${fx.plating} PLATING`, '#38bdf8'); }
+        if (fx.evasion) { this.player.evasion += fx.evasion; this.addPopup(px, py - 46, `+${fx.evasion} EVASION`, '#a78bfa'); }
+        if (fx.thorns) this.player.thorns += fx.thorns;
+        if (fx.wingFocus) { this.wingFocus += fx.wingFocus; this.addPopup(px, py - 48, `+${fx.wingFocus} WING FOCUS`, '#fbbf24'); }
+        if (fx.maxBays) this.maxBays += fx.maxBays;
+        if (fx.stanceDance) this.player.stanceDance += fx.stanceDance;
+        if (fx.turnDart) this.player.turnDart += fx.turnDart;
+        if (fx.autoCraftTurn) this.player.autoCraftTurn += fx.autoCraftTurn;
+
+        if (fx.shield || fx.perCraftShield) {
+          const sh = this.previewCardShield(card);
+          await this.gainPlayerShield(sh);
+        }
+        if (fx.special === 'double_shield' && this.player.shield > 0) {
+          await this.gainPlayerShield(this.player.shield);
+        }
+        if (fx.special === 'recall_craft' && this.squadron.length > 0) {
+          await this.animateHangarCycle(async () => {
+            const rec = this.squadron.shift();
+            this.addPopup(px + 25, py - 30, `RECALLED ${rec.type.toUpperCase()}`, '#38bdf8');
+          });
         }
 
-        for (let h = 0; h < hits; h++) {
-          const liveTargets = targets.filter(e => e.hp > 0);
-          if (!liveTargets.length) break;
+        const targets = card.target === 'all'
+          ? this.enemies.filter(e => e.hp > 0)
+          : (targetEnemy && targetEnemy.hp > 0 ? [targetEnemy] : []);
 
-          SB.Audio.playSfx(card.sfx || 'kinetic', -0.42);
-          this.player.recoil = card.mount === 'spinal_mount' ? 13 : 6.5;
-
-          for (let ti = 0; ti < liveTargets.length; ti++) {
-            const enemy = liveTargets[ti];
-            const zPos = this.getEnemyZoneCoords(enemy, card.target === 'all' ? 'core' : zone);
-            const muzzle = this.getPlayerMuzzleCoords(card.mount, zPos.x, zPos.y, h + ti);
-            this.pulsePlayerTurrets(card.mount, muzzle.turretIdx);
-            this.spawnMuzzleFlash(muzzle.x, muzzle.y, card.mount === 'torpedo_bay' ? '#bae6fd' : '#fde047');
-            this.spawnWeaponVfx(card.vfx || 'tracer', muzzle.x, muzzle.y, zPos.x, zPos.y, false);
-
-            if (card.vfx === 'torpedo') await wait(215);
-
-            if (fx.stripShield && enemy.shield > 0) {
-              enemy.shield = 0;
-              SB.Audio.playSfx('shieldBreak', 0.4);
-              this.spawnShieldShatter(enemy._cx, enemy._cy);
-            }
-            if (fx.dmg !== undefined || fx.special === 'shield_slam') {
-              const hitDmg = this.previewCardDamage(card, enemy, card.target === 'all' ? 'core' : zone);
-              const hadBurn = enemy.burn > 0;
-              const wasExposed = enemy.exposed > 0;
-              this.applyDamageToEnemy(enemy, hitDmg, card.target === 'all' ? 'core' : zone, fx.crippleEngines, muzzle.x, muzzle.y);
-              if (h === 0 && fx.special === 'burn_refund' && hadBurn) {
-                this.energy += 1; await this.drawCards(1);
-              }
-              if (h === 0 && fx.energyOnExposed && wasExposed) {
-                this.energy += fx.energyOnExposed;
-              }
-            }
-            if (h === 0) {
-              if (fx.exposed) { enemy.exposed += fx.exposed; this.addPopup(zPos.x, zPos.y - 24, `+${fx.exposed} EXPOSED`, '#fbbf24'); }
-              if (fx.jammed) { enemy.jammed += fx.jammed; this.addPopup(zPos.x, zPos.y - 38, `+${fx.jammed} JAMMED`, '#a78bfa'); }
-              if (fx.burn) {
-                const b = fx.burn + (SB.run.subsystems.includes('plasma_injector') ? 2 : 0);
-                enemy.burn += b;
-                this.addPopup(zPos.x, zPos.y - 26, `🔥 +${b} BURN`, '#fb923c');
-              }
-              if (fx.special === 'double_burn' && enemy.burn > 0) {
-                enemy.burn *= 2;
-                this.addPopup(zPos.x, zPos.y - 28, `🔥 BURN x2 (${enemy.burn})`, '#fb923c');
-              }
-              if (fx.special === 'bomber_debuff' && this.squadron.some(s => s.type === 'bomber')) {
-                enemy.exposed += 2; enemy.jammed += 1;
-              }
-              if (fx.special === 'void_jam' && this.stance === 'void') {
-                enemy.jammed += 2;
-              }
-              if (fx.credits) {
-                SB.run.credits += fx.credits;
-                this.addPopup(zPos.x, zPos.y - 42, `+${fx.credits} CR`, '#fbbf24');
-              }
-            }
+        if (targets.length && (fx.dmg !== undefined || fx.stripShield || fx.exposed || fx.jammed || fx.burn || fx.special === 'double_burn' || fx.special === 'shield_slam')) {
+          const hits = fx.hits || 1;
+          if (card.mount === 'spinal_mount') {
+            this.player.spinalCharge = 1.0;
+            SB.Audio.playSfx('ui', -0.4);
+            await wait(185);
           }
-          await wait(hits > 1 ? 140 : 175);
+          if (card.mount === 'torpedo_bay') {
+            this.player.torpedoOpen = 1.0;
+            await wait(85);
+          }
+
+          for (let h = 0; h < hits; h++) {
+            const liveTargets = targets.filter(e => e.hp > 0);
+            if (!liveTargets.length) break;
+
+            SB.Audio.playSfx(card.sfx || 'kinetic', -0.42);
+            this.player.recoil = card.mount === 'spinal_mount' ? 13 : 6.5;
+
+            for (let ti = 0; ti < liveTargets.length; ti++) {
+              const enemy = liveTargets[ti];
+              const zPos = this.getEnemyZoneCoords(enemy, card.target === 'all' ? 'core' : zone);
+              const muzzle = this.getPlayerMuzzleCoords(card.mount, zPos.x, zPos.y, h + ti);
+              this.pulsePlayerTurrets(muzzle.mountUsed || card.mount, muzzle.turretIdx);
+
+              const flashCol = card.mount === 'torpedo_bay' ? '#bae6fd'
+                : muzzle.mountUsed === 'ventral_turret' ? '#fb923c'
+                : '#fde047';
+              this.spawnMuzzleFlash(muzzle.x, muzzle.y, flashCol);
+              this.spawnWeaponVfx(card.vfx || 'tracer', muzzle.x, muzzle.y, zPos.x, zPos.y, false, muzzle.mountUsed);
+
+              if (card.vfx === 'torpedo') await wait(215);
+
+              if (fx.stripShield && enemy.shield > 0) {
+                enemy.shield = 0;
+                SB.Audio.playSfx('shieldBreak', 0.4);
+                this.spawnShieldShatter(enemy._cx, enemy._cy);
+              }
+              if (fx.dmg !== undefined || fx.special === 'shield_slam') {
+                const hitDmg = this.previewCardDamage(card, enemy, card.target === 'all' ? 'core' : zone);
+                const hadBurn = enemy.burn > 0;
+                const wasExposed = enemy.exposed > 0;
+                this.applyDamageToEnemy(enemy, hitDmg, card.target === 'all' ? 'core' : zone, fx.crippleEngines, muzzle.x, muzzle.y);
+                if (h === 0 && fx.special === 'burn_refund' && hadBurn) {
+                  this.energy += 1; await this.drawCards(1);
+                }
+                if (h === 0 && fx.energyOnExposed && wasExposed) {
+                  this.energy += fx.energyOnExposed;
+                }
+              }
+              if (h === 0) {
+                if (fx.exposed) { enemy.exposed += fx.exposed; this.addPopup(zPos.x, zPos.y - 24, `+${fx.exposed} EXPOSED`, '#fbbf24'); }
+                if (fx.jammed) { enemy.jammed += fx.jammed; this.addPopup(zPos.x, zPos.y - 38, `+${fx.jammed} JAMMED`, '#a78bfa'); }
+                if (fx.burn) {
+                  const b = fx.burn + (SB.run.subsystems.includes('plasma_injector') ? 2 : 0);
+                  enemy.burn += b;
+                  this.addPopup(zPos.x, zPos.y - 26, `🔥 +${b} BURN`, '#fb923c');
+                }
+                if (fx.special === 'double_burn' && enemy.burn > 0) {
+                  enemy.burn *= 2;
+                  this.addPopup(zPos.x, zPos.y - 28, `🔥 BURN x2 (${enemy.burn})`, '#fb923c');
+                }
+                if (fx.special === 'bomber_debuff' && this.squadron.some(s => s.type === 'bomber')) {
+                  enemy.exposed += 2; enemy.jammed += 1;
+                }
+                if (fx.special === 'void_jam' && this.stance === 'void') {
+                  enemy.jammed += 2;
+                }
+                if (fx.credits) {
+                  SB.run.credits += fx.credits;
+                  this.addPopup(zPos.x, zPos.y - 42, `+${fx.credits} CR`, '#fbbf24');
+                }
+              }
+            }
+            await wait(hits > 1 ? 140 : 175);
+          }
         }
-      }
 
-      if (Array.isArray(fx.launch)) {
-        for (const craftType of fx.launch) {
-          await this.deploySquadronCraft(craftType);
+        if (Array.isArray(fx.launch)) {
+          for (const craftType of fx.launch) {
+            await this.deploySquadronCraft(craftType);
+          }
         }
-      }
-      if (fx.triggerWing) {
-        await this.triggerSquadronSortie(1);
-      }
-
-      if (fx.stance) await this.changeStance(fx.stance);
-      if (fx.special === 'flip_stance') {
-        await this.changeStance(this.stance === 'void' ? 'solar' : 'void');
-      }
-      if (fx.special === 'exit_draw2') {
-        if (this.stance !== 'neutral') {
-          await this.changeStance('neutral');
-          await this.drawCards(2);
+        if (fx.triggerWing) {
+          await this.triggerSquadronSortie(1);
         }
+
+        if (fx.stance) await this.changeStance(fx.stance);
+        if (fx.special === 'flip_stance') {
+          await this.changeStance(this.stance === 'void' ? 'solar' : 'void');
+        }
+        if (fx.special === 'exit_draw2') {
+          if (this.stance !== 'neutral') {
+            await this.changeStance('neutral');
+            await this.drawCards(2);
+          }
+        }
+
+        if (Array.isArray(fx.addHand)) {
+          fx.addHand.forEach(tid => { if (this.hand.length < 10) this.hand.push(tid); });
+        }
+        if (fx.addDiscard) this.discardPile.push(fx.addDiscard);
+        if (fx.draw) await this.drawCards(fx.draw);
+
+        if (fx.exhaust || card.type === 'module') this.exhaustPile.push(rawId);
+        else this.discardPile.push(rawId);
+
+        this.cleanupDeadEnemies();
+        if (this.inspectedUid) this.renderEnemyInspector(this.inspectedUid);
+        battleEnded = this.checkBattleEnd();
+      } finally {
+        this.activeCardMount = null;
+        if (!battleEnded) {
+          this.busy = false;
+        }
+        this.updateHUD();
+        this.renderHand();
       }
-
-      if (Array.isArray(fx.addHand)) {
-        fx.addHand.forEach(tid => { if (this.hand.length < 10) this.hand.push(tid); });
-      }
-      if (fx.addDiscard) this.discardPile.push(fx.addDiscard);
-      if (fx.draw) await this.drawCards(fx.draw);
-
-      if (fx.exhaust || card.type === 'module') this.exhaustPile.push(rawId);
-      else this.discardPile.push(rawId);
-
-      this.cleanupDeadEnemies();
-      this.updateHUD();
-      this.renderHand();
-      if (this.inspectedUid) this.renderEnemyInspector(this.inspectedUid);
-
-      if (this.checkBattleEnd()) return;
-      this.busy = false;
     },
 
     async animateHangarCycle(actionFn) {
@@ -597,7 +656,7 @@
       this.player.shieldAnim = 1.0;
       this.addPopup((this.player._cx || 165), (this.player._cy || 175) - 42, `+${amount} SHIELD`, '#38bdf8');
       this.updateHUD();
-      await wait(160);
+      await wait(155);
     },
 
     async changeStance(nextStance) {
@@ -632,7 +691,7 @@
       }
       this.updateHUD();
       this.renderHand();
-      await wait(120);
+      await wait(115);
     },
 
     async deploySquadronCraft(type) {
@@ -765,7 +824,7 @@
     /* END OF PLAYER TURN & ENEMY FLEET CHOREOGRAPHY */
     async handleEndTurnClick() {
       if (this.busy || !this.active) return;
-      const hasPlayable = this.hand.some(cid => this.effectiveCost(SB.Data.getCard(cid, SB.run)) <= this.energy);
+      const hasPlayable = this.hand.some(cid => this.isCardPlayable(SB.Data.getCard(cid, SB.run)).ok);
       if (this.energy > 0 && hasPlayable && !SB.ui.endTurnConfirm) {
         SB.ui.endTurnConfirm = true;
         SB.Audio.playSfx('ui');
@@ -775,81 +834,89 @@
       }
       SB.ui.endTurnConfirm = false;
       this.busy = true;
+      this.activeCardMount = null;
       this.updateHUD();
 
-      if (this.squadron.length > 0) {
-        await this.triggerSquadronSortie(1);
-        if (this.checkBattleEnd()) return;
-      }
+      let battleEnded = false;
+      try {
+        if (this.squadron.length > 0) {
+          await this.triggerSquadronSortie(1);
+          if (this.checkBattleEnd()) { battleEnded = true; return; }
+        }
 
-      if (this.player.plating > 0) await this.gainPlayerShield(this.player.plating);
-      if (this.stance === 'apex') await this.changeStance('neutral');
+        if (this.player.plating > 0) await this.gainPlayerShield(this.player.plating);
+        if (this.stance === 'apex') await this.changeStance('neutral');
 
-      while (this.hand.length) this.discardPile.push(this.hand.pop());
-      this.renderHand();
+        while (this.hand.length) this.discardPile.push(this.hand.pop());
+        this.renderHand();
 
-      this.showPhaseBanner('🚨 HOSTILE FLEET PHASE', 'INCOMING CAPITAL FIRE', '#f43f5e');
-      await wait(240);
+        this.showPhaseBanner('🚨 HOSTILE FLEET PHASE', 'INCOMING CAPITAL FIRE', '#f43f5e');
+        await wait(240);
 
-      for (const enemy of this.enemies.slice()) {
-        if (enemy.hp <= 0) continue;
-        enemy.shield = 0;
+        for (const enemy of this.enemies.slice()) {
+          if (enemy.hp <= 0) continue;
+          enemy.shield = 0;
 
-        if (enemy.burn > 0) {
-          SB.Audio.playSfx('plasma', 0.38);
-          const bDmg = enemy.burn;
-          enemy.burn = Math.max(0, enemy.burn - 1);
-          enemy.hp = Math.max(0, enemy.hp - bDmg);
-          this.addPopup(enemy._cx || 520, (enemy._cy || 180) - 26, `🔥 -${bDmg} BURN`, '#fb923c');
-          if (enemy.hp <= 0) {
-            SB.Audio.playSfx('explode', 0.45);
-            this.spawnShipExplosion(enemy._cx || 520, enemy._cy || 180, enemy.scale || 1);
-            continue;
+          if (enemy.burn > 0) {
+            SB.Audio.playSfx('plasma', 0.38);
+            const bDmg = enemy.burn;
+            enemy.burn = Math.max(0, enemy.burn - 1);
+            enemy.hp = Math.max(0, enemy.hp - bDmg);
+            this.addPopup(enemy._cx || 520, (enemy._cy || 180) - 26, `🔥 -${bDmg} BURN`, '#fb923c');
+            if (enemy.hp <= 0) {
+              SB.Audio.playSfx('explode', 0.45);
+              this.spawnShipExplosion(enemy._cx || 520, enemy._cy || 180, enemy.scale || 1);
+              continue;
+            }
           }
+
+          const mv = this.getEnemyCurrentMove(enemy);
+          await this.executeEnemyMove(enemy, mv);
+          if (SB.run.hull <= 0) {
+            this.cleanupDeadEnemies();
+            this.triggerDefeat();
+            battleEnded = true;
+            return;
+          }
+
+          if (enemy.exposed > 0) enemy.exposed -= 1;
+          if (enemy.jammed > 0) enemy.jammed -= 1;
+          if (enemy.spawnCd > 0) enemy.spawnCd -= 1;
+          enemy.weaponsJammedTurn = false;
+          enemy.moveIdx = (enemy.moveIdx + 1) % enemy.moves.length;
         }
 
-        const mv = this.getEnemyCurrentMove(enemy);
-        await this.executeEnemyMove(enemy, mv);
-        if (SB.run.hull <= 0) {
-          this.cleanupDeadEnemies();
-          this.triggerDefeat();
-          return;
+        this.cleanupDeadEnemies();
+        if (this.checkBattleEnd()) { battleEnded = true; return; }
+
+        this.turn += 1;
+        this.cardsPlayedTurn = 0;
+        this.player.shield = this.nextTurnShield;
+        this.nextTurnShield = 0;
+        if (this.player.exposed > 0) this.player.exposed -= 1;
+        if (this.player.jammed > 0) this.player.jammed -= 1;
+
+        this.energy = (this.retainEnergy ? this.energy : 0) + this.maxEnergy;
+        this.retainEnergy = false;
+
+        this.showPhaseBanner(`⚡ TACTICAL PHASE // TURN ${this.turn}`, 'REACTOR CAPACITORS CHARGED', '#38bdf8');
+
+        if (this.player.autoCraftTurn > 0) {
+          const types = ['viper', 'aegis', 'bomber'];
+          await this.deploySquadronCraft(types[this.turn % types.length]);
+        }
+        for (let d = 0; d < this.player.turnDart; d++) {
+          if (this.hand.length < 10) this.hand.push('tok_micro_dart');
         }
 
-        if (enemy.exposed > 0) enemy.exposed -= 1;
-        if (enemy.jammed > 0) enemy.jammed -= 1;
-        if (enemy.spawnCd > 0) enemy.spawnCd -= 1;
-        enemy.weaponsJammedTurn = false;
-        enemy.moveIdx = (enemy.moveIdx + 1) % enemy.moves.length;
+        await this.drawCards(5);
+      } finally {
+        if (!battleEnded) {
+          this.busy = false;
+          this.updateHUD();
+          this.renderHand();
+        }
       }
-
-      this.cleanupDeadEnemies();
-      if (this.checkBattleEnd()) return;
-
-      this.turn += 1;
-      this.cardsPlayedTurn = 0;
-      this.player.shield = this.nextTurnShield;
-      this.nextTurnShield = 0;
-      if (this.player.exposed > 0) this.player.exposed -= 1;
-      if (this.player.jammed > 0) this.player.jammed -= 1;
-
-      this.energy = (this.retainEnergy ? this.energy : 0) + this.maxEnergy;
-      this.retainEnergy = false;
-
-      this.showPhaseBanner(`⚡ TACTICAL PHASE // TURN ${this.turn}`, 'REACTOR CAPACITORS CHARGED', '#38bdf8');
-
-      if (this.player.autoCraftTurn > 0) {
-        const types = ['viper', 'aegis', 'bomber'];
-        await this.deploySquadronCraft(types[this.turn % types.length]);
-      }
-      for (let d = 0; d < this.player.turnDart; d++) {
-        if (this.hand.length < 10) this.hand.push('tok_micro_dart');
-      }
-
-      await this.drawCards(5);
-      this.busy = false;
-      this.updateHUD();
-      this.renderHand();
     },
 
     getEnemyCurrentMove(enemy) {
@@ -1048,6 +1115,7 @@
       SB.saveAll();
       SB.closeModal();
       this.updateHUD();
+      this.renderHand();
 
       const finishAfterMilestones = () => { this.checkBattleEnd(); };
       if (milestoneQueue.length && SB.Cutscene && typeof SB.Cutscene.playTrigger === 'function') {
@@ -1123,6 +1191,7 @@
         previewKind: null,
         previewId: null
       };
+      r.activeEncounter = null;
       SB.saveAll();
       this.showPhaseBanner('🏆 HOSTILE FLEET NEUTRALIZED', 'SALVAGE TELEMETRY LOCKED', '#34d399');
       setTimeout(() => this.openSalvageModal(), 520);
@@ -1189,7 +1258,7 @@
       `, `
         ${s.previewId ? `<button data-action="cancel-salvage">✕ CLEAR PREVIEW</button><button data-action="confirm-salvage" class="btn-gold">✅ INSTALL SELECTED</button>` : '<span></span>'}
         <button data-action="finish-salvage" class="btn-cyan">🚀 UNDOCK TO CONVOY CHART →</button>
-      `);
+      `, { lockClose: true });
     },
 
     advanceAfterBattle() {
@@ -1205,13 +1274,14 @@
           r.col = -1;
           r.curNodeId = null;
           r.purgeCol = -2;
+          r.purgeWave = -0.18;
+          r.activeEncounter = null;
           r.shipAlertReady = true;
           r.hull = Math.min(r.maxHull, r.hull + Math.round(r.maxHull * 0.25));
           r.fuel += 2;
           r.map = SB.buildActMap(r.act);
           SB.state.archive.bestAct = Math.max(SB.state.archive.bestAct || 1, r.act);
 
-          /* Check story cutscene entry for custom log text before using concise default */
           const hook = r.act === 2 ? 'act_2_intro' : 'act_3_intro';
           const resolved = (SB.Cutscene && SB.Cutscene.resolveTrigger)
             ? SB.Cutscene.resolveTrigger(hook, { act: r.act, shipName: r.shipName, shipSprite: r.sprite, souls: r.souls, run: r })
@@ -1247,7 +1317,7 @@
               SB.openModal('DYSON CORE LIBERATED // EXODUS VICTORY', `
                 <h3 style="color:var(--gold);margin-bottom:8px;">${title}</h3>
                 <p style="font-size:13px;line-height:1.5;color:#e2e8f0;">${body}</p>
-              `, `<button data-action="defeat-reset" class="btn-gold">RETURN TO COMMAND PROFILES</button>`);
+              `, `<button data-action="defeat-reset" class="btn-gold">RETURN TO COMMAND PROFILES</button>`, { lockClose: true });
             };
             if (SB.Cutscene && typeof SB.Cutscene.playTrigger === 'function') {
               SB.Cutscene.playTrigger('ending', { run: r, shipName, shipSprite, souls: soulsSaved }, showEndModal);
@@ -1272,10 +1342,11 @@
         <p style="font-size:13px;line-height:1.5;color:#fecdd3;">
           Catastrophic reactor containment failure. Moments before disintegration, your Flagship's <strong>Tachyon Black-Box</strong> transmits all recovered archive logs back across the temporal horizon to Loop <strong>#${SB.state.archive.loops}</strong>.
         </p>
-      `, `<button data-action="defeat-reset" class="btn-gold">🔁 RE-EMERGE AT TITLE TERMINAL</button>`);
+      `, `<button data-action="defeat-reset" class="btn-gold">🔁 RE-EMERGE AT TITLE TERMINAL</button>`, { lockClose: true });
     },
 
     openPileModal(pile = 'deck') {
+      if (SB.Data && SB.Data.syncStoryData) SB.Data.syncStoryData();
       if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
       this.pileState = { pile, filter: 'all', inspectId: null };
       this.renderPileModal();
@@ -1317,12 +1388,14 @@
       const grid = filtered.length ? `<div class="grid-3" style="margin-top:10px;">${filtered.map(cid => {
         const c = SB.Data.getCard(cid, r);
         const img = SB.getImg(c.art);
+        const mTag = c.mount ? ` • ${c.mount.replace('_turret', '').replace('_mount', '').replace('_bay', '').toUpperCase()}` : '';
         return `<div class="card-box" data-action="pile-inspect-card" data-id="${cid}" style="cursor:pointer;padding:9px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
             <strong style="font-size:12px;color:#f8fafc;">${c.name}</strong>
             <span class="pill" style="border-color:var(--cyan);">${c.cost}⚡</span>
           </div>
           <img src="${img.src}" style="width:100%;height:68px;object-fit:cover;border-radius:6px;margin-bottom:5px;">
+          <div style="font-size:9.5px;color:var(--cyan);font-weight:700;margin-bottom:3px;">${c.type.toUpperCase()}${mTag}</div>
           <div style="font-size:11px;color:#cbd5e1;line-height:1.3;">${c.desc}</div>
         </div>`;
       }).join('')}</div>` : `<p style="font-size:12px;color:var(--muted);margin-top:12px;">No cards in this view.</p>`;
@@ -1395,7 +1468,9 @@
       dock.innerHTML = this.hand.map((cid, idx) => {
         const card = SB.Data.getCard(cid, r);
         const cost = this.effectiveCost(card);
-        const playable = cost <= this.energy && !this.busy;
+        const check = this.isCardPlayable(card);
+        const playable = check.ok;
+
         const mid = (n - 1) / 2;
         const off = idx - mid;
         const rot = n > 1 ? off * Math.min(3.2, 14 / n) : 0;
@@ -1409,15 +1484,28 @@
         if (dynDmg !== null && card.fx.dmg !== undefined) desc = desc.replace(/\b\d+\s+damage/, `${dynDmg} damage`);
         if (dynShd !== null && card.fx.shield !== undefined) desc = desc.replace(/\+\d+\s+Shields/, `+${dynShd} Shields`);
 
+        const mountShort = card.mount === 'dorsal_turret' ? '▲ DORSAL'
+          : card.mount === 'ventral_turret' ? '▼ VENTRAL'
+          : card.mount === 'dual_turret' ? '⇅ DUAL-ARC'
+          : card.mount === 'spinal_mount' ? '⚡ SPINAL'
+          : card.mount === 'torpedo_bay' ? '🚀 TORPEDO'
+          : card.mount === 'hangar_bay' ? '🛫 HANGAR'
+          : '';
+
+        const orbColor = !playable && check.kind === 'cost' ? '#e11d48' : (cost < card.cost ? '#10b981' : '#0284c7');
+        const typeLabel = !playable && check.reason
+          ? `<span style="color:#fda4af;">⚠ ${check.reason}</span>`
+          : `${card.type}${mountShort ? ' • ' + mountShort : ''}`;
+
         return `<div class="hand-card ${playable ? '' : 'unplayable'}" data-hidx="${idx}"
-          style="width:${cardW}px;left:${left}px;top:${6 + Math.round(arcY)}px;z-index:${10 + idx};transform:rotate(${rot.toFixed(1)}deg);"
+          style="width:${cardW}px;left:${left}px;top:${6 + Math.round(arcY)}px;z-index:${10 + idx};transform:rotate(${rot.toFixed(1)}deg);${playable ? 'opacity:1;' : 'opacity:0.46;filter:saturate(0.45);'}"
           data-base-tf="rotate(${rot.toFixed(1)}deg)">
           <div class="card-hdr">
             <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:${cardW - 30}px;">${card.name}</span>
-            <span class="card-cost" style="background:${cost < card.cost ? '#10b981' : '#0284c7'};">${cost}</span>
+            <span class="card-cost" style="background:${orbColor};">${cost}</span>
           </div>
           <img class="card-art" src="${img.src}" alt="${card.name}" draggable="false">
-          <div class="card-type">${card.type}${card.mount ? ' • ' + card.mount.split('_')[0] : ''}</div>
+          <div class="card-type">${typeLabel}</div>
           <div class="card-desc">${desc}</div>
         </div>`;
       }).join('');
@@ -1441,25 +1529,41 @@
         el.classList.add('lifted');
         el.style.transform = 'translateY(-62px) scale(1.22) rotate(0deg)';
         const card = SB.Data.getCard(this.hand[idx], SB.run);
+        this.activeCardMount = card.mount || null;
+        const check = this.isCardPlayable(card);
         const kws = SB.Data.extractKeywords(card.desc);
-        tip.innerHTML = `<strong style="color:var(--gold);">${card.name} (${this.effectiveCost(card)}⚡)</strong> — ${card.desc}` +
+        const lockWarn = !check.ok ? ` <span style="color:#fda4af;font-weight:800;">[LOCKED: ${check.reason}]</span>` : '';
+        tip.innerHTML = `<strong style="color:var(--gold);">${card.name} (${this.effectiveCost(card)}⚡)</strong>${lockWarn} — ${card.desc}` +
           (kws.length ? `<div style="color:var(--cyan);margin-top:2px;">${kws.map(k => `<strong>${k.term}:</strong> ${k.def}`).join(' • ')}</div>` : '');
         tip.style.display = 'block';
       } else {
         el.classList.remove('lifted');
         el.style.transform = el.getAttribute('data-base-tf') || '';
-        if (!this.drag.active) tip.style.display = 'none';
+        if (!this.drag.active) {
+          this.activeCardMount = null;
+          tip.style.display = 'none';
+        }
       }
     },
 
     onCardPointerDown(e, el, idx) {
       if (this.busy || !this.active) return;
       SB.Audio.unlock();
+      const card = SB.Data.getCard(this.hand[idx], SB.run);
+      const check = this.isCardPlayable(card);
+      if (!check.ok) {
+        SB.Audio.playSfx('ui');
+        this.liftCard(el, idx, true);
+        this.addPopup(this.player._cx || 175, (this.player._cy || 175) - 34, check.kind === 'cost' ? `NEED ${this.effectiveCost(card)}⚡ ENERGY` : check.reason, '#f43f5e');
+        setTimeout(() => { if (!this.drag.active) this.liftCard(el, idx, false); }, 900);
+        return;
+      }
+
       el.setPointerCapture(e.pointerId);
       this.drag = { active: true, idx, startX: e.clientX, startY: e.clientY, curX: e.clientX, curY: e.clientY, el, moved: false };
+      this.activeCardMount = card.mount || null;
       this.liftCard(el, idx, true);
 
-      const card = SB.Data.getCard(this.hand[idx], SB.run);
       const onMove = (ev) => {
         if (!this.drag.active) return;
         this.drag.curX = ev.clientX; this.drag.curY = ev.clientY;
@@ -1510,6 +1614,7 @@
         } else if (card.target !== 'enemy' && aimSnap.active && aimSnap.ready) {
           this.playHandCard(idx, null, 'core'); return;
         }
+        this.activeCardMount = null;
         this.liftCard(el, idx, false);
       };
 
@@ -1589,33 +1694,57 @@
       return { x: cx, y: cy };
     },
 
+    /* TRUE DORSAL vs VENTRAL vs DUAL-ARC HARDPOINT MUZZLE RESOLVER */
     getPlayerMuzzleCoords(mount, tx, ty, shotIdx = 0) {
       const p = this.player;
       const cx = p._cx || 165, cy = p._cy || 175, w = p._w || 220, h = p._h || 126;
       if (mount === 'spinal_mount' && p._spinalPos) {
-        return { x: p._spinalPos.x + w * 0.12, y: p._spinalPos.y, turretIdx: -1 };
+        return { x: p._spinalPos.x + w * 0.12, y: p._spinalPos.y, turretIdx: -1, mountUsed: 'spinal_mount' };
       }
       if (mount === 'torpedo_bay' && p._torpedoes && p._torpedoes.length) {
         const tp = p._torpedoes[shotIdx % p._torpedoes.length];
-        return { x: tp.x + 12, y: tp.y, turretIdx: -1 };
+        return { x: tp.x + 12, y: tp.y, turretIdx: -1, mountUsed: 'torpedo_bay' };
       }
       if (p._turrets && p._turrets.length) {
-        const matching = p._turrets.map((t, i) => ({ t, i })).filter(x => !mount || x.t.mount === mount);
-        const pick = matching.length ? matching[shotIdx % matching.length] : { t: p._turrets[shotIdx % p._turrets.length], i: 0 };
+        const indexed = p._turrets.map((t, i) => ({ t, i }));
+        let desiredMount = mount;
+        if (mount === 'dual_turret') {
+          desiredMount = (shotIdx % 2 === 0) ? 'dorsal_turret' : 'ventral_turret';
+        }
+        let matching = indexed.filter(x => desiredMount && x.t.mount === desiredMount);
+        if (!matching.length) {
+          /* Fallback strictly by upper vs lower hull Y coordinate */
+          if (desiredMount === 'ventral_turret') {
+            const bot = indexed.reduce((a, b) => (a.t.y >= b.t.y ? a : b));
+            matching = [bot];
+          } else if (desiredMount === 'dorsal_turret') {
+            const top = indexed.reduce((a, b) => (a.t.y <= b.t.y ? a : b));
+            matching = [top];
+          } else {
+            matching = indexed;
+          }
+        }
+        const pick = matching[shotIdx % matching.length];
         const ang = Math.atan2(ty - pick.t.y, tx - pick.t.x);
-        return { x: pick.t.x + Math.cos(ang) * 20, y: pick.t.y + Math.sin(ang) * 20, turretIdx: pick.i };
+        return {
+          x: pick.t.x + Math.cos(ang) * 20,
+          y: pick.t.y + Math.sin(ang) * 20,
+          turretIdx: pick.i,
+          mountUsed: pick.t.mount || desiredMount || 'dorsal_turret'
+        };
       }
-      return { x: cx + w * 0.25, y: cy - h * 0.1, turretIdx: -1 };
+      const isVent = mount === 'ventral_turret';
+      return { x: cx + w * 0.22, y: cy + (isVent ? h * 0.22 : -h * 0.22), turretIdx: -1, mountUsed: mount || 'dorsal_turret' };
     },
 
     pulsePlayerTurrets(mount, specificIdx = -1) {
       if (!this.player._turrets) return;
       if (specificIdx >= 0 && this.player._turrets[specificIdx]) {
-        this.player._turrets[specificIdx].recoil = 7.5;
+        this.player._turrets[specificIdx].recoil = 8;
         return;
       }
       this.player._turrets.forEach(t => {
-        if (!mount || t.mount === mount || mount === 'dorsal_turret') t.recoil = 7;
+        if (!mount || mount === 'dual_turret' || t.mount === mount) t.recoil = 7;
       });
     },
 
@@ -1648,13 +1777,14 @@
         this.debris.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.14, sz: (7 + Math.random() * 9) * scale, life: 1.0 });
       }
     },
-    spawnWeaponVfx(kind, x1, y1, x2, y2, fromEnemy = false) {
+    spawnWeaponVfx(kind, x1, y1, x2, y2, fromEnemy = false, mountUsed = null) {
+      const isVent = mountUsed === 'ventral_turret';
       if (kind === 'rail') {
-        this.spawnBeam(x1, y1, x2, y2, '#38bdf8', 5.5);
+        this.spawnBeam(x1, y1, x2, y2, isVent ? '#fbbf24' : '#38bdf8', 5.5);
         this.spawnBeam(x1, y1, x2, y2, '#e0f2fe', 2.2);
-        this.vfx.push({ kind: 'ring', x: x2, y: y2, r: 6, maxR: 44, color: '#7dd3fc', life: 1.0 });
+        this.vfx.push({ kind: 'ring', x: x2, y: y2, r: 6, maxR: 44, color: isVent ? '#fde047' : '#7dd3fc', life: 1.0 });
       } else if (kind === 'beam') {
-        this.spawnBeam(x1, y1, x2, y2, '#f472b6', 4.0);
+        this.spawnBeam(x1, y1, x2, y2, isVent ? '#34d399' : '#f472b6', 4.0);
         this.spawnBeam(x1, y1, x2, y2, '#fdf2f8', 1.5);
       } else if (kind === 'ion_arc') {
         this.vfx.push({ kind: 'arc', x1, y1, x2, y2, color: '#a78bfa', life: 1.0 });
@@ -1674,7 +1804,7 @@
           life: 1.0
         });
       } else {
-        this.vfx.push({ kind: 'slug', x: x1, y: y1, tx: x2, ty: y2, p: 0, life: 1.0 });
+        this.vfx.push({ kind: 'slug', x: x1, y: y1, tx: x2, ty: y2, p: 0, color: isVent ? '#fb923c' : '#fde047', life: 1.0 });
       }
     },
 
@@ -1735,12 +1865,15 @@
       const shipScale = w < 520 ? 0.78 : 1.0;
       const pImg = SB.getImg(r.sprite);
       const pProf = getHullBoundsProfile(pImg);
-      const pBox = computeShipBox(pImg, pProf, 246 * shipScale, h * 0.56);
+      const pBox = computeShipBox(pImg, pProf, 246 * shipScale, h * 0.52);
       const pw = pBox.w, ph = pBox.h;
       const px = Math.round(w * (w < 520 ? 0.23 : 0.21) + this.player.entryX - this.player.recoil);
-      const py = Math.round(h * 0.53 + Math.sin(tSec * 1.45) * 3.5);
+      const py = Math.round(h * 0.50 + Math.sin(tSec * 1.45) * 3.5);
       this.player._cx = px; this.player._cy = py; this.player._w = pw; this.player._h = ph;
-      const pVisualH = Math.max(48, (pBox.opaqueBotFrac - pBox.opaqueTopFrac) * ph);
+      const pOpaqueTop = (py - ph * 0.5) + pBox.opaqueTopFrac * ph;
+      const pOpaqueBot = (py - ph * 0.5) + pBox.opaqueBotFrac * ph;
+      const pOpaqueW = Math.max(80, (pBox.opaqueRightFrac - pBox.opaqueLeftFrac) * pw);
+      const pVisualH = Math.max(48, pOpaqueBot - pOpaqueTop);
 
       const defaultTarget = this.enemies[0] ? { x: this.enemies[0]._cx || w * 0.75, y: this.enemies[0]._cy || h * 0.5 } : { x: w * 0.78, y: py };
       const aimPt = (this.aim.active && !this.aim.deployLine) ? { x: this.aim.x, y: this.aim.y } : defaultTarget;
@@ -1755,8 +1888,46 @@
         hangarOpen: this.player.hangarOpen, spinalMounted: this.mounts.spinal,
         spinalCharge: this.player.spinalCharge, torpedoMounted: this.mounts.torpedo,
         torpedoOpen: this.player.torpedoOpen, stance: this.stance,
-        hitFlash: this.player.hitFlash, aimPt, entity: this.player
+        hitFlash: this.player.hitFlash, aimPt, entity: this.player,
+        activeMount: this.activeCardMount
       });
+
+      /* 2B. Player Flagship In-Arena Health & Shield Bar (Matches Enemy Ships, Toggleable in Settings) */
+      const showPlayerBar = !(SB.state && SB.state.showPlayerBar === false);
+      if (showPlayerBar) {
+        const pbW = Math.max(108, Math.min(182, pOpaqueW * 0.86));
+        const pbX = clampX(px, pbW, w * 0.5, 10);
+        const pbY = Math.min(h - 38, pOpaqueBot + 7);
+        const hpFrac = Math.max(0, Math.min(1, r.hull / Math.max(1, r.maxHull)));
+
+        ctx.fillStyle = 'rgba(8, 15, 30, 0.92)';
+        ctx.fillRect(pbX - pbW / 2, pbY, pbW, 8);
+        ctx.fillStyle = hpFrac > 0.35 ? '#10b981' : '#f43f5e';
+        ctx.fillRect(pbX - pbW / 2, pbY, pbW * hpFrac, 8);
+        ctx.strokeStyle = this.player.shield > 0 ? '#38bdf8' : 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = this.player.shield > 0 ? 1.8 : 1;
+        ctx.strokeRect(pbX - pbW / 2 - 1, pbY - 1, pbW + 2, 10);
+
+        const pMaxLabelW = Math.min(220, w * 0.44);
+        ctx.font = '700 10px -apple-system, sans-serif';
+        ctx.fillStyle = '#e2e8f0';
+        ctx.textAlign = 'center';
+        const pNameW = Math.min(pMaxLabelW, ctx.measureText(r.shipName).width);
+        ctx.fillText(r.shipName, clampX(pbX, pNameW, w * 0.5, 8), pbY + 18, pMaxLabelW);
+
+        const pTags = [
+          `❤️ ${r.hull}/${r.maxHull}`,
+          this.player.shield ? `🛡${this.player.shield}` : '',
+          this.player.plating ? `PLT+${this.player.plating}` : '',
+          this.player.power ? `⚔+${this.player.power}` : '',
+          this.player.evasion ? `👻${this.player.evasion}` : '',
+          this.stance !== 'neutral' ? `⚛️${this.stance.toUpperCase()}` : ''
+        ].filter(Boolean).join('  ');
+        ctx.font = '800 9.5px -apple-system, sans-serif';
+        ctx.fillStyle = this.player.shield > 0 ? '#7dd3fc' : '#a7f3d0';
+        const pStatW = Math.min(pMaxLabelW, ctx.measureText(pTags).width);
+        ctx.fillText(pTags, clampX(pbX, pStatW, w * 0.5, 8), pbY + 30, pMaxLabelW);
+      }
 
       /* 3. Orbiting Player Squadron Spacecraft Emerging Smoothly From Hangar Bays */
       this.squadron.forEach((craft, idx) => {
@@ -1801,9 +1972,9 @@
         }
       });
 
-      /* 4. Render Scaled Enemy Fleet (True Aspect Ratio + Tight Opaque-Bound UI Anchors) */
+      /* 4. Render Scaled Enemy Fleet (Screen-Clamped Multi-Line Boss/Ship Labels — Zero Right-Edge Clipping!) */
       const count = this.enemies.length;
-      const laneMaxOpaqueH = count === 1 ? h * 0.56 : count === 2 ? h * 0.34 : h * 0.23;
+      const laneMaxOpaqueH = count === 1 ? h * 0.52 : count === 2 ? h * 0.32 : h * 0.22;
 
       this.enemies.forEach((e, idx) => {
         e.entryX = (e.entryX || 0) * 0.85;
@@ -1813,20 +1984,23 @@
         e.shieldAnim = Math.max(0, (e.shieldAnim || 0) - 0.035);
         e.shieldHitLife = Math.max(0, (e.shieldHitLife || 0) - 0.05);
 
-        const slotOff = e.slot === 'front' ? -0.10 : e.slot === 'back' ? 0.07 : 0;
-        const ex = Math.round(w * (0.74 + slotOff) + e.entryX + e.recoil);
-        const spreadY = count === 1 ? 0.52 : count === 2 ? (idx === 0 ? 0.35 : 0.70) : (0.24 + idx * 0.26);
-        const ey = Math.round(h * spreadY + Math.sin(tSec * (e.isDrone ? 3.1 : 1.3) + idx * 2) * (e.isDrone ? 6 : 3.5));
-
+        const slotOff = e.slot === 'front' ? -0.10 : e.slot === 'back' ? (e.isBoss ? 0.02 : 0.05) : 0;
+        const rawEx = w * (0.73 + slotOff);
         const eImg = SB.getImg(e.sprite);
         const eProf = getHullBoundsProfile(eImg);
         const eBox = computeShipBox(eImg, eProf, 194 * (e.scale || 1) * shipScale, laneMaxOpaqueH);
         const ew = eBox.w, eh = eBox.h;
+        const opaqueW = Math.max(36, (eBox.opaqueRightFrac - eBox.opaqueLeftFrac) * ew);
+
+        /* Keep even 1.6x Boss sprites comfortably inside the right screen margin once entry warp finishes */
+        const clampedBaseX = Math.min(w - opaqueW * 0.52 - 12, rawEx);
+        const ex = Math.round(clampedBaseX + e.entryX + e.recoil);
+        const spreadY = count === 1 ? 0.49 : count === 2 ? (idx === 0 ? 0.33 : 0.69) : (0.22 + idx * 0.26);
+        const ey = Math.round(h * spreadY + Math.sin(tSec * (e.isDrone ? 3.1 : 1.3) + idx * 2) * (e.isDrone ? 6 : 3.5));
 
         const y0 = ey - eh * 0.5;
         const opaqueTop = y0 + eBox.opaqueTopFrac * eh;
         const opaqueBot = y0 + eBox.opaqueBotFrac * eh;
-        const opaqueW = Math.max(36, (eBox.opaqueRightFrac - eBox.opaqueLeftFrac) * ew);
         const opaqueH = Math.max(22, opaqueBot - opaqueTop);
 
         e._cx = ex; e._cy = ey; e._w = ew; e._h = eh;
@@ -1853,43 +2027,65 @@
           aimPt: { x: px, y: py }, entity: e, crippled: e.enginesCrippled
         });
 
-        /* Intent Badge Anchored Tight Above Actual Dorsal Hull */
-        const ibY = Math.max(20, opaqueTop - 13);
+        /* Clamped Intent Badge Above Dorsal Hull */
+        const ibY = Math.max(18, opaqueTop - 13);
         const dmgVal = mv.dmg ? this.calcEnemyHitDmg(e, mv.dmg) : 0;
         const intentTxt = mv.intent === 'spawn' ? '🚀 LAUNCH DRONE'
           : mv.dmg ? `⚔ ${dmgVal}${mv.hits > 1 ? 'x' + mv.hits : ''}${mv.shield ? ' 🛡' + mv.shield : ''}`
           : mv.shield || mv.allyShield ? `🛡 +${mv.shield || mv.allyShield}` : `⚡ ${mv.name}`;
         ctx.font = '800 10.5px -apple-system, sans-serif';
-        const tw = Math.max(66, ctx.measureText(intentTxt).width + 18);
-        ctx.fillStyle = 'rgba(9, 17, 34, 0.9)';
-        ctx.strokeStyle = mv.dmg ? 'rgba(244,63,94,0.75)' : 'rgba(56,189,248,0.7)';
+        const tw = Math.max(66, Math.min(w * 0.45, ctx.measureText(intentTxt).width + 18));
+        const ibX = clampX(ex, tw, w, 8);
+        ctx.fillStyle = 'rgba(9, 17, 34, 0.92)';
+        ctx.strokeStyle = mv.dmg ? 'rgba(244,63,94,0.78)' : 'rgba(56,189,248,0.72)';
         ctx.lineWidth = 1.2;
-        drawRoundRect(ctx, ex - tw / 2, ibY - 10, tw, 19, 9);
+        drawRoundRect(ctx, ibX - tw / 2, ibY - 10, tw, 19, 9);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = mv.dmg ? '#fecdd3' : '#bae6fd';
-        ctx.textAlign = 'center'; ctx.fillText(intentTxt, ex, ibY + 3);
+        ctx.textAlign = 'center';
+        ctx.fillText(intentTxt, ibX, ibY + 3, tw - 10);
 
-        /* Hull / Shield Bar Anchored Tight Below Actual Ventral Belly */
-        const bw = Math.max(82, Math.min(168, opaqueW * 0.85));
-        const by = Math.min(h - 22, opaqueBot + 6);
+        /* Clamped Two-Line Hull Bar + Ship Name + HP/Status Readout (Never Clips Right Edge!) */
+        const bw = Math.max(82, Math.min(176, opaqueW * 0.85));
+        const bxCenter = clampX(ex, bw, w, 10);
+        const by = Math.min(h - (e.isDrone ? 24 : 36), opaqueBot + 5);
+
         ctx.fillStyle = 'rgba(8,14,28,0.92)';
-        ctx.fillRect(ex - bw / 2, by, bw, 7);
+        ctx.fillRect(bxCenter - bw / 2, by, bw, 7);
         ctx.fillStyle = e.enginesCrippled ? '#34d399' : '#f43f5e';
-        ctx.fillRect(ex - bw / 2, by, bw * Math.max(0, e.hp / e.maxHp), 7);
+        ctx.fillRect(bxCenter - bw / 2, by, bw * Math.max(0, e.hp / Math.max(1, e.maxHp)), 7);
         if (e.shield > 0) {
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5;
-          ctx.strokeRect(ex - bw / 2 - 1, by - 1, bw + 2, 9);
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
+          ctx.strokeRect(bxCenter - bw / 2 - 1, by - 1, bw + 2, 9);
         }
-        ctx.font = '700 10px -apple-system, sans-serif';
-        ctx.fillStyle = '#e2e8f0';
+
+        const maxLabelW = Math.min(240, w * 0.46);
         const stTags = [
+          `❤️ ${e.hp}/${e.maxHp}`,
           e.shield ? `🛡${e.shield}` : '',
           e.burn ? `🔥${e.burn}` : '',
           e.exposed ? `🎯${e.exposed}` : '',
           e.jammed ? `⚡${e.jammed}` : '',
           e.enginesCrippled ? '🪝CRIPPLED' : ''
-        ].filter(Boolean).join(' ');
-        ctx.fillText(`${e.name} (${e.hp}/${e.maxHp}) ${stTags}`, ex, by + 18);
+        ].filter(Boolean).join('  ');
+
+        if (e.isDrone && count >= 3) {
+          const oneLine = `${e.name} (${e.hp}/${e.maxHp})`;
+          ctx.font = '700 9.5px -apple-system, sans-serif';
+          ctx.fillStyle = '#e2e8f0';
+          const lw = Math.min(maxLabelW, ctx.measureText(oneLine).width);
+          ctx.fillText(oneLine, clampX(bxCenter, lw, w, 8), by + 17, maxLabelW);
+        } else {
+          ctx.font = '700 10.5px -apple-system, sans-serif';
+          ctx.fillStyle = e.isBoss ? '#fde68a' : '#f1f5f9';
+          const nw = Math.min(maxLabelW, ctx.measureText(e.name).width);
+          ctx.fillText(e.name, clampX(bxCenter, nw, w, 8), by + 18, maxLabelW);
+
+          ctx.font = '800 9.5px -apple-system, sans-serif';
+          ctx.fillStyle = e.enginesCrippled ? '#6ee7b7' : (e.shield > 0 ? '#7dd3fc' : '#fda4af');
+          const sw = Math.min(maxLabelW, ctx.measureText(stTags).width);
+          ctx.fillText(stTags, clampX(bxCenter, sw, w, 8), by + 30, maxLabelW);
+        }
 
         /* Targetable WEAPONS / CORE / ENGINES Reticles During Weapon Drag */
         if (this.aim.active && !this.aim.deployLine && !e.isDrone) {
@@ -1902,7 +2098,7 @@
             if (locked) {
               ctx.font = '800 9px -apple-system, sans-serif';
               ctx.fillStyle = '#fef08a';
-              ctx.fillText(zn.toUpperCase(), zp.x, zp.y - 17);
+              ctx.fillText(zn.toUpperCase(), clampX(zp.x, 54, w, 6), zp.y - 17);
             }
           });
         }
@@ -1958,11 +2154,11 @@
         ctx.fill(); ctx.stroke();
         ctx.font = '800 11.5px -apple-system, sans-serif';
         ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center';
-        ctx.fillText(pb.text, w * 0.5, by + 16);
+        ctx.fillText(pb.text, w * 0.5, by + 16, bw - 16);
         if (pb.sub) {
           ctx.font = '700 9px -apple-system, sans-serif';
           ctx.fillStyle = pb.color || '#38bdf8';
-          ctx.fillText(pb.sub, w * 0.5, by + 30);
+          ctx.fillText(pb.sub, w * 0.5, by + 30, bw - 16);
         }
         ctx.restore();
       }
@@ -1970,7 +2166,7 @@
       ctx.restore();
     },
 
-    /* FULL MULTI-LAYER ARTICULATED SHIP, HARDPOINT & ANIMATED HANGAR RENDERER */
+    /* FULL MULTI-LAYER ARTICULATED SHIP, DORSAL/VENTRAL HARDPOINT & ANIMATED HANGAR RENDERER */
     drawArticulatedShip(ctx, o) {
       const rig = SB.Data.getShipRig(o.spriteId, o.isEnemy, o.isCarrier);
       const customRig = SB.assets && SB.assets.rigs && SB.assets.rigs[o.spriteId];
@@ -1994,7 +2190,7 @@
         ctx.restore();
       }
 
-      /* 1. Multi-Layered Flickering Engine Thrusters (Stern-Locked) */
+      /* 1. Multi-Layered Flickering Engine Thrusters */
       (rig.thrusters || []).forEach((th, i) => {
         const sternNormX = o.isEnemy ? Math.max(0.76, th.x) : Math.min(0.24, th.x);
         const snapped = snapNormToHull(sternNormX, th.y, profile, flipX, 0.02);
@@ -2011,7 +2207,7 @@
         ctx.fill();
       });
 
-      /* 2. Solid-Core 3km Capital Hull Sprite (True Aspect Ratio + flipX Support) */
+      /* 2. Solid-Core 3km Capital Hull Sprite */
       if (img && img.complete) {
         ctx.save();
         if (o.hitFlash > 0.1) ctx.filter = `brightness(${1 + o.hitFlash * 1.4})`;
@@ -2021,7 +2217,7 @@
         ctx.restore();
       }
 
-      /* 3. Deck-Bolted Spinal Lance Hardware (Unstretched & Auto-Snapped Onto Solid Bow Hull) */
+      /* 3. Deck-Bolted Spinal Lance Hardware */
       if (o.spinalMounted && rig.spinal) {
         const bowX = o.isEnemy ? Math.min(0.26, rig.spinal.x) : Math.max(0.74, rig.spinal.x);
         const spSnap = snapNormToHull(bowX, rig.spinal.y, profile, flipX, 0.03);
@@ -2038,6 +2234,10 @@
           ctx.drawImage(spImg, -sw * 0.45, -sh * 0.5, sw, sh);
           ctx.restore();
         }
+        if (o.activeMount === 'spinal_mount') {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(sx, sy, 12 + Math.sin(o.tSec * 8) * 2, 0, Math.PI * 2); ctx.stroke();
+        }
         if (o.spinalCharge > 0.05) {
           const tipX = sx + (o.isEnemy ? -sw * 0.48 : sw * 0.48);
           ctx.fillStyle = `rgba(56, 189, 248, ${o.spinalCharge})`;
@@ -2045,7 +2245,7 @@
         }
       }
 
-      /* 4. Deck-Bolted Artwork Torpedo Launch Bays (Oriented Bow-Forward) */
+      /* 4. Deck-Bolted Artwork Torpedo Launch Bays */
       o.entity._torpedoes = [];
       if (o.torpedoMounted && Array.isArray(rig.torpedoes)) {
         const tbImg = SB.getImg('wpn_torpedo_bay');
@@ -2064,8 +2264,8 @@
           } else {
             ctx.fillStyle = '#0f172a'; ctx.fillRect(-tw * 0.5, -th * 0.5, tw, th);
           }
-          if (o.torpedoOpen > 0.06) {
-            ctx.fillStyle = `rgba(251, 146, 60, ${Math.min(1, o.torpedoOpen * 1.2)})`;
+          if (o.torpedoOpen > 0.06 || o.activeMount === 'torpedo_bay') {
+            ctx.fillStyle = `rgba(251, 146, 60, ${o.activeMount === 'torpedo_bay' ? 0.85 : Math.min(1, o.torpedoOpen * 1.2)})`;
             ctx.beginPath(); ctx.arc(tw * 0.36, 0, 3.2 + o.torpedoOpen * 2, 0, Math.PI * 2); ctx.fill();
           }
           ctx.restore();
@@ -2097,7 +2297,7 @@
             ctx.fillRect(hx - hw / 2, hy - hh / 2, hw, hh);
           }
 
-          const openAmt = Math.max(0, Math.min(1, o.hangarOpen || 0));
+          const openAmt = Math.max(0, Math.min(1, o.hangarOpen || (o.activeMount === 'hangar_bay' ? 0.35 : 0)));
           if (openAmt > 0.03) {
             ctx.fillStyle = o.isEnemy ? `rgba(244, 63, 94, ${0.35 * openAmt})` : `rgba(56, 189, 248, ${0.38 * openAmt})`;
             ctx.fillRect(hx - hw / 2, hy - hh / 2, hw, hh);
@@ -2138,25 +2338,45 @@
         });
       }
 
-      /* 6. Live atan2 Aiming Dorsal & Ventral Turrets (Unstretched & Auto-Snapped) */
-      if (!o.entity._turrets || o.entity._turrets.length !== (rig.turrets || []).length) {
-        o.entity._turrets = (rig.turrets || []).map(t => ({
+      /* 6. Live atan2 Aiming Dorsal (Upper Hull) & Ventral (Lower Belly) Turrets */
+      const tList = rig.turrets || [];
+      if (!o.entity._turrets || o.entity._turrets.length !== tList.length) {
+        o.entity._turrets = tList.map(t => ({
           id: t.id, mount: t.mount, sprite: t.sprite,
           angle: o.isEnemy ? Math.PI : 0, recoil: 0, x: 0, y: 0
         }));
       }
-      (rig.turrets || []).forEach((tDef, idx) => {
+      tList.forEach((tDef, idx) => {
         const st = o.entity._turrets[idx];
-        const tSnap = snapNormToHull(tDef.x, tDef.y, profile, flipX, 0.05);
+        st.mount = tDef.mount || ((tDef.y < 0.5) ? 'dorsal_turret' : 'ventral_turret');
+        /* Keep dorsal mounts clearly on upper hull and ventral mounts clearly on lower belly */
+        const biasedY = st.mount === 'ventral_turret' ? Math.max(0.58, tDef.y) : Math.min(0.42, tDef.y);
+        const tSnap = snapNormToHull(tDef.x, biasedY, profile, flipX, 0.03);
         st.x = x0 + tSnap.x * o.w;
         st.y = y0 + tSnap.y * o.h;
         st.recoil *= 0.78;
 
-        const targetAng = Math.atan2(o.aimPt.y - st.y, o.aimPt.x - st.x);
+        const isMountSelected = !o.isEnemy && o.activeMount &&
+          (o.activeMount === st.mount || o.activeMount === 'dual_turret');
+        const idleWatchAng = o.isEnemy ? Math.PI : 0;
+        const shouldTrack = o.isEnemy || !o.activeMount || isMountSelected;
+        const targetAng = shouldTrack ? Math.atan2(o.aimPt.y - st.y, o.aimPt.x - st.x) : idleWatchAng;
+
         let diff = targetAng - st.angle;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        st.angle += diff * 0.22;
+        st.angle += diff * 0.24;
+
+        /* Active Dorsal (Cyan) vs Ventral (Amber) Hardpoint Selection Halo */
+        if (isMountSelected) {
+          ctx.save();
+          ctx.strokeStyle = st.mount === 'ventral_turret' ? '#fbbf24' : '#38bdf8';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, 11 + Math.sin(o.tSec * 9 + idx) * 1.8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         const tImg = SB.getImg(tDef.sprite || 'wpn_turret_kinetic');
         const tDims = fitSpriteDims(tImg, Math.max(22, o.w * 0.145), Math.max(13, opaqueH * 0.26));
@@ -2181,7 +2401,7 @@
         ctx.beginPath(); ctx.arc(fx, opaqueCy + Math.cos(o.tSec * 11) * 8, 3.6 + Math.sin(o.tSec * 19) * 1.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      /* 8. Animated Hexagonal Energy Shield Dome Wrapped Tight Around Opaque Hull */
+      /* 8. Animated Hexagonal Energy Shield Dome */
       if (o.shield > 0 || o.shieldAnim > 0.05) {
         const expand = o.shieldAnim > 0 ? (1 - o.shieldAnim * 0.18) : 1;
         const alpha = o.shield > 0 ? (0.24 + o.shieldAnim * 0.45) : o.shieldAnim * 0.4;
@@ -2258,7 +2478,7 @@
           v.p += 0.22;
           if (v.p >= 1) { this.vfx.splice(i, 1); continue; }
           const x = v.x + (v.tx - v.x) * v.p, y = v.y + (v.ty - v.y) * v.p;
-          ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+          ctx.strokeStyle = v.color || '#fde047'; ctx.lineWidth = 3;
           ctx.beginPath(); ctx.moveTo(x - (v.tx - v.x) * 0.12, y - (v.ty - v.y) * 0.12); ctx.lineTo(x, y); ctx.stroke();
         } else if (v.kind === 'torp') {
           v.p += 0.068;
@@ -2317,6 +2537,7 @@
         }
       }
 
+      const arenaW = ctx.canvas.width / Math.min(2, window.devicePixelRatio || 1);
       for (let i = this.popups.length - 1; i >= 0; i--) {
         const p = this.popups[i];
         p.y -= 0.65; p.life -= 0.02;
@@ -2325,7 +2546,8 @@
         ctx.font = '800 12px -apple-system, sans-serif';
         ctx.fillStyle = p.color || '#fff';
         ctx.textAlign = 'center';
-        ctx.fillText(p.text, p.x, p.y);
+        const pw = ctx.measureText(p.text).width;
+        ctx.fillText(p.text, clampX(p.x, pw, arenaW, 8), Math.max(16, p.y));
         ctx.globalAlpha = 1;
       }
     }
@@ -2349,8 +2571,11 @@
       },
       'inspect-class-mech': () => {
         const sq = Combat.squadron.length ? Combat.squadron.map((c, i) => `Bay ${i + 1}: <strong>${c.type.toUpperCase()}</strong>`).join(' • ') : 'No autonomous craft currently deployed.';
+        const tCount = (Combat.player._turrets || []);
+        const dCount = tCount.filter(t => t.mount === 'dorsal_turret').length;
+        const vCount = tCount.filter(t => t.mount === 'ventral_turret').length;
         SB.openModal('3KM FLAGSHIP REACTOR, HARDPOINTS & SQUADRON TELEMETRY', `
-          <div class="kw-box"><strong>Mounted Hull Hardware:</strong> Spinal Lance: ${Combat.mounts.spinal ? '✅ BOLTED' : '—'} • Torpedo Shutters: ${Combat.mounts.torpedo ? '✅ BOLTED' : '—'} • Sliding Hangars: ${Combat.mounts.hangar ? '✅ ACTIVE' : '—'}</div>
+          <div class="kw-box"><strong>Mounted Hull Hardware:</strong> Dorsal Turrets: ${dCount} • Ventral Turrets: ${vCount} • Spinal Lance: ${Combat.mounts.spinal ? '✅ BOLTED' : '—'} • Torpedo Shutters: ${Combat.mounts.torpedo ? '✅ BOLTED' : '—'} • Sliding Hangars: ${Combat.mounts.hangar ? '✅ ACTIVE' : '—'}</div>
           <div class="kw-box"><strong>Active Stance:</strong> ${Combat.stance.toUpperCase()} • <strong>Wing Focus:</strong> +${Combat.wingFocus}</div>
           <div class="kw-box"><strong>Orbiting Squadron (${Combat.squadron.length}/${Combat.maxBays}):</strong> ${sq}</div>
         `);

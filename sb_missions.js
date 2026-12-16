@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 4 (v3.1): STORY-DRIVEN MISSIONS, ZERO-STRETCH CANVASES, TURBOLIFT FLAGSHIP DECKS, AWAY TEAMS & DRYDOCK */
+/* STARBREAKER: VOID RUN — MODULE 4 (v3.2): OFFICER TRAIT-MATCH HINTS, PAUSE/RESUME AWAY MISSIONS, STORY-DRIVEN DECKS, DRYDOCK & MARKET */
 (function() {
   'use strict';
 
@@ -31,7 +31,6 @@
     return /^(deck_|room_|int_|cutscene_bridge)/i.test(String(artId || ''));
   }
 
-  /* Matches modal canvas buffer to exact CSS display size x DPR so CSS never stretches or squashes artwork */
   function syncModalCanvas(cv) {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = Math.max(220, Math.round(cv.clientWidth || 640));
@@ -75,8 +74,6 @@
 
   /* =========================================================================
      OFFLINE FALLBACK TABLES (USED ONLY IF starbreaker_story.json HAS NO NODES)
-     When starbreaker_story.json is loaded from Narrative Architect, App 1's
-     nodes, quests, cutscenes, and away missions are the 100% sole authority.
      ========================================================================= */
   const FALLBACK_ANOMALIES = [
     {
@@ -340,14 +337,16 @@
   ];
 
   /* =========================================================================
-     MISSIONS, FLAGSHIP CUTAWAY, AWAY TEAM, DRYDOCK & MARKET CONTROLLER (v3.1)
+     MISSIONS, FLAGSHIP CUTAWAY, AWAY TEAM, DRYDOCK & MARKET CONTROLLER (v3.2)
      ========================================================================= */
   const Missions = {
     READY: true,
+    VERSION: '3.2',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
     away: null,
+    caughtNotice: false,
     flagship: {
       deckKey: 'bridge',
       selChoiceId: null,
@@ -359,10 +358,98 @@
     market: { items: [], selIdx: -1, purgeCardIdx: 0 },
     pendingCutsceneQueue: [],
 
-    /* ENTRY POINT FROM SB.routeEncounter(node) */
-    openNode(node) {
+    /* PERSIST & RESUME ENCOUNTER STATE SO CLOSING/PEEKING NEVER VAPORIZES AN ENCOUNTER */
+    setActiveEncounter(kind, title) {
+      const r = SB.run;
+      if (!r) return;
+      r.activeEncounter = { kind, nodeId: r.curNodeId, title: title || kind.toUpperCase() };
+      this.syncAwaySave();
+      SB.saveAll();
+    },
+
+    syncAwaySave() {
+      const r = SB.run;
+      if (!r) return;
+      if (this.away && this.away.mission) {
+        r.awaySave = {
+          missionId: this.away.mission.id,
+          leaderId: this.away.leaderId,
+          roomIdx: this.away.roomIdx,
+          squadHp: this.away.squadHp,
+          launched: !!this.away.launched,
+          lootLog: (this.away.lootLog || []).slice()
+        };
+      } else {
+        r.awaySave = null;
+      }
+    },
+
+    clearActiveEncounter() {
+      const r = SB.run;
+      if (!r) return;
+      r.activeEncounter = null;
+      r.awaySave = null;
+      this.away = null;
+      this.caughtNotice = false;
+      SB.saveAll();
+      if (typeof SB.renderConvoyHUD === 'function') SB.renderConvoyHUD();
+    },
+
+    pauseToStarChart() {
+      this.syncAwaySave();
+      SB.saveAll();
+      if (typeof SB.renderConvoyHUD === 'function') SB.renderConvoyHUD();
+      if (typeof SB.drawConvoyMap === 'function') SB.drawConvoyMap();
+    },
+
+    resumeEncounter() {
+      const r = SB.run;
+      if (!r || !r.activeEncounter) return;
+      const kind = r.activeEncounter.kind;
+      if (kind === 'away') {
+        if (!this.away && r.awaySave) {
+          const pool = this.buildDerelictPool();
+          const m = pool.find(x => x.id === r.awaySave.missionId) || pool[0];
+          this.away = {
+            mission: m,
+            leaderId: r.awaySave.leaderId || (r.crew[0] && cleanCid(r.crew[0].id)),
+            roomIdx: r.awaySave.roomIdx || 0,
+            squadHp: typeof r.awaySave.squadHp === 'number' ? r.awaySave.squadHp : 100,
+            launched: !!r.awaySave.launched,
+            airlockAnim: 0.4,
+            selActionId: null,
+            lootLog: (r.awaySave.lootLog || []).slice()
+          };
+        }
+        if (this.away) {
+          if (this.away.launched) this.renderAwayRoomModal();
+          else this.renderAwayDispatchModal();
+          return;
+        }
+      } else if (kind === 'anomaly') {
+        if (this.curEvent) { this.renderAnomalyModal(); return; }
+        this.openAnomaly(null); return;
+      } else if (kind === 'drydock') {
+        this.renderDrydockModal(); return;
+      } else if (kind === 'market') {
+        if (this.market && this.market.items && this.market.items.length) { this.renderMarketModal(); return; }
+        this.openBlackMarket(); return;
+      }
+      this.clearActiveEncounter();
+    },
+
+    purgeBannerHtml() {
+      if (!this.caughtNotice) return '';
+      return `<div class="kw-box" style="margin-bottom:10px;border-left-color:var(--red);background:rgba(88,12,32,0.55);color:#fecdd3;">
+        <strong>🚨 ARCHON PURGE ARTILLERY BARRAGE (-14 ❤️ HULL, -160 🧬 SOULS):</strong> This star is inside the Purge Wave! Resolve your business and jump forward out of the shockfront!
+      </div>`;
+    },
+
+    /* ENTRY POINT FROM SB.routeEncounter(node, caughtByPurge) */
+    openNode(node, caughtByPurge = false) {
       if (!node || !SB.run) return;
       if (SB.run.jumpsInAct % 2 === 0) SB.run.shipAlertReady = true;
+      this.caughtNotice = !!caughtByPurge;
 
       if (node.type === 'derelict') this.openAwayDispatch(node);
       else if (node.type === 'drydock') this.openDrydock();
@@ -401,7 +488,6 @@
         ctx.fillStyle = `rgba(3, 8, 20, ${(0.90 * closeAmt).toFixed(2)})`;
         ctx.fillRect(0, 0, w, h);
 
-        /* Aspect-Preserved Armored Blast Doors (Top & Bottom) */
         const panelH = Math.ceil(h * 0.51);
         const topY = Math.round(-panelH * (1 - closeAmt));
         const botY = Math.round(h - panelH * closeAmt);
@@ -420,7 +506,6 @@
         ctx.moveTo(0, botY); ctx.lineTo(w, botY);
         ctx.stroke();
 
-        /* Unstretched 3.2km Structural Blueprint X-Ray Scan */
         if (p > 0.16 && p < 0.88) {
           const maxW = Math.min(520, w * 0.74);
           const maxH = Math.min(210, h * 0.34);
@@ -486,7 +571,6 @@
       return true;
     },
 
-    /* RESOLVE NODE / CHOICE CUTSCENE BEATS STRICTLY THROUGH SB.Cutscene */
     resolveCustomCutsceneBeats(rawSpec, ctxData = {}) {
       if (!rawSpec || !SB.Cutscene) return [];
       let rawBeats = null;
@@ -505,7 +589,6 @@
         : rawBeats;
     },
 
-    /* APPLY DETERMINISTIC OUTCOMES & QUEUE STORY-CONTROLLED CUTSCENES */
     applyEffects(fx = {}) {
       const r = SB.run;
       if (!r) return [];
@@ -545,7 +628,6 @@
             off.cardState = off.trust >= 80 ? 'evolved' : off.trust <= 30 ? 'corrupted' : 'normal';
             summary.push(`${off.name} Trust ${delta > 0 ? '+' : ''}${delta}${off.cardState === 'evolved' ? ' (★ EVOLVED!)' : off.cardState === 'corrupted' ? ' (⚠ FRACTURED!)' : ''}`);
 
-            /* Resolve Officer Breakthrough / Fracture Cutscenes directly from starbreaker_story.json */
             if (prevState !== 'evolved' && off.cardState === 'evolved' && SB.Cutscene && SB.Cutscene.resolveTrigger) {
               const res = SB.Cutscene.resolveTrigger('crew_evolved', { crewId: cid, officer: off, officerName: off.name, officerRole: off.role, run: r });
               if (res && res.beats.length) this.pendingCutsceneQueue.push(...res.beats);
@@ -627,7 +709,6 @@
         else { r.credits += 55; summary.push('+55 Credits'); }
       }
 
-      /* Dynamic Crew Recruitment (Deduplicated bare IDs + Same-Person Card Art Sync + Story Cutscene) */
       if (fx.recruitCrew || fx.recruitNextCrew) {
         const ownedIds = r.crew.map(c => cleanCid(c.id));
         const storyCrew = (SB.story && Array.isArray(SB.story.crew)) ? SB.story.crew : [];
@@ -677,7 +758,6 @@
         }
       }
 
-      /* Choice-Specific Outcome Cutscenes from starbreaker_story.json */
       const customSpec = fx.outcomeCutscene || fx.cutsceneBeats || fx.cutscene || fx.cutsceneId;
       if (customSpec) {
         const beats = this.resolveCustomCutsceneBeats(customSpec, { run: r, shipName: r.shipName, shipSprite: r.sprite, souls: r.souls });
@@ -706,7 +786,7 @@
     },
 
     /* =========================================================================
-       A. BRANCHING SUBSPACE ANOMALIES (100% DRIVEN BY starbreaker_story.json)
+       A. BRANCHING SUBSPACE ANOMALIES (WITH PAUSE/PEEK PROTECTION)
        ========================================================================= */
     normalizeStoryNode(n) {
       const r = SB.run;
@@ -753,7 +833,6 @@
       const storyNodes = (SB.story && Array.isArray(SB.story.nodes))
         ? SB.story.nodes.filter(n => n && (!n.type || n.type === 'anomaly' || n.type === 'faction_hail' || n.type === 'act_chapter'))
         : [];
-      /* Sole authority: if starbreaker_story.json defines anomaly nodes, NEVER mix in FALLBACK_ANOMALIES */
       const sourceList = storyNodes.length ? storyNodes : FALLBACK_ANOMALIES;
       return sourceList.map(n => this.normalizeStoryNode(n));
     },
@@ -793,13 +872,13 @@
       const pool = actMatches.length ? actMatches : (anyUnseen.length ? anyUnseen : allNodes);
 
       const picked = Object.assign({}, pool[r.jumpsInAct % pool.length]);
-      /* Only inherit mapNode space bg if the story node used a generic act bg AND is exterior space */
       if (mapNode && mapNode.bgId && picked.sceneMode === 'space' && /^bg_act[123]$/.test(picked.artId) && !checkInterior(mapNode.bgId)) {
         picked.artId = mapNode.bgId;
       }
 
       this.curEvent = picked;
       this.selChoiceId = null;
+      this.setActiveEncounter('anomaly', picked.title);
 
       if ((picked.introSpec || picked.cinematicIntro) && SB.Cutscene && typeof SB.Cutscene.play === 'function') {
         const beats = this.buildEventIntroBeats(picked, r);
@@ -838,6 +917,7 @@
       const sel = listToShow.find(c => c.id === this.selChoiceId) || null;
 
       SB.openModal(`SUBSPACE SIGNAL // ${interp(ev.title)}`, `
+        ${this.purgeBannerHtml()}
         <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;background:#030712;">
           <canvas id="anomaly-anim-canvas" style="width:100%;height:clamp(140px,24dvh,196px);display:block;"></canvas>
         </div>
@@ -855,7 +935,10 @@
         <div class="pill-row">
           ${sel ? `<button data-action="clear-event-choice">← CLEAR PREVIEW</button><button data-action="confirm-event-choice" class="btn-gold">📡 TRANSMIT DECISION</button>` : ''}
         </div>
-      `);
+      `, {
+        closeLabel: '🗺️ PEEK STAR CHART',
+        onClose: () => this.pauseToStarChart()
+      });
 
       this.ensureModalAnimLoop();
     },
@@ -876,10 +959,12 @@
             if (nxt.type === 'away_mission') { this.openAwayDispatch(null, nxt.id); return; }
             this.curEvent = this.normalizeStoryNode(nxt);
             this.selChoiceId = null;
+            this.setActiveEncounter('anomaly', this.curEvent.title);
             this.renderAnomalyModal();
             return;
           }
         }
+        this.clearActiveEncounter();
         if (ch.fx && ch.fx.triggerCombat) {
           SB.closeModal();
           const forced = Array.isArray(ch.fx.triggerCombat) ? ch.fx.triggerCombat : null;
@@ -899,7 +984,7 @@
     },
 
     /* =========================================================================
-       B. ANIMATED MULTI-ROOM AWAY MISSIONS (100% DRIVEN BY starbreaker_story.json)
+       B. ANIMATED MULTI-ROOM AWAY MISSIONS + OFFICER BIOSCAN HINTS + CLOSE GUARD
        ========================================================================= */
     normalizeAwayMission(m) {
       const roomLookup = (SB.story && Array.isArray(SB.story.awayRooms)) ? SB.story.awayRooms : [];
@@ -962,9 +1047,53 @@
           });
         }
       }
-      /* Sole authority: use story file's away missions exclusively whenever defined */
       if (storyMissions.length) return storyMissions;
       return FALLBACK_DERELICTS;
+    },
+
+    /* PRE-BREACH HAZARD SCANNER & OFFICER RECOMMENDATION ENGINE */
+    analyzeAwayMissionForCrew(mission, crewList) {
+      const roomScans = (mission.rooms || []).map((rm, idx) => {
+        const reqSet = [];
+        let hasRecruit = false;
+        (rm.actions || []).forEach(a => {
+          if (Array.isArray(a.trait)) {
+            a.trait.forEach(t => { if (t && !reqSet.includes(t)) reqSet.push(t); });
+          }
+          if (a.fx && (a.fx.recruitCrew || a.fx.recruitNextCrew)) hasRecruit = true;
+        });
+        return { roomNum: idx + 1, hazard: rm.hazard || `Room ${idx + 1}`, traits: reqSet, hasRecruit };
+      });
+
+      const traitRoomsTotal = roomScans.filter(rs => rs.traits.length > 0).length;
+      let bestScore = -1;
+      const crewScores = {};
+
+      (crewList || []).forEach(c => {
+        const cid = cleanCid(c.id);
+        const offTraitsLower = (c.traits || []).map(t => String(t).toLowerCase());
+        const matchedRooms = [];
+        const matchedTraitNames = new Set();
+
+        roomScans.forEach(rs => {
+          if (!rs.traits.length) return;
+          const hits = rs.traits.filter(rt => offTraitsLower.includes(String(rt).toLowerCase()));
+          if (hits.length > 0) {
+            matchedRooms.push(rs.roomNum);
+            hits.forEach(h => matchedTraitNames.add(String(h).toLowerCase()));
+          }
+        });
+
+        const score = matchedRooms.length;
+        if (score > bestScore) bestScore = score;
+        crewScores[cid] = {
+          score,
+          matchedRooms,
+          matchedTraitNames
+        };
+      });
+
+      return { roomScans, traitRoomsTotal, bestScore, crewScores };
     },
 
     openAwayDispatch(mapNode, forcedMissionId = null) {
@@ -979,15 +1108,25 @@
         mission = pool[r.jumpsInAct % pool.length];
       }
 
+      /* Auto-preselect the highest trait-matching Bridge Officer as recommended shuttle leader */
+      const scan = this.analyzeAwayMissionForCrew(mission, r.crew);
+      let bestLeaderId = r.crew[0] ? cleanCid(r.crew[0].id) : null;
+      if (scan.bestScore > 0) {
+        const bestOff = r.crew.find(c => (scan.crewScores[cleanCid(c.id)] || {}).score === scan.bestScore);
+        if (bestOff) bestLeaderId = cleanCid(bestOff.id);
+      }
+
       this.away = {
         mission,
-        leaderId: r.crew[0] ? cleanCid(r.crew[0].id) : null,
+        leaderId: bestLeaderId,
         roomIdx: 0,
         squadHp: 100,
+        launched: false,
         airlockAnim: 1.0,
         selActionId: null,
         lootLog: []
       };
+      this.setActiveEncounter('away', mission.title);
       this.renderAwayDispatchModal();
     },
 
@@ -996,17 +1135,22 @@
       if (!aw || !r) return;
       const leader = r.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || r.crew[0];
       const previewArt = SB.getImg(aw.mission.rooms[0].artId);
-      const showTip = !(SB.state.seenTips && SB.state.seenTips.away_inline);
+      const scan = this.analyzeAwayMissionForCrew(aw.mission, r.crew);
 
-      const tipBanner = showTip ? `
-        <div class="kw-box" style="margin-bottom:10px;border-left-color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:10px;">
-          <div><strong style="color:var(--gold);">🎓 HOW AWAY MISSIONS WORK:</strong> Pick <strong>1 Bridge Officer</strong> to lead your boarding shuttle through ${aw.mission.rooms.length} derelict rooms. Matching your Officer's <strong>Traits</strong> (e.g. <em>Engineering, Synth-Link, Cryo-Med</em>) bypasses hazards with zero squad damage and unlocks stranded recruitable crew!</div>
-          <button data-action="dismiss-inline-tip" data-tip="away_inline" style="flex:0 0 auto;font-size:10.5px;">GOT IT ✓</button>
-        </div>` : '';
+      const scanPills = scan.roomScans.map(rs => {
+        const tLabel = rs.traits.length ? rs.traits.join(' / ') : (rs.hasRecruit ? 'Survivor Beacon' : 'Standard Breach');
+        return `<span class="pill ${rs.traits.length ? 'warn' : 'ok'}" style="font-size:10.5px;">Rm ${rs.roomNum} (${rs.hazard}): <strong>${tLabel}</strong></span>`;
+      }).join('');
+
+      const leaderScore = leader ? (scan.crewScores[cleanCid(leader.id)] || { score: 0, matchedRooms: [] }) : { score: 0, matchedRooms: [] };
 
       SB.openModal(`AWAY-TEAM SHUTTLE DISPATCH // ${aw.mission.title}`, `
-        ${tipBanner}
+        ${this.purgeBannerHtml()}
         <img class="scene-plate" src="${previewArt.src}" alt="${aw.mission.title}">
+        <div class="card-box" style="margin-bottom:10px;padding:9px 12px;border-color:rgba(56,189,248,0.45);background:rgba(8,19,38,0.92);">
+          <div style="font-size:11px;font-weight:800;color:var(--cyan);letter-spacing:0.06em;margin-bottom:5px;">📡 LONG-RANGE DERELICT HAZARD &amp; TRAIT BIOSCAN</div>
+          <div class="pill-row">${scanPills}</div>
+        </div>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
           ${aw.mission.desc} Select <strong>1 Bridge Officer</strong> to lead 2 Armored Breaching Squads:
         </p>
@@ -1015,28 +1159,52 @@
             const cid = cleanCid(c.id);
             const sel = leader && cid === cleanCid(leader.id);
             const pSrc = SB.getImg(portraitIdFor(c)).src;
-            return `<div class="slot-card ${sel ? 'selected' : ''}" data-action="pick-away-leader" data-crew="${cid}" style="cursor:pointer;">
+            const info = scan.crewScores[cid] || { score: 0, matchedRooms: [], matchedTraitNames: new Set() };
+            const isBest = scan.bestScore > 0 && info.score === scan.bestScore;
+
+            const recBadge = isBest
+              ? `<span class="pill ok" style="font-size:10px;">★ BEST MATCH (${info.score}/${Math.max(1, scan.traitRoomsTotal)} ROOMS: RM ${info.matchedRooms.join(', ')})</span>`
+              : info.score > 0
+              ? `<span class="pill" style="font-size:10px;border-color:var(--cyan);color:#bae6fd;">✓ PARTIAL MATCH (RM ${info.matchedRooms.join(', ')})</span>`
+              : `<span class="pill danger" style="font-size:10px;">⚠ 0 TRAIT MATCHES (HIGH BREACH DAMAGE)</span>`;
+
+            const traitChips = (c.traits || []).map(t => {
+              const hit = info.matchedTraitNames && info.matchedTraitNames.has(String(t).toLowerCase());
+              return `<span class="pill ${hit ? 'ok' : ''}" style="font-size:10px;">${hit ? '✓ ' : ''}${t}</span>`;
+            }).join('');
+
+            return `<div class="slot-card ${sel ? 'selected' : ''}" data-action="pick-away-leader" data-crew="${cid}" style="cursor:pointer;${isBest && !sel ? 'border-color:rgba(52,211,153,0.55);' : ''}">
               <div style="display:flex;gap:9px;align-items:center;">
-                <img src="${pSrc}" style="width:46px;height:46px;border-radius:7px;object-fit:cover;border:1.5px solid var(--cyan);">
+                <img src="${pSrc}" style="width:46px;height:46px;border-radius:7px;object-fit:cover;border:1.5px solid ${isBest ? 'var(--emerald)' : 'var(--cyan)'};">
                 <div>
                   <strong style="font-size:12.5px;color:#f8fafc;">${c.name}</strong>
                   <div style="font-size:10.5px;color:var(--cyan);">${c.role} • Trust ${c.trust}</div>
                 </div>
               </div>
-              <div style="font-size:11px;color:#fde68a;">Traits: <strong>${c.traits.join(' • ')}</strong></div>
+              <div>${recBadge}</div>
+              <div class="pill-row">${traitChips}</div>
             </div>`;
           }).join('')}
         </div>
-        ${leader ? `<div class="kw-box" style="margin-top:10px;border-left-color:var(--gold);"><strong>Selected Shuttle Leader — ${leader.name}:</strong> Unlocks zero-damage trait bypasses on <em>${leader.traits.join(' / ')}</em> hazards (+6 Trust on mission clear).</div>` : ''}
+        ${leader ? `<div class="kw-box" style="margin-top:10px;border-left-color:${leaderScore.score > 0 ? 'var(--emerald)' : 'var(--gold)'};">
+          <strong>Selected Shuttle Leader — ${leader.name}:</strong> ${leaderScore.score > 0 ? `Counters detected hazards in <strong>Room ${leaderScore.matchedRooms.join(' &amp; Room ')}</strong> with zero squad damage` : `Has no direct trait match for this hulk's hazards—expect breaching suit damage`} (+6 Trust on mission clear).
+        </div>` : ''}
       `, `
-        <span></span>
+        <button data-action="abort-away-dispatch" class="btn-red">← LEAVE DERELICT UNBOARDED</button>
         <button data-action="launch-away-team" class="btn-gold">🚀 CYCLE AIRLOCK &amp; BOARD HULK</button>
-      `);
+      `, {
+        closeLabel: '🗺️ PEEK STAR CHART',
+        onClose: () => this.pauseToStarChart()
+      });
     },
 
     renderAwayRoomModal() {
       const aw = this.away, r = SB.run;
       if (!aw || !r) return;
+      aw.launched = true;
+      this.syncAwaySave();
+      SB.saveAll();
+
       const room = aw.mission.rooms[aw.roomIdx];
       const leader = r.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || r.crew[0];
       const sel = room.actions.find(a => a.id === aw.selActionId) || null;
@@ -1056,7 +1224,7 @@
           const hasTrait = !reqTraits || reqTraits.some(t => leader.traits.map(x => x.toLowerCase()).includes(String(t).toLowerCase()));
           const isSel = sel && sel.id === act.id;
           return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${!hasTrait ? 'disabled' : ''}>
-            <strong style="color:${isSel ? 'var(--gold)' : hasTrait ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} ${!hasTrait ? `(Requires ${reqTraits.join('/')})` : ''}</strong>
+            <strong style="color:${isSel ? 'var(--gold)' : hasTrait ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} ${!hasTrait ? `(Requires ${reqTraits.join('/')})` : '✓ TRAIT MATCH'}</strong>
             <span style="font-size:11px;color:${hasTrait ? 'var(--cyan)' : '#64748b'};">${act.preview}</span>
           </button>`;
         }).join('')}
@@ -1065,11 +1233,14 @@
           <span style="font-size:11px;color:#a7f3d0;">Extract away team safely right now, keeping all salvage recovered so far (${aw.lootLog.length ? aw.lootLog.join(', ') : 'No losses'}).</span>
         </button>
       `, `
-        <span style="font-size:11px;color:var(--muted);">${aw.selActionId ? 'Order locked in preview — confirm to execute.' : 'Tap an order above to preview before executing.'}</span>
+        <span style="font-size:11px;color:var(--muted);">${aw.selActionId ? 'Order locked in preview — confirm to execute.' : 'Tap an order above to preview (or click Peek Star Chart to check map/deck).'}</span>
         <div class="pill-row">
           ${aw.selActionId ? `<button data-action="clear-away-action">← CANCEL</button><button data-action="confirm-away-action" class="btn-gold">⚡ EXECUTE ORDER</button>` : ''}
         </div>
-      `);
+      `, {
+        closeLabel: '🗺️ PEEK STAR CHART',
+        onClose: () => this.pauseToStarChart()
+      });
 
       this.ensureModalAnimLoop();
     },
@@ -1079,10 +1250,13 @@
       if (!aw || !r || !aw.selActionId) return;
       if (aw.selActionId === '__extract__') {
         SB.Audio.playSfx('airlock');
-        SB.openModal(`SHUTTLE DOCKED // ${aw.mission.title}`, `
+        const lootSnap = aw.lootLog.slice();
+        const titleSnap = aw.mission.title;
+        this.clearActiveEncounter();
+        SB.openModal(`SHUTTLE DOCKED // ${titleSnap}`, `
           <div class="card-box" style="border-color:var(--emerald);">
             <strong style="color:var(--emerald);">AWAY TEAM EXTRACTED SAFELY</strong>
-            <p style="font-size:12.5px;margin-top:6px;color:#e2e8f0;">Recovered Salvage: ${aw.lootLog.length ? aw.lootLog.join(' • ') : 'Team returned intact.'}</p>
+            <p style="font-size:12.5px;margin-top:6px;color:#e2e8f0;">Recovered Salvage: ${lootSnap.length ? lootSnap.join(' • ') : 'Team returned intact.'}</p>
           </div>
         `, `<span></span><button data-action="close-modal" class="btn-cyan">🚀 RETURN TO STAR CHART →</button>`);
         return;
@@ -1110,9 +1284,12 @@
         this.applyEffects({ trust: { [aw.leaderId]: -8 } });
         const fracScenes = (this.pendingCutsceneQueue || []).splice(0);
         const allScenes = roomScenes.concat(fracScenes);
+        const lootSnap = aw.lootLog.slice();
+        const titleSnap = aw.mission.title;
+        this.clearActiveEncounter();
         const showMedEvac = () => {
-          SB.openModal(`EMERGENCY MED-EVAC // ${aw.mission.title}`, `
-            <p style="font-size:12.5px;color:#fecdd3;line-height:1.5;">Breaching squads sustained critical suit breaches during extraction (-7 Flagship Hull, -8% Morale). Salvage retained: ${aw.lootLog.join(' • ') || 'None'}.</p>
+          SB.openModal(`EMERGENCY MED-EVAC // ${titleSnap}`, `
+            <p style="font-size:12.5px;color:#fecdd3;line-height:1.5;">Breaching squads sustained critical suit breaches during extraction (-7 Flagship Hull, -8% Morale). Salvage retained: ${lootSnap.join(' • ') || 'None'}.</p>
           `, `<span></span><button data-action="close-modal" class="btn-red">UNDOCK SHUTTLE</button>`);
         };
         if (allScenes.length && SB.Cutscene) { SB.closeModal(); SB.Cutscene.play(allScenes, showMedEvac); }
@@ -1125,12 +1302,15 @@
         const trustGain = this.applyEffects({ trust: { [aw.leaderId]: 6 } });
         if (trustGain.length) aw.lootLog.push(...trustGain);
         this.pendingCutsceneQueue = roomScenes.concat(this.pendingCutsceneQueue || []);
+        const lootSnap = aw.lootLog.slice();
+        const titleSnap = aw.mission.title;
+        this.clearActiveEncounter();
 
         const showClearModal = () => {
-          SB.openModal(`DERELICT CLEARED // ${aw.mission.title}`, `
+          SB.openModal(`DERELICT CLEARED // ${titleSnap}`, `
             <div class="card-box" style="border-color:var(--gold);">
               <strong style="color:var(--gold);font-size:13.5px;">MISSION ACCOMPLISHED</strong>
-              <p style="font-size:12.5px;margin-top:6px;line-height:1.5;color:#e2e8f0;">Total Recovered: ${aw.lootLog.length ? aw.lootLog.join(' • ') : 'Compartments secured.'}</p>
+              <p style="font-size:12.5px;margin-top:6px;line-height:1.5;color:#e2e8f0;">Total Recovered: ${lootSnap.length ? lootSnap.join(' • ') : 'Compartments secured.'}</p>
             </div>
           `, `<span></span><button data-action="close-modal" class="btn-gold">🚀 RETURN TO EXODUS CONVOY →</button>`);
         };
@@ -1142,6 +1322,7 @@
         aw.roomIdx = typeof fx.next === 'number' ? fx.next : aw.roomIdx + 1;
         aw.airlockAnim = 1.0;
         aw.selActionId = null;
+        this.syncAwaySave();
         this.renderAwayRoomModal();
       };
       if (roomScenes.length && SB.Cutscene) {
@@ -1168,7 +1349,6 @@
       const storyQuests = (SB.story && Array.isArray(SB.story.nodes))
         ? SB.story.nodes.filter(n => n && n.type === 'ship_interior')
         : [];
-      /* Sole authority: if starbreaker_story.json defines ship_interior nodes, use ONLY those */
       return storyQuests.length ? storyQuests : FALLBACK_INTERIOR_QUESTS;
     },
 
@@ -1246,7 +1426,7 @@
           ${r.crew.map(c => {
             const pSrc = SB.getImg(portraitIdFor(c)).src;
             const st = c.trust >= 80 ? '★ EVOLVED' : c.trust <= 30 ? '⚠ FRACTURED' : `${c.trust}/80 TO ★`;
-            return `<div class="pill" data-action="inspect-crew" data-crew="${cleanCid(c.id)}" style="cursor:pointer;padding:3px 9px 3px 4px;gap:6px;">
+            return `<div class="pill" data-action="inspect-crew" data-crew="${cleanCid(c.id)}" style="cursor:pointer;padding:3px 9px 3px 4px;gap:6px;" title="Tap to inspect illustrated Signature Cards">
               <img src="${pSrc}" style="width:22px;height:22px;border-radius:4px;object-fit:cover;">
               <span>${c.name.split(' ').pop()}: <strong>${st}</strong></span>
             </div>`;
@@ -1316,7 +1496,6 @@
         </div>
       `);
 
-      /* Direct CSS-coordinate beacon hit-testing on the responsive cutaway canvas */
       const cv = document.getElementById('cutaway-canvas');
       if (cv && !cv._boundClick) {
         cv._boundClick = true;
@@ -1359,11 +1538,13 @@
     },
 
     /* =========================================================================
-       D. ORBITAL DRYDOCK (ZERO-STRETCH GANTRY + SIDE-BY-SIDE CARD+ UPGRADE)
+       D. ORBITAL DRYDOCK (WITH PAUSE/PEEK PROTECTION)
        ========================================================================= */
     openDrydock() {
+      if (SB.Data && SB.Data.syncStoryData) SB.Data.syncStoryData();
       if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
       this.drydock = { tab: 'repair', selCardIdx: -1 };
+      this.setActiveEncounter('drydock', 'ORBITAL DRYDOCK');
       this.renderDrydockModal();
     },
 
@@ -1412,6 +1593,7 @@
 
       const canConfirm = tab === 'repair' || tab === 'refuel' || (tab === 'upgrade' && this.drydock.selCardIdx >= 0);
       SB.openModal('ORBITAL DRYDOCK ANCHORAGE (CHOOSE 1 SERVICE)', `
+        ${this.purgeBannerHtml()}
         <canvas id="drydock-canvas" style="width:100%;height:142px;background:#040916;border-radius:10px;border:1px solid var(--border);display:block;margin-bottom:10px;"></canvas>
         <div class="pill-row" style="margin-bottom:10px;">
           <button data-action="drydock-tab" data-tab="repair" class="${tab === 'repair' ? 'btn-gold' : ''}">🔧 REPAIR HULL (+32%)</button>
@@ -1420,9 +1602,12 @@
         </div>
         ${body}
       `, `
-        <span style="font-size:11px;color:var(--muted);">1 Free Anchorage Work Order Available</span>
+        <button data-action="undock-service">🚀 UNDOCK WITHOUT SERVICE</button>
         <button data-action="confirm-drydock" class="btn-emerald" ${!canConfirm ? 'disabled' : ''}>✅ CONFIRM DRYDOCK WORK ORDER</button>
-      `);
+      `, {
+        closeLabel: '🗺️ PEEK STAR CHART',
+        onClose: () => this.pauseToStarChart()
+      });
 
       this.ensureModalAnimLoop();
     },
@@ -1442,13 +1627,12 @@
         const cid = r.deck[this.drydock.selCardIdx];
         if (cid && !cid.endsWith('+')) r.deck[this.drydock.selCardIdx] = cid + '+';
       }
-      SB.saveAll();
-      SB.renderConvoyHUD();
+      this.clearActiveEncounter();
       this.playQueuedCutscenesThen(() => SB.closeModal());
     },
 
     /* =========================================================================
-       E. SYNDICATE BLACK MARKET (TWO-STEP PREVIEW PURCHASE & HULL PURGE)
+       E. SYNDICATE BLACK MARKET (WITH PAUSE/PEEK PROTECTION)
        ========================================================================= */
     openBlackMarket() {
       const r = SB.run;
@@ -1466,6 +1650,7 @@
         { kind: 'purge', id: 'hull_purge', name: '🔥 Strip / Purge 1 Card From Deck', price: 60, desc: 'Permanently unbolts 1 selected card (and its weapon mount if last copy) from your Flagship Deck.', sold: false }
       ];
       this.market = { items: [...cards, ...subs, ...util], selIdx: -1, purgeCardIdx: 0 };
+      this.setActiveEncounter('market', 'SYNDICATE BLACK MARKET');
       this.renderMarketModal();
     },
 
@@ -1495,6 +1680,7 @@
       }
 
       SB.openModal(`SYNDICATE BLACK MARKET ANCHORAGE (💳 ${r.credits} CR)`, `
+        ${this.purgeBannerHtml()}
         <div class="grid-2">
           ${mk.items.map((it, idx) => {
             const p = priceOf(it);
@@ -1509,9 +1695,12 @@
         </div>
         ${preview}
       `, `
-        <button data-action="close-modal" class="btn-cyan">🚀 UNDOCK FROM MARKET →</button>
+        <button data-action="undock-service" class="btn-cyan">🚀 UNDOCK FROM MARKET →</button>
         ${sel && !sel.sold && r.credits >= priceOf(sel) ? `<button data-action="confirm-market-buy" class="btn-gold">💳 CONFIRM PURCHASE (${priceOf(sel)} CR)</button>` : ''}
-      `);
+      `, {
+        closeLabel: '🗺️ PEEK STAR CHART',
+        onClose: () => this.pauseToStarChart()
+      });
     },
 
     confirmMarketPurchase() {
@@ -1543,7 +1732,7 @@
     },
 
     /* =========================================================================
-       F. ZERO-STRETCH 60FPS MODAL CANVAS ENGINE (FLAGSHIP, AWAY, DRYDOCK, ANOMALY)
+       F. ZERO-STRETCH 60FPS MODAL CANVAS ENGINE
        ========================================================================= */
     ensureModalAnimLoop() {
       if (this.animRaf) return;
@@ -1568,7 +1757,6 @@
       if (!cv || !r) return;
       const { ctx, w, h } = syncModalCanvas(cv);
 
-      /* Clean Blueprint Backdrop (No Floating Indoor Dyson Spheres) */
       ctx.fillStyle = '#040917';
       ctx.fillRect(0, 0, w, h);
       const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.6);
@@ -1582,7 +1770,6 @@
       for (let gx = 0; gx < w; gx += 34) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
       for (let gy = 0; gy < h; gy += 34) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
 
-      /* Unstretched Flagship Silhouette Centered in Cutaway Frame */
       const img = SB.getImg(r.sprite);
       const rig = SB.assets && SB.assets.rigs && SB.assets.rigs[r.sprite];
       const maxShipW = Math.min(w * 0.78, 490);
@@ -1600,7 +1787,6 @@
         alpha: 0.92
       });
 
-      /* Illuminated Internal Transit Spine & Gliding Turbolift Pod */
       const decks = this.deckDefinitions();
       const hitPts = [];
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
@@ -1671,7 +1857,6 @@
         panY: Math.cos(t * 0.16) * 0.35
       });
 
-      /* Fog-of-War Darkening & Volumetric Tactical Flashlight */
       ctx.fillStyle = 'rgba(2, 6, 16, 0.50)';
       ctx.fillRect(0, 0, w, h);
 
@@ -1699,7 +1884,6 @@
       }
       ctx.restore();
 
-      /* Room Blueprint Progression Tracker */
       const total = aw.mission.rooms.length;
       const stepW = Math.min(58, Math.max(36, (w - 90) / Math.max(1, total)));
       ctx.fillStyle = 'rgba(5, 11, 24, 0.86)';
@@ -1715,7 +1899,6 @@
         ctx.beginPath(); ctx.arc(nx, ny, i === aw.roomIdx ? 6.2 + Math.sin(t * 6) * 1.3 : 5.2, 0, Math.PI * 2); ctx.fill();
       }
 
-      /* Leader Helmet Comms PIP (Unstretched 1:1 Portrait) */
       const leader = SB.run.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || SB.run.crew[0];
       if (leader) {
         const pImg = SB.getImg(portraitIdFor(leader));
@@ -1731,7 +1914,6 @@
         }
       }
 
-      /* Aspect-Preserved Sliding Airlock Blast Doors */
       if (aw.airlockAnim > 0.01) {
         aw.airlockAnim = Math.max(0, aw.airlockAnim - 0.032);
         const halfW = Math.ceil(w * 0.52);
@@ -1810,7 +1992,6 @@
           coverImg(ctx, SB.getImg(ev.artId), 0, 0, w, h, { zoom: 1.07, panX: Math.sin(t * 0.18) * 0.6 });
         }
       } else if (typeof SB.drawParallaxSpace === 'function') {
-        /* Opt-in planet only — never force Dyson sphere onto scenes that didn't request one */
         SB.drawParallaxSpace(ctx, w, h, t, ev.artId, ev.planet || null, {
           kenBurns: true, planetScale: 0.56, sceneMode: 'space'
         });
@@ -1818,7 +1999,6 @@
         coverImg(ctx, SB.getImg(ev.artId), 0, 0, w, h, { zoom: 1.07, panX: Math.sin(t * 0.18) * 0.6 });
       }
 
-      /* Subtle Holographic Comms Scanline & Waveform */
       ctx.fillStyle = 'rgba(56, 189, 248, 0.07)';
       ctx.fillRect(0, (t * 44) % h, w, 2.5);
 
@@ -1887,7 +2067,7 @@
             <strong style="font-size:12px;color:var(--cyan);">BRIDGE OFFICER FATES</strong>
             <div style="margin-top:6px;">${crewSummary}</div>
           </div>
-        `, `<span></span><button data-action="defeat-reset" class="btn-gold">🏆 RETURN TO COMMAND PROFILES</button>`);
+        `, `<span></span><button data-action="defeat-reset" class="btn-gold">🏆 RETURN TO COMMAND PROFILES</button>`, { lockClose: true });
       };
 
       if (resolved && resolved.beats && resolved.beats.length && SB.Cutscene) {
@@ -1935,11 +2115,40 @@
         if (key === 'away_inline') Missions.renderAwayDispatchModal();
       },
 
-      'pick-away-leader': (b) => { if (Missions.away) { SB.Audio.playSfx('ui'); Missions.away.leaderId = cleanCid(b.getAttribute('data-crew')); Missions.renderAwayDispatchModal(); } },
-      'launch-away-team': () => { if (Missions.away) { SB.Audio.playSfx('airlock'); Missions.away.airlockAnim = 1.0; Missions.renderAwayRoomModal(); } },
+      'pick-away-leader': (b) => {
+        if (Missions.away) {
+          SB.Audio.playSfx('ui');
+          Missions.away.leaderId = cleanCid(b.getAttribute('data-crew'));
+          Missions.syncAwaySave();
+          Missions.renderAwayDispatchModal();
+        }
+      },
+      'abort-away-dispatch': () => {
+        if (!Missions.away) { SB.closeModal(); return; }
+        if (confirm('Leave this derelict hulk without boarding? Once you jump away, its salvage and survivors cannot be recovered.')) {
+          SB.Audio.playSfx('ui');
+          Missions.clearActiveEncounter();
+          SB.closeModal();
+        }
+      },
+      'launch-away-team': () => {
+        if (Missions.away) {
+          SB.Audio.playSfx('airlock');
+          Missions.away.launched = true;
+          Missions.away.airlockAnim = 1.0;
+          Missions.syncAwaySave();
+          Missions.renderAwayRoomModal();
+        }
+      },
       'pick-away-action': (b) => { if (Missions.away) { SB.Audio.playSfx('ui'); Missions.away.selActionId = b.getAttribute('data-aid'); Missions.renderAwayRoomModal(); } },
       'clear-away-action': () => { if (Missions.away) { Missions.away.selActionId = null; Missions.renderAwayRoomModal(); } },
       'confirm-away-action': () => Missions.executeAwayAction(),
+
+      'undock-service': () => {
+        SB.Audio.playSfx('ui');
+        Missions.clearActiveEncounter();
+        SB.closeModal();
+      },
 
       'switch-ship-deck': (b) => {
         SB.Audio.playSfx('airlock');

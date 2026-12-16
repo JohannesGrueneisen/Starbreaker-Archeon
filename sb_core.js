@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 1 (v3.1): STORY-DRIVEN CUTSCENES, ZERO-STRETCH COVER RENDERER, CREW DNA DEDUP & EPIC HYPERDRIVE */
+/* STARBREAKER: VOID RUN — MODULE 1 (v3.2): ASTROGATION STAR-WEB, CATCHABLE PURGE WAVE, HARSH 0-FUEL, VISUAL OFFICER CARDS & PAUSE/RESUME */
 (function() {
   'use strict';
 
@@ -77,7 +77,7 @@
     }
   };
 
-  /* BARE CREW ID & ASSET KEY SANITIZERS (ELIMINATES crew_crew_* COLLISIONS) */
+  /* BARE CREW ID & ASSET KEY SANITIZERS */
   function cleanCrewId(raw) {
     if (!raw) return '';
     return String(raw).trim().toLowerCase()
@@ -114,7 +114,7 @@
     ctx.closePath();
   }
 
-  /* ASPECT-PRESERVING COVER & CONTAIN RENDERERS (ZERO STRETCHED ARTWORK) */
+  /* ASPECT-PRESERVING COVER & CONTAIN RENDERERS */
   function drawImageCover(ctx, img, dx, dy, dw, dh, opts = {}) {
     if (!img || !img.complete) return false;
     const iw = img.naturalWidth || img.width;
@@ -166,16 +166,30 @@
     return true;
   }
 
+  /* ASTROGATION STAR-WEB GEOMETRY HELPERS */
+  function segmentsIntersect(a, b, c, d) {
+    const ccw = (p1, p2, p3) => (p3.ny - p1.ny) * (p2.nx - p1.nx) > (p2.ny - p1.ny) * (p3.nx - p1.nx);
+    return (ccw(a, c, d) !== ccw(b, c, d)) && (ccw(a, b, c) !== ccw(a, b, d));
+  }
+
+  function purgeFrontAtY(purgeWave, ny) {
+    const dy = (ny === undefined ? 0.5 : ny) - 0.5;
+    return (typeof purgeWave === 'number' ? purgeWave : -0.16) - (dy * dy * 0.085);
+  }
+
+  const STAR_PREFIXES = ['Vesper', 'Kharos', 'Solis', 'Cygnus', 'Tarsis', 'Vega', 'Erebus', 'Nyx', 'Aurelia', 'Caelum', 'Draconis', 'Helios', 'Lyra', 'Orionis', 'corvus', 'Altair', 'Thule', 'Vortex', 'Siren', 'Praxis', 'Onyx', 'Zeta'];
+  const STAR_SUFFIXES = ['IV', 'Prime', 'Drift', 'Reach', 'VII', 'Station', ' Shoal', ' Gate', 'IX', 'Relay', ' Belt', ' Minor'];
+
   const FALLBACK_SHIPS = [
-    { id: 'vanguard', name: 'Vanguard-Class Dreadnought', sprite: 'ship_vanguard', hp: 84, fuel: 7, subsys: 'autoloader', tag: '3.1km Heavy Spinal & Broadside Dreadnought', desc: 'Bolts heavy spinal rail-lances and rotary turrets directly to dorsal hardpoints. Scales Plating and Shield-Ram kinetic slams.', starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram'] },
-    { id: 'spectre', name: 'Spectre-7 Stealth Cruiser', sprite: 'ship_spectre', hp: 68, fuel: 8, subsys: 'cloak_coil', tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser', desc: 'High-agility stealth hull with 0-cost Micro-Dart pods, Evasion phase shrouds, and stacking Plasma Burn torpedoes.', starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_dart_pod'] },
-    { id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign', hp: 78, fuel: 7, subsys: 'flight_uplink', tag: '3.6km Twin-Prong Deep-Space Squadron Mothership', desc: 'Features artworked sliding blast-door hangars launching autonomous Viper Fighters, Aegis Drones, and Ion Heavy Bombers.', starter: ['c_point','c_point','c_point','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble'] },
-    { id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon', hp: 72, fuel: 7, subsys: 'tachyon_prism', tag: '2.8km Experimental Horizon-Stance Capital Craft', desc: 'Shifts reactor geometry between Solar Flare (2x weapon output), Void Shell (+50% shields & +2⚡ exit burst), and Apex Singularity.', starter: ['a_bolt','a_bolt','a_bolt','a_bolt','a_ward','a_ward','a_ward','a_solar','a_void','a_flip'] }
+    { id: 'vanguard', name: 'Vanguard-Class Dreadnought', sprite: 'ship_vanguard', hp: 84, fuel: 7, subsys: 'autoloader', tag: '3.1km Heavy Spinal & Dorsal/Ventral Dreadnought', desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Scales Plating and Shield-Ram kinetic slams.', starter: ['v_autocannon','v_autocannon','v_ventral_flak','v_ventral_flak','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram'] },
+    { id: 'spectre', name: 'Spectre-7 Stealth Cruiser', sprite: 'ship_spectre', hp: 68, fuel: 8, subsys: 'cloak_coil', tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser', desc: 'High-agility stealth hull pairing dorsal pulse lasers with ventral plasma needles, 0-cost Micro-Dart pods, and Evasion phase shrouds.', starter: ['s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_belly_laser','s_dart_pod'] },
+    { id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign', hp: 78, fuel: 7, subsys: 'flight_uplink', tag: '3.6km Twin-Prong Deep-Space Squadron Mothership', desc: 'Features artworked sliding blast-door hangars launching autonomous Viper Fighters, Aegis Drones, and Ion Heavy Bombers.', starter: ['c_point','c_point','c_ventral_ciws','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble'] },
+    { id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon', hp: 72, fuel: 7, subsys: 'tachyon_prism', tag: '2.8km Experimental Horizon-Stance Capital Craft', desc: 'Shifts reactor geometry between Solar Flare (2x weapon output), Void Shell (+50% shields & +2⚡ exit burst), and Apex Singularity.', starter: ['a_bolt','a_bolt','a_ventral_shear','a_ventral_shear','a_ward','a_ward','a_ward','a_solar','a_void','a_flip'] }
   ];
 
-  /* DEFAULT v3.1 STORY PACK (OVERRIDDEN COMPLETELY BY starbreaker_story.json FROM APP 1) */
+  /* DEFAULT v3.2 STORY PACK (OVERRIDDEN BY starbreaker_story.json FROM APP 1) */
   const FALLBACK_STORY = {
-    version: '3.1-fallback',
+    version: '3.2-fallback',
     title: 'The Solarius Cull',
     crew: [
       {
@@ -397,7 +411,6 @@
       sctx.beginPath(); sctx.moveTo(52, 8); sctx.lineTo(67, 14); sctx.lineTo(52, 20); sctx.closePath(); sctx.fill();
       sctx.fillStyle = '#38bdf8'; sctx.fillRect(26, 11, 14, 6);
     } else if (isInteriorArt(id)) {
-      /* CRISP ARCHITECTURAL INTERIOR PLATE (NO STARS OR PLANETS) */
       scratch.width = 640; scratch.height = 360;
       const g = sctx.createLinearGradient(0, 0, 0, 360);
       g.addColorStop(0, '#0d1b33'); g.addColorStop(0.55, '#091224'); g.addColorStop(1, '#040812');
@@ -442,17 +455,21 @@
       sctx.lineWidth = 4; sctx.strokeRect(3, 3, 154, 154);
     } else if (id.startsWith('card_')) {
       scratch.width = 220; scratch.height = 132;
-      const isCrewCard = id.startsWith('card_crew_');
-      const cid = isCrewCard ? cleanCrewId(id.replace(/^card_crew_/, '').split('_')[0]) : '';
-      const cHue = isCrewCard ? (hashStr(cid) % 360) : hue;
+      const isCrewCard = /^card_(?:crew|sig)_/i.test(id);
+      const cid = isCrewCard ? cleanCrewId(id.replace(/^card_(?:crew|sig)_/i, '').split('_')[0]) : '';
+      const cHue = isCrewCard ? ((hashStr(cid) + 190) % 360) : hue;
       const g = sctx.createLinearGradient(0, 0, 220, 132);
-      g.addColorStop(0, '#09152b'); g.addColorStop(1, `hsl(${cHue}, 55%, 17%)`);
+      g.addColorStop(0, '#09152b'); g.addColorStop(1, `hsl(${cHue}, 55%, 18%)`);
       sctx.fillStyle = g; sctx.fillRect(0, 0, 220, 132);
       if (isCrewCard) {
-        sctx.fillStyle = 'rgba(15,23,42,0.85)';
+        sctx.fillStyle = cid === 'jax' ? '#7c2d12' : cid === 'saba' ? '#0f766e' : cid === 'sable' ? '#1e1b4b' : '#1e293b';
         sctx.beginPath(); sctx.arc(64, 128, 42, Math.PI, 0); sctx.fill();
-        sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : '#c99e7a';
+        sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : cid === 'jax' ? '#b6865e' : '#c99e7a';
         sctx.beginPath(); sctx.arc(64, 56, 20, 0, Math.PI * 2); sctx.fill();
+        if (cid === 'sable') {
+          sctx.fillStyle = '#38bdf8';
+          sctx.fillRect(55, 53, 6, 3); sctx.fillRect(67, 53, 6, 3);
+        }
       }
       sctx.strokeStyle = `hsl(${cHue}, 82%, 62%)`; sctx.lineWidth = 3;
       sctx.beginPath(); sctx.moveTo(isCrewCard ? 108 : 22, 96); sctx.lineTo(192, 34); sctx.stroke();
@@ -633,7 +650,6 @@
       else if (kind === 'comms') toneAt(0, 'sine', 420 + Math.random() * 90, 390, 0.035, 0.035);
       else if (kind === 'confirm') { toneAt(0, 'triangle', 220, 440, 0.14, 0.14); burstAt(0, 1100, 3, 0.09, 0.06); }
       else if (kind === 'warp') {
-        /* 3-Stage Capital FTL Foley: Spool Turbine -> Cherenkov Dimensional Boom -> Subspace Exit Thump */
         toneAt(0.00, 'triangle', 52, 390, 0.36, 0.22);
         toneAt(0.02, 'sawtooth', 38, 195, 0.35, 0.14);
         toneAt(0.33, 'sine', 138, 24, 0.52, 0.44);
@@ -712,7 +728,6 @@
         const interior = isInteriorArt(bg, b.sceneMode);
         const sceneMode = interior ? 'interior' : 'space';
 
-        /* Resolve officer & expression-locked portrait */
         let rawCid = b.crewId || b.speakerId || '';
         if (rawCid === 'active') rawCid = ctxData.crewId || (ctxData.officer && ctxData.officer.id) || '';
         const cid = cleanCrewId(rawCid || (b.portrait && b.portrait.startsWith('crew_') ? b.portrait : ''));
@@ -727,7 +742,6 @@
           ? SB.getCrewPortraitId(officer || { id: cid, trust: 60 }, expr)
           : normalizeAssetKey(b.portrait || 'crew_kael_neutral');
 
-        /* Strict interior stripping: ZERO planets, Dyson spheres, or exterior ships indoors */
         let planet = null;
         if (!interior && b.planet && b.planet !== 'none') {
           planet = normalizeAssetKey(b.planet);
@@ -786,7 +800,6 @@
       return true;
     },
 
-    /* RESOLVE CUTSCENE ENTRY FROM starbreaker_story.json BY TRIGGER HOOK */
     resolveTrigger(trigger, ctxData = {}) {
       const list = (SB.story && Array.isArray(SB.story.cutscenes) && SB.story.cutscenes.length)
         ? SB.story.cutscenes
@@ -813,7 +826,6 @@
                  cands[0];
       } else if (normTrig === 'ending') {
         const r = ctxData.run || SB.run;
-        /* Check conditional endings first before unconditional default ending */
         const conditional = cands.filter(cs => cs.requires && Object.keys(cs.requires).length > 0);
         const fallbacks = cands.filter(cs => !cs.requires || Object.keys(cs.requires).length === 0);
         picked = conditional.find(cs => this.matchesCutsceneReq(cs.requires, r)) || fallbacks[0] || cands[cands.length - 1];
@@ -843,7 +855,6 @@
 
     play(beats, onDone) {
       if (!Array.isArray(beats) || !beats.length) { if (onDone) onDone(); return; }
-      /* Normalize beats even if passed directly from legacy callers */
       const hydrated = (beats[0] && (beats[0].sceneMode === 'interior' || beats[0].sceneMode === 'space'))
         ? beats
         : this.hydrateBeats(beats, {});
@@ -935,19 +946,19 @@
     slideIdx: 0,
     slides: [
       {
-        title: '1/5 • THE EXODUS CONVOY & ARCHON PURGE WAVE',
+        title: '1/5 • ASTROGATION STAR-WEB, FUEL & THE PURGE WAVE',
         art: 'bg_act1',
-        body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Cryo-Souls (🧬)</strong> across 3 Sectors.<br><br>
-          • Every jump forward consumes <strong>1 Hyper-Fuel (⛽)</strong>. Running out of Fuel forces Emergency Drift Jumps (-8 Hull).<br>
-          • Behind you on the left of the Star Chart, the crimson <strong>Archon Purge Wave (🚨)</strong> advances every jump. Stay ahead of it or Rear-Guard Interceptors will ambush your convoy!`
+        body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Cryo-Souls (🧬)</strong> across an interconnected Star-Web.<br><br>
+          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>⏳ Drift &amp; Scavenge (+2 ⛽)</strong>—but the crimson <strong>Archon Purge Wave (🚨)</strong> advances every cycle and WILL bombard &amp; ambush you if it catches up!<br>
+          • Running out of Fuel forces a devastating <strong>Emergency Reactor Burn</strong> (-16 Hull, -140 Souls, -14% Morale &amp; Reactor Overheat cards).`
       },
       {
-        title: '2/5 • 3KM HARDPOINT DECK COMBAT (PREVIEW & DRAG)',
+        title: '2/5 • DORSAL, VENTRAL & SPINAL HARDPOINT DECK COMBAT',
         art: 'card_railgun',
-        body: `Nothing triggers by accident—every action lets you preview before confirming:<br><br>
-          • <strong>Hover or Touch-Hold</strong> any card in your hand to lift it and read plain-English keyword definitions.<br>
-          • <strong>Drag Weapon Cards</strong> onto an enemy ship using the targeting arc, or drag Shield/Module cards upward across the <strong>Deploy Line</strong>.<br>
-          • Putting <em>Spinal Mount</em>, <em>Torpedo Bay</em>, or <em>Hangar</em> cards in your deck <strong>physically bolts those weapons onto your ship hull</strong>!`
+        body: `Your deck physically rigs hardware onto your 3km warship:<br><br>
+          • <strong>▲ Dorsal</strong> cards fire from upper-hull turrets; <strong>▼ Ventral</strong> cards fire from lower-belly batteries; <strong>⇅ Dual-Arc</strong> cards fire both!<br>
+          • Putting <em>Spinal Mount</em>, <em>Torpedo Bay</em>, or <em>Hangar</em> cards in your deck bolts those weapons onto your hull.<br>
+          • Cards stay bright whenever playable and only dim if you lack ⚡ Energy or fail a condition.`
       },
       {
         title: '3/5 • TARGETING WEAPONS / CORE / ENGINES & BOARDING',
@@ -960,17 +971,16 @@
       {
         title: '4/5 • WHAT IS "🚀 FLAGSHIP DECKS"? (INTERNAL SIDE QUESTS)',
         art: 'deck_bridge',
-        body: `Your flagship is a 3km city in space carrying surviving humanity. Clicking <strong>🚀 FLAGSHIP DECKS</strong> on the Star Chart rides the turbolift inside your own hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Sealed Hold 00</em>):<br><br>
-          • Resolve crew disputes and conspiracies between jumps for <strong>0 Fuel</strong>.<br>
-          • Raising a Bridge Officer's Trust to <strong>80+ permanently evolves (★)</strong> their deck cards; dropping Trust to <strong>30 or below fractures (⚠)</strong> them!<br>
+        body: `Your flagship is a 3km city in space. Clicking <strong>🚀 FLAGSHIP DECKS</strong> rides the turbolift inside your hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Sealed Hold 00</em>) for <strong>0 Fuel</strong>:<br><br>
+          • Raising a Bridge Officer's Trust to <strong>80+ permanently evolves (★)</strong> their signature cards; dropping Trust to <strong>30 or below fractures (⚠)</strong> them! Tap any officer on the Bridge Bar to inspect their illustrated cards.<br>
           • Unsealing <strong>Hold 00</strong> unlocks the secret Dyson Core True Ending.`
       },
       {
-        title: '5/5 • DERELICT AWAY MISSIONS & TACHYON LOOPS',
+        title: '5/5 • DERELICT AWAY MISSIONS & PAUSE/PEEK',
         art: 'room_airlock',
-        body: `At <strong>🛸 Derelict</strong> beacons, you dispatch 1 Bridge Officer + Breaching Squads room-by-room through dark hulks:<br><br>
-          • Match your Officer's traits (<em>Engineering, Synth-Link, Cryo-Med, Tactics</em>) to room hazards for zero-damage salvage and <strong>new recruitable Bridge Officers</strong>!<br>
-          • Even if your flagship is destroyed, your <strong>Tachyon Black-Box (🔁)</strong> preserves recovered story logs across loops, unlocking hidden dialogue shortcuts.`
+        body: `At <strong>🛸 Derelict</strong> stars, our long-range bioscanner highlights which Bridge Officer's traits (<strong>★ BEST MATCH</strong>) counter the hulk's hazards:<br><br>
+          • You can click <strong>🗺️ PEEK STAR CHART</strong> during an Away Mission, Signal, or Drydock to check your map or deck and hit <strong>🛸 RESUME</strong> right where you left off.<br>
+          • Your <strong>Tachyon Black-Box (🔁)</strong> preserves recovered story logs across runs.`
       }
     ],
 
@@ -1021,6 +1031,7 @@
     isInteriorArt,
     drawImageCover,
     drawImageContain,
+    purgeFrontAtY,
     actions: {},
     assets: {
       customImages: {},
@@ -1033,13 +1044,19 @@
     },
     story: JSON.parse(JSON.stringify(FALLBACK_STORY)),
     storyLoaded: false,
-    storySourceLabel: 'Built-in v3.1 Spine',
+    storySourceLabel: 'Built-in v3.2 Spine',
     convoyRaf: null,
     warpRaf: null,
-    ui: { selShip: 'vanguard', selDiff: 1.0, selNodeId: null, modalChoice: null, endTurnConfirm: false },
+    ui: {
+      selShip: 'vanguard', selDiff: 1.0, selNodeId: null,
+      modalChoice: null, endTurnConfirm: false,
+      modalOnClose: null, modalLockClose: false,
+      hoverDrift: false, returnToFlagshipAfterInspect: false
+    },
     state: {
       activeSlot: 0,
       tipsEnabled: true,
+      showPlayerBar: true,
       seenTips: {},
       archive: { loops: 1, unlockedLogs: ['LOG-00: Tachyon Black-Box online. Telemetry persists across hull losses.'], bestAct: 1 },
       slots: [
@@ -1055,10 +1072,38 @@
       SafeStore.set('sb_v2_state', {
         activeSlot: this.state.activeSlot,
         tipsEnabled: this.state.tipsEnabled,
+        showPlayerBar: this.state.showPlayerBar,
         seenTips: this.state.seenTips,
         archive: this.state.archive,
         slots: this.state.slots
       });
+    },
+
+    ensureStarWebCoords(map, runRef) {
+      if (!map || !Array.isArray(map.nodes)) return;
+      let needsUpgrade = map.nodes.some(n => typeof n.nx !== 'number' || typeof n.ny !== 'number');
+      if (needsUpgrade) {
+        map.nodes.forEach((n, i) => {
+          const col = typeof n.col === 'number' ? n.col : 0;
+          const row = typeof n.row === 'number' ? n.row : 1;
+          n.nx = +(0.075 + (col / 9) * 0.85).toFixed(3);
+          const jitter = ((i * 37) % 11 - 5) * 0.011;
+          n.ny = +(col === 9 ? 0.50 : Math.max(0.14, Math.min(0.86, 0.22 + row * 0.28 + jitter))).toFixed(3);
+          n.entry = col === 0;
+          n.starName = n.starName || `${STAR_PREFIXES[i % STAR_PREFIXES.length]} ${STAR_SUFFIXES[i % STAR_SUFFIXES.length]}`.trim();
+        });
+        /* Make legacy edges bidirectional so web navigation works seamlessly */
+        map.nodes.forEach(n => {
+          (n.edges || []).forEach(tid => {
+            const target = map.nodes.find(x => x.id === tid);
+            if (target && !target.edges.includes(n.id)) target.edges.push(n.id);
+          });
+        });
+      }
+      if (runRef && typeof runRef.purgeWave !== 'number') {
+        const pCol = typeof runRef.purgeCol === 'number' ? runRef.purgeCol : -2;
+        runRef.purgeWave = pCol < 0 ? (-0.18 + (pCol + 2) * 0.10) : (0.075 + (pCol / 9) * 0.85);
+      }
     },
 
     loadSavedState() {
@@ -1066,24 +1111,27 @@
       if (s && Array.isArray(s.slots) && s.slots.length === 3) {
         this.state.activeSlot = s.activeSlot || 0;
         if (s.tipsEnabled !== undefined) this.state.tipsEnabled = s.tipsEnabled;
+        if (s.showPlayerBar !== undefined) this.state.showPlayerBar = s.showPlayerBar;
         this.state.seenTips = s.seenTips || {};
         this.state.archive = Object.assign(this.state.archive, s.archive || {});
-        /* Sanitize any legacy crew_crew_* IDs inside saved active runs */
         s.slots.forEach(slot => {
-          if (slot && slot.run && Array.isArray(slot.run.crew)) {
-            const seen = new Set();
-            slot.run.crew = slot.run.crew.map(c => {
-              const cid = cleanCrewId(c.id);
-              return Object.assign({}, c, {
-                id: cid,
-                portrait: `crew_${cid}_neutral`,
-                portraits: { neutral: `crew_${cid}_neutral`, loyal: `crew_${cid}_loyal`, defiant: `crew_${cid}_defiant` }
+          if (slot && slot.run) {
+            if (Array.isArray(slot.run.crew)) {
+              const seen = new Set();
+              slot.run.crew = slot.run.crew.map(c => {
+                const cid = cleanCrewId(c.id);
+                return Object.assign({}, c, {
+                  id: cid,
+                  portrait: `crew_${cid}_neutral`,
+                  portraits: { neutral: `crew_${cid}_neutral`, loyal: `crew_${cid}_loyal`, defiant: `crew_${cid}_defiant` }
+                });
+              }).filter(c => {
+                if (!c.id || seen.has(c.id)) return false;
+                seen.add(c.id);
+                return true;
               });
-            }).filter(c => {
-              if (!c.id || seen.has(c.id)) return false;
-              seen.add(c.id);
-              return true;
-            });
+            }
+            if (slot.run.map) this.ensureStarWebCoords(slot.run.map, slot.run);
           }
         });
         this.state.slots = s.slots;
@@ -1105,7 +1153,6 @@
       return !!(this.assets.customImages[norm] || this.assets.customImages[id]);
     },
 
-    /* EXPRESSION-LOCKED PORTRAIT RESOLVER (SINGLE CANONICAL crew_<id>_<mood> KEYSET) */
     getCrewPortraitId(officer, forcedMood = null) {
       if (!officer) return 'crew_kael_neutral';
       const baseId = cleanCrewId(typeof officer === 'string' ? officer : (officer.id || 'kael')) || 'kael';
@@ -1128,7 +1175,6 @@
       return `crew_${baseId}_${mood}`;
     },
 
-    /* SMART ASSET & ALIAS RESOLVER (AUTO-DEDUPLICATES crew_crew_* & LINKS card_crew_*) */
     getImg(id) {
       if (!id) id = 'ship_vanguard';
       const norm = normalizeAssetKey(id);
@@ -1145,45 +1191,54 @@
         const neu = `crew_${cleanCrewId(norm)}_neutral`;
         if (this.assets.customImages[neu]) return this.assets.customImages[neu];
       }
+      /* Smart fallback for officer signature cards: use alias card art or that officer's real AI portrait before procedural */
+      if (/^card_(?:crew|sig)_/i.test(norm)) {
+        const rawCardId = norm.replace(/^card_/, '');
+        const sigMap = this.Data && this.Data.BUILTIN_SIG_MAP;
+        if (sigMap && sigMap[rawCardId]) {
+          const canonArt = 'card_' + sigMap[rawCardId];
+          if (this.assets.customImages[canonArt]) return this.assets.customImages[canonArt];
+        }
+        const m = norm.match(/^card_(?:crew|sig)_([a-z0-9]+)_/i);
+        if (m) {
+          const cid = cleanCrewId(m[1]);
+          const pKey = `crew_${cid}_neutral`;
+          if (this.assets.customImages[pKey]) return this.assets.customImages[pKey];
+        }
+      }
       if (!this.assets.procImages[norm]) this.assets.procImages[norm] = makeProceduralAsset(norm);
       return this.assets.procImages[norm];
     },
 
-    /* SYNC STORY CARD DEFINITIONS & SAME-PERSON CREW CARD ART INTO SB.Data.CARDS */
+    /* SYNC STORY CARD DEFINITIONS & PERSON-MATCHED CREW CARD ART INTO SB.Data.CARDS */
     syncCrewCardsAndArt() {
       if (!this.Data || !this.Data.CARDS) return;
+      if (typeof this.Data.syncStoryData === 'function') this.Data.syncStoryData();
       const cards = this.Data.CARDS;
+      const genericArts = ['card_cannon', 'card_armor', 'card_reactor', 'card_shield', 'card_stealth', 'card_railgun', 'card_missile', 'card_plasma'];
 
-      /* 1. Merge top-level cardDefs and crew[].cardDefs from starbreaker_story.json */
-      const applyDef = (cd) => {
-        if (!cd || !cd.id) return;
-        const cleanCid = cd.crewId ? cleanCrewId(cd.crewId) : null;
-        const existing = cards[cd.id] || {};
-        cards[cd.id] = Object.assign({}, existing, cd, cleanCid ? { crewId: cleanCid } : {});
-        if (cards[cd.id].art) cards[cd.id].art = normalizeAssetKey(cards[cd.id].art);
-      };
-      if (Array.isArray(this.story.cardDefs)) this.story.cardDefs.forEach(applyDef);
-      if (Array.isArray(this.story.crew)) {
-        this.story.crew.forEach(c => {
-          if (Array.isArray(c.cardDefs)) c.cardDefs.forEach(applyDef);
-        });
-      }
-
-      /* 2. Bind crew signature cards to their dedicated same-person card_crew_* art slot */
       Object.values(cards).forEach((card) => {
         if (!card || !card.id) return;
         if (card.crewId) card.crewId = cleanCrewId(card.crewId);
-        if (card.crewId || card.id.startsWith('crew_')) {
+        if (card.crewId || /^(?:crew|sig)_/i.test(card.id)) {
           const dedicatedArt = normalizeAssetKey('card_' + card.id);
-          const genericArts = ['card_cannon', 'card_armor', 'card_reactor', 'card_shield', 'card_stealth', 'card_railgun', 'card_missile', 'card_plasma'];
-          if (this.assets.customImages[dedicatedArt] || !card.art || genericArts.includes(card.art)) {
+          const canonId = (this.Data.BUILTIN_SIG_MAP && this.Data.BUILTIN_SIG_MAP[card.id]) || null;
+          const canonArt = canonId ? ('card_' + canonId) : null;
+          const offPortrait = card.crewId ? `crew_${card.crewId}_neutral` : null;
+
+          if (this.assets.customImages[dedicatedArt]) {
+            card.art = dedicatedArt;
+          } else if (canonArt && this.assets.customImages[canonArt]) {
+            card.art = canonArt;
+          } else if (offPortrait && this.assets.customImages[offPortrait]) {
+            card.art = offPortrait;
+          } else if (!card.art || genericArts.includes(card.art)) {
             card.art = dedicatedArt;
           }
         }
       });
     },
 
-    /* UNIVERSAL starbreaker_assets.json PARSER WITH crew_crew_* COLLAPSE MIGRATION */
     ingestAssetsJSON(raw, sourceLabel = 'Repository JSON') {
       if (!raw || typeof raw !== 'object') return 0;
       if (raw.shipRigs || raw.rigs) {
@@ -1220,7 +1275,6 @@
         }, 60);
       };
 
-      /* Sort so single-prefix canonical keys load after legacy crew_crew_* keys (canonical wins) */
       entries.sort((a, b) => {
         const aDup = /^(?:card_)?crew_crew_/i.test(a[0]) ? 0 : 1;
         const bDup = /^(?:card_)?crew_crew_/i.test(b[0]) ? 0 : 1;
@@ -1268,7 +1322,6 @@
       return count;
     },
 
-    /* starbreaker_story.json v3.1 INGESTION (SOLE AUTHORITY FOR CUTSCENES, CREW DNA & NARRATIVE) */
     ingestStoryJSON(raw, sourceLabel = 'starbreaker_story.json') {
       if (!raw || typeof raw !== 'object') return false;
       const rawCrew = Array.isArray(raw.crew) ? raw.crew : Object.values(raw.crew || {});
@@ -1276,19 +1329,26 @@
       const rawRooms = Array.isArray(raw.awayRooms) ? raw.awayRooms : Object.values(raw.awayRooms || {});
       const rawAwayMissions = Array.isArray(raw.awayMissions) ? raw.awayMissions : Object.values(raw.awayMissions || {});
       const rawCutscenes = Array.isArray(raw.cutscenes) ? raw.cutscenes : Object.values(raw.cutscenes || {});
-      const rawCardDefs = Array.isArray(raw.cardDefs) ? raw.cardDefs : (Array.isArray(raw.customCards) ? raw.customCards : []);
+      const rawCardDefs = []
+        .concat(Array.isArray(raw.cardDefs) ? raw.cardDefs : [])
+        .concat(Array.isArray(raw.customCards) ? raw.customCards : [])
+        .concat(Array.isArray(raw.cards) ? raw.cards : []);
 
-      /* Deduplicate crew strictly by bare cleanCrewId */
       const crewMap = new Map();
       rawCrew.forEach((c) => {
         if (!c) return;
         const cid = cleanCrewId(c.id || c.name);
         if (!cid) return;
-        const normCards = (Array.isArray(c.cards) ? c.cards : (c.signatureCards || [])).map(x => {
-          if (typeof x === 'object' && x.id) return x.id;
+        const inlineDefs = Array.isArray(c.cardDefs) ? c.cardDefs.slice() : [];
+        const rawList = Array.isArray(c.cards) ? c.cards : (c.signatureCards || []);
+        const normCards = rawList.map(x => {
+          if (typeof x === 'object' && x.id) {
+            inlineDefs.push(x);
+            return x.id;
+          }
           return String(x);
         });
-        const entry = {
+        crewMap.set(cid, {
           id: cid,
           name: c.name || cid.toUpperCase(),
           role: c.role || 'Bridge Officer',
@@ -1303,12 +1363,10 @@
           },
           bio: c.bio || c.backstory || 'Exodus Fleet Officer.',
           cards: normCards,
-          cardDefs: Array.isArray(c.cardDefs) ? c.cardDefs : []
-        };
-        crewMap.set(cid, entry);
+          cardDefs: inlineDefs
+        });
       });
 
-      /* Sanitize nodes so speaker IDs & interior scene modes stay clean */
       const cleanNodes = rawNodes.map(n => {
         if (!n) return null;
         const copy = Object.assign({}, n);
@@ -1319,7 +1377,7 @@
       }).filter(Boolean);
 
       this.story = {
-        version: raw.version || '3.1',
+        version: raw.version || '3.2',
         title: raw.title || 'The Solarius Cull',
         crew: crewMap.size ? Array.from(crewMap.values()) : FALLBACK_STORY.crew,
         cutscenes: rawCutscenes.length ? rawCutscenes : FALLBACK_STORY.cutscenes,
@@ -1333,6 +1391,15 @@
       };
       this.storyLoaded = true;
       this.storySourceLabel = sourceLabel;
+
+      /* Also sync card lists onto active run crew if their cards array was empty or outdated */
+      if (this.run && Array.isArray(this.run.crew)) {
+        this.run.crew.forEach(rc => {
+          const match = crewMap.get(cleanCrewId(rc.id));
+          if (match && (!rc.cards || !rc.cards.length)) rc.cards = match.cards.slice();
+        });
+      }
+
       this.syncCrewCardsAndArt();
       return true;
     },
@@ -1387,9 +1454,8 @@
           }
         } catch (_) {}
 
-        /* Same-origin live bridge if Narrative Architect v3.1 was edited in the same browser */
         if (!fetchedStory && !this.storyLoaded) {
-          const localArchitect = SafeStore.get('sb_narrative_v31', null) || SafeStore.get('sb_story_web_v3', null);
+          const localArchitect = SafeStore.get('sb_narrative_v32', null) || SafeStore.get('sb_narrative_v31', null) || SafeStore.get('sb_story_web_v3', null);
           if (localArchitect && (localArchitect.crew || localArchitect.nodes || localArchitect.cutscenes)) {
             this.ingestStoryJSON(localArchitect, 'Narrative Architect Browser Sync');
           }
@@ -1411,7 +1477,6 @@
       this.refreshAllViews();
     },
 
-    /* ZERO-STRETCH INTERIOR SCENE RENDERER (ZERO STARS, ZERO PLANETS, ZERO DYSON SPHERES) */
     drawInteriorScene(ctx, w, h, tSec, bgId, opts = {}) {
       ctx.fillStyle = '#040812';
       ctx.fillRect(0, 0, w, h);
@@ -1425,7 +1490,6 @@
         alpha: opts.bgAlpha !== undefined ? opts.bgAlpha : 0.92
       });
 
-      /* Subtle Ambient Interior Lighting & Floating Cabin Dust Motes (Not Space Stars!) */
       const idLow = String(bgId || '').toLowerCase();
       const tint = idLow.includes('cryo') ? '56, 189, 248'
         : idLow.includes('hold00') ? '167, 139, 250'
@@ -1447,9 +1511,7 @@
       }
     },
 
-    /* 4-LAYER ZERO-STRETCH MOVING PARALLAX SPACE RENDERER */
     drawParallaxSpace(ctx, w, h, tSec, bgId, planetId, opts = {}) {
-      /* Auto-divert to clean interior renderer if an indoor deck/room ID was passed! */
       if (isInteriorArt(bgId, opts.sceneMode)) {
         this.drawInteriorScene(ctx, w, h, tSec, bgId, opts);
         return;
@@ -1458,7 +1520,6 @@
       ctx.fillStyle = '#030711';
       ctx.fillRect(0, 0, w, h);
 
-      /* Layer 1: Aspect-Preserved Cover Nebula Backdrop (Never Stretched!) */
       const bg = this.getImg(bgId || 'bg_act1');
       const panX = Math.sin(tSec * (opts.kenBurns ? 0.16 : 0.09)) * 0.75;
       const panY = Math.cos(tSec * (opts.kenBurns ? 0.12 : 0.07)) * 0.55;
@@ -1468,7 +1529,6 @@
         alpha: opts.bgAlpha !== undefined ? opts.bgAlpha : 0.82
       });
 
-      /* Layer 2: Deep Twinkling Starfield */
       for (let i = 0; i < PARALLAX_STARS.length; i++) {
         const st = PARALLAX_STARS[i];
         const sx = ((st.x - tSec * st.sp) % 1 + 1) % 1 * w;
@@ -1478,7 +1538,6 @@
         ctx.fillRect(Math.round(sx), Math.round(sy), st.s, st.s);
       }
 
-      /* Layer 3: Opt-In Mid-Orbit Planet / Dyson Megastructure (Always Circular 1:1 Contain) */
       if (planetId && planetId !== 'none') {
         const pImg = this.getImg(planetId);
         if (pImg && pImg.complete) {
@@ -1491,7 +1550,6 @@
         }
       }
 
-      /* Layer 4: Foreground Orbital Dust Streaks */
       ctx.strokeStyle = 'rgba(125, 211, 252, 0.20)';
       ctx.lineWidth = 1.1;
       ctx.beginPath();
@@ -1505,6 +1563,32 @@
       ctx.stroke();
     },
 
+    ensureConvoyDockButtons() {
+      const jumpBtn = document.getElementById('btn-jump');
+      if (!jumpBtn || !jumpBtn.parentElement) return;
+      const row = jumpBtn.parentElement;
+      if (!document.getElementById('btn-resume-enc')) {
+        const resBtn = document.createElement('button');
+        resBtn.id = 'btn-resume-enc';
+        resBtn.className = 'btn-gold pulse-alert';
+        resBtn.setAttribute('data-action', 'resume-active-encounter');
+        resBtn.style.display = 'none';
+        resBtn.textContent = '🛸 RESUME ENCOUNTER';
+        row.insertBefore(resBtn, jumpBtn);
+      }
+      if (!document.getElementById('btn-drift-scavenge')) {
+        const drBtn = document.createElement('button');
+        drBtn.id = 'btn-drift-scavenge';
+        drBtn.className = 'btn-emerald';
+        drBtn.setAttribute('data-action', 'drift-scavenge');
+        drBtn.textContent = '⏳ DRIFT & SCAVENGE (+2 ⛽)';
+        drBtn.title = 'Hold position for 1 cycle to refine +2 Hyper-Fuel & +5 Hull while the Archon Purge Wave advances toward you!';
+        drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
+        drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
+        row.insertBefore(drBtn, jumpBtn);
+      }
+    },
+
     showScreen(id) {
       if (id !== 'screen-combat' && this.Combat) this.Combat.active = false;
       ['screen-title', 'screen-select', 'screen-convoy', 'screen-combat'].forEach(s => {
@@ -1514,6 +1598,8 @@
       else if (id === 'screen-select') { AudioEngine.setMood('menu'); this.renderShipSelect(); }
       else if (id === 'screen-convoy') {
         AudioEngine.setMood('convoy');
+        this.ensureConvoyDockButtons();
+        if (this.run && this.run.map) this.ensureStarWebCoords(this.run.map, this.run);
         this.renderConvoyHUD();
         this.startConvoyParallaxLoop();
         setTimeout(() => Tutorial.maybeCoach('convoy_intro', 0), 340);
@@ -1533,9 +1619,7 @@
       this.convoyRaf = requestAnimationFrame(tick);
     },
 
-    /* =========================================================================
-       EPIC 4-STAGE CAPITAL-SHIP HYPERDRIVE JUMP SEQUENCE (~1.42s, 60FPS RETINA)
-       ========================================================================= */
+    /* 4-STAGE CAPITAL-SHIP HYPERDRIVE JUMP SEQUENCE */
     warpTo(bannerText, cb, opts = {}) {
       if (this.warpRaf) cancelAnimationFrame(this.warpRaf);
       AudioEngine.playSfx('warp');
@@ -1563,7 +1647,6 @@
         }
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        /* Fire destination switch safely behind opaque hyperspace curtain */
         if (p >= 0.52 && !cbFired) {
           cbFired = true;
           try { if (cb) cb(); } catch (err) { console.error(err); }
@@ -1571,24 +1654,19 @@
 
         const cx = w * 0.5, cy = h * 0.5;
         const maxR = Math.hypot(cx, cy);
-
-        /* Opacity envelope: ramps to 1.0 by p=0.20, holds solid through p=0.78, dissolves smoothly p=0.78..1.0 */
         const bgAlpha = p < 0.20 ? (p / 0.20) : p < 0.78 ? 1.0 : Math.max(0, 1 - (p - 0.78) / 0.22);
 
         ctx.clearRect(0, 0, w, h);
         ctx.save();
 
-        /* Base Deep-Void Curtain */
         ctx.fillStyle = `rgba(2, 5, 15, ${(0.96 * bgAlpha).toFixed(3)})`;
         ctx.fillRect(0, 0, w, h);
 
-        /* STAGE 1 & 2 (0.00 -> 0.42): Gravity-Lens Aperture Spool + 3km Flagship Relativistic Stretch Jump */
         if (p < 0.44) {
           const sp = Math.min(1, p / 0.25);
           const punch = p > 0.24 ? Math.min(1, (p - 0.24) / 0.18) : 0;
           const apX = w * 0.70, apY = cy;
 
-          /* Collapsing Cherenkov Gravity Rings ahead of bow */
           for (let ring = 0; ring < 4; ring++) {
             const rp = ((sp * 1.6 + ring * 0.25) % 1);
             const rr = Math.max(6, (1 - rp) * Math.min(w, h) * 0.34);
@@ -1601,7 +1679,6 @@
             ctx.stroke();
           }
 
-          /* Flagship Spooling & Stretching Into the Aperture */
           const shipBaseW = Math.min(340, w * 0.38);
           const shipBaseH = shipBaseW * 0.54;
           const easePunch = punch * punch * punch;
@@ -1610,7 +1687,6 @@
           const stretchX = 1 + easePunch * 3.4;
           const squashY = Math.max(0.18, 1 - easePunch * 0.72);
 
-          /* Blue-shifted Relativistic Ghost Trail */
           if (punch > 0.02) {
             const trailGrad = ctx.createLinearGradient(shipX - shipBaseW * stretchX, cy, shipX + 40, cy);
             trailGrad.addColorStop(0, 'rgba(56,189,248,0)');
@@ -1625,11 +1701,10 @@
           ctx.save();
           ctx.translate(shipX, cy + jitterY);
           ctx.scale(stretchX, squashY);
-          /* Blazing Fusion Engine Flare */
           const flareLen = (36 + sp * 75) * (1 + punch * 2);
           const eg = ctx.createLinearGradient(-shipBaseW * 0.42, 0, -shipBaseW * 0.42 - flareLen, 0);
           eg.addColorStop(0, '#ffffff');
-          eg.addColorStop(0.35, '#38bdf8');
+          eg.addColorStop(0.35, opts.emergency ? '#f43f5e' : '#38bdf8');
           eg.addColorStop(1, 'rgba(56,189,248,0)');
           ctx.fillStyle = eg;
           ctx.beginPath();
@@ -1639,24 +1714,21 @@
           ctx.restore();
         }
 
-        /* STAGE 2 -> 3 (0.20 -> 0.88): 3D Volumetric Hyperspace Plasma Corridor & Relativistic Star-Streaks */
         if (p > 0.18) {
           const tp = Math.min(1, (p - 0.18) / 0.64);
           const tunnelAlpha = p < 0.32 ? ((p - 0.18) / 0.14) : p < 0.76 ? 1.0 : Math.max(0, 1 - (p - 0.76) / 0.22);
           const decel = p > 0.74 ? Math.min(1, (p - 0.74) / 0.24) : 0;
 
-          /* Swirling Dual-Vortex Nebula Tunnel Walls */
           ctx.save();
           ctx.globalAlpha = tunnelAlpha * 0.82;
           const vort = ctx.createRadialGradient(cx, cy, maxR * 0.04, cx, cy, maxR * 0.95);
-          vort.addColorStop(0, 'rgba(224, 242, 254, 0.32)');
-          vort.addColorStop(0.24, 'rgba(56, 189, 248, 0.28)');
+          vort.addColorStop(0, opts.emergency ? 'rgba(254, 205, 211, 0.34)' : 'rgba(224, 242, 254, 0.32)');
+          vort.addColorStop(0.24, opts.emergency ? 'rgba(244, 63, 94, 0.30)' : 'rgba(56, 189, 248, 0.28)');
           vort.addColorStop(0.58, 'rgba(109, 40, 217, 0.24)');
           vort.addColorStop(1, 'rgba(2, 6, 18, 0)');
           ctx.fillStyle = vort;
           ctx.fillRect(0, 0, w, h);
 
-          /* Rotating Plasma Ribbon Rings inside the Slipstream */
           for (let rIdx = 0; rIdx < 5; rIdx++) {
             const zRing = ((tp * 2.6 + rIdx * 0.2) % 1);
             const ringR = Math.pow(zRing, 1.8) * maxR * 0.95;
@@ -1664,7 +1736,7 @@
             ctx.translate(cx, cy);
             ctx.rotate(now * 0.0014 * (rIdx % 2 === 0 ? 1 : -1) + rIdx);
             ctx.strokeStyle = rIdx % 2 === 0
-              ? `rgba(56, 189, 248, ${(zRing * 0.32 * tunnelAlpha).toFixed(2)})`
+              ? (opts.emergency ? `rgba(244, 63, 94, ${(zRing * 0.34 * tunnelAlpha).toFixed(2)})` : `rgba(56, 189, 248, ${(zRing * 0.32 * tunnelAlpha).toFixed(2)})`)
               : `rgba(167, 139, 250, ${(zRing * 0.28 * tunnelAlpha).toFixed(2)})`;
             ctx.lineWidth = 2 + zRing * 8;
             ctx.beginPath();
@@ -1674,7 +1746,6 @@
           }
           ctx.restore();
 
-          /* 135 3D Perspective-Projected Doppler Star-Streaks */
           ctx.save();
           ctx.lineCap = 'round';
           const speed = 2.9 * (1 - decel * 0.72);
@@ -1690,7 +1761,8 @@
             const x1 = cx + ca * rInner, y1 = cy + sa * rInner;
             const x2 = cx + ca * rOuter, y2 = cy + sa * rOuter;
 
-            const col = st.hueType === 0 ? '#fef08a' : st.hueType === 1 ? '#c4b5fd' : st.hueType === 2 ? '#ffffff' : '#7dd3fc';
+            const col = opts.emergency && st.hueType % 2 === 0 ? '#fda4af'
+              : (st.hueType === 0 ? '#fef08a' : st.hueType === 1 ? '#c4b5fd' : st.hueType === 2 ? '#ffffff' : '#7dd3fc');
             ctx.strokeStyle = col;
             ctx.globalAlpha = Math.min(1, tunnelAlpha * (0.25 + z * 0.85));
             ctx.lineWidth = 0.9 + perspective * 2.6;
@@ -1702,7 +1774,6 @@
           ctx.restore();
         }
 
-        /* ANAMORPHIC ENTRY FLASH (p ~ 0.27) & EXIT CHERENKOV SHOCKWAVE RING (p ~ 0.78) */
         if (p > 0.21 && p < 0.39) {
           const fp = 1 - Math.abs(p - 0.29) / 0.09;
           if (fp > 0) {
@@ -1713,7 +1784,6 @@
             fg.addColorStop(1, 'rgba(56, 189, 248, 0)');
             ctx.fillStyle = fg;
             ctx.fillRect(0, 0, w, h);
-            /* Horizontal Anamorphic Cinema Streak */
             ctx.fillStyle = `rgba(224, 242, 254, ${(fp * 0.88).toFixed(2)})`;
             ctx.fillRect(0, cy - 3 * fp, w, 6 * fp);
             ctx.restore();
@@ -1731,7 +1801,6 @@
           ctx.restore();
         }
 
-        /* TACTICAL HUD ARRIVAL CHYRON PLAQUE */
         const textAlpha = p < 0.16 ? (p / 0.16) : p < 0.84 ? 1.0 : Math.max(0, 1 - (p - 0.84) / 0.16);
         if (textAlpha > 0.02 && bannerText) {
           ctx.save();
@@ -1740,15 +1809,14 @@
           const tw = Math.min(w - 36, Math.max(290, ctx.measureText(bannerText).width + 56));
           const bh = 54, bx = cx - tw * 0.5, by = cy - bh * 0.5;
 
-          ctx.fillStyle = 'rgba(5, 12, 26, 0.86)';
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.78)';
+          ctx.fillStyle = 'rgba(5, 12, 26, 0.88)';
+          ctx.strokeStyle = opts.emergency ? 'rgba(244, 63, 94, 0.85)' : 'rgba(56, 189, 248, 0.78)';
           ctx.lineWidth = 1.6;
           drawRoundRect(ctx, bx, by, tw, bh, 11);
           ctx.fill();
           ctx.stroke();
 
-          /* Gold Corner Brackets */
-          ctx.strokeStyle = '#fbbf24';
+          ctx.strokeStyle = opts.emergency ? '#f43f5e' : '#fbbf24';
           ctx.lineWidth = 2.2;
           const cl = 10;
           ctx.beginPath();
@@ -1758,14 +1826,18 @@
           ctx.moveTo(bx + tw - cl, by + bh); ctx.lineTo(bx + tw, by + bh); ctx.lineTo(bx + tw, by + bh - cl);
           ctx.stroke();
 
-          ctx.fillStyle = '#38bdf8';
+          ctx.fillStyle = opts.emergency ? '#fda4af' : '#38bdf8';
           ctx.font = '800 9.5px -apple-system, sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(p < 0.28 ? '⚡ TACHYON SINGULARITY SPOOLING' : p < 0.75 ? '🌌 HYPERSPACE TRANSIT CORRIDOR' : '⚓ SUBSPACE DECELERATION COMPLETE', cx, by + 18);
+          ctx.fillText(
+            opts.emergency ? '⚠️ ZERO-FUEL REACTOR OVERLOAD BURN'
+              : (p < 0.28 ? '⚡ TACHYON SINGULARITY SPOOLING' : p < 0.75 ? '🌌 HYPERSPACE TRANSIT CORRIDOR' : '⚓ SUBSPACE DECELERATION COMPLETE'),
+            cx, by + 18, tw - 16
+          );
 
           ctx.fillStyle = '#f8fafc';
           ctx.font = '800 13.5px -apple-system, sans-serif';
-          ctx.fillText(bannerText, cx, by + 39);
+          ctx.fillText(bannerText, cx, by + 39, tw - 16);
           ctx.restore();
         }
 
@@ -1782,7 +1854,6 @@
       this.warpRaf = requestAnimationFrame(step);
     },
 
-    /* STORY-DRIVEN PROLOGUE & ACT TRANSITION WRAPPERS */
     buildPrologueBeats(ship) {
       const s = ship || this.getShips()[0];
       const res = Cutscene.resolveTrigger('prologue', { shipName: s.name, shipSprite: s.sprite });
@@ -1805,11 +1876,11 @@
       if (!el) return;
       const tag = (ok, txt) => `<span class="pill ${ok ? 'ok' : 'warn'}">${ok ? '✅' : '⏳'} ${txt}</span>`;
       el.innerHTML = [
-        tag(true, 'CORE v3.1'),
+        tag(true, 'CORE v3.2'),
         tag(!!this.Data.READY, 'DATA'),
         tag(!!this.Combat.READY, 'COMBAT'),
         tag(!!this.Missions.READY, 'MISSIONS'),
-        tag(this.storyLoaded, this.storyLoaded ? `STORY (${this.story.cutscenes ? this.story.cutscenes.length : 0} SCENES)` : 'STORY (BUILT-IN v3.1)'),
+        tag(this.storyLoaded, this.storyLoaded ? `STORY (${this.story.cutscenes ? this.story.cutscenes.length : 0} SCENES)` : 'STORY (BUILT-IN v3.2)'),
         tag(this.assets.loadedPack, this.assets.loadedPack ? `ASSETS (${this.assets.loadedCount})` : 'ASSETS (2x FALLBACK)')
       ].join('');
     },
@@ -1828,7 +1899,7 @@
             <button data-action="rename-slot" data-slot="${idx}" style="padding:3px 7px;font-size:10px;">✎ CALLSIGN</button>
           </div>
           <div style="font-size:11.5px;color:var(--muted);">
-            ${r ? `Active Convoy: <strong style="color:var(--cyan);">${r.shipName}</strong> • Act ${r.act} Col ${Math.max(1, r.col + 1)}/10 • ❤️ ${r.hull}/${r.maxHull} • 🧬 ${r.souls}` : 'No active convoy expedition in transit.'}
+            ${r ? `Active Convoy: <strong style="color:var(--cyan);">${r.shipName}</strong> • Act ${r.act} • ❤️ ${r.hull}/${r.maxHull} • ⛽ ${r.fuel} • 🧬 ${r.souls}` : 'No active convoy expedition in transit.'}
           </div>
           <div style="font-size:11px;color:#94a3b8;">Expeditions: ${s.runs} • Dyson Victories: ${s.wins}</div>
           <div class="pill-row" style="margin-top:4px;">
@@ -1841,6 +1912,7 @@
     },
 
     renderShipSelect() {
+      this.syncCrewCardsAndArt();
       const diffs = [
         { v: 0.85, n: 'CADET (0.85x)' },
         { v: 1.0, n: 'COMMANDER (1.0x)' },
@@ -1869,21 +1941,24 @@
 
       const starters = this.story.crew.filter(c => c.starter);
       const cardNames = cur.starter.map(cid => (this.Data.getCard ? this.Data.getCard(cid).name : cid));
+      const crewCardCount = starters.reduce((sum, c) => sum + ((c.cards && c.cards.length) || 2), 0);
+
       document.getElementById('ship-detail-box').innerHTML = `
         <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
           <div style="flex:1;min-width:240px;">
             <strong style="font-size:12px;color:var(--gold);letter-spacing:0.08em;">PREVIEW: ${cur.name.toUpperCase()}</strong>
             <p style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.45;">
-              Starter Hull Deck (${cur.starter.length} Ship Cards + ${starters.length * 2} Officer Cards):<br>
+              Starter Hull Deck (${cur.starter.length} Ship Cards + ${crewCardCount} Officer Signature Cards):<br>
               <span style="color:var(--cyan);">${cardNames.join(' • ')}</span>
             </p>
           </div>
           <div style="flex:1;min-width:260px;">
-            <strong style="font-size:12px;color:var(--cyan);letter-spacing:0.08em;">BRIDGE OFFICERS BOARDING (${starters.length})</strong>
+            <strong style="font-size:12px;color:var(--cyan);letter-spacing:0.08em;">BRIDGE OFFICERS BOARDING (TAP TO PREVIEW CARDS)</strong>
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
-              ${starters.map(c => `<div style="display:flex;gap:8px;align-items:center;font-size:11.5px;">
+              ${starters.map(c => `<div data-action="inspect-crew" data-crew="${c.id}" style="display:flex;gap:8px;align-items:center;font-size:11.5px;cursor:pointer;padding:4px 6px;border-radius:7px;background:rgba(15,25,48,0.75);border:1px solid rgba(56,189,248,0.25);">
                 <img src="${this.getImg(this.getCrewPortraitId(c, 'neutral')).src}" style="width:32px;height:32px;border-radius:5px;object-fit:cover;border:1px solid var(--cyan);">
-                <div><strong>${c.name}</strong> (${c.role}) — <em>${c.traits.join(', ')}</em></div>
+                <div style="flex:1;"><strong>${c.name}</strong> (${c.role}) — <em>${c.traits.join(', ')}</em></div>
+                <span class="pill" style="font-size:9.5px;">🃏 CARDS</span>
               </div>`).join('')}
             </div>
           </div>
@@ -1891,36 +1966,178 @@
       document.getElementById('select-summary').textContent = `${cur.name} • Difficulty ${this.ui.selDiff}x`;
     },
 
+    /* =========================================================================
+       ORGANIC PLANAR GABRIEL ASTROGATION STAR-WEB GENERATOR (21 INTERCONNECTED STARS)
+       ========================================================================= */
     buildActMap(act) {
-      const cols = 10, nodes = [];
+      let seed = (Date.now() ^ (act * 2654435761)) >>> 0;
+      const rand = () => {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return seed / 4294967296;
+      };
+      const rng = (lo, hi) => lo + rand() * (hi - lo);
+
       const bgs = this.assets.planetBgs;
-      let marketCount = 0;
-      for (let c = 0; c < cols; c++) {
-        const lanes = c === cols - 1 ? [1] : [0, 1, 2];
-        lanes.forEach((r) => {
-          let type = 'combat';
-          if (c === 0) type = 'combat';
-          else if (c === cols - 1) type = 'boss';
-          else if (c === cols - 2) type = 'drydock';
-          else if (c === 3 || c === 6) type = r === 1 ? 'derelict' : (r === 0 ? 'anomaly' : 'combat');
-          else if (c >= 4 && r === 2 && c % 2 === 1) type = 'elite';
-          else if (c >= 2 && r === 0 && marketCount < 2 && c !== 4) { type = 'market'; marketCount++; }
-          else if (c === 5 && r === 1) type = 'drydock';
-          else if ((c + r) % 4 === 0) type = 'anomaly';
-          const nextLanes = c === cols - 2 ? [1] : c < cols - 2 ? [Math.max(0, r - 1), r, Math.min(2, r + 1)] : [];
-          const uniqNext = Array.from(new Set(nextLanes)).map(nr => `n_${c + 1}_${nr}`);
-          nodes.push({
-            id: `n_${c}_${r}`, col: c, row: r, type,
-            bgId: bgs[(act * 3 + c + r) % bgs.length],
-            planetId: `planet_act${act}`,
-            edges: uniqNext
-          });
+      const pts = [];
+
+      /* 1. 3 Left-Rim Entry Stars */
+      const entryYs = [0.21 + rng(-0.035, 0.035), 0.50 + rng(-0.045, 0.045), 0.79 + rng(-0.035, 0.035)];
+      entryYs.forEach((ey) => {
+        pts.push({
+          id: `s_${pts.length}`,
+          nx: +(0.072 + rng(-0.01, 0.02)).toFixed(3),
+          ny: +ey.toFixed(3),
+          entry: true,
+          pocket: false,
+          isBoss: false
         });
+      });
+
+      /* 2. Staggered Organic Interior Star Clusters */
+      const bands = [0.19, 0.31, 0.43, 0.55, 0.67, 0.79];
+      bands.forEach((bx, bIdx) => {
+        const cnt = (bIdx === 1 || bIdx === 3 || bIdx === 4) ? 3 : 2;
+        const baseYs = cnt === 2
+          ? (bIdx % 2 === 0 ? [0.29, 0.71] : [0.25, 0.67])
+          : (bIdx % 2 === 1 ? [0.19, 0.50, 0.81] : [0.22, 0.53, 0.82]);
+
+        baseYs.forEach((by) => {
+          for (let attempt = 0; attempt < 26; attempt++) {
+            const px = +(bx + rng(-0.034, 0.034)).toFixed(3);
+            const py = +Math.max(0.13, Math.min(0.87, by + rng(-0.065, 0.065))).toFixed(3);
+            if (pts.every(p => Math.hypot(px - p.nx, py - p.ny) >= 0.092)) {
+              pts.push({ id: `s_${pts.length}`, nx: px, ny: py, entry: false, pocket: false, isBoss: false });
+              break;
+            }
+          }
+        });
+      });
+
+      /* 3. Off-Axis Nebula Salvage Pockets (High-Reward Detours!) */
+      [[0.37, 0.11], [0.62, 0.89]].forEach(([hx, hy]) => {
+        const px = +(hx + rng(-0.035, 0.035)).toFixed(3);
+        const py = +(hy + (hy < 0.5 ? rng(0, 0.025) : rng(-0.025, 0))).toFixed(3);
+        if (pts.every(p => Math.hypot(px - p.nx, py - p.ny) >= 0.085)) {
+          pts.push({ id: `s_${pts.length}`, nx: px, ny: py, entry: false, pocket: true, isBoss: false });
+        }
+      });
+
+      /* 4. Sector Boss Hypergate */
+      const bossIdx = pts.length;
+      pts.push({ id: `s_${bossIdx}`, nx: 0.925, ny: 0.50, entry: false, pocket: false, isBoss: true });
+
+      /* 5. Planar Gabriel Graph Triangulation (Zero Crossing Lanes!) */
+      const edgePairs = [];
+      const n = pts.length;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const pi = pts[i], pj = pts[j];
+          if (Math.abs(pi.nx - pj.nx) > 0.225) continue;
+          const dx = pi.nx - pj.nx, dy = (pi.ny - pj.ny) * 0.68;
+          if (Math.hypot(dx, dy) > 0.285) continue;
+
+          const mx = (pi.nx + pj.nx) * 0.5, my = (pi.ny + pj.ny) * 0.5;
+          const rSq = (Math.pow(pi.nx - mx, 2) + Math.pow((pi.ny - my) * 0.68, 2)) * 0.97;
+          let blocked = false;
+          for (let k = 0; k < n; k++) {
+            if (k === i || k === j) continue;
+            const dSq = Math.pow(pts[k].nx - mx, 2) + Math.pow((pts[k].ny - my) * 0.68, 2);
+            if (dSq < rSq) { blocked = true; break; }
+          }
+          if (blocked) continue;
+
+          let crosses = false;
+          for (const [u, v] of edgePairs) {
+            if (u === i || u === j || v === i || v === j) continue;
+            if (segmentsIntersect(pi, pj, pts[u], pts[v])) { crosses = true; break; }
+          }
+          if (!crosses) edgePairs.push([i, j]);
+        }
       }
-      return { act, nodes };
+
+      /* 6. Guarantee 100% Web Connectivity From Entry Rim to Boss Hypergate */
+      while (true) {
+        const adj = Array.from({ length: n }, () => []);
+        edgePairs.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
+        const q = pts.map((p, i) => (p.entry ? i : -1)).filter(i => i >= 0);
+        const vis = new Set(q);
+        for (let qi = 0; qi < q.length; qi++) {
+          for (const nxt of adj[q[qi]]) {
+            if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); }
+          }
+        }
+        if (vis.size === n) break;
+        let best = null;
+        vis.forEach(u => {
+          for (let v = 0; v < n; v++) {
+            if (vis.has(v)) continue;
+            const d = Math.hypot(pts[u].nx - pts[v].nx, (pts[u].ny - pts[v].ny) * 0.68);
+            if (!best || d < best.d) best = { d, u, v };
+          }
+        });
+        if (!best) break;
+        edgePairs.push([best.u, best.v]);
+      }
+
+      const adjIds = Array.from({ length: n }, () => []);
+      edgePairs.forEach(([u, v]) => {
+        adjIds[u].push(pts[v].id);
+        adjIds[v].push(pts[u].id);
+      });
+
+      /* 7. Tactical Beacon Type Assignment Across the Web */
+      let marketCount = 0, derelictCount = 0, eliteCount = 0, drydockCount = 0;
+      const bossNeighbors = new Set(adjIds[bossIdx]);
+
+      const nodes = pts.map((p, idx) => {
+        const col = Math.max(0, Math.min(9, Math.round(p.nx * 9.5)));
+        let type = 'combat';
+        if (p.isBoss) {
+          type = 'boss';
+        } else if (p.entry) {
+          type = 'combat';
+        } else if (bossNeighbors.has(p.id) && drydockCount === 0) {
+          type = 'drydock'; drydockCount++;
+        } else if (p.pocket) {
+          type = derelictCount === 0 ? 'derelict' : 'market';
+          if (type === 'derelict') derelictCount++; else marketCount++;
+        } else if (p.nx >= 0.72 && drydockCount < 2 && rand() < 0.55) {
+          type = 'drydock'; drydockCount++;
+        } else if (p.nx >= 0.34 && p.nx <= 0.72 && derelictCount < 3 && (idx % 4 === 1)) {
+          type = 'derelict'; derelictCount++;
+        } else if (p.nx >= 0.40 && eliteCount < 2 && (p.ny < 0.28 || p.ny > 0.72)) {
+          type = 'elite'; eliteCount++;
+        } else if (p.nx >= 0.24 && marketCount < 2 && (idx % 5 === 2)) {
+          type = 'market'; marketCount++;
+        } else if (p.nx >= 0.38 && p.nx <= 0.58 && drydockCount < 2 && Math.abs(p.ny - 0.5) < 0.18) {
+          type = 'drydock'; drydockCount++;
+        } else if (idx % 3 === 0) {
+          type = 'anomaly';
+        }
+
+        const pName = STAR_PREFIXES[(idx * 3 + act * 5) % STAR_PREFIXES.length];
+        const sName = p.isBoss ? 'Hypergate' : STAR_SUFFIXES[(idx * 7 + act * 2) % STAR_SUFFIXES.length];
+        return {
+          id: p.id,
+          starName: `${pName.charAt(0).toUpperCase() + pName.slice(1)} ${sName.trim()}`,
+          nx: p.nx,
+          ny: p.ny,
+          col,
+          row: p.ny < 0.36 ? 0 : p.ny > 0.64 ? 2 : 1,
+          entry: !!p.entry,
+          pocket: !!p.pocket,
+          type,
+          bgId: bgs[(act * 3 + idx) % bgs.length],
+          planetId: `planet_act${act}`,
+          edges: adjIds[idx]
+        };
+      });
+
+      return { act, isWeb: true, nodes };
     },
 
     startNewRun() {
+      this.syncCrewCardsAndArt();
       const ship = this.getShips().find(s => s.id === this.ui.selShip) || this.getShips()[0];
       const seenCrew = new Set();
       const crew = this.story.crew.filter(c => c.starter).map(c => {
@@ -1939,11 +2156,14 @@
         return true;
       });
 
-      this.syncCrewCardsAndArt();
       const deck = ship.starter.slice();
-      crew.forEach(c => c.cards.forEach(cid => {
-        const idStr = typeof cid === 'object' ? cid.id : cid;
-        if (idStr && (!this.Data.CARDS || this.Data.CARDS[idStr])) deck.push(idStr);
+      crew.forEach(c => c.cards.forEach(rawCardId => {
+        const idStr = typeof rawCardId === 'object' ? rawCardId.id : String(rawCardId || '');
+        if (idStr) {
+          /* Ensure card is compiled in SB.Data.CARDS and always added to starting deck */
+          if (this.Data && typeof this.Data.getCard === 'function') this.Data.getCard(idStr);
+          deck.push(idStr);
+        }
       }));
 
       const slot = this.state.slots[this.state.activeSlot];
@@ -1951,13 +2171,13 @@
       this.ui.selNodeId = null;
       this.run = {
         active: true, shipId: ship.id, shipName: ship.name, sprite: ship.sprite,
-        diff: this.ui.selDiff, act: 1, col: -1, curNodeId: null,
+        diff: this.ui.selDiff, act: 1, col: 0, curNodeId: null,
         hull: ship.hp, maxHull: ship.hp, credits: 100,
         fuel: ship.fuel || 7, souls: 1200, morale: 75,
-        purgeCol: -2, jumpsInAct: 0,
-        deck, subsystems: [ship.subsys], crew,
+        purgeCol: -2, purgeWave: -0.14, jumpsInAct: 0,
+        deck, pendingHazards: [], subsystems: [ship.subsys], crew,
         flags: {}, factions: { syndicate: 0, choir: 0, navy: 0 },
-        visited: [], shipAlertReady: true,
+        visited: [], activeEncounter: null, awaySave: null, shipAlertReady: true,
         map: this.buildActMap(1)
       };
 
@@ -1967,16 +2187,37 @@
       Cutscene.playTrigger('prologue', { shipName: ship.name, shipSprite: ship.sprite, souls: 1200 }, launchWarp);
     },
 
+    getPurgeLeadPercent(r) {
+      if (!r || !r.map) return 22;
+      const cur = r.curNodeId ? r.map.nodes.find(n => n.id === r.curNodeId) : null;
+      const shipX = cur ? cur.nx : 0.07;
+      const shipY = cur ? cur.ny : 0.50;
+      const front = purgeFrontAtY(r.purgeWave, shipY);
+      return Math.round((shipX - front) * 100);
+    },
+
     renderConvoyHUD() {
       const r = this.run;
       if (!r) return;
+      this.ensureConvoyDockButtons();
+      if (r.map) this.ensureStarWebCoords(r.map, r);
+
       document.getElementById('cv-hull').textContent = `❤️ ${r.hull}/${r.maxHull}`;
-      document.getElementById('cv-fuel').textContent = `⛽ ${r.fuel} FUEL`;
+      const fuelEl = document.getElementById('cv-fuel');
+      fuelEl.textContent = `⛽ ${r.fuel} FUEL`;
+      fuelEl.className = `pill ${r.fuel <= 0 ? 'danger pulse-alert' : r.fuel <= 2 ? 'warn' : 'ok'}`;
       document.getElementById('cv-souls').textContent = `🧬 ${r.souls} SOULS`;
       document.getElementById('cv-morale').textContent = `⚖️ ${r.morale}% MORALE`;
       document.getElementById('cv-cred').textContent = `💳 ${r.credits} CR`;
-      document.getElementById('cv-sector').textContent = `ACT ${r.act} • COL ${Math.max(1, r.col + 1)}/10`;
-      document.getElementById('cv-purge').textContent = `🚨 PURGE: ${r.purgeCol < 0 ? 'DISTANT' : 'COL ' + (r.purgeCol + 1)}`;
+
+      const curNode = r.curNodeId && r.map ? r.map.nodes.find(n => n.id === r.curNodeId) : null;
+      const depthPct = curNode ? Math.round(curNode.nx * 100) : 0;
+      document.getElementById('cv-sector').textContent = `ACT ${r.act} • ${depthPct}% TO GATE`;
+
+      const lead = this.getPurgeLeadPercent(r);
+      const purgeEl = document.getElementById('cv-purge');
+      purgeEl.textContent = lead <= 0 ? `🚨 PURGE: OVERTAKEN!` : lead <= 12 ? `🚨 PURGE: CLOSE (+${lead}%)` : `🚨 PURGE: +${lead}% LEAD`;
+      purgeEl.className = `pill ${lead <= 12 ? 'danger pulse-alert' : 'warn'}`;
 
       const cs = document.getElementById('convoy-crew-strip');
       cs.innerHTML = r.crew.map(c => {
@@ -1999,7 +2240,7 @@
     getReachableNodes() {
       const r = this.run;
       if (!r || !r.map) return [];
-      if (!r.curNodeId) return r.map.nodes.filter(n => n.col === 0).map(n => n.id);
+      if (!r.curNodeId) return r.map.nodes.filter(n => n.entry || n.col === 0).map(n => n.id);
       const cur = r.map.nodes.find(n => n.id === r.curNodeId);
       return cur ? cur.edges : [];
     },
@@ -2021,61 +2262,209 @@
       const r = this.run;
       const box = document.getElementById('node-preview-text');
       const btn = document.getElementById('btn-jump');
-      if (!r || !this.ui.selNodeId) {
-        box.innerHTML = 'Tap a pulsing cyan beacon ahead on the Star Chart to preview threat telemetry and fuel cost — or tap <strong>🚀 FLAGSHIP DECKS</strong> above to resolve internal crew events.';
-        btn.disabled = true; return;
+      const resBtn = document.getElementById('btn-resume-enc');
+      const drBtn = document.getElementById('btn-drift-scavenge');
+      if (!box || !btn) return;
+      if (!r || !r.map) { btn.disabled = true; return; }
+
+      /* Active Paused Encounter Banner & Resume Lock */
+      const enc = r.activeEncounter;
+      const awayBoarded = !!(enc && enc.kind === 'away' && r.awaySave && r.awaySave.launched);
+      if (resBtn) {
+        if (enc) {
+          resBtn.style.display = '';
+          const labelMap = {
+            away: r.awaySave && r.awaySave.launched ? `🛸 RESUME AWAY TEAM (RM ${(r.awaySave.roomIdx || 0) + 1})` : '🛸 RESUME DERELICT DISPATCH',
+            anomaly: '📡 RESUME SIGNAL HAIL',
+            drydock: '🔧 RESUME DRYDOCK',
+            market: '🛒 RESUME MARKET'
+          };
+          resBtn.textContent = labelMap[enc.kind] || '🛸 RESUME ENCOUNTER';
+        } else {
+          resBtn.style.display = 'none';
+        }
       }
+      if (drBtn) {
+        drBtn.style.display = r.curNodeId ? '' : 'none';
+        drBtn.disabled = awayBoarded;
+      }
+
+      if (awayBoarded) {
+        box.innerHTML = `<strong style="color:var(--gold);">⏸ AWAY TEAM CURRENTLY ABOARD DERELICT (${enc.title || 'HULK'})</strong> — Hyperdrive locked until your boarding shuttle extracts. Click <strong>🛸 RESUME AWAY TEAM</strong> to continue.`;
+        btn.disabled = true;
+        return;
+      }
+
+      /* Hover Preview for Drift & Scavenge */
+      if (this.ui.hoverDrift && r.curNodeId) {
+        const cur = r.map.nodes.find(x => x.id === r.curNodeId);
+        const nextPurge = (r.purgeWave || -0.14) + 0.122;
+        const willCatch = cur && (cur.nx <= purgeFrontAtY(nextPurge, cur.ny) + 0.008);
+        box.innerHTML = `<strong style="color:var(--emerald);">⏳ DRIFT &amp; SCAVENGE AT ${(cur && cur.starName || 'CURRENT STAR').toUpperCase()}</strong> — Collect <strong>+2 ⛽ Hyper-Fuel</strong> &amp; weld <strong>+5 ❤️ Hull</strong> while holding position for 1 cycle. ` +
+          (willCatch
+            ? `<strong style="color:var(--red);">[🚨 DANGER: ARCHON PURGE WAVE WILL OVERTAKE YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
+            : `<span style="color:var(--cyan);">[Purge Wave advances +12%, remaining safely astern.]</span>`);
+        return;
+      }
+
+      if (!this.ui.selNodeId) {
+        if (enc) {
+          box.innerHTML = `<strong style="color:var(--gold);">⏸ PAUSED AT CURRENT STAR: ${enc.title || enc.kind.toUpperCase()}</strong> — Click <strong>${resBtn ? resBtn.textContent : 'RESUME'}</strong> to return, or select a connected star lane ahead.`;
+        } else {
+          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Purge Wave projection — or use <strong>⏳ DRIFT &amp; SCAVENGE (+2 ⛽)</strong> if fuel runs low.';
+        }
+        btn.disabled = true;
+        return;
+      }
+
       const n = r.map.nodes.find(x => x.id === this.ui.selNodeId);
-      if (!n) return;
+      if (!n) { btn.disabled = true; return; }
       const m = this.nodeMeta(n.type);
-      const fuelWarn = r.fuel <= 0 ? ' <strong style="color:var(--red);">[EMERGENCY DRIFT: -8 HULL ON JUMP]</strong>' : '';
-      box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${m.name.toUpperCase()} (Col ${n.col + 1}/10)</strong> — ${m.desc}${fuelWarn}`;
+      const isVisited = r.visited.includes(n.id);
+      const purgeStep = r.fuel > 0 ? 0.118 : 0.155;
+      const nextPurge = (!r.curNodeId ? -0.02 : (r.purgeWave + purgeStep));
+      const willCatch = n.nx <= purgeFrontAtY(nextPurge, n.ny) + 0.008;
+
+      const fuelWarn = r.fuel <= 0
+        ? ` <strong style="color:var(--red);">[⚠️ 0-FUEL REACTOR OVERLOAD: -16 ❤️ HULL, -140 🧬 SOULS, -14% MORALE &amp; +2 OVERHEAT CARDS!]</strong>`
+        : '';
+      const purgeWarn = willCatch
+        ? ` <strong style="color:var(--red);">[🚨 PURGE WAVE OVERTAKE: -14 ❤️ HULL, -160 🧬 SOULS &amp; HUNTER INTERCEPT!]</strong>`
+        : '';
+      const visNote = isVisited
+        ? ' <span style="color:#94a3b8;">(Secured Transit Waypoint — already cleared unless overtaken by Purge Wave)</span>'
+        : '';
+
+      box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${(n.starName || 'STAR').toUpperCase()} — ${m.name.toUpperCase()}</strong>: ${isVisited ? 'Transit corridor open.' : m.desc}${visNote}${fuelWarn}${purgeWarn}`;
       btn.disabled = false;
-      btn.textContent = r.fuel > 0 ? `⚡ ENGAGE HYPERDRIVE (-1 ⛽)` : `⚠️ EMERGENCY DRIFT JUMP (-8 ❤️)`;
+      btn.className = r.fuel > 0 ? 'btn-cyan' : 'btn-red pulse-alert';
+      btn.textContent = r.fuel > 0 ? `⚡ ENGAGE HYPERDRIVE (-1 ⛽)` : `🔥 ZERO-FUEL OVERLOAD BURN (-16 ❤️ / -140 🧬)`;
     },
 
     drawConvoyMap(tSec = performance.now() * 0.001) {
       const r = this.run;
       const cv = document.getElementById('convoy-canvas');
-      if (!r || !cv) return;
+      if (!r || !cv || !r.map) return;
+      this.ensureStarWebCoords(r.map, r);
+
       const wrap = document.getElementById('convoy-map-wrap');
       const w = Math.max(780, wrap.clientWidth);
-      const h = Math.max(300, wrap.clientHeight);
+      const h = Math.max(310, wrap.clientHeight);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const ctx = cv.getContext('2d');
 
-      /* Aspect-Preserved 4-Layer Moving Parallax Space Backdrop */
-      this.drawParallaxSpace(ctx, w, h, tSec, `bg_act${r.act}`, `planet_act${r.act}`, { bgAlpha: 0.44, planetAlpha: 0.55, planetScale: 0.52, sceneMode: 'space' });
+      this.drawParallaxSpace(ctx, w, h, tSec, `bg_act${r.act}`, `planet_act${r.act}`, { bgAlpha: 0.44, planetAlpha: 0.52, planetScale: 0.50, sceneMode: 'space' });
 
-      const padX = 64, stepX = (w - padX * 2) / 9;
-      const laneY = (row) => h * 0.22 + row * (h * 0.28);
+      const padX = 52, padY = 34;
+      const spanW = w - padX * 2, spanH = h - padY * 2;
+      const toScreen = (nx, ny) => ({ x: padX + nx * spanW, y: padY + ny * spanH });
 
-      if (r.purgeCol >= 0) {
-        const pw = padX + r.purgeCol * stepX + stepX * 0.44 + Math.sin(tSec * 2.2) * 4;
-        const pg = ctx.createLinearGradient(0, 0, pw, 0);
-        pg.addColorStop(0, 'rgba(225, 29, 72, 0.38)');
-        pg.addColorStop(1, 'rgba(225, 29, 72, 0.05)');
-        ctx.fillStyle = pg; ctx.fillRect(0, 0, pw, h);
-        ctx.strokeStyle = 'rgba(244,63,94,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
-        ctx.beginPath(); ctx.moveTo(pw, 0); ctx.lineTo(pw, h); ctx.stroke(); ctx.setLineDash([]);
+      /* 1. Curved Archon Purge Wave Shockfront & Next-Cycle Projection Line */
+      const pWave = typeof r.purgeWave === 'number' ? r.purgeWave : -0.14;
+      if (pWave > -0.06) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        for (let sy = 0; sy <= h; sy += 16) {
+          const ny = Math.max(0, Math.min(1, (sy - padY) / spanH));
+          const fx = padX + purgeFrontAtY(pWave, ny) * spanW + Math.sin(tSec * 2.6 + sy * 0.04) * 4;
+          ctx.lineTo(Math.max(0, fx), sy);
+        }
+        ctx.lineTo(0, h);
+        ctx.closePath();
+        const maxFx = Math.max(40, padX + pWave * spanW);
+        const pg = ctx.createLinearGradient(0, 0, maxFx, 0);
+        pg.addColorStop(0, 'rgba(190, 18, 60, 0.44)');
+        pg.addColorStop(0.75, 'rgba(225, 29, 72, 0.20)');
+        pg.addColorStop(1, 'rgba(244, 63, 94, 0.04)');
+        ctx.fillStyle = pg;
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.92)';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let sy = 0; sy <= h; sy += 14) {
+          const ny = Math.max(0, Math.min(1, (sy - padY) / spanH));
+          const fx = padX + purgeFrontAtY(pWave, ny) * spanW + Math.sin(tSec * 2.6 + sy * 0.04) * 4;
+          if (sy === 0) ctx.moveTo(fx, sy); else ctx.lineTo(fx, sy);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#fda4af';
+        ctx.font = '800 10px -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText('🚨 ARCHON PURGE FRONT', Math.max(8, maxFx - 135), 18);
+        ctx.restore();
       }
 
+      /* Next-Jump / Drift Purge Projection Line when a target star or Drift is previewed */
+      if (this.ui.selNodeId || this.ui.hoverDrift) {
+        const projStep = this.ui.hoverDrift ? 0.122 : (r.fuel > 0 ? 0.118 : 0.155);
+        const nextWave = !r.curNodeId && !this.ui.hoverDrift ? -0.02 : (pWave + projStep);
+        if (nextWave > -0.02) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.52)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          for (let sy = 0; sy <= h; sy += 18) {
+            const ny = Math.max(0, Math.min(1, (sy - padY) / spanH));
+            const fx = padX + purgeFrontAtY(nextWave, ny) * spanW;
+            if (sy === 0) ctx.moveTo(fx, sy); else ctx.lineTo(fx, sy);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = 'rgba(253, 164, 175, 0.78)';
+          ctx.font = '700 9.5px -apple-system, sans-serif';
+          ctx.fillText('NEXT PURGE LINE', Math.max(8, padX + nextWave * spanW + 6), h - 10);
+          ctx.restore();
+        }
+      }
+
+      /* 2. Astrogation Web Jump Lanes (Deduplicated Undirected Pairs) */
       const reach = this.getReachableNodes();
       const posMap = {};
-      r.map.nodes.forEach(n => { posMap[n.id] = { x: padX + n.col * stepX, y: n.col === 9 ? laneY(1) : laneY(n.row) }; });
+      r.map.nodes.forEach(n => { posMap[n.id] = toScreen(n.nx, n.ny); });
 
+      const drawnPairs = new Set();
       r.map.nodes.forEach(n => {
         const p1 = posMap[n.id];
-        n.edges.forEach(eid => {
+        (n.edges || []).forEach(eid => {
+          const pairKey = n.id < eid ? `${n.id}|${eid}` : `${eid}|${n.id}`;
+          if (drawnPairs.has(pairKey)) return;
+          drawnPairs.add(pairKey);
           const p2 = posMap[eid];
           if (!p2) return;
-          const activeEdge = (r.curNodeId === n.id && reach.includes(eid));
-          ctx.strokeStyle = activeEdge ? 'rgba(56,189,248,0.88)' : 'rgba(148,163,184,0.22)';
-          ctx.lineWidth = activeEdge ? 2.6 : 1.4;
-          ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+
+          const isFromCur = (r.curNodeId === n.id && reach.includes(eid)) || (r.curNodeId === eid && reach.includes(n.id));
+          const isSelectedLane = isFromCur && (this.ui.selNodeId === eid || this.ui.selNodeId === n.id);
+          const bothVisited = r.visited.includes(n.id) && r.visited.includes(eid);
+
+          ctx.save();
+          if (isSelectedLane) {
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.0;
+            ctx.setLineDash([8, 5]);
+            ctx.lineDashOffset = -tSec * 26;
+          } else if (isFromCur) {
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.86)';
+            ctx.lineWidth = 2.3;
+          } else if (bothVisited) {
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.36)';
+            ctx.lineWidth = 1.7;
+          } else {
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1.25;
+          }
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+          ctx.restore();
         });
       });
 
+      /* 3. Star-Web Beacons, Callsigns, Purge Overtake Rings & Orbiting Flagship */
       const pulse = Math.sin(tSec * 4.2) * 2.2;
       r.map.nodes.forEach(n => {
         const p = posMap[n.id];
@@ -2083,130 +2472,355 @@
         const isReach = reach.includes(n.id);
         const isSel = this.ui.selNodeId === n.id;
         const isVis = r.visited.includes(n.id);
-        const rad = (n.type === 'boss' ? 24 : 18) + (isReach ? pulse * 0.5 : 0);
+        const inPurge = n.nx <= purgeFrontAtY(pWave, n.ny) + 0.008;
+        const rad = (n.type === 'boss' ? 23 : 17) + (isReach ? pulse * 0.45 : 0);
 
-        if (isReach || isSel) {
-          ctx.beginPath(); ctx.arc(p.x, p.y, rad + 5, 0, Math.PI * 2);
-          ctx.fillStyle = isSel ? 'rgba(251,191,36,0.22)' : 'rgba(56,189,248,0.16)';
+        if (isReach || isSel || isCur) {
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad + 6, 0, Math.PI * 2);
+          ctx.fillStyle = isSel ? 'rgba(251,191,36,0.24)' : isCur ? 'rgba(52,211,153,0.20)' : 'rgba(56,189,248,0.16)';
           ctx.fill();
         }
 
         ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
-        ctx.fillStyle = isSel ? '#78350f' : isCur ? '#0c4a6e' : isReach ? '#132a4a' : '#091224';
+        ctx.fillStyle = inPurge ? '#4c0519' : isSel ? '#78350f' : isCur ? '#0c4a6e' : isReach ? '#132a4a' : '#091224';
         ctx.fill();
-        ctx.lineWidth = isSel || isCur ? 3 : isReach ? 2.2 : 1.2;
-        ctx.strokeStyle = isSel ? '#fbbf24' : isCur ? '#34d399' : isReach ? '#38bdf8' : isVis ? 'rgba(52,211,153,0.42)' : 'rgba(148,163,184,0.28)';
+        ctx.lineWidth = isSel || isCur ? 3 : isReach ? 2.2 : 1.3;
+        ctx.strokeStyle = isSel ? '#fbbf24' : isCur ? '#34d399' : inPurge ? '#f43f5e' : isReach ? '#38bdf8' : isVis ? 'rgba(52,211,153,0.48)' : 'rgba(148,163,184,0.28)';
         ctx.stroke();
 
-        ctx.font = `${n.type === 'boss' ? 18 : 14}px sans-serif`;
+        ctx.font = `${n.type === 'boss' ? 17 : 13.5}px sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillStyle = isReach || isCur || isVis ? '#fff' : 'rgba(255,255,255,0.45)';
-        ctx.fillText(this.nodeMeta(n.type).icon, p.x, p.y + 1);
+        ctx.fillStyle = isReach || isCur || !isVis ? '#fff' : 'rgba(167,243,208,0.55)';
+        ctx.fillText(isVis && !isCur && !inPurge ? '✓' : this.nodeMeta(n.type).icon, p.x, p.y + 1);
+
+        /* Subtle Star System Name Label */
+        if (n.starName) {
+          ctx.font = '700 9px -apple-system, sans-serif';
+          ctx.fillStyle = isSel ? '#fde68a' : isReach ? '#bae6fd' : 'rgba(148,163,184,0.68)';
+          ctx.fillText(n.starName, p.x, p.y + rad + 10);
+        }
 
         if (isCur) {
           const sImg = this.getImg(r.sprite);
           const rig = this.assets.rigs && this.assets.rigs[r.sprite];
-          drawImageContain(ctx, sImg, p.x, p.y - 30, 52, 28, { flipX: !!(rig && rig.flipX) });
+          drawImageContain(ctx, sImg, p.x, p.y - rad - 13, 54, 28, { flipX: !!(rig && rig.flipX) });
         }
       });
       cv._posMap = posMap;
     },
 
+    /* HOLD POSITION TO REFINE +2 HYPER-FUEL WHILE THE PURGE WAVE ADVANCES */
+    driftAndScavenge() {
+      const r = this.run;
+      if (!r || !r.curNodeId) return;
+      if (r.activeEncounter && r.activeEncounter.kind === 'away' && r.awaySave && r.awaySave.launched) {
+        this.resumeActiveEncounter();
+        return;
+      }
+
+      const curNode = r.map.nodes.find(n => n.id === r.curNodeId);
+      AudioEngine.playSfx('confirm');
+      r.fuel += 2;
+      const hullWeld = Math.min(r.maxHull - r.hull, 5);
+      r.hull += hullWeld;
+      r.jumpsInAct += 1;
+      r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + 0.122;
+      r.purgeCol = Math.round(r.purgeWave * 9);
+
+      const caught = curNode && (curNode.nx <= purgeFrontAtY(r.purgeWave, curNode.ny) + 0.008);
+      let purgeMsg = '';
+      if (caught) {
+        r.hull -= 14;
+        r.souls = Math.max(0, r.souls - 160);
+        r.morale = Math.max(5, r.morale - 10);
+        purgeMsg = `<div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;margin-top:8px;"><strong>🚨 OVERTAKEN BY ARCHON PURGE WAVE!</strong> Long-range siege lances struck the convoy (-14 Hull, -160 Cryo-Souls, -10% Morale) and a Purge Hunter detachment is locking onto our drives!</div>`;
+      }
+
+      this.saveAll();
+      this.renderConvoyHUD();
+      this.drawConvoyMap();
+
+      if (r.hull <= 0) {
+        if (this.Combat && typeof this.Combat.triggerDefeat === 'function') this.Combat.triggerDefeat();
+        return;
+      }
+
+      if (caught && this.Combat && typeof this.Combat.startEncounter === 'function') {
+        const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
+        this.openModal('BUSSARD FUEL SCOOP // PURGE HUNTER INTERCEPT!', `
+          <p style="font-size:12.5px;line-height:1.5;color:#e2e8f0;">Bussard scoops refined <strong>+2 ⛽ Hyper-Fuel</strong>${hullWeld > 0 ? ` and welded <strong>+${hullWeld} Hull HP</strong>` : ''}—but holding position allowed the Archon Purge Front to overtake <strong>${curNode.starName}</strong>!</p>
+          ${purgeMsg}
+        `, `<span></span><button data-action="launch-purge-ambush" class="btn-red">⚔️ MAN BATTERIES (PURGE AMBUSH)</button>`, { lockClose: true });
+        this._pendingPurgeAmbush = { bgId: curNode ? curNode.bgId : ('bg_act' + r.act), enemies: ambushIds };
+        return;
+      }
+
+      this.openModal(`DRIFT & SCAVENGE COMPLETE // ${(curNode && curNode.starName || 'SECTOR').toUpperCase()}`, `
+        <div class="card-box" style="border-color:var(--emerald);">
+          <strong style="color:var(--emerald);font-size:13px;">+2 ⛽ HYPER-FUEL REFINED${hullWeld > 0 ? ` • +${hullWeld} ❤️ HULL REPAIRED` : ''}</strong>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">Bussard scoops harvested local deuterium pockets while the Archon Purge Wave advanced to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
+        </div>
+      `, `<span></span><button data-action="close-modal" class="btn-cyan">CONTINUE ASTROGATION →</button>`);
+    },
+
     engageNodeJump() {
       const r = this.run;
       if (!r || !this.ui.selNodeId) return;
+
+      /* Prevent accidental loss of an active paused encounter when jumping away */
+      if (r.activeEncounter) {
+        const kind = r.activeEncounter.kind;
+        if (kind === 'away' && r.awaySave && r.awaySave.launched) {
+          this.resumeActiveEncounter();
+          return;
+        }
+        const label = r.activeEncounter.title || kind.toUpperCase();
+        if (!confirm(`Leave ${label} at your current star without completing it?`)) {
+          this.resumeActiveEncounter();
+          return;
+        }
+        r.activeEncounter = null;
+        r.awaySave = null;
+        if (this.Missions) this.Missions.away = null;
+      }
+
       const node = r.map.nodes.find(n => n.id === this.ui.selNodeId);
       if (!node) return;
 
-      if (r.fuel > 0) r.fuel -= 1;
-      else { r.hull = Math.max(1, r.hull - 8); r.morale = Math.max(10, r.morale - 6); }
+      const wasVisited = r.visited.includes(node.id);
+      const isZeroFuel = r.fuel <= 0;
 
-      r.curNodeId = node.id; r.col = node.col;
-      r.visited.push(node.id); r.jumpsInAct += 1;
-      r.purgeCol += 1;
-      const caughtByPurge = r.purgeCol >= r.col;
-      if (caughtByPurge) { r.souls = Math.max(0, r.souls - 85); r.hull = Math.max(1, r.hull - 6); }
+      if (!isZeroFuel) {
+        r.fuel -= 1;
+      } else {
+        /* HARSH ZERO-FUEL REACTOR OVERLOAD PENALTY */
+        r.hull -= 16;
+        r.souls = Math.max(0, r.souls - 140);
+        r.morale = Math.max(5, r.morale - 14);
+        r.pendingHazards = (r.pendingHazards || []).concat(['st_overheat', 'st_overheat']);
+        (r.crew || []).forEach(c => {
+          c.trust = Math.max(0, c.trust - 5);
+          c.cardState = c.trust >= 80 ? 'evolved' : c.trust <= 30 ? 'corrupted' : 'normal';
+        });
+      }
+
+      const firstJump = !r.curNodeId;
+      r.curNodeId = node.id;
+      r.col = node.col;
+      if (!wasVisited) r.visited.push(node.id);
+      r.jumpsInAct += 1;
+
+      r.purgeWave = firstJump ? -0.02 : ((typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + (isZeroFuel ? 0.155 : 0.118));
+      r.purgeCol = Math.round(r.purgeWave * 9);
+
+      const caughtByPurge = node.nx <= purgeFrontAtY(r.purgeWave, node.ny) + 0.008;
+      if (caughtByPurge) {
+        r.souls = Math.max(0, r.souls - 160);
+        r.hull -= 14;
+        r.morale = Math.max(5, r.morale - 10);
+      }
+
       this.ui.selNodeId = null;
       this.saveAll();
 
       const m = this.nodeMeta(node.type);
-      this.warpTo(`SECTOR ${r.act}-${node.col + 1} // ${m.name.toUpperCase()}`, () => {
+      const banner = `${(node.starName || 'SECTOR').toUpperCase()} // ${wasVisited ? 'TRANSIT CORRIDOR' : m.name.toUpperCase()}`;
+
+      this.warpTo(banner, () => {
         this.renderConvoyHUD();
         this.drawConvoyMap();
-        this.routeEncounter(node, caughtByPurge);
-      }, { shipSprite: r.sprite });
+        if (r.hull <= 0) {
+          if (this.Combat && typeof this.Combat.triggerDefeat === 'function') this.Combat.triggerDefeat();
+          return;
+        }
+        this.routeEncounter(node, caughtByPurge, wasVisited, isZeroFuel);
+      }, { shipSprite: r.sprite, emergency: isZeroFuel });
     },
 
-    routeEncounter(node, caughtByPurge) {
+    routeEncounter(node, caughtByPurge, wasVisited = false, wasZeroFuel = false) {
+      const r = this.run;
+      if (!r) return;
+
+      /* Revisiting an already-cleared star: safe transit waypoint UNLESS overtaken by the Purge Wave! */
+      if (wasVisited) {
+        if (caughtByPurge && this.Combat && typeof this.Combat.startEncounter === 'function') {
+          const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
+          this.Combat.startEncounter('combat', node.bgId, true, ambushIds);
+        } else if (wasZeroFuel) {
+          this.openModal('ZERO-FUEL OVERLOAD TRANSIT // REACTOR SCORCHED', `
+            <div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;">
+              <strong>⚠️ ZERO-FUEL REACTOR BURN:</strong> Emergency jump without deuterium cost <strong>-16 Flagship Hull</strong>, <strong>-140 Cryo-Souls</strong>, <strong>-14% Morale</strong>, <strong>-5 All Crew Trust</strong>, and queued <strong>2 Reactor Overheat</strong> cards into your next battle. Use <strong>⏳ DRIFT &amp; SCAVENGE (+2 ⛽)</strong> or visit a Drydock/Market to refuel!
+            </div>
+          `, `<span></span><button data-action="close-modal" class="btn-cyan">ACKNOWLEDGE</button>`);
+        }
+        return;
+      }
+
       if (node.type === 'combat' || node.type === 'elite' || node.type === 'boss') {
         if (this.Combat && typeof this.Combat.startEncounter === 'function') {
           this.Combat.startEncounter(node.type, node.bgId, caughtByPurge);
         }
       } else if (this.Missions && typeof this.Missions.openNode === 'function') {
-        this.Missions.openNode(node);
+        this.Missions.openNode(node, caughtByPurge);
       }
     },
 
-    openModal(title, bodyHtml, footerHtml = '') {
+    resumeActiveEncounter() {
+      const r = this.run;
+      if (!r || !r.activeEncounter || !this.Missions) return;
+      AudioEngine.playSfx('ui');
+      if (typeof this.Missions.resumeEncounter === 'function') {
+        this.Missions.resumeEncounter();
+      }
+    },
+
+    /* MODAL HOST WITH CUSTOM CLOSE/PAUSE HOOKS & CLOSE-LOCK SUPPORT */
+    openModal(title, bodyHtml, footerHtml = '', opts = {}) {
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       const ftr = document.getElementById('modal-ftr');
       ftr.innerHTML = footerHtml || '';
       ftr.classList.toggle('empty', !footerHtml || !footerHtml.trim());
+
+      const closeBtn = document.getElementById('modal-close-btn');
+      this.ui.modalOnClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+      this.ui.modalLockClose = !!opts.lockClose;
+      if (closeBtn) {
+        closeBtn.style.display = opts.lockClose ? 'none' : '';
+        closeBtn.textContent = opts.closeLabel || '✕ CLOSE';
+      }
       document.getElementById('modal-host').classList.remove('hidden');
     },
 
     closeModal() {
+      this.ui.modalOnClose = null;
+      this.ui.modalLockClose = false;
+      const closeBtn = document.getElementById('modal-close-btn');
+      if (closeBtn) {
+        closeBtn.style.display = '';
+        closeBtn.textContent = '✕ CLOSE';
+      }
       document.getElementById('modal-host').classList.add('hidden');
+      if (!document.getElementById('screen-convoy').classList.contains('hidden')) {
+        this.renderConvoyHUD();
+      }
     },
 
+    /* =========================================================================
+       VISUAL ILLUSTRATED OFFICER DOSSIER & SIGNATURE CARD SHOWCASE
+       ========================================================================= */
     inspectCrewModal(crewId) {
-      const r = this.run;
-      if (!r) return;
+      this.syncCrewCardsAndArt();
       const cid = cleanCrewId(crewId);
-      const c = r.crew.find(x => cleanCrewId(x.id) === cid);
+      const r = this.run;
+      const inSelectScreen = !document.getElementById('screen-select').classList.contains('hidden');
+
+      const runOfficer = r && Array.isArray(r.crew) ? r.crew.find(x => cleanCrewId(x.id) === cid) : null;
+      const storyOfficer = (this.story.crew || []).find(x => cleanCrewId(x.id) === cid);
+      const c = runOfficer || storyOfficer;
       if (!c) return;
-      const storyCrew = (this.story.crew || []).find(x => cleanCrewId(x.id) === cid);
-      const app = c.appearance || (storyCrew && storyCrew.appearance);
-      const img = this.getImg(this.getCrewPortraitId(c));
-      const stateBadge = c.trust >= 80 || c.cardState === 'evolved'
-        ? '<span class="pill ok">★ LOYALTY EVOLVED</span>'
-        : c.trust <= 30 || c.cardState === 'corrupted'
-        ? '<span class="pill danger">⚠ TRUST FRACTURED</span>'
-        : '<span class="pill">STANDARD PROTOCOL</span>';
 
-      const dnaLine = app
-        ? `<div style="font-size:11px;color:#94a3b8;margin-top:5px;">Personnel File: ${[app.gender, app.age ? 'Age ' + app.age : '', app.ethnicity, app.hair, app.attire].filter(Boolean).join(' • ')}</div>`
-        : '';
+      const isUnlocked = !!runOfficer || (inSelectScreen && !!c.starter);
+      const trustVal = typeof c.trust === 'number' ? c.trust : 65;
+      const img = this.getImg(this.getCrewPortraitId(c, isUnlocked ? null : 'neutral'));
 
-      const cardDetails = (c.cards || []).map(rawCardId => {
-        const idStr = typeof rawCardId === 'object' ? rawCardId.id : rawCardId;
-        const card = this.Data.getCard ? this.Data.getCard(idStr, r) : { name: idStr, desc: '', art: 'card_' + idStr };
-        const cArt = this.getImg(card.art || ('card_' + idStr));
-        return `<div class="kw-box" style="display:flex;gap:10px;align-items:center;">
-          <img src="${cArt.src}" style="width:74px;height:45px;border-radius:5px;object-fit:cover;border:1px solid var(--border);flex:0 0 auto;">
-          <div><strong>${card.name} (${card.cost !== undefined ? card.cost : 1}⚡):</strong> ${card.desc}</div>
-        </div>`;
-      }).join('');
+      const stateBadge = !isUnlocked
+        ? '<span class="pill warn">🔒 UNRECRUITED SPECIALIST</span>'
+        : (trustVal >= 80 || c.cardState === 'evolved')
+        ? '<span class="pill ok">★ LOYALTY EVOLVED (80+)</span>'
+        : (trustVal <= 30 || c.cardState === 'corrupted')
+        ? '<span class="pill danger">⚠ TRUST FRACTURED (&le;30)</span>'
+        : `<span class="pill">STANDARD PROTOCOL (${80 - trustVal} TRUST TO ★)</span>`;
 
-      this.openModal(`BRIDGE OFFICER // ${c.name.toUpperCase()}`, `
+      let cardsSectionHtml = '';
+      if (!isUnlocked) {
+        cardsSectionHtml = `
+          <div class="card-box" style="margin-top:12px;border-color:rgba(251,191,36,0.45);text-align:center;padding:18px;">
+            <strong style="color:var(--gold);font-size:13px;">🔒 SIGNATURE DECK PROTOCOLS CLASSIFIED</strong>
+            <p style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.48;">
+              Locate and commission <strong>${c.name}</strong> during a sector Away Mission or Story Event to unlock their 2 signature flagship cards.
+            </p>
+          </div>`;
+      } else {
+        const rawIds = (c.cards && c.cards.length) ? c.cards : (storyOfficer && storyOfficer.cards) || [];
+        const cardWidgets = rawIds.map((rawCardId) => {
+          const idStr = typeof rawCardId === 'object' ? rawCardId.id : String(rawCardId || '');
+          const liveCard = this.Data.getCard ? this.Data.getCard(idStr, r) : null;
+          if (!liveCard) return '';
+          const artImg = this.getImg(liveCard.art);
+          const mountLabel = liveCard.mount
+            ? liveCard.mount.replace('_turret', ' MOUNT').replace('_mount', ' MOUNT').replace('_bay', ' BAY').toUpperCase()
+            : 'BRIDGE SYSTEM';
+          const isEvo = trustVal >= 80 || c.cardState === 'evolved';
+          const isCor = trustVal <= 30 || c.cardState === 'corrupted';
+          const borderCol = isEvo ? 'rgba(52,211,153,0.85)' : isCor ? 'rgba(244,63,94,0.85)' : 'rgba(56,189,248,0.65)';
+
+          return `
+            <div class="card-box" style="display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;border-color:${borderCol};background:rgba(10,18,35,0.94);">
+              <div style="width:132px;flex:0 0 132px;background:linear-gradient(180deg,#13223d 0%,#091224 100%);border:1.5px solid ${borderCol};border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 20px rgba(0,0,0,0.6);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
+                  <strong style="font-size:10px;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${liveCard.name}</strong>
+                  <span class="card-cost" style="flex:0 0 19px;">${liveCard.cost}</span>
+                </div>
+                <img src="${artImg.src}" alt="${liveCard.name}" style="width:100%;height:70px;border-radius:5px;object-fit:cover;border:1px solid rgba(148,163,184,0.25);">
+                <div style="font-size:8.5px;color:var(--cyan);font-weight:800;letter-spacing:0.06em;">${liveCard.type.toUpperCase()} • ${mountLabel}</div>
+                <div style="font-size:9.5px;line-height:1.25;color:#dbeafe;">${liveCard.desc}</div>
+              </div>
+
+              <div style="flex:1;min-width:210px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <strong style="font-size:13.5px;color:#f8fafc;">${liveCard.name} (${liveCard.cost}⚡)</strong>
+                    <span class="pill ${isEvo ? 'ok' : isCor ? 'danger' : ''}" style="font-size:10px;">${isEvo ? '★ ACTIVE: LOYAL' : isCor ? '⚠ ACTIVE: FRACTURED' : 'ACTIVE: STANDARD'}</span>
+                  </div>
+                  <p style="font-size:12px;color:#e2e8f0;margin-top:4px;line-height:1.42;">${liveCard.desc}</p>
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:4px;font-size:11px;">
+                  ${liveCard.evolvedPreview ? `<div style="padding:5px 8px;border-radius:6px;background:rgba(6,58,44,0.45);border-left:3px solid var(--emerald);color:#d1fae5;">
+                    <strong>★ At 80+ Trust (${liveCard.evolvedPreview.name}, ${liveCard.evolvedPreview.cost}⚡):</strong> ${liveCard.evolvedPreview.desc}
+                  </div>` : ''}
+                  ${liveCard.corruptedPreview ? `<div style="padding:5px 8px;border-radius:6px;background:rgba(76,12,28,0.42);border-left:3px solid var(--red);color:#ffe4e6;">
+                    <strong>⚠ At &le;30 Trust (${liveCard.corruptedPreview.name}, ${liveCard.corruptedPreview.cost}⚡):</strong> ${liveCard.corruptedPreview.desc}
+                  </div>` : ''}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        cardsSectionHtml = `
+          <div style="margin-top:12px;">
+            <strong style="font-size:11.5px;color:var(--gold);letter-spacing:0.06em;">OFFICER SIGNATURE FLAGSHIP CARDS (${rawIds.length})</strong>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:7px;">${cardWidgets}</div>
+          </div>`;
+      }
+
+      const fromFlagship = !!this.ui.returnToFlagshipAfterInspect;
+      this.ui.returnToFlagshipAfterInspect = false;
+      const closeHook = fromFlagship && this.Missions
+        ? () => { this.Missions.renderFlagshipModal(); }
+        : null;
+
+      this.openModal(`BRIDGE OFFICER DOSSIER // ${c.name.toUpperCase()}`, `
         <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
-          <img src="${img.src}" style="width:98px;height:98px;border-radius:10px;border:2px solid var(--cyan);object-fit:cover;">
+          <img src="${img.src}" style="width:96px;height:96px;border-radius:10px;border:2px solid var(--cyan);object-fit:cover;">
           <div style="flex:1;min-width:220px;">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <strong style="font-size:15px;">${c.name}</strong> ${stateBadge}
+              <strong style="font-size:15.5px;color:#f8fafc;">${c.name}</strong> ${stateBadge}
             </div>
-            <div style="font-size:12px;color:var(--cyan);margin:3px 0;">${c.role} • Trust: <strong>${c.trust}/100</strong></div>
-            <div style="font-size:11.5px;color:var(--muted);">Away-Team Traits: <strong style="color:var(--text);">${c.traits.join(', ')}</strong></div>
-            <p style="font-size:12px;color:#cbd5e1;margin-top:6px;line-height:1.45;">${c.bio}</p>
-            ${dnaLine}
+            <div style="font-size:12px;color:var(--cyan);margin:4px 0;">${c.role}${isUnlocked ? ` • Trust: <strong>${trustVal}/100</strong>` : ''}</div>
+            <div class="pill-row" style="margin:5px 0;">
+              <span style="font-size:11px;color:var(--muted);">Away-Team Specializations:</span>
+              ${(c.traits || []).map(t => `<span class="pill warn" style="font-size:10.5px;">⚡ ${t}</span>`).join('')}
+            </div>
+            <p style="font-size:12px;color:#cbd5e1;margin-top:5px;line-height:1.46;">${c.bio}</p>
           </div>
         </div>
-        <div style="margin-top:12px;">
-          <strong style="font-size:11.5px;color:var(--gold);">OFFICER SIGNATURE DECK CARDS (EVOLVE AT 80+ TRUST / FRACTURE AT &le;30 TRUST):</strong>
-          ${cardDetails}
-        </div>
-      `);
+        ${cardsSectionHtml}
+      `, fromFlagship ? `<span></span><button data-action="return-to-flagship" class="btn-cyan">← BACK TO FLAGSHIP DECKS</button>` : '', {
+        closeLabel: fromFlagship ? '← FLAGSHIP DECKS' : '✕ CLOSE',
+        onClose: closeHook
+      });
     },
 
     openSaveCodeModal() {
@@ -2235,19 +2849,20 @@
         </div>` : '';
 
       const banner = statusNote ? `<div class="kw-box" style="border-left-color:var(--emerald);color:#a7f3d0;margin-bottom:10px;">${statusNote}</div>` : '';
+      const barOn = this.state.showPlayerBar !== false;
 
-      this.openModal('COMMAND MENU, AUDIO MIXER & JSON PACK LOADER', `
+      this.openModal('COMMAND MENU, HUD DISPLAY & JSON PACK LOADER', `
         ${banner}
         ${navBox}
         <div class="grid-2">
           <div class="card-box">
-            <strong style="font-size:12px;color:var(--cyan);">4.5-MIN ADAPTIVE SYNTH &amp; FOLEY MIXER</strong>
+            <strong style="font-size:12px;color:var(--cyan);">AUDIO MIXER &amp; COMBAT HUD PREFERENCES</strong>
             <div style="margin-top:10px;font-size:12px;">Music Volume: <input type="range" id="rng-music" min="0" max="100" value="${Math.round(AudioEngine.musicVol * 100)}"></div>
             <div style="margin-top:8px;font-size:12px;">Weapon &amp; Hyperdrive Foley: <input type="range" id="rng-sfx" min="0" max="100" value="${Math.round(AudioEngine.sfxVol * 100)}"></div>
             <div class="pill-row" style="margin-top:10px;">
-              <button data-action="test-sfx" data-sfx="warp">🔊 TEST HYPERDRIVE</button>
-              <button data-action="test-sfx" data-sfx="railgun">🔊 TEST RAILGUN</button>
+              <button data-action="toggle-player-bar" class="${barOn ? 'btn-emerald' : ''}">${barOn ? '❤️ SHIP HULL BAR: ON' : '❤️ SHIP HULL BAR: OFF'}</button>
               <button data-action="toggle-tips">${this.state.tipsEnabled !== false ? '🔔 TIPS: ON' : '🔕 TIPS: OFF'}</button>
+              <button data-action="test-sfx" data-sfx="warp">🔊 TEST WARP</button>
             </div>
           </div>
           <div class="card-box">
@@ -2291,7 +2906,7 @@
           const count = this.ingestAssetsJSON(j, f.name);
           await SafeCacheDB.set('manual_assets_json', j);
           this.refreshAllViews();
-          this.openSettingsModal(`✅ Loaded ${count} AI Assets (deduplicated to ${this.assets.loadedCount} canonical keys) & ${Object.keys(this.assets.rigs).length} Ship Rigs from ${f.name}!`);
+          this.openSettingsModal(`✅ Loaded ${count} AI Assets (${this.assets.loadedCount} canonical keys) & ${Object.keys(this.assets.rigs).length} Ship Rigs from ${f.name}!`);
         } catch (err) { alert('Could not parse Assets JSON: ' + err.message); }
       };
     },
@@ -2320,6 +2935,7 @@
     boot() {
       this.loadSavedState();
       this.syncCrewCardsAndArt();
+      this.ensureConvoyDockButtons();
       this.initBackgroundStars();
       this.renderTitle();
       this.loadExternalPacks(false);
@@ -2333,7 +2949,12 @@
         const reach = this.getReachableNodes();
         for (const n of r.map.nodes) {
           const p = cv._posMap[n.id];
-          if (p && Math.hypot(x - p.x, y - p.y) <= 28 && reach.includes(n.id)) {
+          if (!p || Math.hypot(x - p.x, y - p.y) > 28) continue;
+          if (r.curNodeId === n.id && r.activeEncounter) {
+            this.resumeActiveEncounter();
+            break;
+          }
+          if (reach.includes(n.id)) {
             AudioEngine.playSfx('ui');
             this.ui.selNodeId = n.id;
             this.updateNodePreview();
@@ -2354,8 +2975,20 @@
 
   /* CORE UI & MENU ACTIONS */
   SB.registerActions({
-    'close-modal': () => { AudioEngine.playSfx('ui'); SB.closeModal(); },
+    'close-modal': () => {
+      if (SB.ui.modalLockClose) return;
+      AudioEngine.playSfx('ui');
+      const customFn = SB.ui.modalOnClose;
+      SB.closeModal();
+      if (typeof customFn === 'function') customFn();
+    },
     'open-settings': () => { AudioEngine.playSfx('ui'); SB.openSettingsModal(); },
+    'toggle-player-bar': () => {
+      SB.state.showPlayerBar = SB.state.showPlayerBar === false;
+      SB.saveAll();
+      AudioEngine.playSfx('ui');
+      SB.openSettingsModal();
+    },
     'exit-to-main-menu': () => {
       AudioEngine.playSfx('confirm');
       if (SB.Combat) SB.Combat.active = false;
@@ -2379,7 +3012,7 @@
       SB.assets.sourceLabel = 'Procedural 2x Fallback';
       SB.story = JSON.parse(JSON.stringify(FALLBACK_STORY));
       SB.storyLoaded = false;
-      SB.storySourceLabel = 'Built-in v3.1 Spine';
+      SB.storySourceLabel = 'Built-in v3.2 Spine';
       SB.syncCrewCardsAndArt();
       SB.refreshAllViews();
       SB.openSettingsModal('🗑️ Cleared cached JSON packs. Click Re-Fetch or upload fresh JSON files.');
@@ -2445,10 +3078,32 @@
     'back-to-title': () => { AudioEngine.playSfx('ui'); SB.showScreen('screen-title'); },
     'confirm-launch': () => { AudioEngine.playSfx('confirm'); SB.startNewRun(); },
     'engage-jump': () => SB.engageNodeJump(),
-    'inspect-crew': (b) => { AudioEngine.playSfx('ui'); SB.inspectCrewModal(b.getAttribute('data-crew')); },
+    'drift-scavenge': () => SB.driftAndScavenge(),
+    'resume-active-encounter': () => SB.resumeActiveEncounter(),
+    'launch-purge-ambush': () => {
+      const amb = SB._pendingPurgeAmbush;
+      SB._pendingPurgeAmbush = null;
+      SB.closeModal();
+      if (amb && SB.Combat && typeof SB.Combat.startEncounter === 'function') {
+        SB.Combat.startEncounter('combat', amb.bgId, true, amb.enemies);
+      }
+    },
+    'inspect-crew': (b) => {
+      AudioEngine.playSfx('ui');
+      const inFlagshipModal = !document.getElementById('modal-host').classList.contains('hidden') &&
+                              document.getElementById('modal-title').textContent.includes('FLAGSHIP INTERIOR');
+      SB.ui.returnToFlagshipAfterInspect = inFlagshipModal;
+      SB.inspectCrewModal(b.getAttribute('data-crew'));
+    },
+    'return-to-flagship': () => {
+      AudioEngine.playSfx('ui');
+      if (SB.Missions && typeof SB.Missions.renderFlagshipModal === 'function') SB.Missions.renderFlagshipModal();
+      else SB.closeModal();
+    },
     'peek-convoy': () => {
       AudioEngine.playSfx('ui');
-      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Cryo-Souls: ${SB.run ? SB.run.souls : 0} 🧬 • Purge Wave: ${SB.run && SB.run.purgeCol >= 0 ? 'Col ' + (SB.run.purgeCol + 1) : 'Distant'}. Finish current engagement to plot next jump.</p>`);
+      const lead = SB.run ? SB.getPurgeLeadPercent(SB.run) : 0;
+      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Cryo-Souls: ${SB.run ? SB.run.souls : 0} 🧬 • Purge Wave Lead: ${lead > 0 ? '+' + lead + '%' : 'OVERTAKEN'}. Finish current engagement to plot next jump.</p>`);
     },
     'open-flagship': () => {
       if (SB.Missions && typeof SB.Missions.openFlagshipInterior === 'function') SB.Missions.openFlagshipInterior();
