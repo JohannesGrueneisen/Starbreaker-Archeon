@@ -956,7 +956,9 @@
 
         const localCtx = Object.assign({}, ctxData, officer ? { officer, officerName: officer.name, officerRole: officer.role } : {});
         const expr = (b.expression && b.expression !== 'auto') ? b.expression : (b.mood && b.mood !== 'auto' ? b.mood : null);
-        const portrait = cid
+        /* v3.4 narrator beats: no officer, no portrait — a plain caption that sets the scene */
+        const narrator = !!b.narrator && !cid;
+        const portrait = narrator ? '' : cid
           ? SB.getCrewPortraitId(officer || { id: cid, trust: 60 }, expr)
           : normalizeAssetKey(b.portrait || 'crew_kael_neutral');
 
@@ -978,7 +980,8 @@
 
         return {
           chyron: this.interpolate(b.chyron || b.header || 'SOLARIUS EXODUS TELEMETRY', localCtx),
-          speaker: this.interpolate(b.speaker || (officer ? officer.name.toUpperCase() : 'BRIDGE COMMS'), localCtx),
+          speaker: this.interpolate(b.speaker || (officer ? officer.name.toUpperCase() : (narrator ? '' : 'BRIDGE COMMS')), localCtx),
+          narrator,
           badge: this.interpolate(b.badge || b.tag || (interior ? 'INTERNAL DECK' : 'DEEP SPACE'), localCtx),
           portrait,
           sceneMode,
@@ -1099,7 +1102,7 @@
         const aboardIds = SB.run.crew.map(c => cleanCrewId(c.id));
         rawBeats.forEach((b, idx) => {
           const bCid = cleanCrewId(b.crewId || b.speakerId || '');
-          if (bCid && !aboardIds.includes(bCid)) {
+          if (bCid && !aboardIds.includes(bCid) && !b.requires && !b.speakerPool) {
             const sub = SB.run.crew[idx % SB.run.crew.length];
             if (sub) {
               b.crewId = sub.id;
@@ -1149,9 +1152,14 @@
       this.charPos = 0;
       document.getElementById('cs-chyron').textContent = b.chyron || 'SOLARIUS EXODUS TELEMETRY';
       document.getElementById('cs-step-indicator').textContent = `SCENE ${i + 1} / ${this.beats.length} • ${b.sceneMode === 'interior' ? 'INTERIOR DECK' : 'DEEP SPACE'}`;
-      document.getElementById('cs-speaker').textContent = b.speaker || 'BRIDGE TELEMETRY';
+      document.getElementById('cs-speaker').textContent = b.narrator ? (b.speaker || '') : (b.speaker || 'BRIDGE TELEMETRY');
       document.getElementById('cs-mood-pill').textContent = b.badge || 'CHANNEL OPEN';
-      document.getElementById('cs-portrait').src = SB.getImg(b.portrait || 'crew_kael_neutral').src;
+      const pImg = document.getElementById('cs-portrait');
+      pImg.style.display = b.narrator ? 'none' : '';
+      if (!b.narrator) pImg.src = SB.getImg(b.portrait || 'crew_kael_neutral').src;
+      const tEl = document.getElementById('cs-text');
+      tEl.style.fontStyle = b.narrator ? 'italic' : '';
+      tEl.style.color = b.narrator ? '#e0f2fe' : '';
       document.getElementById('cs-text').textContent = '';
       document.getElementById('cs-next-btn').textContent = i >= this.beats.length - 1 ? 'CONTINUE ▸' : 'NEXT ▸';
       AudioEngine.playSfx('ui');

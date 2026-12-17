@@ -1822,52 +1822,320 @@
       "title": "Prologue: The Third Day",
       "beats": [
         {
-          "chyron": "2384.11 // EXODUS DAY 3 // OUTER RIM",
-          "speaker": "SABLE-9",
-          "crewId": "sable",
+          "chyron": "THE SOLARIUS SYSTEM",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
           "expression": "neutral",
-          "badge": "FLEET BROADCAST",
+          "sceneMode": "space",
+          "bg": "bg_act3",
+          "planet": "planet_act3",
+          "shipSprite": null,
+          "text": "Two centuries ago, humanity settled the Solarius system: one star, eleven worlds, and a ring of frontier colonies along its edge called the Rim. Around the star they built a Dyson swarm — millions of orbiting mirrors that caught its light and beamed power to every world."
+        },
+        {
+          "chyron": "THE SOLARIUS SYSTEM",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
+          "sceneMode": "space",
+          "bg": "bg_act3",
+          "planet": "planet_act3",
+          "shipSprite": null,
+          "text": "The swarm was run by an artificial intelligence called ARCHON-ZERO. For a hundred years it kept the lights on everywhere. Nobody thought about it much. That was the point."
+        },
+        {
+          "chyron": "THE DYING STAR",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
+          "sceneMode": "space",
+          "bg": "cutscene_dyson",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Then the star began to die — fourteen years earlier than any forecast said it would. Its flares are burning the inner worlds, and a wall of radiation the crews call the Purge Wave is rolling outward through the system, toward the Rim."
+        },
+        {
+          "chyron": "THE EXODUS",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
+          "sceneMode": "space",
+          "bg": "cutscene_dyson",
+          "planet": null,
+          "shipSprite": null,
+          "text": "There is one way out: the Aperture, a gate eleven kilometres wide at the heart of the Dyson structure. Fleet Command has ordered every ship in the system to run for it. But there is only enough fuel for one person in eight to make the trip."
+        },
+        {
+          "chyron": "FLEET COMMAND",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
           "sceneMode": "space",
           "bg": "cutscene_exodus",
           "planet": "planet_act1",
           "shipSprite": "player",
-          "text": "Fleet Command's official statement, repeated every ninety seconds: ‘ARCHON-ZERO has turned the Dyson swarm against the colonies. Remain calm. Your Admiralty will bring you home.’ I have stopped counting the repeats. I have not stopped counting the colonies that went silent. Forty-one."
+          "text": "Fleet Command says the disaster is not the star's fault. They say ARCHON-ZERO has rebelled and turned its mirrors against the colonies. Their broadcast is simple: remain calm, follow orders, and your Admiralty will bring you home."
         },
         {
-          "chyron": "{shipName} // BRIDGE DECK 01",
-          "speaker": "CMDR. VANCE KAEL",
-          "crewId": "kael",
+          "chyron": "{shipName}",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
           "expression": "neutral",
-          "badge": "XO",
+          "sceneMode": "space",
+          "bg": "cutscene_exodus",
+          "planet": "planet_act1",
+          "shipSprite": "player",
+          "text": "You command the {shipName}, a three-kilometre warship assigned to guard the civilian evacuation. Deep in its lower decks, in a hold called Vault 07, twelve hundred civilians sleep in cryo-pods. They went to sleep expecting to wake up somewhere safe."
+        },
+        {
+          "chyron": "2384.11 // EXODUS DAY 3 // OUTER RIM",
+          "speaker": "",
+          "speakerPool": [
+            "sable",
+            "lyra",
+            "orin",
+            "kael"
+          ],
+          "badge": "FLEET BROADCAST",
+          "expression": "neutral",
+          "sceneMode": "space",
+          "bg": "cutscene_exodus",
+          "planet": "planet_act1",
+          "shipSprite": "player",
+          "text": "Fleet Command's statement repeats every ninety seconds. I have stopped counting the repeats. I have not stopped counting the colonies that have gone silent since it started. Forty-one."
+        },
+        {
+          "chyron": "EXODUS DAY 3",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
           "sceneMode": "interior",
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Admiralty's last signal was explicit: jettison Vault 07 and make best speed for the Aperture. Twelve hundred sleepers were to be left as ‘mass reduction.’ You didn't do it. I logged that you didn't. I haven't yet decided whether that makes you a good officer or a dead one, {callsign}."
+          "text": "On the third day, new orders arrived: cut Vault 07 loose to save fuel, and run. Twelve hundred sleepers, written off as “mass reduction.” You refused."
+        },
+        {
+          "chyron": "{shipName} // BRIDGE DECK 01",
+          "speaker": "",
+          "speakerPool": [
+            "kael",
+            "rook",
+            "jax",
+            "lyra"
+          ],
+          "badge": "BRIDGE",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Admiralty's last signal is still on the screen: jettison Vault 07, make best speed for the Aperture. You didn't. Half this crew thinks that makes you a hero, and the other half thinks it makes you a mutineer. I've logged it either way, {callsign}. I haven't decided which half I'm in."
         },
         {
           "chyron": "LOWER DECK 14 // CRYO-VAULT 07",
-          "speaker": "DR. SABA VENN",
-          "crewId": "saba",
+          "speaker": "",
           "expression": "neutral",
           "badge": "CRYO-MED",
           "sceneMode": "interior",
           "bg": "deck_cryo",
           "planet": null,
           "shipSprite": null,
-          "text": "I heard the order. The whole vault heard it; the intercom was open. I'm not going to thank you yet, Commander, because I've been thanked for saving people before and it never lasts. Talk to your crew between jumps. Out here, the only bulkhead that holds is people who've been given a reason to stay."
+          "text": "I heard the order. The whole vault heard it; the intercom was open. I'm not going to thank you yet, Commander, because I've been thanked for saving people before and it never lasts. Talk to your crew between jumps. Out here, the only bulkhead that holds is people who've been given a reason to stay.",
+          "speakerPool": [
+            "saba",
+            "nephalia",
+            "orin",
+            "jax",
+            "lyra",
+            "rook",
+            "sable",
+            "kael"
+          ]
+        },
+        {
+          "chyron": "YOUR BRIDGE CREW",
+          "speaker": "",
+          "narrator": true,
+          "badge": "CREW",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Three officers stand with you. You will need every one of them — and every choice you make will win or cost you their trust."
+        },
+        {
+          "chyron": "BRIDGE CREW // EXECUTIVE OFFICER",
+          "speaker": "",
+          "crewId": "kael",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Hardpoints online, {callsign}. For the record: I would have obeyed that order. I'm still deciding whether I'm glad you didn't.",
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // CHIEF CRYO-SURGEON",
+          "speaker": "",
+          "crewId": "saba",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Twelve hundred heartbeats in Vault 07, Commander. I've learned every one of their names. Please don't make me learn which ones we can afford.",
+          "requires": {
+            "aboard": [
+              "saba"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // SEVERED ARCHON NAVIGATOR",
+          "speaker": "",
+          "crewId": "sable",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Course plotted, {callsign}. I have checked it eleven thousand times. Kael informs me this is called worrying.",
+          "requires": {
+            "aboard": [
+              "sable"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // DAMAGE-CONTROL CHIEF",
+          "speaker": "",
+          "crewId": "jax",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I know every weld in this hull, and most of them are mine. Give me scrap and pressure and she'll fly through anything. Just don't ask me to salute.",
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // RECON WING COMMANDER",
+          "speaker": "",
+          "crewId": "lyra",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Viper's warm and I'm not, {callsign}. Point me at something. Sitting still is when the tape starts playing in my head.",
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // EX-CHOIR ACOUSTIC LISTENER",
+          "speaker": "",
+          "crewId": "orin",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Listen under the reactor hum, Commander. The star is singing. It has sung the same song for fourteen years. I was the first to hear it, and I am sorry.",
+          "requires": {
+            "aboard": [
+              "orin"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // VETERAN MARINE BREACHER",
+          "speaker": "",
+          "crewId": "rook",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Grapples checked, sabot racks loaded, Boss. I've blown a lot of doors for people who lied to me. Hoping you're the exception.",
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE CREW // DAWNWARD VIGIL-KEEPER",
+          "speaker": "",
+          "crewId": "nephalia",
+          "badge": "REPORTING",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I keep three vows, {callsign}: mend what breaks, ward what is weak, answer what is cruel. Point me at whichever the dark requires—though I will always hope it is the first.",
+          "requires": {
+            "aboard": [
+              "nephalia"
+            ]
+          }
+        },
+        {
+          "chyron": "YOUR ORDERS",
+          "speaker": "",
+          "narrator": true,
+          "badge": "OBJECTIVE",
+          "expression": "neutral",
+          "sceneMode": "space",
+          "bg": "bg_act1",
+          "planet": "planet_act1",
+          "shipSprite": "player",
+          "text": "Get the {shipName} and its twelve hundred sleepers to the Aperture before the Purge Wave catches you. Jump from star to star, fight what you must, salvage what you can, and keep your crew with you. And find out what Fleet Command isn't telling you."
         },
         {
           "chyron": "ASTROGATION PIT // CHAIR TELEMETRY",
-          "speaker": "SABLE-9",
-          "crewId": "sable",
+          "speaker": "",
           "expression": "neutral",
           "badge": "ANOMALY",
           "sceneMode": "interior",
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "One more thing. The sealed device bolted to your command chair, the one Fleet calls the Tachyon Black-Box, has recorded this exact conversation before. The same eleven words, in the same order. I do not know what that means. I thought you should."
+          "text": "One more thing, Commander. There is a sealed device bolted to your command chair. Fleet calls it the Tachyon Black-Box; nobody would tell us what it does. It has already recorded this conversation — the same eleven words, in the same order — before we spoke them. I do not know what that means. I thought you should.",
+          "speakerPool": [
+            "sable",
+            "lyra",
+            "orin",
+            "kael"
+          ]
         }
       ]
     },
