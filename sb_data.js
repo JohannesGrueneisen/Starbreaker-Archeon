@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 2 (v3.3): 118+ UPGRADABLE CARDS, DORSAL/VENTRAL RIGS, SMART STORY CARD COMPILER & SCALED ENEMIES */
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.5.0 (game build 3.5.0, 2026-12-17)
+   v3.5.0: new recruits guarantee a welcome-aboard salvage pick (no instant cards); manual entry updated.
+   v3.4:   searchable GLOSSARY manual, Morale/Trust keywords, 10-card starters, art variants, officer salvage picks. */
 (function() {
   'use strict';
 
@@ -1962,7 +1964,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.4',
+    VERSION: '3.5.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

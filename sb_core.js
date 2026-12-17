@@ -1,4 +1,7 @@
-/* STARBREAKER: ARCHEON — MODULE 1 (v3.3): 5-PICK-3 RANDOM CREW DRAFT, UNIQUE CREW EVOLUTIONS, UNIVERSAL TOOLTIPS & MINIMALIST STAR-WEB */
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.5.0 (game build 3.5.0, 2026-12-17)
+   v3.5.0: longer act maps (1.6x) with drag/wheel panning + auto-scroll, purge pacing scaled to map length,
+           cleared-fight tracking + "Unfinished fight" re-engage, battle-resume prompt on load, mid-jump recovery.
+   v3.4:   act-unique star webs, crew-aware cutscenes, narrator beats, art variants, plain-language HUD tips. */
 (function() {
   'use strict';
 
@@ -1303,6 +1306,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
+    BUILD: '3.5.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -2348,6 +2352,8 @@
         return seed / 4294967296;
       };
       const rng = (lo, hi) => lo + rand() * (hi - lo);
+      /* v3.5: longer star charts — the web is generated in virtual units 0..L, then normalised to 0..1 */
+      const L = 1.6;
       const clampY = (y) => Math.max(0.12, Math.min(0.88, y));
       const pts = [];
       const features = [];
@@ -2371,20 +2377,21 @@
       if (act === 1) {
         /* ---------- ACT I: THE SHATTERED RIM ---------- */
         [0.21, 0.50, 0.79].forEach(ey => tryPlace(0.072 + rng(-0.01, 0.02), ey + rng(-0.035, 0.035), 0.05, { entry: true }));
-        const bands = [0.19, 0.31, 0.43, 0.55, 0.67, 0.79];
+        const bands = [];
+        for (let bx = 0.19; bx < L - 0.19; bx += 0.12) bands.push(+bx.toFixed(3));
         bands.forEach((bx, bIdx) => {
-          const cnt = (bIdx === 1 || bIdx === 3 || bIdx === 4) ? 3 : 2;
+          const cnt = (bIdx % 5 === 1 || bIdx % 5 === 3 || bIdx % 5 === 4) ? 3 : 2;
           const baseYs = cnt === 2
             ? (bIdx % 2 === 0 ? [0.29, 0.71] : [0.25, 0.67])
             : (bIdx % 2 === 1 ? [0.19, 0.50, 0.81] : [0.22, 0.53, 0.82]);
           baseYs.forEach(by => placeJitter(bx, by, 0.034, 0.065, 0.092));
         });
-        [[0.37, 0.12], [0.62, 0.88]].forEach(([hx, hy]) => placeJitter(hx, hy, 0.035, 0.012, 0.085, { pocket: true }));
+        [[0.37, 0.12], [0.58, 0.88], [0.80, 0.12]].forEach(([hx, hy]) => placeJitter(hx * L, hy, 0.035, 0.012, 0.085, { pocket: true }));
         features.push({ kind: 'debris', seed: Math.floor(rand() * 9999) });
       } else if (act === 2) {
         /* ---------- ACT II: THE NEBULA GRAVEYARD ---------- */
-        const vcx = 0.50 + rng(-0.03, 0.03), vcy = 0.50 + rng(-0.04, 0.04);
-        const vrx = 0.135, vry = 0.205;
+        const vcx = L * 0.5 + rng(-0.04, 0.04), vcy = 0.50 + rng(-0.04, 0.04);
+        const vrx = 0.19, vry = 0.215;
         features.push({ kind: 'void', cx: +vcx.toFixed(3), cy: +vcy.toFixed(3), rx: vrx, ry: vry });
         insideVoid = (x, y) => Math.pow((x - vcx) / vrx, 2) + Math.pow((y - vcy) / vry, 2) < 1;
 
@@ -2393,7 +2400,8 @@
         tryPlace(vcx + rng(-0.015, 0.015), vcy + rng(-0.03, 0.03), 0.05, { pocket: true, heart: true });
 
         const phase = rng(0, Math.PI * 2);
-        const bands = [0.18, 0.29, 0.40, 0.51, 0.62, 0.73, 0.83];
+        const bands = [];
+        for (let bx = 0.18; bx < L - 0.16; bx += 0.11) bands.push(+bx.toFixed(3));
         let extras = 0;
         bands.forEach((bx, bi) => {
           const upY = 0.235 + Math.sin(bx * 11 + phase) * 0.06;
@@ -2406,24 +2414,24 @@
             }
           });
           /* Mid-lane crossroads only where the nebula doesn't reach */
-          if ((bi === 1 || bi === 5) && !insideVoid(bx, 0.5)) placeJitter(bx, 0.5, 0.025, 0.05, 0.09);
+          if (bi % 4 === 1 && !insideVoid(bx, 0.5)) placeJitter(bx, 0.5, 0.025, 0.05, 0.09);
           /* Occasional outer-drift stars braid the corridors */
-          if (extras < 2 && bi >= 2 && bi <= 5 && rand() < 0.42) {
+          if (extras < 3 && bi >= 2 && bi <= bands.length - 3 && rand() < 0.42) {
             if (placeJitter(bx + 0.05, rand() < 0.5 ? 0.12 : 0.88, 0.02, 0.01, 0.085)) extras++;
           }
         });
       } else {
         /* ---------- ACT III: THE DYSON CORE ---------- */
-        const CX = 0.945, YS = 1.25;
+        const CX = L - 0.055, YS = 1.25;
         const ringPt = (r, th) => ({ x: CX - r * Math.cos(th), y: 0.5 + YS * r * Math.sin(th) });
-        const rings = [
-          { r: 0.845, n: 4, entry: true },
-          { r: 0.715, n: 3 },
-          { r: 0.585, n: 4 },
-          { r: 0.455, n: 3 },
-          { r: 0.330, n: 3 },
-          { r: 0.205, n: 2 }
-        ];
+        const rOuter = L - 0.155, rInner = 0.205;
+        const ringCount = Math.round((rOuter - rInner) / 0.125) + 1;
+        const rStep = (rOuter - rInner) / (ringCount - 1);
+        const rings = [];
+        for (let k = ringCount - 1; k >= 0; k--) {
+          const rr = rInner + k * rStep;
+          rings.push({ r: +rr.toFixed(3), n: k === ringCount - 1 ? 4 : k === 0 ? 2 : (k % 3 === 0 ? 4 : 3), entry: k === ringCount - 1 });
+        }
         rings.forEach((ring, ri) => {
           const thMax = Math.asin(Math.min(0.96, 0.37 / (YS * ring.r))) * 0.94;
           const step = ring.n > 1 ? (2 * thMax) / (ring.n - 1) : 0;
@@ -2437,13 +2445,15 @@
           }
         });
         /* Shell-breach salvage pockets hugging the top & bottom of the shell lattice */
-        placeJitter(0.50 + rng(-0.03, 0.03), 0.12, 0.02, 0.005, 0.085, { pocket: true });
-        placeJitter(0.66 + rng(-0.03, 0.03), 0.88, 0.02, 0.005, 0.085, { pocket: true });
-        shells.push({ r: 0.65 }, { r: 0.39 });
+        placeJitter(0.34 * L + rng(-0.03, 0.03), 0.88, 0.02, 0.005, 0.085, { pocket: true });
+        placeJitter(0.52 * L + rng(-0.03, 0.03), 0.12, 0.02, 0.005, 0.085, { pocket: true });
+        placeJitter(0.68 * L + rng(-0.03, 0.03), 0.88, 0.02, 0.005, 0.085, { pocket: true });
+        /* Shell plates sit between rings: three concentric plates on the longer chart */
+        [1, 4, 7].forEach(k => { if (k + 1 < ringCount) shells.push({ r: +(rInner + (k + 0.5) * rStep).toFixed(3) }); });
       }
 
       /* Sector Boss Hypergate */
-      pts.push({ nx: 0.925, ny: 0.50, entry: false, pocket: false, isBoss: true });
+      pts.push({ nx: L - 0.075, ny: 0.50, entry: false, pocket: false, isBoss: true });
       const bossIdx = pts.length - 1;
       const ids = pts.map((_, i) => `a${act}_s_${i}`);
       const n = pts.length;
@@ -2489,7 +2499,7 @@
 
       /* Act III: Dyson shell plates — only 2 breach lanes survive per shell */
       if (shells.length) {
-        const CX = 0.945, YS = 1.25;
+        const CX = L - 0.055, YS = 1.25;
         const radOf = (p) => Math.hypot(CX - p.nx, (p.ny - 0.5) / YS);
         const angOf = (x, y) => Math.atan2((y - 0.5) / YS, CX - x);
         shells.forEach(sh => {
@@ -2533,7 +2543,7 @@
 
       /* Breach markers = every lane that finally crosses a shell (incl. connectivity repairs) */
       if (shells.length) {
-        const CX = 0.945, YS = 1.25;
+        const CX = L - 0.055, YS = 1.25;
         const radOf = (p) => Math.hypot(CX - p.nx, (p.ny - 0.5) / YS);
         const segCross = (a, b, R) => {
           for (let t = 0; t <= 1.0001; t += 0.02) {
@@ -2553,8 +2563,15 @@
           });
           return { r: sh.r, gaps };
         });
-        features.push({ kind: 'shells', cx: CX, ys: YS, shells: shellData });
+        features.push({ kind: 'shells', cx: CX, ys: YS, xs: 1, shells: shellData });
       }
+
+      /* v3.5: normalise the long virtual web back into 0..1 map space */
+      pts.forEach(p => { p.nx = +(p.nx / L).toFixed(4); });
+      features.forEach(f => {
+        if (f.kind === 'void') { f.cx = +(f.cx / L).toFixed(4); f.rx = +(f.rx / L).toFixed(4); }
+        if (f.kind === 'shells') { f.cx = +(f.cx / L).toFixed(4); f.xs = +(1 / L).toFixed(4); }
+      });
 
       const adjIdx = Array.from({ length: n }, () => []);
       edgePairs.forEach(([u, v]) => { adjIdx[u].push(v); adjIdx[v].push(u); });
@@ -2563,8 +2580,9 @@
       const QUOTA = {
         1: { elite: 2, derelict: 3, market: 2, drydock: 2, anomaly: 5 },
         2: { elite: 3, derelict: 4, market: 1, drydock: 2, anomaly: 4 },
-        3: { elite: 4, derelict: 2, market: 1, drydock: 2, anomaly: 3 }
+        3: { elite: 4, derelict: 3, market: 1, drydock: 2, anomaly: 5 }
       }[act];
+      Object.keys(QUOTA).forEach(k => { QUOTA[k] = Math.round(QUOTA[k] * (1 + (L - 1) * 0.85)); });
       const types = pts.map(p => (p.isBoss ? 'boss' : p.entry ? 'combat' : null));
       const counts = { elite: 0, derelict: 0, market: 0, drydock: 0, anomaly: 0 };
       const setType = (i, t) => { types[i] = t; if (counts[t] !== undefined) counts[t]++; };
@@ -2625,12 +2643,14 @@
         };
       });
 
-      return { act, isWeb: true, schema: 2, layout: ['', 'rim', 'graveyard', 'dyson'][act], features, nodes };
+      return { act, isWeb: true, schema: 3, len: L, layout: ['', 'rim', 'graveyard', 'dyson'][act], features, nodes };
     },
 
     /* v3.4 SAVE AUTO-HEAL: namespaces legacy s_N IDs and purges cross-act visited collisions */
     healRunMap(r) {
       if (!r || !r.map || !Array.isArray(r.map.nodes)) return;
+      /* v3.5: track which stars' fights were actually won. Legacy saves: everything visited except where you stand. */
+      if (!Array.isArray(r.cleared)) r.cleared = (r.visited || []).filter(id => id !== r.curNodeId);
       const act = r.act || r.map.act || 1;
       const prefix = `a${act}_`;
       const legacy = r.map.nodes.some(n => !String(n.id).startsWith(prefix));
@@ -2705,7 +2725,7 @@
             ctx.beginPath();
             for (let a = -1.56; a <= 1.56; a += 0.02) {
               const ny = 0.5 + f.ys * sh.r * Math.sin(a);
-              const nx = f.cx - sh.r * Math.cos(a);
+              const nx = f.cx - sh.r * Math.cos(a) * (f.xs || 1);
               const open = gaps.some(g => Math.abs(g - a) < 0.075 / Math.max(0.3, sh.r));
               if (ny < -0.04 || ny > 1.04 || open) { if (drawing) { ctx.stroke(); ctx.beginPath(); drawing = false; } continue; }
               const p = toScreen(nx, ny);
@@ -2713,7 +2733,7 @@
             }
             if (drawing) ctx.stroke();
             gaps.forEach(g => {
-              const p = toScreen(f.cx - sh.r * Math.cos(g), 0.5 + f.ys * sh.r * Math.sin(g));
+              const p = toScreen(f.cx - sh.r * Math.cos(g) * (f.xs || 1), 0.5 + f.ys * sh.r * Math.sin(g));
               ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
               ctx.font = '800 8.5px -apple-system, sans-serif';
               ctx.textAlign = 'center';
@@ -2970,7 +2990,7 @@
       if (!n) { btn.disabled = true; return; }
       const m = this.nodeMeta(n.type);
       const isVisited = r.visited.includes(n.id);
-      const purgeStep = r.fuel > 0 ? 0.118 : 0.155;
+      const purgeStep = (r.fuel > 0 ? 0.118 : 0.155) / ((r.map && r.map.len) || 1);
       const nextPurge = (!r.curNodeId ? -0.02 : (r.purgeWave + purgeStep));
       const willCatch = n.nx <= purgeFrontAtY(nextPurge, n.ny) + 0.008;
 
@@ -2998,9 +3018,15 @@
       this.ensureStarWebCoords(r.map, r);
 
       const wrap = document.getElementById('convoy-map-wrap');
-      const w = Math.max(780, wrap.clientWidth);
-      const h = Math.max(310, wrap.clientHeight);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+      /* v3.5: long charts render wider than the screen (drag or scroll sideways); old maps keep their size */
+      const mapLen = r.map.len || 1;
+      const h = Math.max(380, wrap.clientHeight);
+      const w = Math.round(Math.max(780, wrap.clientWidth) * mapLen);
+      if (cv.width !== w || cv.height !== h) {
+        cv.width = w; cv.height = h;
+        cv.style.width = w + 'px'; cv.style.height = h + 'px';
+        this.ui._mapScrollKey = null;
+      }
       const ctx = cv.getContext('2d');
 
       this.drawParallaxSpace(ctx, w, h, tSec, `bg_act${r.act}`, `planet_act${r.act}`, { bgAlpha: 0.44, planetAlpha: 0.52, planetScale: 0.50, sceneMode: 'space' });
@@ -3118,6 +3144,8 @@
 
       /* 3. Star-Web Beacons, Callsigns, Purge Overtake Rings & Orbiting Flagship */
       const pulse = Math.sin(tSec * 4.2) * 2.2;
+      const unfinishedNode = this.unfinishedFightNode(r);
+      const unfinishedId = unfinishedNode ? unfinishedNode.id : null;
       r.map.nodes.forEach(n => {
         const p = posMap[n.id];
         const isCur = r.curNodeId === n.id;
@@ -3125,7 +3153,7 @@
         const isSel = this.ui.selNodeId === n.id;
         const isVis = r.visited.includes(n.id);
         const inPurge = n.nx <= purgeFrontAtY(pWave, n.ny) + 0.008;
-        const rad = (n.type === 'boss' ? 23 : 17) + (isReach ? pulse * 0.45 : 0);
+        const rad = (n.type === 'boss' ? 26 : 19) + (isReach ? pulse * 0.45 : 0);
 
         if (isReach || isSel || isCur) {
           ctx.beginPath(); ctx.arc(p.x, p.y, rad + 6, 0, Math.PI * 2);
@@ -3152,6 +3180,14 @@
           ctx.fillText(n.starName, p.x, p.y + rad + 10);
         }
 
+        if (isCur && unfinishedId === n.id) {
+          ctx.save();
+          ctx.font = '800 9.5px -apple-system, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = `rgba(254, 205, 211, ${0.75 + Math.sin(tSec * 5) * 0.25})`;
+          ctx.fillText('⚔ UNFINISHED — TAP TO ENGAGE', p.x, p.y + rad + 22);
+          ctx.restore();
+        }
         if (isCur) {
           const sImg = this.getImg(r.sprite);
           const rig = this.assets.rigs && this.assets.rigs[r.sprite];
@@ -3159,6 +3195,13 @@
         }
       });
       cv._posMap = posMap;
+      /* v3.5: keep the flagship in view on long charts (re-centres after each jump, not while you pan) */
+      const scrollKey = `${r.act}|${r.curNodeId || 'start'}|${w}`;
+      if (this.ui._mapScrollKey !== scrollKey && wrap.clientWidth > 0) {
+        this.ui._mapScrollKey = scrollKey;
+        const curP = r.curNodeId && posMap[r.curNodeId];
+        wrap.scrollLeft = curP ? Math.max(0, curP.x - wrap.clientWidth * 0.32) : 0;
+      }
     },
 
     /* HOLD POSITION TO REFINE +2 HYPER-FUEL WHILE THE PURGE WAVE ADVANCES */
@@ -3176,7 +3219,7 @@
       const hullWeld = Math.min(r.maxHull - r.hull, 5);
       r.hull += hullWeld;
       r.jumpsInAct += 1;
-      r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + 0.122;
+      r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + 0.122 / ((r.map && r.map.len) || 1);
       r.purgeCol = Math.round(r.purgeWave * 9);
 
       const caught = curNode && (curNode.nx <= purgeFrontAtY(r.purgeWave, curNode.ny) + 0.008);
@@ -3262,7 +3305,7 @@
       if (!wasVisited) r.visited.push(node.id);
       r.jumpsInAct += 1;
 
-      r.purgeWave = firstJump ? -0.02 : ((typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + (isZeroFuel ? 0.155 : 0.118));
+      r.purgeWave = firstJump ? -0.02 : ((typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + (isZeroFuel ? 0.155 : 0.118) / ((r.map && r.map.len) || 1));
       r.purgeCol = Math.round(r.purgeWave * 9);
 
       const caughtByPurge = node.nx <= purgeFrontAtY(r.purgeWave, node.ny) + 0.008;
@@ -3320,6 +3363,25 @@
       } else if (this.Missions && typeof this.Missions.openNode === 'function') {
         this.Missions.openNode(node, caughtByPurge);
       }
+    },
+
+    /* v3.5: a combat star you are parked on whose fight was never won (e.g. app closed mid-fight on an older build) */
+    unfinishedFightNode(r = this.run) {
+      if (!r || !r.map || !r.curNodeId || r.battleSave || r.activeEncounter || r.pendingRoute) return null;
+      if (!Array.isArray(r.cleared)) return null;
+      const node = r.map.nodes.find(n => n.id === r.curNodeId);
+      if (!node || !['combat', 'elite', 'boss'].includes(node.type)) return null;
+      return r.cleared.includes(node.id) ? null : node;
+    },
+
+    offerUnfinishedFight() {
+      const node = this.unfinishedFightNode();
+      if (!node) return false;
+      const kind = node.type === 'boss' ? 'Sector Warden' : node.type === 'elite' ? 'Elite' : 'hostile';
+      this.openModal(`⚔️ UNFINISHED FIGHT // ${(node.starName || 'SECTOR').toUpperCase()}`, `
+        <p style="font-size:13px;line-height:1.55;color:#e2e8f0;">The ${kind} fleet at <strong>${node.starName}</strong> was never defeated — the game was closed before the fight ended. Engage it now to finish the fight and earn its salvage, or leave it and keep flying.</p>
+      `, `<button data-action="close-modal">LATER</button><button data-action="engage-unfinished" class="btn-red">⚔️ ENGAGE</button>`);
+      return true;
     },
 
     resumeActiveEncounter() {
@@ -3672,9 +3734,35 @@
       });
       convoyCv.addEventListener('pointerleave', () => { if (this.hideTip) this.hideTip(); });
 
+      /* v3.5: drag the star chart sideways with mouse or finger */
+      (() => {
+        const wrapEl = document.getElementById('convoy-map-wrap');
+        let drag = null;
+        convoyCv.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'touch') return; /* touch already scrolls natively */
+          drag = { x: e.clientX, left: wrapEl.scrollLeft, moved: false };
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!drag) return;
+          const dx = e.clientX - drag.x;
+          if (Math.abs(dx) > 6) drag.moved = true;
+          if (drag.moved) { wrapEl.scrollLeft = drag.left - dx; convoyCv.style.cursor = 'grabbing'; if (this.hideTip) this.hideTip(); }
+        });
+        window.addEventListener('pointerup', () => {
+          if (drag && drag.moved) this.ui._mapDragged = Date.now();
+          drag = null; convoyCv.style.cursor = '';
+        });
+        wrapEl.addEventListener('wheel', (e) => {
+          if (wrapEl.scrollWidth > wrapEl.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey) {
+            wrapEl.scrollLeft += e.deltaY; e.preventDefault();
+          }
+        }, { passive: false });
+      })();
+
       document.getElementById('convoy-canvas').addEventListener('click', (e) => {
         const cv = e.currentTarget, r = this.run;
         if (!r || !cv._posMap) return;
+        if (this.ui._mapDragged && Date.now() - this.ui._mapDragged < 250) return;
         const rect = cv.getBoundingClientRect();
         const x = (e.clientX - rect.left) * (cv.width / rect.width);
         const y = (e.clientY - rect.top) * (cv.height / rect.height);
@@ -3684,6 +3772,10 @@
           if (!p || Math.hypot(x - p.x, y - p.y) > 28) continue;
           if (r.curNodeId === n.id && r.activeEncounter) {
             this.resumeActiveEncounter();
+            break;
+          }
+          if (r.curNodeId === n.id && this.unfinishedFightNode(r)) {
+            this.offerUnfinishedFight();
             break;
           }
           if (reach.includes(n.id)) {
@@ -3835,7 +3927,15 @@
         const pr = rr.pendingRoute; rr.pendingRoute = null; SB.saveAll();
         const node = rr.map && rr.map.nodes.find(n => n.id === pr.nodeId);
         if (node) SB.routeEncounter(node, !!pr.caughtByPurge, !!pr.wasVisited, !!pr.isZeroFuel);
+      } else if (rr) {
+        SB.healRunMap(rr);
+        SB.offerUnfinishedFight();
       }
+    },
+    'engage-unfinished': () => {
+      const node = SB.unfinishedFightNode();
+      SB.closeModal();
+      if (node && SB.Combat) { AudioEngine.playSfx('confirm'); SB.Combat.startEncounter(node.type, node.bgId, false); }
     },
     'battle-continue': () => { AudioEngine.playSfx('confirm'); SB.Combat.resumeSavedBattle('continue'); },
     'battle-restart': () => { AudioEngine.playSfx('confirm'); SB.Combat.resumeSavedBattle('restart'); },

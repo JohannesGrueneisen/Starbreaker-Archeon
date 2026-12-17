@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 4 (v3.3): SOULFUL MULTI-TURN CREW CONVERSATIONS, ZERO-SCROLL STORY-FIRST DECKS, AWAY BIOSCAN & DRYDOCK */
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.5.0 (game build 3.5.0, 2026-12-17)
+   v3.5.0: recruiting an officer no longer adds cards; flags a welcome-aboard salvage pick instead.
+   v3.4:   forked away missions with support officers & combo perks, crew-aware events, speaker pools. */
 (function() {
   'use strict';
 
@@ -873,7 +875,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.3',
+    VERSION: '3.5.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,

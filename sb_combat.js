@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 3 (v3.3): TRUE PLAYABILITY HAND, DORSAL/VENTRAL HARDPOINTS, PLAYER HULL BAR & CLAMPED BOSS LABELS */
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.5.0 (game build 3.5.0, 2026-12-17)
+   v3.5.0: battle save (start snapshot + per-turn checkpoint) with Continue/Restart, salvage survives reload, cleared-star tracking.
+   v3.4:   weapons-zone jamming, Morale effect, paced one-ship-at-a-time enemy phase, variant rigs. */
 (function() {
   'use strict';
 
@@ -140,7 +142,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.4',
+    VERSION: '3.5.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -1307,6 +1309,8 @@
       this.busy = true;
       const r = SB.run;
       r.battlesWon = (r.battlesWon || 0) + 1;
+      if (!Array.isArray(r.cleared)) r.cleared = [];
+      if (r.curNodeId && !r.cleared.includes(r.curNodeId)) r.cleared.push(r.curNodeId);
       if (r.subsystems.includes('void_siphon')) r.hull = Math.min(r.maxHull, r.hull + 4);
 
       const baseCred = this.nodeType === 'boss' ? 95 : this.nodeType === 'elite' ? 55 : 28;
@@ -1426,6 +1430,7 @@
           r.fuel += 2;
           /* v3.4: Fresh, act-namespaced Star-Web — wipe previous act's cleared waypoints */
           r.visited = [];
+          r.cleared = [];
           r.jumpsInAct = 0;
           r.awaySave = null;
           if (SB.ui) SB.ui.selNodeId = null;
