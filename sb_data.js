@@ -174,7 +174,10 @@
   }
 
   function getShipRig(spriteId, isEnemy, isCarrier) {
-    const ext = SB.assets && SB.assets.rigs && SB.assets.rigs[spriteId];
+    /* v3.4: art variants (<hull>__v2) use their own rig if rigged, else inherit the base hull's rig */
+    const baseId = String(spriteId || '').replace(/__v\d+$/, '');
+    const ext = SB.assets && SB.assets.rigs && (SB.assets.rigs[spriteId] || SB.assets.rigs[baseId]);
+    if (baseId !== spriteId && !(SB.assets && SB.assets.rigs && SB.assets.rigs[spriteId]) && !ext) return getShipRig(baseId, isEnemy, isCarrier);
     if (ext && (Array.isArray(ext.turrets) || ext.spinal || Array.isArray(ext.hangars))) {
       const baseFallback = DEFAULT_RIGS[spriteId] || DEFAULT_RIGS.ship_vanguard;
       return normalizeRigTurrets(Object.assign({}, baseFallback, ext), isEnemy);
@@ -1302,6 +1305,7 @@
       vfx,
       fx: baseFx,
       desc: baseDesc,
+      storyOnly: !!(raw.storyOnly || (aliasBase && aliasBase.storyOnly)),
       up,
       evolved,
       corrupted
@@ -1696,7 +1700,9 @@
     const hp = Math.max(5, Math.round(tpl.hp * mult));
     return {
       uid: id + '_' + Date.now().toString(36) + '_' + idx + '_' + Math.floor(Math.random() * 99),
-      id: tpl.id, name: tpl.name, faction: tpl.faction, sprite: tpl.sprite,
+      id: tpl.id, name: tpl.name, faction: tpl.faction,
+      /* v3.4: regular hulls roll a random art variant per encounter; bosses & lockArt enemies stay canon */
+      sprite: (!tpl.isBoss && !tpl.lockArt && typeof SB.pickArtVariant === 'function') ? SB.pickArtVariant(tpl.sprite) : tpl.sprite,
       scale: tpl.scale || 1.0, slot: tpl.slot || 'mid',
       hp, maxHp: hp, shield: 0, shieldAnim: 0,
       power: 0, exposed: 0, jammed: 0, burn: 0,
@@ -1811,7 +1817,7 @@
     syncStoryData();
     const pool = Object.values(CARDS).filter(c =>
       c && !BUILTIN_SIG_MAP[c.id] &&
-      !c.crewId && !/^(?:crew|sig)_/i.test(c.id) &&   /* v3.4: officer cards are never generic loot */
+      !c.crewId && !c.storyOnly && !/^(?:crew|sig)_/i.test(c.id) &&   /* v3.4: officer & story-reward cards are never generic loot */
       (c.ship === shipId || c.ship === 'neutral' || c.ship === 'any') &&
       c.rarity !== 'starter' && c.rarity !== 'special' && c.rarity !== 'crew' &&
       c.type !== 'status' && c.ship !== 'token'

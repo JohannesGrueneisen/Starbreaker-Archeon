@@ -1,0 +1,2934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>STARBREAKER // ART FOUNDRY & HARDPOINT RIGGER v3.4 Claude (App 2 of 3)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030711;
+    --panel: #0b1324;
+    --panel2: #111d34;
+    --cyan: #38bdf8;
+    --gold: #fbbf24;
+    --emerald: #34d399;
+    --red: #f43f5e;
+    --violet: #a78bfa;
+    --border: rgba(56, 189, 248, 0.30);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+    background: var(--bg); color: #e2e8f0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 12.5px;
+  }
+  code, pre, .mono { font-family: 'JetBrains Mono', monospace; }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #030711; }
+  ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.35); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(56, 189, 248, 0.65); }
+
+  input, textarea, select {
+    background: #040916; color: #e2e8f0;
+    border: 1px solid rgba(100, 116, 139, 0.48);
+    border-radius: 0.5rem; padding: 0.4rem 0.6rem;
+    font-size: 12px; width: 100%; outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--cyan); }
+  label.fld {
+    display: block; font-size: 10px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: #7dd3fc; margin-bottom: 3px;
+  }
+  .nav-tab {
+    padding: 0.46rem 0.85rem; border-radius: 0.55rem;
+    font-size: 12px; font-weight: 800; color: #94a3b8;
+    border: 1px solid transparent; white-space: nowrap;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .nav-tab:hover { color: #e2e8f0; background: rgba(56, 189, 248, 0.08); }
+  .nav-tab.active {
+    color: #f8fafc; background: rgba(14, 116, 144, 0.34);
+    border-color: var(--cyan); box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+  }
+  .chk-bg {
+    background-color: #050b18;
+    background-image:
+      radial-gradient(rgba(148, 163, 184, 0.25) 1px, transparent 1px),
+      radial-gradient(rgba(56, 189, 248, 0.20) 1px, #040814 1px);
+    background-size: 18px 18px;
+    background-position: 0 0, 9px 9px;
+  }
+  .btn-act {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 0.4rem 0.72rem; border-radius: 0.5rem; font-size: 11.5px; font-weight: 800;
+    border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(15, 23, 42, 0.94);
+    color: #e2e8f0; cursor: pointer; transition: transform 0.08s, border-color 0.14s, filter 0.14s;
+    white-space: nowrap;
+  }
+  .btn-act:hover { border-color: #7dd3fc; filter: brightness(1.08); }
+  .btn-act:active { transform: scale(0.97); }
+  .btn-act:disabled { opacity: 0.42; pointer-events: none; }
+  .btn-act.active { border-color: #fbbf24; background: rgba(69, 43, 9, 0.72); color: #fef3c7; }
+</style>
+</head>
+<body class="flex flex-col h-full select-none">
+
+<!-- DIAGNOSTIC ERROR BAR -->
+<div id="err-bar" class="hidden fixed top-0 left-0 right-0 z-[9999] bg-rose-950 text-rose-100 px-4 py-1.5 text-xs border-b border-rose-400 mono"></div>
+
+<!-- STICKY TOP COMMAND HEADER -->
+<header class="flex-none bg-[#0b1324] border-b border-sky-400/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+  <div class="flex items-center gap-2.5">
+    <div class="w-2.5 h-8 rounded-full bg-gradient-to-b from-sky-400 via-amber-400 to-emerald-400"></div>
+    <div>
+      <div class="text-sm sm:text-base font-black tracking-wider text-slate-50">
+        STARBREAKER <span class="text-sky-400">//</span> <span class="text-amber-400">ART FOUNDRY &amp; HARDPOINT RIGGER v3.4</span>
+      </div>
+      <div class="text-[10px] font-bold tracking-widest text-sky-300/85 uppercase">
+        App 2 of 3 • Story-Locked Crew DNA &amp; Cards • ▲ Dorsal / ▼ Ventral Rigger • #00FF44 Solid-Belly Cutouts
+      </div>
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-1.5">
+    <span id="story-badge" class="px-2.5 py-1 rounded-full bg-[#040916] border border-purple-400/50 text-[10.5px] font-extrabold text-purple-200">
+      📜 Default Crew DNA (4 Officers)
+    </span>
+    <span id="progress-pill" class="px-2.5 py-1 rounded-full bg-[#040916] border border-emerald-400/55 text-[10.5px] font-extrabold text-emerald-200">
+      0 / 77 AI Assets • 16 Rigs
+    </span>
+
+    <button data-act="open-story-modal" class="btn-act" style="border-color:rgba(167,139,250,0.65);background:rgba(76,29,149,0.45);color:#f3e8ff;">
+      📥 Sync Story JSON
+    </button>
+
+    <div class="flex items-center gap-1">
+      <input id="api-key-input" type="password" placeholder="Gemini Key (opt)" class="!w-32 !py-1 !px-2 text-[11px]">
+      <button data-act="save-api-key" class="btn-act !py-1 !px-2" title="Save API Key locally">🔑</button>
+    </div>
+
+    <button id="btn-gen-missing" data-act="gen-missing" class="btn-act" style="background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">
+      ⚡ Generate Missing
+    </button>
+    <button id="btn-gen-cat" data-act="gen-filtered" class="btn-act" style="background:linear-gradient(135deg,#d97706,#b45309);border-color:#fbbf24;color:#fff;">
+      🔄 Generate Filtered
+    </button>
+    <button id="btn-stop-queue" data-act="stop-queue" class="hidden btn-act" style="background:#9f1239;border-color:#fda4af;color:#fff;">
+      ⏹ Stop Queue
+    </button>
+    <button data-act="export-json" class="btn-act" style="background:linear-gradient(135deg,#059669,#047857);border-color:#6ee7b7;color:#fff;">
+      💾 Export v3.2 JSON
+    </button>
+  </div>
+</header>
+
+<!-- 3 MAIN STUDIO TABS -->
+<nav class="flex-none bg-[#050b17] border-b border-sky-400/20 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto">
+  <button class="nav-tab active" data-act="switch-tab" data-tab="foundry">🎨 1. AI Art Foundry &amp; Cutout Inspector</button>
+  <button class="nav-tab" data-act="switch-tab" data-tab="rigger">🎯 2. 3km Dorsal / Ventral Hardpoint &amp; Hangar Rigger</button>
+  <button class="nav-tab" data-act="switch-tab" data-tab="export">📦 3. Export &amp; Asset Pack Manager (starbreaker_assets.json v3.2)</button>
+</nav>
+
+<!-- MAIN STUDIO WORKSPACE -->
+<main class="flex-1 min-h-0 relative overflow-hidden select-text">
+
+  <!-- =====================================================================
+       TAB 1: AI ART FOUNDRY, CREW DNA STRIP & ASSET GALLERY
+       ===================================================================== -->
+  <section id="tab-foundry" class="h-full overflow-y-auto p-3 sm:p-4 space-y-3">
+    <!-- Category Filter Bar & Queue Status -->
+    <div class="bg-[#0b1324] border border-sky-400/25 rounded-xl p-3 space-y-2">
+      <div id="cat-filter-bar" class="flex flex-wrap gap-1.5"></div>
+      <div class="flex items-center justify-between text-[11.5px] text-slate-400 pt-1">
+        <span id="queue-status">Ready — Neutral portraits auto-generate FIRST and attach as inlineData reference images for loyal, defiant &amp; officer signature cards.</span>
+        <span id="queue-pct" class="font-extrabold text-sky-300 mono"></span>
+      </div>
+      <div class="w-full h-2 rounded-full bg-[#030711] border border-sky-400/25 overflow-hidden">
+        <div id="queue-bar" class="h-full w-0 bg-gradient-to-r from-sky-500 via-emerald-400 to-amber-400 transition-all duration-200"></div>
+      </div>
+    </div>
+
+    <!-- Active Officer Visual DNA Strip (Shown on All / Crew / Crew Cards) -->
+    <div id="officer-dna-strip" class="hidden bg-[#0b1324] border border-purple-400/40 rounded-xl p-3 space-y-2.5"></div>
+
+    <!-- Asset Thumbnail Grid -->
+    <div id="asset-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 pb-8"></div>
+  </section>
+
+  <!-- =====================================================================
+       TAB 2: 3KM DORSAL (▲) / VENTRAL (▼) HARDPOINT & SLIDING HANGAR RIGGER
+       ===================================================================== -->
+  <section id="tab-rigger" class="hidden h-full overflow-y-auto p-3 sm:p-4">
+    <div class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start pb-8">
+
+      <!-- Left Socket Inspector Sidebar -->
+      <div class="lg:col-span-4 bg-[#0b1324] border border-sky-400/30 rounded-xl p-3 space-y-3">
+        <div>
+          <label class="fld">Select Flagship, Carrier, Enemy Warship or Boss</label>
+          <select id="rig-ship-select"></select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="btn-rig-flipx" data-act="rig-toggle-flipx" class="btn-act">⇄ Toggle Hull FlipX: OFF</button>
+          <button data-act="rig-bake-flip" class="btn-act" style="border-color:rgba(251,191,36,0.6);color:#fde68a;">⇄ Bake Pixel Flip</button>
+          <button data-act="rig-autosnap" class="btn-act col-span-2" style="background:rgba(6,78,59,0.65);border-color:#34d399;color:#d1fae5;">
+            🧲 Auto-Snap All Mounts to Solid Hull (▲y≤0.44 / ▼y≥0.56)
+          </button>
+        </div>
+
+        <!-- Add Hardware Socket Buttons -->
+        <div class="border-t border-sky-400/20 pt-2.5 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10.5px] font-extrabold text-sky-300 uppercase">Add Physical Hull Sockets</span>
+            <button data-act="rig-reset" class="text-[10.5px] font-bold text-rose-300 hover:underline">↺ Reset Ship Rig</button>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-act="rig-add-socket" data-kind="dorsal" class="btn-act !py-1 !px-2 !text-[10.5px]" style="border-color:#38bdf8;color:#bae6fd;">+ ▲ Dorsal Turret</button>
+            <button data-act="rig-add-socket" data-kind="ventral" class="btn-act !py-1 !px-2 !text-[10.5px]" style="border-color:#fbbf24;color:#fef08a;">+ ▼ Ventral Turret</button>
+            <button data-act="rig-add-socket" data-kind="torp" class="btn-act !py-1 !px-2 !text-[10.5px]" style="border-color:#fb923c;color:#fed7aa;">+ 🚀 Torpedo Bay</button>
+            <button data-act="rig-add-socket" data-kind="hangar" class="btn-act !py-1 !px-2 !text-[10.5px]" style="border-color:#facc15;color:#fef9c3;">+ 🛫 Hangar Bay</button>
+            <button data-act="rig-add-socket" data-kind="thruster" class="btn-act !py-1 !px-2 !text-[10.5px]" style="border-color:#34d399;color:#a7f3d0;">+ 🔥 Thruster</button>
+          </div>
+        </div>
+
+        <!-- Socket Inspector List -->
+        <div id="rig-socket-list" class="space-y-1.5 max-h-[47dvh] overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Right Interactive 60FPS Rigging Canvas & Choreographed Test-Fire Bar -->
+      <div class="lg:col-span-8 space-y-3">
+        <!-- Choreographed Test-Fire Bar -->
+        <div class="bg-[#0b1324] border border-sky-400/30 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button data-act="test-dorsal" class="btn-act" style="background:rgba(12,74,110,0.75);border-color:#38bdf8;color:#e0f2fe;">
+              🔥 Test ▲ Dorsal Fire
+            </button>
+            <button data-act="test-ventral" class="btn-act" style="background:rgba(120,53,15,0.75);border-color:#fbbf24;color:#fef3c7;">
+              🔥 Test ▼ Ventral Fire
+            </button>
+            <button data-act="test-spinal" class="btn-act" style="background:rgba(30,58,138,0.75);border-color:#60a5fa;color:#dbeafe;">
+              ⚡ Test Spinal Beam
+            </button>
+            <button data-act="test-torpedo" class="btn-act" style="background:rgba(124,45,18,0.75);border-color:#fb923c;color:#ffedd5;">
+              🚀 Test Bezier Torpedo
+            </button>
+            <button data-act="test-hangar" class="btn-act" style="background:rgba(6,78,59,0.75);border-color:#34d399;color:#d1fae5;">
+              🛫 Test Sliding Hangar Sortie
+            </button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="tog-show-pins" data-act="tog-rig-pins" class="btn-act active !py-1 !px-2 !text-[10.5px]">📍 Pins ON</button>
+          </div>
+        </div>
+
+        <!-- Live 60FPS Rigging Stage -->
+        <div class="relative w-full h-[460px] sm:h-[530px] rounded-xl overflow-hidden border-2 border-sky-400/45 bg-[#02050c] select-none touch-none">
+          <canvas id="rigger-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+          <div id="rig-orient-banner" class="pointer-events-none absolute top-2.5 left-3 right-3 px-3 py-1.5 rounded-lg bg-slate-950/85 border border-amber-400/55 flex items-center justify-between text-[11px] font-black tracking-wider"></div>
+          <div class="pointer-events-none absolute bottom-2.5 left-3 right-3 px-3 py-1 rounded-lg bg-slate-950/85 border border-sky-400/30 flex flex-wrap items-center justify-between gap-2 text-[10.5px] text-sky-200">
+            <span>Move pointer across arena to track turrets via <code class="mono text-amber-300">atan2</code> • Drag colored socket handles on solid hull</span>
+            <span id="rig-coord-label" class="mono font-bold text-amber-300">X: 0.500 • Y: 0.500</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       TAB 3: EXPORT & ASSET PACK MANAGER (starbreaker_assets.json v3.2)
+       ===================================================================== -->
+  <section id="tab-export" class="hidden h-full overflow-y-auto p-3 sm:p-4">
+    <div class="max-w-5xl mx-auto space-y-4 pb-8">
+      <div class="bg-[#0b1324] border border-emerald-400/35 rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-black text-amber-400 tracking-wider uppercase">📦 Export starbreaker_assets.json (v3.2)</h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Exports all AI artwork, calibrated Dorsal/Ventral <code class="text-sky-300">shipRigs</code>, <code class="text-sky-300">crew_&lt;id&gt;</code> neutral aliases, and automatic <code class="text-amber-300">card_crew_* ↔ card_sig_*</code> cross-aliases so App 3 never falls back to a generic cannon image.
+            </p>
+          </div>
+          <label class="inline-flex items-center gap-2 bg-[#040916] border border-sky-400/35 rounded-lg px-3 py-2 text-xs font-bold text-sky-200 cursor-pointer">
+            <input id="chk-webp-opt" type="checkbox" checked class="!w-4 !h-4">
+            <span>Optimize Opaque Plates as WebP 0.88 (Smaller GitHub Pages JSON)</span>
+          </label>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button data-act="export-json" class="btn-act !py-2 !px-4 !text-xs" style="background:linear-gradient(135deg,#059669,#047857);border-color:#6ee7b7;color:#fff;">
+            💾 Download starbreaker_assets.json (v3.2)
+          </button>
+          <button data-act="import-assets-btn" class="btn-act !py-2 !px-3.5 !text-xs" style="background:rgba(14,116,144,0.5);border-color:#38bdf8;">
+            📂 Import &amp; Deduplicate starbreaker_assets.json
+          </button>
+          <button data-act="open-story-modal" class="btn-act !py-2 !px-3.5 !text-xs" style="background:rgba(88,28,135,0.5);border-color:#c084fc;">
+            📜 Sync starbreaker_story.json
+          </button>
+          <button data-act="resync-browser-story" class="btn-act !py-2 !px-3 !text-xs">
+            🔄 Re-Scan Browser Story Storage
+          </button>
+          <button data-act="wipe-db" class="btn-act !py-2 !px-3 !text-xs" style="background:rgba(127,29,29,0.75);border-color:#f87171;color:#fecaca;">
+            🗑️ Reset Cached AI Vault
+          </button>
+        </div>
+      </div>
+
+      <div id="export-audit-box" class="bg-[#0b1324] border border-sky-400/30 rounded-xl p-4"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- =======================================================================
+     INTERACTIVE CUTOUT, BRUSH REPAIR & PERSON-DNA INSPECTOR MODAL
+     ======================================================================= -->
+<div id="inspector-modal" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-3">
+  <div class="w-full max-w-4xl max-h-[94dvh] bg-[#111d34] border border-sky-400/60 rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="flex-none px-4 py-2.5 bg-[#050b18] border-b border-sky-400/25 flex items-center justify-between gap-2">
+      <div>
+        <strong id="insp-title" class="text-sm font-black text-amber-400">ASSET INSPECTOR</strong>
+        <span id="insp-meta" class="ml-2 text-[11px] text-slate-400 mono"></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button data-act="insp-download-png" class="btn-act !py-1 !px-2.5 !text-[11px]">⬇ PNG</button>
+        <button data-act="close-inspector" class="btn-act !py-1 !px-2.5 !text-[11px]" style="background:#7f1d1d;border-color:#f87171;">✕ Close</button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3.5 space-y-3">
+      <!-- Live Moving-Starfield Transparency & Belly Integrity Canvas -->
+      <div class="relative w-full h-64 sm:h-80 rounded-xl overflow-hidden border border-sky-400/45 bg-[#02050b] touch-none select-none">
+        <canvas id="insp-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+        <div id="insp-orient-hint" class="pointer-events-none absolute top-2 left-2.5 px-2.5 py-0.5 rounded bg-slate-950/85 border border-sky-400/35 text-[10px] font-bold text-sky-200"></div>
+      </div>
+
+      <!-- Locked Officer DNA Reference Banner (Shown for Crew Portraits & Crew Cards) -->
+      <div id="insp-dna-banner" class="hidden bg-[#060d1d] border border-purple-400/50 rounded-xl p-2.5"></div>
+
+      <!-- Non-Destructive Cutout & Brush Repair Bar -->
+      <div id="insp-cutout-bar" class="bg-[#060d1d] border border-sky-400/30 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="bmode-view" data-act="set-brush" data-mode="view" class="btn-act active !py-1 !px-2.5 !text-[11px]">👁️ View</button>
+          <button id="bmode-restore" data-act="set-brush" data-mode="restore" class="btn-act !py-1 !px-2.5 !text-[11px]" title="Paints back despilled raw pixels or dark titanium hull armor">🖌️ Restore Solid Hull</button>
+          <button id="bmode-erase" data-act="set-brush" data-mode="erase" class="btn-act !py-1 !px-2.5 !text-[11px]">🧽 Erase Background</button>
+          <div class="flex items-center gap-1.5 ml-1">
+            <span class="text-[10.5px] font-bold text-sky-300">Brush:</span>
+            <input id="insp-brush-size" type="range" min="5" max="56" value="20" class="!w-20">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-act="insp-rerun-chroma" class="btn-act !py-1 !px-2.5 !text-[11px]">♻️ Re-Run Auto Chroma Cutout</button>
+          <button data-act="insp-flip-horiz" class="btn-act !py-1 !px-2.5 !text-[11px]" style="border-color:#fbbf24;color:#fde68a;">⇄ Flip Pixels Horizontal</button>
+          <button data-act="insp-save-mask" class="btn-act !py-1 !px-2.5 !text-[11px]" style="background:#059669;border-color:#6ee7b7;color:#fff;">💾 Save Brush Edits</button>
+        </div>
+      </div>
+
+      <!-- Editable Prompt Textarea -->
+      <div>
+        <label class="fld">Generation Prompt (Officer 8-Field DNA / #00FF44 Chroma Studio Constraints Auto-Appended)</label>
+        <textarea id="insp-prompt" rows="3" class="text-xs leading-relaxed"></textarea>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex gap-1.5">
+          <button data-act="insp-revert-proc" class="btn-act !text-[11px]">↺ Revert to 2x Procedural</button>
+          <button id="insp-plate-flip" data-act="insp-flip-horiz" class="hidden btn-act !text-[11px]">⇄ Flip Pixels Horizontal</button>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-insp-regen-officer" data-act="insp-regen-officer" class="hidden btn-act !text-[11px]" style="background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;">
+            👤 Regen Officer + All Cards
+          </button>
+          <button data-act="insp-regen-single" class="btn-act !text-[11px]" style="background:linear-gradient(135deg,#0284c7,#0369a1);border-color:#7dd3fc;color:#fff;">
+            ⚡ Regenerate AI Art
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STORY JSON UPLOAD / PASTE SYNC MODAL -->
+<div id="story-modal" class="hidden fixed inset-0 z-50 bg-slate-950/88 backdrop-blur-md flex items-center justify-center p-3">
+  <div class="w-full max-w-2xl bg-[#111d34] border border-purple-400/60 rounded-2xl overflow-hidden shadow-2xl">
+    <div class="px-4 py-3 bg-[#050b18] border-b border-purple-400/30 flex items-center justify-between">
+      <strong class="text-sm font-black text-purple-200">📜 Sync starbreaker_story.json (Narrative Architect v3.2)</strong>
+      <button data-act="close-story-modal" class="btn-act !py-1 !px-2.5 !text-[11px]">✕ Close</button>
+    </div>
+    <div class="p-4 space-y-3">
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Syncing ingests all <code class="text-purple-300">crew[]</code> 8-field physical appearance DNA, <code class="text-amber-300">cardDefs[]</code> (both person-locked Officer Signature Cards and custom Ship/Neutral Cards from the Card Foundry), <code class="text-sky-300">artRequests[]</code>, and custom ships/enemies.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <button data-act="upload-story-file" class="btn-act" style="background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;">
+          📂 Choose starbreaker_story.json File
+        </button>
+        <button data-act="resync-browser-story" class="btn-act">
+          🔄 Pull From Same-Browser Narrative Architect
+        </button>
+      </div>
+      <div>
+        <label class="fld">Or Paste starbreaker_story.json Content Below</label>
+        <textarea id="story-paste-box" rows="6" class="mono text-[11px]" placeholder='{"version":"3.2","title":"The Solarius Cull","crew":[...],"cardDefs":[...]}'></textarea>
+      </div>
+      <div class="flex justify-end">
+        <button data-act="apply-pasted-story" class="btn-act" style="background:#059669;border-color:#6ee7b7;color:#fff;">
+          ✅ Sync Pasted Story JSON
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input id="file-story-in" type="file" accept=".json,application/json" class="hidden">
+<input id="file-assets-in" type="file" accept=".json,application/json" class="hidden">
+<div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[900] bg-slate-950 border border-amber-400 text-amber-200 px-4 py-2 rounded-full text-xs font-extrabold shadow-2xl pointer-events-none"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* Default empty string for Canvas runtime; overridden if user enters a key in the top bar */
+  const apiKey = "";
+
+  window.addEventListener('error', (e) => {
+    const b = document.getElementById('err-bar');
+    if (b) { b.classList.remove('hidden'); b.textContent = 'Studio Diagnostic: ' + e.message; }
+  });
+
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add('hidden'), 3100);
+  }
+
+  /* =========================================================================
+     1. BARE CREW ID & KEY SANITIZATION + INDEXEDDB v32 (WITH v3/v31 MIGRATION)
+     ========================================================================= */
+  function cleanCrewId(raw) {
+    return String(raw || '').trim().toLowerCase()
+      .replace(/^card_/, '')
+      .replace(/^(?:crew_|sig_)+/, '')
+      .replace(/_(neutral|loyal|defiant|evolved|corrupted)$/, '')
+      .replace(/[^a-z0-9_]/g, '');
+  }
+
+  function normalizeAssetKey(k) {
+    let s = String(k || '').trim();
+    if (!s) return '';
+    s = s.replace(/^card_(?:crew_){2,}/i, 'card_crew_');
+    s = s.replace(/^card_(?:sig_){2,}/i, 'card_sig_');
+    s = s.replace(/^(?:crew_){2,}/i, 'crew_');
+    if (/^crew_[a-z0-9]+$/i.test(s)) s = s.toLowerCase() + '_neutral';
+    s = s.replace(/^crew_([a-z0-9]+)_evolved$/i, 'crew_$1_loyal')
+         .replace(/^crew_([a-z0-9]+)_corrupted$/i, 'crew_$1_defiant');
+    return s;
+  }
+
+  /* Built-in Bidirectional Crew Card <-> Sig Card Cross-Alias Pairs for 100% App 3 Compatibility */
+  const CARD_SIG_ALIASES = {
+    card_crew_kael_strike: ['card_sig_kael_broadside', 'card_sig_kael_strike', 'card_sig_kael_salvo', 'card_sig_kael_ordnance'],
+    card_crew_kael_brace: ['card_sig_kael_brace', 'card_sig_kael_bulkhead', 'card_sig_kael_command'],
+    card_crew_saba_triage: ['card_sig_saba_triage', 'card_sig_saba_med', 'card_sig_saba_stasis'],
+    card_crew_saba_purge: ['card_sig_saba_purge', 'card_sig_saba_scrub', 'card_sig_saba_coolant'],
+    card_crew_sable_hack: ['card_sig_sable_hack', 'card_sig_sable_spoof', 'card_sig_sable_override'],
+    card_crew_sable_lock: ['card_sig_sable_lock', 'card_sig_sable_vector', 'card_sig_sable_beam'],
+    card_crew_jax_weld: ['card_sig_jax_weld', 'card_sig_jax_patch', 'card_sig_jax_plate'],
+    card_crew_jax_overclock: ['card_sig_jax_scrap', 'card_sig_jax_overclock', 'card_sig_jax_torp']
+  };
+
+  const SafeStore = {
+    mem: new Map(),
+    get(k, fb = null) {
+      try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : fb; }
+      catch (_) { return this.mem.has(k) ? this.mem.get(k) : fb; }
+    },
+    raw(k) {
+      try { return localStorage.getItem(k); } catch (_) { return null; }
+    },
+    set(k, v) {
+      this.mem.set(k, v);
+      try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {}
+    }
+  };
+
+  const FoundryDB = {
+    db: null,
+    openNamed(dbName) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = (res) => { if (!settled) { settled = true; resolve(res); } };
+        const timer = setTimeout(() => done(null), 500);
+        try {
+          const req = indexedDB.open(dbName, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains('vault')) req.result.createObjectStore('vault');
+          };
+          req.onsuccess = () => { clearTimeout(timer); done(req.result); };
+          req.onerror = () => { clearTimeout(timer); done(null); };
+        } catch (_) { clearTimeout(timer); done(null); }
+      });
+    },
+    async open() {
+      if (!this.db) this.db = await this.openNamed('StarbreakerArtFoundryDB_v32');
+      return this.db;
+    },
+    readAll(db) {
+      if (!db || !db.objectStoreNames.contains('vault')) return Promise.resolve({});
+      return new Promise((resolve) => {
+        const out = {};
+        try {
+          const req = db.transaction('vault', 'readonly').objectStore('vault').openCursor();
+          req.onsuccess = (e) => {
+            const cur = e.target.result;
+            if (cur) { out[cur.key] = cur.value; cur.continue(); }
+            else resolve(out);
+          };
+          req.onerror = () => resolve(out);
+        } catch (_) { resolve(out); }
+      });
+    },
+    async put(key, val) {
+      const db = await this.open();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('vault', 'readwrite');
+          tx.objectStore('vault').put(val, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    },
+    async clear() {
+      const db = await this.open();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction('vault', 'readwrite');
+          tx.objectStore('vault').clear();
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (_) { resolve(false); }
+      });
+    }
+  };
+
+  /* =========================================================================
+     2. 8-FIELD CREW APPEARANCE DNA & COMPLETE 77-ASSET SYNCED MANIFEST
+     ========================================================================= */
+  const CREW_DNA = {
+    kael: {
+      name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer',
+      gender: 'Male', ethnicity: 'Mediterranean-descended Terran', age: '46',
+      skinTone: 'Weathered olive skin', faceShape: 'Angular jaw with a thin cheekbone scar',
+      hair: 'Close-cropped iron-grey hair with silver temples', eyes: 'Steel-grey eyes',
+      attire: 'Charcoal Solarius Navy XO tunic with torn gold collar insignia'
+    },
+    saba: {
+      name: 'Dr. Saba Venn', role: 'Chief Cryo-Surgeon',
+      gender: 'Female', ethnicity: 'East African Solarius Colonial', age: '38',
+      skinTone: 'Deep warm umber skin', faceShape: 'High cheekbones and calm focused jawline',
+      hair: 'Black micro-braids in a surgical clasp with one silver streak', eyes: 'Warm dark brown eyes',
+      attire: 'White-and-teal armored cryo-medical coat with collar diagnostic sensor'
+    },
+    sable: {
+      name: 'SABLE-9', role: 'Severed Archon Navigator',
+      gender: 'Androgynous Synthetic', ethnicity: 'Archon Series-9 Chassis', age: 'Chassis Yr 6',
+      skinTone: 'Matte porcelain-titanium faceplate with fine seam', faceShape: 'Symmetrical sculpted humanoid features',
+      hair: 'Carbon cranial crown with cyan telemetry filaments and no hair', eyes: 'Luminous cyan optical irises',
+      attire: 'High-collar black astrogation harness with fiber-optic leads'
+    },
+    jax: {
+      name: 'Chief Jax Mora', role: 'Damage-Control Specialist',
+      gender: 'Male', ethnicity: 'Belt-Born Hispanic Colonial', age: '34',
+      skinTone: 'Warm tan skin with light grease smudges', faceShape: 'Broad jaw with short boxed beard',
+      hair: 'Wavy dark brown undercut', eyes: 'Amber-hazel eyes',
+      attire: 'Heavy orange-and-gunmetal zero-G foundry rig with flip-up arc visor on forehead'
+    }
+  };
+
+  /* v3.4: Built-in story seed — all officers' 8-field DNA + every officer card, so portraits and
+     signature-card prompts are person-locked even before any story JSON is synced (e.g. inside Gemini Canvas). */
+  const BUILTIN_STORY_SEED = {"title":"Built-in v3.4 Crew DNA","crew":[{"id":"kael","name":"Cmdr. Vance Kael","role":"Executive Officer","appearance":{"gender":"Male","ethnicity":"Mediterranean-descended Terran","age":"46","skinTone":"Weathered olive skin","faceShape":"Angular jaw with a thin cheekbone scar","hair":"Close-cropped iron-grey hair with silver temples","eyes":"Steel-grey eyes","attire":"Charcoal Solarius Navy XO tunic with torn gold collar insignia"},"cards":["crew_kael_strike","crew_kael_brace"]},{"id":"saba","name":"Dr. Saba Venn","role":"Chief Cryo-Surgeon","appearance":{"gender":"Female","ethnicity":"East African Solarius Colonial","age":"38","skinTone":"Deep warm umber skin","faceShape":"High cheekbones and calm focused jawline","hair":"Black micro-braids in a surgical clasp with one silver streak","eyes":"Warm dark brown eyes","attire":"White-and-teal armored cryo-medical coat with collar diagnostic sensor"},"cards":["crew_saba_triage","crew_saba_purge"]},{"id":"sable","name":"SABLE-9","role":"Severed Archon Navigator","appearance":{"gender":"Androgynous Synthetic","ethnicity":"Archon Series-9 Chassis","age":"Chassis Yr 6","skinTone":"Matte porcelain-titanium faceplate with fine seam","faceShape":"Sculpted symmetrical humanoid faceplate","hair":"Recessed carbon cranial crown with cyan telemetry filaments, no hair","eyes":"Luminous cyan optical irises","attire":"High-collar black astrogation harness with fiber-optic spinal leads"},"cards":["crew_sable_hack","crew_sable_lock"]},{"id":"jax","name":"Chief Jax Mora","role":"Damage-Control Chief","appearance":{"gender":"Male","ethnicity":"Belt-Born Hispanic Colonial","age":"34","skinTone":"Warm tan skin with light grease smudges","faceShape":"Broad jaw with short boxed beard","hair":"Wavy dark brown undercut","eyes":"Amber-hazel eyes","attire":"Heavy orange-and-gunmetal zero-G foundry rig with flip-up arc visor on forehead"},"cards":["crew_jax_weld","crew_jax_overclock"]},{"id":"lyra","name":"Lt. Lyra Chen","role":"Recon Wing Commander","appearance":{"gender":"Female","ethnicity":"East Asian Orbital-Born","age":"29","skinTone":"Light warm ivory skin","faceShape":"Sharp focused features with faint oxygen-mask crease","hair":"Jet-black asymmetric bob tucked under flight comms headset","eyes":"Dark espresso eyes","attire":"Slate-blue carrier flight suit with scorched Ghost-7 squadron patch and twin dog-tags"},"cards":["crew_lyra_wing","crew_lyra_evade"]},{"id":"orin","name":"Cantor Orin Vane","role":"Ex-Choir Acoustic Listener","appearance":{"gender":"Male","ethnicity":"Northern European Deep-Array Colonist","age":"51","skinTone":"Pale starlight-weathered complexion","faceShape":"Gaunt refined cheekbones with silver-trimmed beard","hair":"Long silver-white hair swept back from temple acoustic implants","eyes":"Milky opalescent blind irises with faint violet sensor reflection","attire":"Dark crimson-and-brass Void Choir acoustic vestments refitted with fleet comms leads"},"cards":["crew_orin_harmonic","crew_orin_sanctuary"]},{"id":"rook","name":"Sgt. Rook Tallis","role":"Veteran Marine Breacher","appearance":{"gender":"Male","ethnicity":"Mixed Colonial Rim Marine","age":"54","skinTone":"Deep weathered bronze with old shrapnel pitting","faceShape":"Square heavy jaw, broken nose, thick iron-grey moustache","hair":"Shaved head with bionic mastoid comm-plate","eyes":"Piercing hazel eyes","attire":"Battered charcoal marine breaching carapace with brass tally-book strapped to chest rig"},"cards":["crew_rook_breach","crew_rook_salvage"]},{"id":"nephalia","name":"Nephalia Tweal","role":"Dawnward Vigil-Keeper","appearance":{"gender":"Female","ethnicity":"Ascalon-born Terran Colonial (Dawnward Vigil order)","age":"41","skinTone":"Fair, sun-weathered skin with faint laugh lines and a pale healed burn-scar along the left forearm","faceShape":"Strikingly beautiful: high cheekbones, soft strong jaw, serene knowing expression","hair":"Near-white platinum blonde hair worn in two neat side buns pinned with slim gold ward-pins","eyes":"Luminous pale gold-hazel eyes","attire":"Ivory-and-gold Dawnward Vigil mantle over a charcoal Solarius fleet undersuit, a braided knot-cord wound at the left wrist"},"cards":["crew_nephalia_orison","crew_nephalia_brace","crew_nephalia_strike"]}],"cardDefs":[{"id":"crew_kael_strike","name":"Kael: Coordinated Fire","crewId":"kael","artAction":"standing at the dorsal fire-control holo-console calling a target lock under amber cannon telemetry","desc":"[Cmdr. Kael] Dorsal Mount. Deal 8 damage and apply 1 Exposed.","art":"card_crew_kael_strike"},{"id":"crew_kael_brace","name":"Kael: Brace Bulkheads","crewId":"kael","artAction":"keying emergency armored blast-bulkhead seals from the bridge command rail under cyan shield monitors","desc":"[Cmdr. Kael] Gain +7 Shields and +1 Plating.","art":"card_crew_kael_brace"},{"id":"crew_saba_triage","name":"Saba: Cryo-Bay Triage","crewId":"saba","artAction":"directing medical nanite injectors beside frosted blue sleeper pods inside Cryo-Vault 07","desc":"[Dr. Saba] Repair +4 Hull HP and gain +4 Shields. Single-Use.","art":"card_crew_saba_triage"},{"id":"crew_saba_purge","name":"Saba: Coolant Scrub","crewId":"saba","artAction":"releasing sub-zero nitrogen coolant valves across overheated conduits amid backlit frost vapor","desc":"[Dr. Saba] Gain +4 Shields, clear debuffs & Draw 1 card.","art":"card_crew_saba_purge"},{"id":"crew_sable_hack","name":"SABLE-9: Sub-Mind Spoof","crewId":"sable","artAction":"projecting fractal cyan intrusion glyphs from synthetic fingers inside the dark astrogation alcove","desc":"[SABLE-9] Apply 2 Jammed, 1 Exposed & Draw 1 card.","art":"card_crew_sable_hack"},{"id":"crew_sable_lock","name":"SABLE-9: Vector Lock","crewId":"sable","artAction":"locking ventral beam firing vectors across wrap-around star-chart holograms reflecting in cyan irises","desc":"[SABLE-9] Ventral Mount. Deal 7 damage and Draw 1 card.","art":"card_crew_sable_lock"},{"id":"crew_jax_weld","name":"Jax: Hot-Weld Patch","crewId":"jax","artAction":"firing a white-hot zero-G plasma arc-welder to seal cracked titanium hull armor amid cascading sparks","desc":"[Chief Jax] Gain +8 Shields and +2 Plating.","art":"card_crew_jax_weld"},{"id":"crew_jax_overclock","name":"Jax: Scrap-Torpedo Rig","crewId":"jax","artAction":"slamming an overcharged plasma warhead into an armored starship torpedo tube with a magnetic loader","desc":"[Chief Jax] Torpedo Bay. Deal 9 AoE damage & gain +1⚡ Energy. Single-Use.","art":"card_crew_jax_overclock"},{"id":"crew_lyra_wing","name":"Lyra: Recon Wing Sortie","crewId":"lyra","artAction":"signaling a Viper strike fighter launch from the pressurized carrier flight deck","desc":"[Lt. Lyra] Hangar Bay. Deploy 1 Viper Fighter and apply 1 Exposed.","art":"card_crew_lyra_wing"},{"id":"crew_lyra_evade","name":"Lyra: Thruster Vector","crewId":"lyra","artAction":"pulling high-G evasive helm thrusters inside the interceptor ready-cockpit","desc":"[Lt. Lyra] Gain +5 Shields, +1 Evasion & Draw 1 card. Single-Use.","art":"card_crew_lyra_evade"},{"id":"crew_orin_harmonic","name":"Orin: Choir Resonance","crewId":"orin","artAction":"channeling violet acoustic star-harmonics through brass temple leads into ventral emitters","desc":"[Cantor Orin] Ventral Mount. Project harmonic beam for 6 damage and 4 Plasma Burn.","art":"card_crew_orin_harmonic"},{"id":"crew_orin_sanctuary","name":"Orin: Void Absolution","crewId":"orin","artAction":"raising brass acoustic tuning rods inside the observation dome as cyan shield harmonics ripple outward","desc":"[Cantor Orin] Raise +7 Shields and clear debuffs.","art":"card_crew_orin_sanctuary"},{"id":"crew_rook_breach","name":"Rook: Breaching Sabot","crewId":"rook","artAction":"locking magnetic boarding sabot coordinates on an enemy cruiser engine block","desc":"[Sgt. Rook] Dorsal Mount. Deal 9 damage & cripple target Engines for Boarding!","art":"card_crew_rook_breach"},{"id":"crew_rook_salvage","name":"Rook: Scrap Bulkhead","crewId":"rook","artAction":"bolting salvaged gunmetal boarding shields onto interior bulkhead ribs with his brass ledger on his chest","desc":"[Sgt. Rook] Gain +6 Shields, +1 Plating & salvage +6 Credits. Single-Use.","art":"card_crew_rook_salvage"},{"id":"v_crossfire","name":"Dorsal-Ventral Crossfire","artAction":"dreadnought firing synchronized upper dorsal and lower ventral rail batteries in a glowing crossfire","desc":"Dual-Arc. Fire BOTH Dorsal & Ventral batteries for 5 damage x 2 and apply 1 Exposed.","art":"card_v_crossfire"},{"id":"s_phase_strike","name":"Phase-Shift Slash","artAction":"stealth cruiser decloaking mid-roll while slicing an enemy frigate with twin violet-cyan laser arcs","desc":"Dual-Arc. Fire Dorsal & Ventral emitters for 7 damage and gain +1 Evasion.","art":"card_s_phase_strike"},{"id":"c_flight_director","name":"Ventral Target Painter","artAction":"lower carrier belly laser painting a target lock while Viper strike fighters dive in along the beam","desc":"Ventral Mount. Deal 5 damage, apply 1 Exposed & trigger ALL active craft!","art":"card_c_flight_director"},{"id":"a_event_lance","name":"Twin-Arc Photonic Sweep","artAction":"singularity vessel projecting golden solar and violet void beams simultaneously from upper and lower emitters","desc":"Dual-Arc. Fire Dorsal & Ventral beams for 4 damage x 2 and apply 1 Exposed.","art":"card_a_event_lance"},{"id":"crew_nephalia_orison","name":"Nephalia: Orison of Mending","crewId":"nephalia","artAction":"kneeling beside a breached corridor with both ward-pins glowing gold, pale light knitting torn hull plating shut","desc":"[Nephalia] MEND. Repair +6 Hull HP and gain +3 Shields.","art":"card_crew_nephalia_orison"},{"id":"crew_nephalia_brace","name":"Nephalia: Shielding Hands","crewId":"nephalia","artAction":"standing between a frightened refugee crowd and an incoming blast, arms spread, a lattice of gold light unfolding from her hands","desc":"[Nephalia] WARD. Gain +7 Shields and +1 Plating.","art":"card_crew_nephalia_brace"},{"id":"crew_nephalia_strike","name":"Nephalia: Sigil of Wrath","crewId":"nephalia","artAction":"raising one hand as a blazing white-gold sun-sigil focuses a lance of light from the dorsal turret into an enemy cruiser","desc":"[Nephalia] ANSWER. Dorsal Mount. Deal 7 damage and apply 2 Burn.","art":"card_crew_nephalia_strike"},{"id":"crew_nephalia_mend","name":"Quiet Vigil","crewId":"nephalia","desc":"Repair +8 Hull HP, +6% Morale & Draw 1.","art":"card_crew_nephalia_mend"},{"id":"crew_nephalia_bulwark","name":"Shiverpeak Bulwark","crewId":"nephalia","desc":"Gain +12 Shields and +2 Plating.","art":"card_crew_nephalia_bulwark"},{"id":"crew_nephalia_intervention","name":"Intervention","crewId":"nephalia","desc":"Gain +14 Shields and clear debuffs. Single-Use.","art":"card_crew_nephalia_intervention"},{"id":"crew_nephalia_lantern","name":"Lantern of Ascalon","crewId":"nephalia","desc":"Repair +4 Hull HP and Draw 1. Single-Use.","art":"card_crew_nephalia_lantern"},{"id":"crew_nephalia_unsetting_dawn","name":"The Unsetting Dawn","crewId":"nephalia","desc":"Repair +18 Hull HP, +10 Shields, +12% Morale, clear debuffs & Draw 2. Single-Use.","art":"card_crew_nephalia_unsetting_dawn"},{"id":"crew_nephalia_reckoning","name":"The Reckoning","crewId":"nephalia","desc":"Dorsal Mount. Deal 20 damage, apply 4 Burn; lose 6 Hull HP. Single-Use.","art":"card_crew_nephalia_reckoning"},{"id":"crew_kael_last_order","name":"The Last Lawful Order","crewId":"kael","desc":"Dorsal Mount. Deal 16 damage, apply 2 Exposed & gain +1 Power. Single-Use. The order he refused.","art":"card_crew_kael_last_order"},{"id":"crew_kael_nothing_left","name":"Nothing Left to Lose","crewId":"kael","desc":"Dorsal Mount. Deal 16 damage & apply 2 Exposed; lose 5 Hull HP. Single-Use.","art":"card_crew_kael_nothing_left"},{"id":"crew_saba_okafor_release","name":"Okafor's Release","crewId":"saba","desc":"Repair +14 Hull HP, +8 Shields, clear debuffs & Draw 1. Single-Use. Someone always pulls the lever from the other side.","art":"card_crew_saba_okafor_release"},{"id":"crew_sable_halvorsen_key","name":"Halvorsen's Key","crewId":"sable","desc":"Strip enemy Shields, apply 3 Jammed & 2 Exposed, Draw 2. Single-Use. Forty-one seconds, well spent.","art":"card_crew_sable_halvorsen_key"},{"id":"crew_jax_fly_her_far","name":"Fly Her Far","crewId":"jax","desc":"Gain +10 Shields, +4 Plating & repair +6 Hull HP. Twenty-two signatures on a crate lid.","art":"card_crew_jax_fly_her_far"},{"id":"crew_lyra_sato_run","name":"Sato's Run","crewId":"lyra","desc":"Hangar Bay. Deploy 2 Viper Fighters, apply 2 Exposed & trigger ALL active craft. Single-Use. Break right. Don't look back.","art":"card_crew_lyra_sato_run"},{"id":"crew_orin_living_chord","name":"The Living Chord","crewId":"orin","desc":"Ventral Mount. Deal 10 damage, ignite 6 Burn, gain +6 Shields & clear debuffs. The star, sung back to itself.","art":"card_crew_orin_living_chord"},{"id":"crew_rook_blue_ink","name":"Blue Ink","crewId":"rook","desc":"Dorsal Mount. Strip Shields, deal 12 damage, 1 Exposed, cripple Engines & salvage +8 Credits. Single-Use. Door 413.","art":"card_crew_rook_blue_ink"},{"id":"cross_two_hands","name":"Two Hands at the Door","desc":"Gain +12 Shields, +2 Plating, repair +6 Hull HP & +5% Morale. One held the door; one burned it open.","art":"card_cross_two_hands"},{"id":"cross_requisition_returned","name":"Requisition Returned","desc":"0⚡: Gain +2⚡ Energy, +5 Shields & Draw 1. Single-Use. Fuel, finally used for the right people.","art":"card_cross_requisition_returned"},{"id":"starbreaker_charge","name":"Starbreaker Charge","desc":"Torpedo Bay. Deal 24 AoE damage; lose 8 Hull HP. Single-Use. Built to close a door on a billion people.","art":"card_starbreaker_charge"},{"id":"mira_drawing","name":"Mira's Drawing","desc":"0⚡: Repair +6 Hull HP, +10% Morale & Draw 1. Single-Use. A ship with far too many guns, drawn in crayon.","art":"card_mira_drawing"},{"id":"demeter_seedstock","name":"Demeter Seed-Stock","desc":"Repair +6 Hull HP, +8% Morale & +10 Credits. Single-Use. Forty families kept it warm.","art":"card_demeter_seedstock"},{"id":"ghost_wing_core","name":"Ghost-01 Telemetry Core","desc":"Hangar Bay. Deploy 1 Viper Fighter, apply 2 Exposed & Draw 1. Mara's targeting data still runs clean.","art":"card_ghost_wing_core"}]};
+
+  function formatDnaLockText(cid) {
+    const d = CREW_DNA[cid];
+    if (!d) return '';
+    return `LOCKED PERSON APPEARANCE DNA (${d.name} — MUST DEPICT THIS EXACT SAME PERSON): Gender: ${d.gender}; Ethnicity: ${d.ethnicity}; Age: ${d.age}; Skin Tone: ${d.skinTone}; Face Shape: ${d.faceShape}; Hair: ${d.hair}; Eyes: ${d.eyes}; Uniform/Attire: ${d.attire}.`;
+  }
+
+  const BUILTIN_MANIFEST = [
+    /* CATEGORY 1: 'ships' (16 Cutouts on #00FF44 — Player Bow RIGHT +1, Enemy/Boss Bow LEFT -1) */
+    { id:'ship_vanguard', cat:'ships', cutout:true, dir:1, w:420, h:238, name:'Vanguard-Class 3.1km Dreadnought', prompt:'2D side-profile orthographic 3.1km human dreadnought starship pointing STRICTLY RIGHT (blue fusion engines on LEFT, stepped gunmetal titanium armored bow pointing RIGHT), micro lit deck windows, thick solid ventral keel' },
+    { id:'ship_spectre', cat:'ships', cutout:true, dir:1, w:420, h:238, name:'Spectre-7 Stealth Cruiser', prompt:'2D side-profile orthographic 2.4km stealth blade cruiser spacecraft pointing STRICTLY RIGHT (baffled violet thrusters on LEFT, sharp angular sensor prow pointing RIGHT), faceted dark slate-obsidian armor, solid lower hull' },
+    { id:'ship_sovereign', cat:'ships', cutout:true, dir:1, w:440, h:250, name:'Sovereign-Class 3.6km Ark Carrier', prompt:'2D side-profile orthographic 3.6km deep-space twin-prong Ark Carrier mothership pointing STRICTLY RIGHT (triple engines on far LEFT, upper and lower armored mandibles pointing RIGHT framing a recessed glowing cyan hangar trench), thick solid ventral belly, NO boat deck' },
+    { id:'ship_aeon', cat:'ships', cutout:true, dir:1, w:420, h:238, name:'Aeon-X Singularity Vessel', prompt:'2D side-profile orthographic 2.8km experimental singularity warship pointing STRICTLY RIGHT (engines on LEFT, twin tuning-fork bow blades pointing RIGHT enclosing a golden-violet graviton ring), obsidian-titanium armor, solid lower keel' },
+    { id:'fighter_viper', cat:'ships', cutout:true, dir:1, w:196, h:114, name:'Viper Strike Fighter', prompt:'2D side-profile space interceptor fighter craft pointing STRICTLY RIGHT (engine nozzle LEFT, twin nose pulse cannons RIGHT), gunmetal & cyan livery' },
+    { id:'fighter_aegis', cat:'ships', cutout:true, dir:1, w:196, h:114, name:'Aegis Shield Drone', prompt:'2D side-profile armored hexagonal shield projector spacecraft pointing STRICTLY RIGHT (thruster LEFT, glowing cyan shield emitter dish RIGHT)' },
+    { id:'fighter_bomber', cat:'ships', cutout:true, dir:1, w:212, h:122, name:'Ion Heavy Torpedo Bomber', prompt:'2D side-profile twin-pod heavy space torpedo bomber pointing STRICTLY RIGHT (twin engines LEFT, armored cockpit & violet-cyan ion warhead pods RIGHT)' },
+    { id:'fighter_enemy', cat:'ships', cutout:true, dir:-1, w:196, h:114, name:'Hostile Raider Drone', prompt:'2D side-profile angular crimson-iron autonomous attack drone pointing STRICTLY LEFT (blaster nose LEFT, red engine nozzle RIGHT)' },
+    { id:'enemy_raider', cat:'ships', cutout:true, dir:-1, w:340, h:196, name:'Syndicate Gun-Cutter', prompt:'2D side-profile pirate assault corvette spacecraft pointing STRICTLY LEFT (rotary cannons on LEFT bow, orange engine nozzles on RIGHT stern), weathered iron & rust-red warpaint, solid ventral keel' },
+    { id:'enemy_cruiser', cat:'ships', cutout:true, dir:-1, w:380, h:216, name:'Heavy Marauder / Navy Frigate', prompt:'2D side-profile military space cruiser pointing STRICTLY LEFT (armored weapon prow on LEFT, drive thrusters on RIGHT), dark steel armor with crimson trim, solid lower hull' },
+    { id:'enemy_weaver', cat:'ships', cutout:true, dir:-1, w:360, h:206, name:'Void Choir Beam-Weaver', prompt:'2D side-profile angular Void Choir beam cruiser pointing STRICTLY LEFT (crystalline plasma emitter prow on LEFT, violet thrusters on RIGHT), obsidian & brass ribs, solid belly' },
+    { id:'enemy_carrier', cat:'ships', cutout:true, dir:-1, w:420, h:240, name:'Hostile Star-Carrier', prompt:'2D side-profile hostile deep-space twin-prong drone carrier pointing STRICTLY LEFT (launch mandibles on LEFT, heavy red engines on RIGHT), gunmetal armor, solid ventral keel' },
+    { id:'enemy_elite', cat:'ships', cutout:true, dir:-1, w:420, h:240, name:'Elite Siege Dreadnought', prompt:'2D side-profile 3.4km heavy siege dreadnought pointing STRICTLY LEFT (heavy spinal cannon on LEFT bow, quad red thrusters on RIGHT stern), layered black-steel armor' },
+    { id:'boss_omega', cat:'ships', cutout:true, dir:-1, w:460, h:260, name:'Boss 1: Carrier Dreadnought OMEGA', prompt:'2D side-profile colossal 3.8km Archon AI Dreadnought Carrier OMEGA pointing STRICTLY LEFT (twin siege claws & glowing red drone bay on LEFT, heavy engine bank on RIGHT), dark titanium & crimson conduits' },
+    { id:'boss_leviathan', cat:'ships', cutout:true, dir:-1, w:460, h:260, name:'Boss 2: Flag-Titan LEVIATHAN', prompt:'2D side-profile colossal 4km High Admiralty Flag-Titan dreadnought pointing STRICTLY LEFT (triple spinal lances on LEFT, gold-crimson drives on RIGHT), imperial slate-gold armor' },
+    { id:'boss_archon', cat:'ships', cutout:true, dir:-1, w:480, h:270, name:'Boss 3: ARCHON-ZERO Dyson Apex', prompt:'2D side-profile colossal 4.5km Dyson-Core AI Citadel Ship ARCHON-ZERO pointing STRICTLY LEFT (singularity aperture prow on LEFT, solar-gold corona drives on RIGHT), obsidian & gold armor' },
+
+    /* CATEGORY 2: 'weapons' (8 Modular Weapons, Torpedoes & Hangar Textures — Muzzle/Nose RIGHT +1) */
+    { id:'wpn_turret_kinetic', cat:'weapons', cutout:true, dir:1, w:144, h:82, name:'30mm Rotary PDC Turret', prompt:'2D side-top armored twin-barrel rotary autocannon starship turret pointing STRICTLY RIGHT (armored swivel housing LEFT, gun barrels RIGHT)' },
+    { id:'wpn_turret_rail', cat:'weapons', cutout:true, dir:1, w:152, h:84, name:'Heavy Gauss Railgun Turret', prompt:'2D side-top electromagnetic Gauss railgun starship turret pointing STRICTLY RIGHT (capacitor turret housing LEFT, glowing cyan twin rail barrel RIGHT)' },
+    { id:'wpn_turret_beam', cat:'weapons', cutout:true, dir:1, w:144, h:82, name:'Directed-Energy Beam Turret', prompt:'2D side-top plasma & graviton beam starship turret pointing STRICTLY RIGHT (armored emitter dome LEFT, focusing lens barrel RIGHT)' },
+    { id:'wpn_spinal_lance', cat:'weapons', cutout:true, dir:1, w:224, h:86, name:'3km Spinal Rail-Lance', prompt:'2D side-view modular capital-ship forward spinal rail-lance assembly pointing STRICTLY RIGHT (mounting collar LEFT, twin glowing cyan accelerator rails RIGHT)' },
+    { id:'wpn_torpedo_bay', cat:'weapons', cutout:true, dir:1, w:164, h:84, name:'Armored Torpedo Launcher Pod', prompt:'2D side-view external armored starship torpedo launcher pod with triple tube shutters pointing STRICTLY RIGHT' },
+    { id:'wpn_torpedo_proj', cat:'weapons', cutout:true, dir:1, w:144, h:56, name:'Heavy Space Torpedo Warhead', prompt:'2D side-view sleek armored space torpedo missile pointing STRICTLY RIGHT (stabilizer fins & thruster LEFT, glowing orange-cyan warhead nose cone RIGHT)' },
+    { id:'wpn_hangar_bay', cat:'weapons', cutout:false, dir:1, w:240, h:128, name:'Illuminated Hangar Bay Interior', prompt:'Full-bleed 2D side-view recessed zero-G starship carrier flight-deck interior texture, glowing cyan magnetic launch catapult rails and warm amber deck floodlights inside dark armored bay, 100% opaque rectangular texture, no text' },
+    { id:'wpn_hangar_door', cat:'weapons', cutout:false, dir:1, w:240, h:80, name:'Sliding Armored Hangar Blast-Door', prompt:'Full-bleed 2D horizontal rectangular armored titanium starship hangar blast-door panel texture with hydraulic locking teeth and yellow-black hazard chevron stripe along bottom edge, 100% opaque rectangular texture, no text' },
+
+    /* CATEGORY 3: 'planets' (3 Cutouts on #00FF44, 1:1 Celestial Bodies) */
+    { id:'planet_act1', cat:'planets', cutout:true, dir:1, w:320, h:320, name:'Planet Act 1: Shattered Rim Moon', prompt:'2D centered circular cracked volcanic mining moon with glowing magma fissures and tight orbital rock fragments' },
+    { id:'planet_act2', cat:'planets', cutout:true, dir:1, w:340, h:280, name:'Planet Act 2: Ringed Ice Giant', prompt:'2D centered photorealistic deep-azure ringed ice-giant exoplanet with tilted translucent icy planetary rings' },
+    { id:'planet_act3', cat:'planets', cutout:true, dir:1, w:360, h:300, name:'Planet Act 3: Dyson Sphere Collector Arc', prompt:'2D centered colossal curved obsidian-and-gold Dyson Sphere megastructure collector arc glowing with solar energy conduits' },
+
+    /* CATEGORY 4: 'backdrops' (6 Full-Bleed 16:9 Space & Cutscene Plates) */
+    { id:'bg_act1', cat:'backdrops', cutout:false, w:640, h:360, name:'Space Backdrop Act 1: Shattered Rim', prompt:'Widescreen 16:9 deep-space starfield and dark crimson-slate dust nebula of the Shattered Rim, unobstructed space backdrop, no ships, no text' },
+    { id:'bg_act2', cat:'backdrops', cutout:false, w:640, h:360, name:'Space Backdrop Act 2: Nebula Graveyard', prompt:'Widescreen 16:9 bioluminescent teal-emerald and indigo ionized space nebula clouds with distant star clusters, unobstructed space backdrop, no text' },
+    { id:'bg_act3', cat:'backdrops', cutout:false, w:640, h:360, name:'Space Backdrop Act 3: Dyson Corona', prompt:'Widescreen 16:9 golden-amber and violet solar corona illuminating dark megastructure dust clouds in deep space, no text' },
+    { id:'cutscene_exodus', cat:'backdrops', cutout:false, w:640, h:360, name:'Cutscene Plate: Solarius Exodus Fleet', prompt:'Epic widescreen 16:9 hard-sci-fi cinema plate: a 3km human dreadnought escorting glowing cryo-ark transports away from an unstable golden-crimson star, no text' },
+    { id:'cutscene_bridge', cat:'backdrops', cutout:false, w:640, h:360, name:'Cutscene Plate: CIC Command Overlook', prompt:'Widescreen 16:9 interior architectural view of a darkened 3km dreadnought command bridge CIC overlooking glowing blue tactical holo-tables and armored shutters, strictly indoor room, NO planets, NO Dyson spheres, no text' },
+    { id:'cutscene_dyson', cat:'backdrops', cutout:false, w:640, h:360, name:'Cutscene Plate: Dyson Core Hypergate', prompt:'Epic widescreen 16:9 colossal obsidian-and-gold Dyson Sphere hypergate aperture burning against a turbulent solar corona in deep space, no text' },
+
+    /* CATEGORY 5: 'interiors' (8 Full-Bleed 16:9 STRICTLY INDOOR Architectural Scenes — Zero Planets/Space) */
+    { id:'deck_bridge', cat:'interiors', cutout:false, w:576, h:324, name:'Flagship Deck 01: Command Bridge', prompt:'Widescreen 16:9 interior architectural view inside a 3km dreadnought command bridge CIC, sunken blue holographic convoy table, armored blast shutters on viewports, cool slate steel, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'deck_cryo', cat:'interiors', cutout:false, w:576, h:324, name:'Flagship Deck 14: Cryo-Vault 07', prompt:'Widescreen 16:9 interior architectural view of a cavernous lower-deck cryogenic sleeper vault inside a 3km spacecraft, towering racks of frost-lit cyan stasis pods receding into mist, steel catwalks, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'deck_engineering', cat:'interiors', cutout:false, w:576, h:324, name:'Flagship Deck 03: Spinal Foundry', prompt:'Widescreen 16:9 interior architectural view of an industrial spinal railgun capacitor trench and ordnance magazine inside a 3km warship, overhead cranes, amber welding sparks, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'deck_hold00', cat:'interiors', cutout:false, w:576, h:324, name:'Flagship Deck 04: Sealed Hold 00', prompt:'Widescreen 16:9 interior architectural view of a subterranean armored sub-keel vault beneath a starship reactor, heavy circular blast door open before a matte-black Archon monolith with subtle gold seams, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'room_airlock', cat:'interiors', cutout:false, w:576, h:324, name:'Away Room: Breached Airlock Collar', prompt:'Widescreen 16:9 interior architectural view of a dark zero-G derelict spaceship docking airlock corridor, floating frost crystals, buckled titanium bulkheads, emergency amber strobe, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'room_reactor', cat:'interiors', cutout:false, w:576, h:324, name:'Away Room: Automated Sentry Gantry', prompt:'Widescreen 16:9 interior architectural view of a ruptured derelict smelter reactor catwalk, drifting coolant steam, red security turret laser sightlines cutting across dark industrial steel, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'room_medbay', cat:'interiors', cutout:false, w:576, h:324, name:'Away Room: Stasis Med-Ward', prompt:'Widescreen 16:9 interior architectural view of an abandoned zero-G research sickbay, frosted emergency stasis alcoves and flickering teal diagnostic monitors, NO planets, NO Dyson spheres, NO outer space, no text' },
+    { id:'room_vault', cat:'interiors', cutout:false, w:576, h:324, name:'Away Room: Obsidian Cipher Core', prompt:'Widescreen 16:9 interior architectural view of a high-security derelict Admiralty black-site server vault, glowing cyan-gold data blades and heavy torpedo cradles, NO planets, NO Dyson spheres, NO outer space, no text' },
+
+    /* CATEGORY 6: 'crew' (12 1:1 Reference-Locked Officer Expression Portraits) */
+    { id:'crew_kael_neutral', cat:'crew', cutout:false, crewId:'kael', mood:'neutral', referenceId:null, w:288, h:288, name:'Cmdr. Kael (Neutral)', prompt:'Head-and-shoulders hard-sci-fi bridge officer portrait, calm focused command composure, cool blue CIC console rim-lighting, photorealistic concept art, no text' },
+    { id:'crew_kael_loyal', cat:'crew', cutout:false, crewId:'kael', mood:'loyal', referenceId:'crew_kael_neutral', w:288, h:288, name:'Cmdr. Kael (Loyal ★)', prompt:'Head-and-shoulders hard-sci-fi bridge officer portrait, resolute slight half-smile of earned loyalty, warm golden-cyan hologram rim-lighting, photorealistic concept art, no text' },
+    { id:'crew_kael_defiant', cat:'crew', cutout:false, crewId:'kael', mood:'defiant', referenceId:'crew_kael_neutral', w:288, h:288, name:'Cmdr. Kael (Defiant ⚠)', prompt:'Head-and-shoulders hard-sci-fi bridge officer portrait, grim clenched-jaw mutinous glare under red battle-alert bridge lighting, photorealistic concept art, no text' },
+    { id:'crew_saba_neutral', cat:'crew', cutout:false, crewId:'saba', mood:'neutral', referenceId:null, w:288, h:288, name:'Dr. Saba Venn (Neutral)', prompt:'Head-and-shoulders hard-sci-fi medical officer portrait, attentive compassionate clinical composure, soft cryo-bay cyan lighting, photorealistic concept art, no text' },
+    { id:'crew_saba_loyal', cat:'crew', cutout:false, crewId:'saba', mood:'loyal', referenceId:'crew_saba_neutral', w:288, h:288, name:'Dr. Saba Venn (Loyal ★)', prompt:'Head-and-shoulders hard-sci-fi medical officer portrait, warm relieved determined smile, emerald-cyan medical sanctuary rim-lighting, photorealistic concept art, no text' },
+    { id:'crew_saba_defiant', cat:'crew', cutout:false, crewId:'saba', mood:'defiant', referenceId:'crew_saba_neutral', w:288, h:288, name:'Dr. Saba Venn (Defiant ⚠)', prompt:'Head-and-shoulders hard-sci-fi medical officer portrait, fierce outraged moral defiance under harsh amber-red quarantine alarm lighting, photorealistic concept art, no text' },
+    { id:'crew_sable_neutral', cat:'crew', cutout:false, crewId:'sable', mood:'neutral', referenceId:null, w:288, h:288, name:'SABLE-9 (Neutral)', prompt:'Head-and-shoulders hard-sci-fi synthetic navigator portrait, serene analytical poise, cool cyan star-chart reflections, photorealistic concept art, no text' },
+    { id:'crew_sable_loyal', cat:'crew', cutout:false, crewId:'sable', mood:'loyal', referenceId:'crew_sable_neutral', w:288, h:288, name:'SABLE-9 (Loyal ★)', prompt:'Head-and-shoulders hard-sci-fi synthetic navigator portrait, warm golden-cyan awakened optical glow, harmonious synthetic poise, photorealistic concept art, no text' },
+    { id:'crew_sable_defiant', cat:'crew', cutout:false, crewId:'sable', mood:'defiant', referenceId:'crew_sable_neutral', w:288, h:288, name:'SABLE-9 (Defiant ⚠)', prompt:'Head-and-shoulders hard-sci-fi synthetic navigator portrait, cold crimson Archon warning telemetry reflecting across faceplate, ominous red shadow lighting, photorealistic concept art, no text' },
+    { id:'crew_jax_neutral', cat:'crew', cutout:false, crewId:'jax', mood:'neutral', referenceId:null, w:288, h:288, name:'Chief Jax Mora (Neutral)', prompt:'Head-and-shoulders hard-sci-fi chief engineer portrait, pragmatic confident engineer grin, warm industrial foundry rim-lighting, photorealistic concept art, no text' },
+    { id:'crew_jax_loyal', cat:'crew', cutout:false, crewId:'jax', mood:'loyal', referenceId:'crew_jax_neutral', w:288, h:288, name:'Chief Jax Mora (Loyal ★)', prompt:'Head-and-shoulders hard-sci-fi chief engineer portrait, proud triumphant smile lit by bright cyan-gold plasma torch light, photorealistic concept art, no text' },
+    { id:'crew_jax_defiant', cat:'crew', cutout:false, crewId:'jax', mood:'defiant', referenceId:'crew_jax_neutral', w:288, h:288, name:'Chief Jax Mora (Defiant ⚠)', prompt:'Head-and-shoulders hard-sci-fi chief engineer portrait, exhausted angry scowl in smoky red-lit damaged engine room, photorealistic concept art, no text' },
+
+    /* CATEGORY 7: 'crew_cards' (8 16:10 Person-Locked Officer Action Card Illustrations) */
+    { id:'card_crew_kael_strike', cat:'crew_cards', cutout:false, crewId:'kael', referenceId:'crew_kael_neutral', w:320, h:200, name:'Crew Card: Kael Coordinated Fire', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image Cmdr. Vance Kael at the dorsal fire-control holo-console calling a target lock as amber cannon telemetry illuminates his face, no text' },
+    { id:'card_crew_kael_brace', cat:'crew_cards', cutout:false, crewId:'kael', referenceId:'crew_kael_neutral', w:320, h:200, name:'Crew Card: Kael Brace Bulkheads', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image Cmdr. Vance Kael keying emergency armored blast-bulkhead seals from the bridge command rail under cyan shield displays, no text' },
+    { id:'card_crew_saba_triage', cat:'crew_cards', cutout:false, crewId:'saba', referenceId:'crew_saba_neutral', w:320, h:200, name:'Crew Card: Saba Cryo-Bay Triage', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image Dr. Saba Venn operating glowing medical nanite injectors beside frosted blue sleeper pods in Vault 07, no text' },
+    { id:'card_crew_saba_purge', cat:'crew_cards', cutout:false, crewId:'saba', referenceId:'crew_saba_neutral', w:320, h:200, name:'Crew Card: Saba Coolant Scrub', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image Dr. Saba Venn venting sub-zero nitrogen coolant valves amid backlit frost vapor inside flagship med-deck, no text' },
+    { id:'card_crew_sable_hack', cat:'crew_cards', cutout:false, crewId:'sable', referenceId:'crew_sable_neutral', w:320, h:200, name:'Crew Card: SABLE-9 Sub-Mind Spoof', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image SABLE-9 projecting fractal cyan holographic intrusion glyphs from synthetic fingers inside dark astrogation bay, no text' },
+    { id:'card_crew_sable_lock', cat:'crew_cards', cutout:false, crewId:'sable', referenceId:'crew_sable_neutral', w:320, h:200, name:'Crew Card: SABLE-9 Vector Lock', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image SABLE-9 locking ventral firing vectors across wrap-around star-chart holograms reflecting in cyan optical irises, no text' },
+    { id:'card_crew_jax_weld', cat:'crew_cards', cutout:false, crewId:'jax', referenceId:'crew_jax_neutral', w:320, h:200, name:'Crew Card: Jax Hot-Weld Patch', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image Chief Jax Mora firing a zero-G plasma arc-welder to seal cracked titanium hull armor amid cascading sparks, no text' },
+    { id:'card_crew_jax_overclock', cat:'crew_cards', cutout:false, crewId:'jax', referenceId:'crew_jax_neutral', w:320, h:200, name:'Crew Card: Jax Scrap-Torpedo Rig', prompt:'16:10 widescreen tactical card art: Depicting the EXACT SAME PERSON as reference image Chief Jax Mora loading an overcharged glowing plasma warhead into an armored ventral torpedo tube, no text' },
+
+    /* CATEGORY 8: 'cards' (12+ 16:10 Ship, Weapon & System Card Illustrations) */
+    { id:'card_cannon', cat:'cards', cutout:false, w:320, h:200, name:'Card: 30mm Rotary PDC', prompt:'16:10 hard-sci-fi starship twin rotary autocannon turret firing bright amber tracer shells into dark space, muzzle flash, no text' },
+    { id:'card_railgun', cat:'cards', cutout:false, w:320, h:200, name:'Card: Heavy Gauss Railgun', prompt:'16:10 capital starship electromagnetic railgun firing a blinding cyan hyper-velocity slug with shockwave rings in space, no text' },
+    { id:'card_shield', cat:'cards', cutout:false, w:320, h:200, name:'Card: Hexagonal Deflector', prompt:'16:10 glowing cyan hexagonal energy shield barrier deflecting red laser fire around a 3km dreadnought hull, no text' },
+    { id:'card_armor', cat:'cards', cutout:false, w:320, h:200, name:'Card: Reactive Bulkheads', prompt:'16:10 interlocking gunmetal titanium starship armor plates sealing shut with glowing orange nanite weld seams, no text' },
+    { id:'card_reactor', cat:'cards', cutout:false, w:320, h:200, name:'Card: Tachyon Reactor', prompt:'16:10 glowing cyan-gold magnetic fusion reactor core surging with high-voltage arcs inside a starship engine room, no text' },
+    { id:'card_missile', cat:'cards', cutout:false, w:320, h:200, name:'Card: Torpedo Salvo', prompt:'16:10 armored starship torpedo bay shutters open launching a swarm of orange-plume warheads curving through space, no text' },
+    { id:'card_stealth', cat:'cards', cutout:false, w:320, h:200, name:'Card: Optical Phase Cloak', prompt:'16:10 sleek black stealth cruiser shimmering behind a violet-cyan optical cloaking distortion grid in deep space, no text' },
+    { id:'card_plasma', cat:'cards', cutout:false, w:320, h:200, name:'Card: White-Hot Plasma', prompt:'16:10 superheated magenta-orange plasma beam melting through dark enemy starship armor in zero-G, no text' },
+    { id:'card_carrier', cat:'cards', cutout:false, w:320, h:200, name:'Card: Hangar Scramble', prompt:'16:10 illuminated deep-space carrier hangar blast doors open as Viper fighters catapult out on blue magnetic rails, no text' },
+    { id:'card_bomber', cat:'cards', cutout:false, w:320, h:200, name:'Card: Ion Heavy Bomber', prompt:'16:10 heavy twin-pod space bomber releasing glowing violet-cyan EMP ion torpedoes over an enemy dreadnought, no text' },
+    { id:'card_solar', cat:'cards', cutout:false, w:320, h:200, name:'Card: Solar Flare Stance', prompt:'16:10 experimental warship ringed by a roaring golden stellar corona unleashing twin sun-bright lances, no text' },
+    { id:'card_void', cat:'cards', cutout:false, w:320, h:200, name:'Card: Void Horizon Stance', prompt:'16:10 experimental warship wrapped in a purple-black gravitational lensing event-horizon sphere bending starlight, no text' },
+    /* Built-in v3.2 Narrative Architect Expansion Cards */
+    { id:'card_exp_ark04_sabot', cat:'cards', cutout:false, w:320, h:200, name:'Card: Ark-04 Penetrator Sabot', prompt:'16:10 dorsal railgun turret firing a glowing depleted-uranium sabot dart punching through enemy hexagonal shields, no text' },
+    { id:'card_exp_belly_flak', cat:'cards', cutout:false, w:320, h:200, name:'Card: Keel Suppressive Battery', prompt:'16:10 lower ventral belly quad-autocannon battery unleashing a wall of amber flak bursts beneath a 3km dreadnought, no text' },
+    { id:'card_exp_bracket_salvo', cat:'cards', cutout:false, w:320, h:200, name:'Card: Pincer Crossfire Lock', prompt:'16:10 stealth cruiser firing synchronized upper dorsal violet pulse laser and lower ventral plasma beam in a scissor crossfire, no text' },
+    { id:'card_exp_tachyon_echo', cat:'cards', cutout:false, w:320, h:200, name:'Card: Ventral Drive-Shear', prompt:'16:10 precision ventral needle emitter lancing an emerald-cyan EMP beam into an enemy cruiser engine nozzle, no text' },
+    { id:'card_exp_rescue_skiff', cat:'cards', cutout:false, w:320, h:200, name:'Card: Bellwether Escort Wing', prompt:'16:10 illuminated carrier hangar doors sliding apart as an Aegis shield drone and Viper fighter launch side by side, no text' },
+    { id:'card_exp_choir_resonator', cat:'cards', cutout:false, w:320, h:200, name:'Card: Choir Harmonic Lance', prompt:'16:10 forward spinal tuning-fork prow discharging a golden-violet gravitational harmonic beam across deep space, no text' },
+    { id:'card_exp_iron_lung_slag', cat:'cards', cutout:false, w:320, h:200, name:'Card: Foundry Thermite Torpedo', prompt:'16:10 armored ventral torpedo shutters launching a white-hot molten thermite warhead trailing orange plasma smoke, no text' },
+    { id:'card_exp_vault07_barrier', cat:'cards', cutout:false, w:320, h:200, name:'Card: Vault-07 Stasis Dome', prompt:'16:10 hexagonal frost-cyan cryo-stasis projector wrapping a 3km dreadnought hull in reinforced energy plating, no text' }
+  ];
+
+  /* =========================================================================
+     3. DEFAULT DORSAL (`▲`) & VENTRAL (`▼`) HARDPOINT RIGS
+     ========================================================================= */
+  function buildDefaultRigs() {
+    return {
+      ship_vanguard: {
+        flipX: false,
+        spinal: { x: 0.86, y: 0.50, sprite: 'wpn_spinal_lance' },
+        turrets: [
+          { id: 't1', x: 0.44, y: 0.31, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+          { id: 't2', x: 0.63, y: 0.34, mount: 'dorsal_turret', sprite: 'wpn_turret_rail' },
+          { id: 't3', x: 0.50, y: 0.69, mount: 'ventral_turret', sprite: 'wpn_turret_kinetic' },
+          { id: 't4', x: 0.67, y: 0.66, mount: 'ventral_turret', sprite: 'wpn_turret_rail' }
+        ],
+        torpedoes: [{ id: 'tp1', x: 0.72, y: 0.54 }, { id: 'tp2', x: 0.57, y: 0.57 }],
+        hangars: [{ id: 'h1', x: 0.35, y: 0.50, w: 0.13, h: 0.10 }],
+        thrusters: [{ x: 0.09, y: 0.42, r: 1.1, col: '#38bdf8' }, { x: 0.09, y: 0.58, r: 1.1, col: '#38bdf8' }]
+      },
+      ship_spectre: {
+        flipX: false,
+        spinal: { x: 0.89, y: 0.50, sprite: 'wpn_spinal_lance' },
+        turrets: [
+          { id: 't1', x: 0.52, y: 0.34, mount: 'dorsal_turret', sprite: 'wpn_turret_beam' },
+          { id: 't2', x: 0.64, y: 0.66, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+        ],
+        torpedoes: [{ id: 'tp1', x: 0.73, y: 0.52 }, { id: 'tp2', x: 0.59, y: 0.55 }],
+        hangars: [{ id: 'h1', x: 0.39, y: 0.50, w: 0.11, h: 0.09 }],
+        thrusters: [{ x: 0.10, y: 0.50, r: 1.25, col: '#a78bfa' }]
+      },
+      ship_sovereign: {
+        flipX: false,
+        spinal: { x: 0.84, y: 0.50, sprite: 'wpn_spinal_lance' },
+        turrets: [
+          { id: 't1', x: 0.49, y: 0.25, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+          { id: 't2', x: 0.49, y: 0.75, mount: 'ventral_turret', sprite: 'wpn_turret_kinetic' }
+        ],
+        torpedoes: [{ id: 'tp1', x: 0.67, y: 0.31 }, { id: 'tp2', x: 0.67, y: 0.69 }],
+        hangars: [
+          { id: 'h1', x: 0.64, y: 0.45, w: 0.19, h: 0.12 },
+          { id: 'h2', x: 0.43, y: 0.55, w: 0.16, h: 0.10 }
+        ],
+        thrusters: [
+          { x: 0.09, y: 0.36, r: 1.0, col: '#fbbf24' },
+          { x: 0.08, y: 0.50, r: 1.35, col: '#38bdf8' },
+          { x: 0.09, y: 0.64, r: 1.0, col: '#fbbf24' }
+        ]
+      },
+      ship_aeon: {
+        flipX: false,
+        spinal: { x: 0.87, y: 0.50, sprite: 'wpn_spinal_lance' },
+        turrets: [
+          { id: 't1', x: 0.51, y: 0.32, mount: 'dorsal_turret', sprite: 'wpn_turret_beam' },
+          { id: 't2', x: 0.56, y: 0.68, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+        ],
+        torpedoes: [{ id: 'tp1', x: 0.69, y: 0.50 }],
+        hangars: [{ id: 'h1', x: 0.38, y: 0.50, w: 0.11, h: 0.09 }],
+        thrusters: [{ x: 0.10, y: 0.44, r: 1.05, col: '#fbbf24' }, { x: 0.10, y: 0.56, r: 1.05, col: '#a78bfa' }]
+      }
+    };
+  }
+
+  function buildDefaultEnemyRig(isCarrier) {
+    return {
+      flipX: false,
+      spinal: { x: 0.15, y: 0.50, sprite: 'wpn_spinal_lance' },
+      turrets: [
+        { id: 'et1', x: 0.45, y: 0.33, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' },
+        { id: 'et2', x: 0.37, y: 0.67, mount: 'ventral_turret', sprite: 'wpn_turret_beam' }
+      ],
+      torpedoes: [{ id: 'etp1', x: 0.28, y: 0.53 }],
+      hangars: isCarrier ? [{ id: 'eh1', x: 0.37, y: 0.50, w: 0.19, h: 0.12 }] : [],
+      thrusters: [{ x: 0.90, y: 0.44, r: 1.05, col: '#f43f5e' }, { x: 0.90, y: 0.56, r: 1.05, col: '#fb923c' }]
+    };
+  }
+
+  function normalizeRigMounts(rig, isEnemy = false) {
+    if (!rig || typeof rig !== 'object') return isEnemy ? buildDefaultEnemyRig(false) : buildDefaultRigs().ship_vanguard;
+    rig.turrets = Array.isArray(rig.turrets) ? rig.turrets : [];
+    if (rig.turrets.length === 1) {
+      const t0 = rig.turrets[0];
+      t0.mount = (t0.y <= 0.5) ? 'dorsal_turret' : 'ventral_turret';
+      const mirrorMount = t0.mount === 'dorsal_turret' ? 'ventral_turret' : 'dorsal_turret';
+      rig.turrets.push({
+        id: (t0.id || 't1') + '_v',
+        x: Math.max(0.25, Math.min(0.75, t0.x + 0.03)),
+        y: mirrorMount === 'ventral_turret' ? Math.max(0.62, 1 - t0.y) : Math.min(0.38, 1 - t0.y),
+        mount: mirrorMount,
+        sprite: t0.sprite || 'wpn_turret_kinetic'
+      });
+    }
+    rig.turrets.forEach(t => {
+      if (t.mount !== 'dorsal_turret' && t.mount !== 'ventral_turret') {
+        t.mount = (t.y < 0.50) ? 'dorsal_turret' : 'ventral_turret';
+      }
+    });
+    if (rig.turrets.length >= 2) {
+      if (!rig.turrets.some(t => t.mount === 'dorsal_turret')) {
+        rig.turrets.reduce((a, b) => (a.y <= b.y ? a : b)).mount = 'dorsal_turret';
+      }
+      if (!rig.turrets.some(t => t.mount === 'ventral_turret')) {
+        rig.turrets.reduce((a, b) => (a.y > b.y ? a : b)).mount = 'ventral_turret';
+      }
+    }
+    rig.torpedoes = Array.isArray(rig.torpedoes) ? rig.torpedoes : [];
+    rig.hangars = Array.isArray(rig.hangars) ? rig.hangars : [];
+    rig.thrusters = Array.isArray(rig.thrusters) ? rig.thrusters : [];
+    return rig;
+  }
+
+  /* =========================================================================
+     4. STUDIO RUNTIME STATE & 2x PROCEDURAL FALLBACK RENDERER
+     ========================================================================= */
+  const Studio = {
+    tab: 'foundry',
+    catFilter: 'all',
+    manifest: BUILTIN_MANIFEST.map(m => Object.assign({}, m)),
+    vault: {},   // id -> { dataUrl, rawDataUrl, isAi, prompt }
+    imgs: {},    // id -> HTMLImageElement
+    rigs: {},
+    storySource: 'Default v3.2 Crew DNA',
+    queueBusy: false,
+    stopRequested: false,
+    rigState: {
+      shipId: 'ship_sovereign',
+      selKind: 'turrets',
+      selIdx: 0,
+      dragging: false,
+      showPins: true,
+      aimX: 680,
+      aimY: 230,
+      hangarOpen: 0,
+      hangarDir: 0,
+      spinalBeam: 0,
+      beams: [],
+      torps: [],
+      fighters: [],
+      sparks: [],
+      turretRecoil: {}
+    },
+    insp: {
+      id: null,
+      brushMode: 'view',
+      painting: false,
+      workCv: document.createElement('canvas'),
+      despilledRawCv: document.createElement('canvas')
+    }
+  };
+
+  function initRigs() {
+    const saved = SafeStore.get('sb_foundry_rigs_v32', null) || SafeStore.get('sb_foundry_rigs_v31', null);
+    const defs = buildDefaultRigs();
+    Studio.rigs = Object.assign({}, defs, saved || {});
+    Studio.manifest.filter(m => m.cat === 'ships' && !m.id.startsWith('fighter_')).forEach(m => {
+      const isEnemy = m.dir === -1;
+      if (!Studio.rigs[m.id]) {
+        Studio.rigs[m.id] = isEnemy
+          ? buildDefaultEnemyRig(m.id.includes('carrier') || m.id.includes('omega') || m.id.includes('leviathan') || m.id.includes('archon'))
+          : JSON.parse(JSON.stringify(defs.ship_vanguard));
+      }
+      Studio.rigs[m.id] = normalizeRigMounts(Studio.rigs[m.id], isEnemy);
+    });
+  }
+
+  const scratch = document.createElement('canvas');
+  const sctx = scratch.getContext('2d');
+  function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+  function makeProceduralFallback(item) {
+    const w = item.w || 320, h = item.h || 200;
+    scratch.width = w; scratch.height = h;
+    sctx.clearRect(0, 0, w, h);
+    const hv = hashStr(item.id), hue = hv % 360;
+
+    if (item.id === 'wpn_hangar_bay') {
+      sctx.fillStyle = '#071122'; sctx.fillRect(0, 0, w, h);
+      const g = sctx.createLinearGradient(0, 14, 0, h - 14);
+      g.addColorStop(0, '#075985'); g.addColorStop(0.5, '#38bdf8'); g.addColorStop(1, '#0c4a6e');
+      sctx.fillStyle = g; sctx.fillRect(12, 18, w - 24, h - 36);
+      sctx.strokeStyle = '#fde047'; sctx.lineWidth = 3;
+      for (let x = 26; x < w - 28; x += 28) {
+        sctx.beginPath(); sctx.moveTo(x, h * 0.5 - 10); sctx.lineTo(x + 12, h * 0.5); sctx.lineTo(x, h * 0.5 + 10); sctx.stroke();
+      }
+      sctx.strokeStyle = '#64748b'; sctx.lineWidth = 6; sctx.strokeRect(3, 3, w - 6, h - 6);
+      return scratch.toDataURL('image/png');
+    }
+    if (item.id === 'wpn_hangar_door') {
+      const g = sctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, '#475569'); g.addColorStop(0.6, '#1e293b'); g.addColorStop(1, '#0f172a');
+      sctx.fillStyle = g; sctx.fillRect(0, 0, w, h);
+      sctx.fillStyle = '#f59e0b';
+      for (let x = 8; x < w - 12; x += 24) {
+        sctx.beginPath(); sctx.moveTo(x, h - 14); sctx.lineTo(x + 12, h - 14); sctx.lineTo(x + 6, h - 2); sctx.lineTo(x - 6, h - 2); sctx.closePath(); sctx.fill();
+      }
+      sctx.strokeStyle = '#94a3b8'; sctx.lineWidth = 3; sctx.strokeRect(2, 2, w - 4, h - 4);
+      return scratch.toDataURL('image/png');
+    }
+    if (item.id === 'wpn_torpedo_proj') {
+      sctx.fillStyle = '#334155';
+      sctx.beginPath();
+      sctx.moveTo(10, h * 0.25); sctx.lineTo(w * 0.72, h * 0.25); sctx.lineTo(w - 6, h * 0.5); sctx.lineTo(w * 0.72, h * 0.75); sctx.lineTo(10, h * 0.75);
+      sctx.closePath(); sctx.fill();
+      sctx.strokeStyle = '#cbd5e1'; sctx.lineWidth = 2; sctx.stroke();
+      sctx.fillStyle = '#fb923c'; sctx.beginPath(); sctx.arc(w - 14, h * 0.5, 6, 0, Math.PI * 2); sctx.fill();
+      return scratch.toDataURL('image/png');
+    }
+    if (item.cat === 'weapons') {
+      sctx.fillStyle = '#1e293b'; sctx.strokeStyle = '#94a3b8'; sctx.lineWidth = 2.5;
+      sctx.fillRect(10, h * 0.24, w * 0.48, h * 0.52); sctx.strokeRect(10, h * 0.24, w * 0.48, h * 0.52);
+      sctx.fillStyle = '#cbd5e1'; sctx.fillRect(w * 0.56, h * 0.33, w * 0.36, h * 0.12); sctx.fillRect(w * 0.56, h * 0.55, w * 0.36, h * 0.12);
+      return scratch.toDataURL('image/png');
+    }
+    if (item.cat === 'planets') {
+      const r = Math.min(w, h) * 0.36;
+      const pg = sctx.createRadialGradient(w * 0.4, h * 0.38, r * 0.1, w * 0.5, h * 0.5, r);
+      pg.addColorStop(0, item.id.includes('3') ? '#fbbf24' : item.id.includes('2') ? '#38bdf8' : '#fb923c');
+      pg.addColorStop(0.7, `hsl(${hue},48%,22%)`); pg.addColorStop(1, '#091020');
+      sctx.fillStyle = pg; sctx.beginPath(); sctx.arc(w * 0.5, h * 0.5, r, 0, Math.PI * 2); sctx.fill();
+      if (!item.id.includes('1')) {
+        sctx.strokeStyle = item.id.includes('3') ? 'rgba(251,191,36,0.65)' : 'rgba(125,211,252,0.55)';
+        sctx.lineWidth = 7; sctx.beginPath(); sctx.ellipse(w * 0.5, h * 0.5, r * 1.32, r * 0.30, -0.24, 0, Math.PI * 2); sctx.stroke();
+      }
+      return scratch.toDataURL('image/png');
+    }
+    if (item.cutout) {
+      const isLeft = item.dir === -1;
+      const isCarrier = item.id.includes('sovereign') || item.id.includes('carrier') || item.id.includes('omega');
+      sctx.save();
+      if (isLeft) { sctx.translate(w, 0); sctx.scale(-1, 1); }
+      sctx.beginPath();
+      if (isCarrier) {
+        sctx.moveTo(w * 0.08, h * 0.25); sctx.lineTo(w * 0.65, h * 0.18); sctx.lineTo(w * 0.93, h * 0.29);
+        sctx.lineTo(w * 0.93, h * 0.43); sctx.lineTo(w * 0.54, h * 0.44); sctx.lineTo(w * 0.54, h * 0.56);
+        sctx.lineTo(w * 0.93, h * 0.57); sctx.lineTo(w * 0.93, h * 0.72); sctx.lineTo(w * 0.64, h * 0.83);
+        sctx.lineTo(w * 0.08, h * 0.75); sctx.closePath();
+      } else {
+        sctx.moveTo(w * 0.08, h * 0.33); sctx.lineTo(w * 0.42, h * 0.20); sctx.lineTo(w * 0.78, h * 0.31);
+        sctx.lineTo(w * 0.94, h * 0.50); sctx.lineTo(w * 0.78, h * 0.69); sctx.lineTo(w * 0.40, h * 0.81);
+        sctx.lineTo(w * 0.08, h * 0.67); sctx.closePath();
+      }
+      const hg = sctx.createLinearGradient(0, h * 0.18, 0, h * 0.84);
+      hg.addColorStop(0, '#64748b'); hg.addColorStop(0.5, '#1e293b'); hg.addColorStop(1, '#172554');
+      sctx.fillStyle = hg; sctx.fill();
+      sctx.strokeStyle = isLeft ? '#fb7185' : '#38bdf8'; sctx.lineWidth = 2.4; sctx.stroke();
+      sctx.fillStyle = isLeft ? '#fda4af' : '#bae6fd';
+      for (let x = w * 0.18; x < w * 0.74; x += 18) { sctx.fillRect(x, h * 0.48, 6, 2.5); sctx.fillRect(x + 4, h * 0.60, 5, 2); }
+      sctx.restore();
+      return scratch.toDataURL('image/png');
+    }
+
+    /* Opaque Plates: Interiors, Backdrops, Crew Portraits, Crew Cards & Ship Cards */
+    const bg = sctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, `hsl(${(hue + 205) % 360},48%,16%)`); bg.addColorStop(1, '#040814');
+    sctx.fillStyle = bg; sctx.fillRect(0, 0, w, h);
+
+    if (item.cat === 'interiors' || item.id === 'cutscene_bridge') {
+      sctx.strokeStyle = 'rgba(56,189,248,0.22)'; sctx.lineWidth = 2;
+      for (let x = 24; x < w; x += 72) sctx.strokeRect(x, 22, 54, h - 64);
+    } else if (item.crewId) {
+      const cid = item.crewId;
+      sctx.fillStyle = cid === 'jax' ? '#7c2d12' : cid === 'saba' ? '#0f766e' : cid === 'sable' ? '#1e1b4b' : '#1e293b';
+      const cx = item.cat === 'crew_cards' ? w * 0.30 : w * 0.50;
+      sctx.beginPath(); sctx.arc(cx, h * 0.94, Math.min(w, h) * 0.34, Math.PI, 0); sctx.fill();
+      sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : cid === 'jax' ? '#b6865e' : '#c99e7a';
+      sctx.beginPath(); sctx.arc(cx, h * 0.44, Math.min(w, h) * 0.17, 0, Math.PI * 2); sctx.fill();
+      if (item.cat === 'crew_cards') {
+        sctx.strokeStyle = '#38bdf8'; sctx.lineWidth = 3;
+        sctx.beginPath(); sctx.moveTo(w * 0.52, h * 0.72); sctx.lineTo(w * 0.90, h * 0.26); sctx.stroke();
+      }
+    } else {
+      for (let i = 0; i < 42; i++) {
+        sctx.fillStyle = i % 5 === 0 ? '#38bdf8' : 'rgba(255,255,255,0.6)';
+        sctx.fillRect(((hv * (i + 3)) % w), ((hv * (i + 7)) % h), 2, 2);
+      }
+    }
+    sctx.strokeStyle = 'rgba(56,189,248,0.35)'; sctx.lineWidth = 2; sctx.strokeRect(2, 2, w - 4, h - 4);
+    return scratch.toDataURL('image/jpeg', 0.88);
+  }
+
+  function loadImg(src) {
+    return new Promise((resolve) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => resolve(im);
+      im.src = src;
+    });
+  }
+
+  /* =========================================================================
+     5. #00FF44 CHROMA-GREEN SOLID-BELLY CUTOUT PIPELINE (BFS + 2PX SEAL + DESPILL)
+     ========================================================================= */
+  function runChromaGreenCutout(rawImg, targetW, targetH) {
+    const cv = document.createElement('canvas');
+    cv.width = targetW; cv.height = targetH;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, targetW, targetH);
+
+    const scale = Math.min(targetW / Math.max(1, rawImg.width), targetH / Math.max(1, rawImg.height));
+    const dw = Math.round(rawImg.width * scale), dh = Math.round(rawImg.height * scale);
+    const dx = Math.round((targetW - dw) / 2), dy = Math.round((targetH - dh) / 2);
+    ctx.drawImage(rawImg, dx, dy, dw, dh);
+
+    const imgData = ctx.getImageData(0, 0, targetW, targetH);
+    const d = imgData.data;
+    const N = targetW * targetH;
+
+    /* Sample 4 interior corners of the drawn sprite box to support #00FF44 chroma OR flat matte */
+    const sx0 = Math.max(0, dx + 2), sy0 = Math.max(0, dy + 2);
+    const sx1 = Math.min(targetW - 1, dx + dw - 3), sy1 = Math.min(targetH - 1, dy + dh - 3);
+    let cR = 0, cG = 0, cB = 0;
+    [[sx0, sy0], [sx1, sy0], [sx0, sy1], [sx1, sy1]].forEach(([x, y]) => {
+      const i4 = (y * targetW + x) * 4; cR += d[i4]; cG += d[i4 + 1]; cB += d[i4 + 2];
+    });
+    cR /= 4; cG /= 4; cB /= 4;
+    const hasChroma = cG > 85 && (cG - Math.max(cR, cB)) > 24;
+
+    const isChromaBg = (i4) => {
+      if (d[i4 + 3] < 16) return true;
+      const r = d[i4], g = d[i4 + 1], b = d[i4 + 2];
+      if (g > 90 && (g - Math.max(r, b)) > 26) return true;
+      if (hasChroma) {
+        const distSq = (r - cR) * (r - cR) + (g - cG) * (g - cG) + (b - cB) * (b - cB);
+        return distSq < 2100;
+      }
+      return false;
+    };
+
+    /* 1. 4-Corner & Outer-Edge BFS Flood-Fill (Dark Hull & Interior Windows Stay 100% Opaque!) */
+    const ext = new Uint8Array(N);
+    const q = new Int32Array(N);
+    let qh = 0, qt = 0;
+    const seed = (x, y) => {
+      const p = y * targetW + x;
+      if (!ext[p] && isChromaBg(p * 4)) { ext[p] = 1; q[qt++] = p; }
+    };
+    for (let x = 0; x < targetW; x++) { seed(x, 0); seed(x, targetH - 1); if (dy > 0) seed(x, sy0); if (sy1 < targetH) seed(x, sy1); }
+    for (let y = 0; y < targetH; y++) { seed(0, y); seed(targetW - 1, y); if (dx > 0) seed(sx0, y); if (sx1 < targetW) seed(sx1, y); }
+
+    while (qh < qt) {
+      const p = q[qh++], x = p % targetW, y = (p - x) / targetW;
+      if (x > 0 && !ext[p - 1] && isChromaBg((p - 1) * 4)) { ext[p - 1] = 1; q[qt++] = p - 1; }
+      if (x < targetW - 1 && !ext[p + 1] && isChromaBg((p + 1) * 4)) { ext[p + 1] = 1; q[qt++] = p + 1; }
+      if (y > 0 && !ext[p - targetW] && isChromaBg((p - targetW) * 4)) { ext[p - targetW] = 1; q[qt++] = p - targetW; }
+      if (y < targetH - 1 && !ext[p + targetW] && isChromaBg((p + targetW) * 4)) { ext[p + targetW] = 1; q[qt++] = p + targetW; }
+    }
+
+    /* 2. 2px Morphological Hole-Closing Pass */
+    let fg = new Uint8Array(N);
+    for (let i = 0; i < N; i++) fg[i] = ext[i] ? 0 : 1;
+    const dilate = (s) => {
+      const o = new Uint8Array(N);
+      for (let y = 1; y < targetH - 1; y++) {
+        const row = y * targetW;
+        for (let x = 1; x < targetW - 1; x++) {
+          const p = row + x;
+          if (s[p] || s[p - 1] || s[p + 1] || s[p - targetW] || s[p + targetW]) o[p] = 1;
+        }
+      }
+      return o;
+    };
+    const erode = (s) => {
+      const o = new Uint8Array(N);
+      for (let y = 1; y < targetH - 1; y++) {
+        const row = y * targetW;
+        for (let x = 1; x < targetW - 1; x++) {
+          const p = row + x;
+          if (s[p] && s[p - 1] && s[p + 1] && s[p - targetW] && s[p + targetW]) o[p] = 1;
+        }
+      }
+      return o;
+    };
+    const closed = erode(erode(dilate(dilate(fg))));
+    for (let i = 0; i < N; i++) {
+      if (!fg[i] && closed[i]) {
+        const i4 = i * 4;
+        if ((d[i4 + 1] - Math.max(d[i4], d[i4 + 2])) <= 26) fg[i] = 1;
+      }
+    }
+
+    /* 3. 2px Boundary Green-Spill Desaturation & Smooth Anti-Aliased Rim */
+    for (let y = 0; y < targetH; y++) {
+      for (let x = 0; x < targetW; x++) {
+        const p = y * targetW + x, i4 = p * 4;
+        if (!fg[p]) { d[i4 + 3] = 0; continue; }
+        let bgAdj = 0;
+        if (x > 0 && !fg[p - 1]) bgAdj++;
+        if (x < targetW - 1 && !fg[p + 1]) bgAdj++;
+        if (y > 0 && !fg[p - targetW]) bgAdj++;
+        if (y < targetH - 1 && !fg[p + targetW]) bgAdj++;
+        const fringe2 = bgAdj > 0 ||
+          (x > 1 && !fg[p - 2]) || (x < targetW - 2 && !fg[p + 2]) ||
+          (y > 1 && !fg[p - targetW * 2]) || (y < targetH - 2 && !fg[p + targetW * 2]);
+        if (fringe2) {
+          const r = d[i4], g = d[i4 + 1], b = d[i4 + 2];
+          if (g > Math.max(r, b)) d[i4 + 1] = Math.round((r + b) * 0.54);
+        }
+        d[i4 + 3] = bgAdj >= 2 ? 210 : bgAdj === 1 ? 240 : 255;
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    return cv.toDataURL('image/png');
+  }
+
+  /* Builds a green-despilled version of rawImg for the Non-Destructive "Restore Solid Hull" brush */
+  function prepareDespilledRawCanvas(rawImg, targetW, targetH, outCv) {
+    outCv.width = targetW; outCv.height = targetH;
+    const ctx = outCv.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#182438';
+    ctx.fillRect(0, 0, targetW, targetH);
+    if (rawImg && rawImg.width) {
+      const sc = Math.min(targetW / rawImg.width, targetH / rawImg.height);
+      const dw = Math.round(rawImg.width * sc), dh = Math.round(rawImg.height * sc);
+      ctx.drawImage(rawImg, Math.round((targetW - dw) / 2), Math.round((targetH - dh) / 2), dw, dh);
+      const id = ctx.getImageData(0, 0, targetW, targetH);
+      const d = id.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (g > 85 && (g - Math.max(r, b)) > 22) {
+          /* Replace pure chroma background with dark titanium armor tone so hull restore brush paints solid hull! */
+          d[i] = 26; d[i + 1] = 38; d[i + 2] = 60; d[i + 3] = 255;
+        } else if (g > Math.max(r, b)) {
+          d[i + 1] = Math.round((r + b) * 0.55);
+          d[i + 3] = 255;
+        } else {
+          d[i + 3] = 255;
+        }
+      }
+      ctx.putImageData(id, 0, 0);
+    }
+  }
+
+  function flipDataUrlHoriz(dataUrl, mime = 'image/png') {
+    return new Promise((resolve) => {
+      if (!dataUrl) return resolve(dataUrl);
+      const im = new Image();
+      im.onload = () => {
+        const cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        const ctx = cv.getContext('2d');
+        ctx.translate(cv.width, 0); ctx.scale(-1, 1);
+        ctx.drawImage(im, 0, 0);
+        resolve(cv.toDataURL(mime, 0.90));
+      };
+      im.onerror = () => resolve(dataUrl);
+      im.src = dataUrl;
+    });
+  }
+
+  /* =========================================================================
+     6. STORY JSON INGESTION (8-FIELD DNA + cardDefs[] + artRequests[])
+     ========================================================================= */
+  async function syncStoryObject(story, sourceLabel = 'starbreaker_story.json') {
+    if (!story || typeof story !== 'object') return 0;
+    let addedOrUpdated = 0;
+    const findSlot = (id) => Studio.manifest.find(m => m.id === id);
+
+    /* A. Sync Officer 8-Field Physical Appearance DNA & Ensure 3 Portrait Slots */
+    const crewArr = Array.isArray(story.crew) ? story.crew : Object.values(story.crew || {});
+    crewArr.forEach((c) => {
+      if (!c) return;
+      const cid = cleanCrewId(c.id || c.name);
+      if (!cid) return;
+      const ap = (c.appearance && typeof c.appearance === 'object') ? c.appearance : {};
+      const prev = CREW_DNA[cid] || {};
+      CREW_DNA[cid] = {
+        name: c.name || prev.name || cid.toUpperCase(),
+        role: c.role || prev.role || 'Bridge Officer',
+        gender: ap.gender || prev.gender || 'Adult',
+        ethnicity: ap.ethnicity || ap.race || prev.ethnicity || 'Terran Colonial',
+        age: ap.age || prev.age || '35',
+        skinTone: ap.skinTone || prev.skinTone || 'Medium skin tone',
+        faceShape: ap.faceShape || prev.faceShape || 'Distinct jawline',
+        hair: ap.hair || ap.hairColor || prev.hair || 'Short dark hair',
+        eyes: ap.eyes || prev.eyes || 'Focused dark eyes',
+        attire: ap.attire || ap.uniform || prev.attire || 'Solarius Fleet officer tunic'
+      };
+
+      const d = CREW_DNA[cid];
+      [
+        ['neutral', null, 'calm focused command composure, cool cyan bridge console rim-lighting'],
+        ['loyal', `crew_${cid}_neutral`, 'earned resolute loyalty, subtle confident half-smile, warm golden-cyan hologram rim-lighting'],
+        ['defiant', `crew_${cid}_neutral`, 'tense moral defiance, fierce furrowed brow under harsh amber-red emergency bridge lighting']
+      ].forEach(([mood, refId, exprText]) => {
+        const pid = `crew_${cid}_${mood}`;
+        const prompt = `Head-and-shoulders hard-sci-fi officer portrait. ${formatDnaLockText(cid)} Expression & Lighting: ${exprText}. Photorealistic concept art, no text.`;
+        const ex = findSlot(pid);
+        if (!ex) {
+          Studio.manifest.push({ id: pid, cat: 'crew', cutout: false, crewId: cid, mood, referenceId: refId, w: 288, h: 288, name: `${d.name} (${mood})`, prompt });
+          addedOrUpdated++;
+        } else {
+          ex.crewId = cid; ex.referenceId = refId; ex.name = `${d.name} (${mood})`;
+          if (!Studio.vault[pid]?.customPrompt) ex.prompt = prompt;
+        }
+      });
+    });
+
+    /* B. Sync ALL cardDefs[] & crew[].cards (Officer Signature Cards + Custom Card Foundry Cards!) */
+    const allCardDefs = []
+      .concat(Array.isArray(story.cardDefs) ? story.cardDefs : [])
+      .concat(Array.isArray(story.customCards) ? story.customCards : []);
+    crewArr.forEach(c => {
+      if (Array.isArray(c?.cardDefs)) allCardDefs.push(...c.cardDefs);
+      (c?.cards || c?.signatureCards || []).forEach((entry, idx) => {
+        if (entry && typeof entry === 'object' && entry.id) allCardDefs.push(entry);
+        else if (typeof entry === 'string' && !allCardDefs.some(d => d.id === entry)) {
+          allCardDefs.push({ id: entry, crewId: cleanCrewId(c.id), name: `${c.name}: Protocol ${idx + 1}`, artAction: 'operating glowing starship bridge tactical controls' });
+        }
+      });
+    });
+
+    allCardDefs.forEach((cd) => {
+      if (!cd || !cd.id) return;
+      const rawCardId = String(cd.id).trim().replace(/^card_/, '');
+      const slotId = normalizeAssetKey(cd.art || ('card_' + rawCardId));
+      const cOwner = cd.crewId ? cleanCrewId(cd.crewId) : (/^(?:crew|sig)_([a-z0-9]+)_/i.test(rawCardId) ? cleanCrewId(rawCardId.split('_')[1]) : null);
+
+      if (cOwner && CREW_DNA[cOwner]) {
+        const d = CREW_DNA[cOwner];
+        const refId = `crew_${cOwner}_neutral`;
+        const actionDesc = cd.artAction || cd.sceneAction || cd.desc || 'operating starship tactical fire-control consoles';
+        const prompt = `16:10 widescreen tactical deck card art: Depicting the EXACT SAME PERSON as reference image (${d.name}) in action — ${actionDesc}. ${formatDnaLockText(cOwner)} Dramatic starship lighting, no text, no card border.`;
+        const ex = findSlot(slotId);
+        if (!ex) {
+          Studio.manifest.push({
+            id: slotId, cat: 'crew_cards', cutout: false, crewId: cOwner, referenceId: refId,
+            w: 320, h: 200, name: `Crew Card: ${cd.name || rawCardId}`, prompt
+          });
+          addedOrUpdated++;
+        } else {
+          ex.cat = 'crew_cards'; ex.crewId = cOwner; ex.referenceId = refId;
+          ex.name = `Crew Card: ${cd.name || ex.name}`;
+          if (!Studio.vault[slotId]?.customPrompt) ex.prompt = prompt;
+        }
+      } else {
+        const hwAction = cd.artAction || cd.sceneAction || cd.desc || 'starship weapon system firing in deep-space combat';
+        const prompt = `16:10 widescreen hard-sci-fi starship tactical card illustration for "${cd.name || rawCardId}": ${hwAction}. High-contrast industrial sci-fi concept art, no text, no card frame.`;
+        const ex = findSlot(slotId);
+        if (!ex) {
+          Studio.manifest.push({
+            id: slotId, cat: 'cards', cutout: false, crewId: null, referenceId: null,
+            w: 320, h: 200, name: `Card: ${cd.name || rawCardId}`, prompt
+          });
+          addedOrUpdated++;
+        } else if (!Studio.vault[slotId]?.customPrompt && cd.artAction) {
+          ex.prompt = prompt;
+        }
+      }
+    });
+
+    /* C. Sync artRequests[] & Custom Ships / Enemies */
+    (story.customShips || []).forEach(sh => {
+      const sid = normalizeAssetKey(sh.sprite || ('ship_' + sh.id));
+      if (sid && !findSlot(sid)) {
+        Studio.manifest.push({ id: sid, cat: 'ships', cutout: true, dir: 1, w: 420, h: 238, name: sh.name || sid, prompt: sh.prompt || `2D side-profile 3km capital starship ${sh.name || sid} pointing STRICTLY RIGHT` });
+        Studio.rigs[sid] = normalizeRigMounts(JSON.parse(JSON.stringify(buildDefaultRigs().ship_vanguard)), false);
+        addedOrUpdated++;
+      }
+    });
+    (story.customEnemies || []).forEach(en => {
+      const eid = normalizeAssetKey(en.sprite || en.id);
+      if (eid && !findSlot(eid)) {
+        Studio.manifest.push({ id: eid, cat: 'ships', cutout: true, dir: -1, w: 400, h: 228, name: en.name || eid, prompt: en.prompt || `2D side-profile hostile warship ${en.name || eid} pointing STRICTLY LEFT` });
+        Studio.rigs[eid] = normalizeRigMounts(buildDefaultEnemyRig(!!en.isCarrier), true);
+        addedOrUpdated++;
+      }
+    });
+
+    (story.artRequests || []).forEach((req) => {
+      const id = normalizeAssetKey(req.id || req.assetId);
+      if (!id) return;
+      const reqCrew = req.crewId ? cleanCrewId(req.crewId) : (id.startsWith('crew_') ? cleanCrewId(id) : null);
+      const refId = req.referenceId ? normalizeAssetKey(req.referenceId) : (reqCrew && id !== `crew_${reqCrew}_neutral` ? `crew_${reqCrew}_neutral` : null);
+      const ex = findSlot(id);
+      if (ex) {
+        if (reqCrew) ex.crewId = reqCrew;
+        if (refId) ex.referenceId = refId;
+        if (req.prompt && !Studio.vault[id]?.customPrompt) {
+          ex.prompt = reqCrew ? `${req.prompt} ${formatDnaLockText(reqCrew)}` : req.prompt;
+        }
+        return;
+      }
+      const isCutout = /^(ship_|enemy_|boss_|fighter_|planet_|wpn_)/.test(id) && id !== 'wpn_hangar_bay' && id !== 'wpn_hangar_door';
+      const isIndoor = /^(deck_|room_|int_)/.test(id) || req.sceneMode === 'interior';
+      const cat = id.startsWith('crew_') ? 'crew'
+        : (reqCrew && id.startsWith('card_')) ? 'crew_cards'
+        : id.startsWith('card_') ? 'cards'
+        : id.startsWith('planet_') ? 'planets'
+        : id.startsWith('wpn_') ? 'weapons'
+        : isCutout ? 'ships'
+        : isIndoor ? 'interiors' : 'backdrops';
+
+      let pText = req.prompt || `Hard-sci-fi artwork for ${req.label || id}, no text`;
+      if (isIndoor && !pText.includes('NO planets')) pText += ', strictly interior architectural view, NO planets, NO Dyson spheres, NO outer space, no text';
+      if (reqCrew) pText += ' ' + formatDnaLockText(reqCrew);
+
+      Studio.manifest.push({
+        id, cat, cutout: isCutout,
+        dir: /^(enemy_|boss_)/.test(id) ? -1 : 1,
+        crewId: reqCrew, referenceId: refId,
+        w: isCutout ? 400 : id.startsWith('card_') ? 320 : 576,
+        h: isCutout ? 228 : id.startsWith('card_') ? 200 : 324,
+        name: req.label || id,
+        prompt: pText
+      });
+      if (/^(ship_|enemy_|boss_)/.test(id) && !Studio.rigs[id]) {
+        Studio.rigs[id] = normalizeRigMounts(id.startsWith('ship_') ? JSON.parse(JSON.stringify(buildDefaultRigs().ship_vanguard)) : buildDefaultEnemyRig(id.includes('carrier')), !id.startsWith('ship_'));
+      }
+      addedOrUpdated++;
+    });
+
+    /* Seed procedural fallbacks for any brand-new slots */
+    for (const item of Studio.manifest) {
+      if (!Studio.vault[item.id]) {
+        const fb = makeProceduralFallback(item);
+        Studio.vault[item.id] = { dataUrl: fb, rawDataUrl: fb, isAi: false };
+        Studio.imgs[item.id] = await loadImg(fb);
+      }
+    }
+
+    await ensureVariantSlots();
+    Studio.storySource = `${story.title || sourceLabel} (${Object.keys(CREW_DNA).length} Crew)`;
+    document.getElementById('story-badge').textContent = `📜 ${Studio.storySource}`;
+    populateRigShipSelect();
+    renderAll();
+    return addedOrUpdated;
+  }
+
+  /* =========================================================================
+     7. GEMINI NANO BANANA IMAGE GENERATOR (REFERENCE LOCK + IMAGEN FALLBACK)
+     ========================================================================= */
+  function buildApiPrompt(item) {
+    let base = (Studio.vault[item.id]?.customPrompt || item.prompt || '').trim();
+    if (item.crewId && CREW_DNA[item.crewId] && !base.includes('LOCKED PERSON APPEARANCE DNA')) {
+      base = `${base} ${formatDnaLockText(item.crewId)}`;
+    }
+    if (item.cat === 'interiors' && !base.includes('NO planets')) {
+      base += ', strictly indoor architectural view, NO planets, NO Dyson spheres, NO outer space, no text';
+    }
+    if (item.cutout) {
+      const dirClause = item.cat === 'planets'
+        ? 'Centered circular celestial object with clean margins around all edges.'
+        : item.dir === -1
+        ? 'STRICT ORIENTATION: Bow / weapons pointing LEFT (-X), engine nozzles on RIGHT (+X).'
+        : 'STRICT ORIENTATION: Bow / muzzle / warhead nose pointing RIGHT (+X), engines / fins on LEFT (-X).';
+      base += ` ${dirClause} Isolated side/top-angled game sprite on a pure flat uniform bright chroma-green (#00FF44) background, zero stars, zero background gradients, crisp cyan/cool rim lighting along BOTH top dorsal armor and dark bottom ventral belly so dark lower hull never blends into the green matte, no drop shadow, no text.`;
+    }
+    return base;
+  }
+
+  async function generateAssetAI(item, _fromAnchorGuard = false) {
+    /* TWO-STAGE REFERENCE LOCK: Always generate neutral officer anchor portrait FIRST! */
+    if (item.referenceId && !_fromAnchorGuard) {
+      const refItem = Studio.manifest.find(m => m.id === item.referenceId);
+      const refVault = Studio.vault[item.referenceId];
+      if (refItem && (!refVault || !refVault.isAi)) {
+        document.getElementById('queue-status').textContent = `Locking person identity: Generating neutral anchor ${refItem.id} FIRST...`;
+        const okAnchor = await generateAssetAI(refItem, true);
+        if (!okAnchor) return false;
+      }
+    }
+
+    const userKey = (document.getElementById('api-key-input').value || SafeStore.get('sb_foundry_apikey', '') || '').trim();
+    const activeKey = userKey || apiKey;
+    const promptText = buildApiPrompt(item);
+
+    const parts = [];
+    let hasRefInline = false;
+    if (item.referenceId && Studio.vault[item.referenceId]?.isAi) {
+      const refUrl = Studio.vault[item.referenceId].dataUrl || '';
+      const comma = refUrl.indexOf(',');
+      const mm = refUrl.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,/);
+      if (comma > 0) {
+        parts.push({
+          inlineData: {
+            mimeType: mm ? mm[1] : 'image/png',
+            data: refUrl.slice(comma + 1)
+          }
+        });
+        hasRefInline = true;
+      }
+    }
+
+    const lockedText = hasRefInline
+      ? `REFERENCE IDENTITY LOCK: Depict the EXACT SAME PERSON shown in the attached reference portrait—preserve identical face structure, gender, ethnicity, age, skin tone, hair color/style, eyes, and uniform! ${promptText}`
+      : promptText;
+    parts.push({ text: lockedText });
+
+    let b64 = null, mime = 'image/png', errNote = '';
+    const delays = [1000, 2200, 4200];
+
+    /* Primary Model: gemini-2.5-flash-image (supports inlineData reference locking!) */
+    for (let attempt = 0; attempt <= 2; attempt++) {
+      if (Studio.stopRequested) return false;
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(activeKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const cParts = data?.candidates?.[0]?.content?.parts || [];
+          const imgPart = cParts.find(p => (p.inlineData && p.inlineData.data) || (p.inline_data && p.inline_data.data));
+          if (imgPart) {
+            const id = imgPart.inlineData || imgPart.inline_data;
+            b64 = id.data;
+            mime = id.mimeType || id.mime_type || 'image/png';
+            break;
+          }
+        }
+        errNote = `HTTP ${res.status}`;
+        if (res.status !== 429 && res.status < 500) break;
+      } catch (e) { errNote = e.message; }
+      if (attempt < 2) await new Promise(r => setTimeout(r, delays[attempt]));
+    }
+
+    /* Graceful Imagen 3 Fallback for non-reference assets if flash-image fails */
+    if (!b64 && !hasRefInline && !Studio.stopRequested) {
+      try {
+        const aspect = item.w === item.h ? '1:1' : (item.w / item.h > 1.7 ? '16:9' : '4:3');
+        const res2 = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(activeKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            instances: [{ prompt: promptText }],
+            parameters: { sampleCount: 1, aspectRatio: aspect }
+          })
+        });
+        if (res2.ok) {
+          const d2 = await res2.json();
+          const pred = d2?.predictions?.[0];
+          if (pred?.bytesBase64Encoded) {
+            b64 = pred.bytesBase64Encoded;
+            mime = pred.mimeType || 'image/png';
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (!b64) {
+      toast(`Generation failed for ${item.id} (${errNote || 'Verify API Key'})`);
+      return false;
+    }
+
+    const rawImg = await loadImg(`data:${mime};base64,${b64}`);
+    const tw = item.w || 380, th = item.h || 220;
+
+    /* Compact pre-cutout rawDataUrl for non-destructive Hull Restore Brush */
+    const rawCv = document.createElement('canvas');
+    rawCv.width = tw; rawCv.height = th;
+    const rctx = rawCv.getContext('2d');
+    if (item.cutout) {
+      const sc = Math.min(tw / Math.max(1, rawImg.width), th / Math.max(1, rawImg.height));
+      const dw = rawImg.width * sc, dh = rawImg.height * sc;
+      rctx.fillStyle = '#00FF44'; rctx.fillRect(0, 0, tw, th);
+      rctx.drawImage(rawImg, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+    } else {
+      const sc = Math.max(tw / Math.max(1, rawImg.width), th / Math.max(1, rawImg.height));
+      const dw = rawImg.width * sc, dh = rawImg.height * sc;
+      rctx.drawImage(rawImg, (tw - dw) / 2, (th - dh) / 2, dw, dh);
+    }
+    const rawDataUrl = rawCv.toDataURL('image/jpeg', 0.91);
+
+    const processedUrl = item.cutout
+      ? runChromaGreenCutout(rawImg, tw, th)
+      : rawCv.toDataURL('image/jpeg', 0.90);
+
+    const prevCustomPrompt = Studio.vault[item.id]?.customPrompt || null;
+    const rec = { dataUrl: processedUrl, rawDataUrl, isAi: true, customPrompt: prevCustomPrompt };
+    Studio.vault[item.id] = rec;
+    Studio.imgs[item.id] = await loadImg(processedUrl);
+    await FoundryDB.put(item.id, rec);
+
+    if (Studio.rigs[item.id] && item.cutout) {
+      autoSnapRigToSolidHull(item.id);
+    }
+    return true;
+  }
+
+  async function runGenerationQueue(list) {
+    if (Studio.queueBusy || !list.length) return;
+    /* Priority sort: 0 = Neutral Crew Anchors, 1 = Loyal/Defiant Expressions, 2 = Crew Signature Cards, 3 = Everything else */
+    const rank = (m) => (m.cat === 'crew' && !m.referenceId) ? 0 : m.cat === 'crew' ? 1 : m.cat === 'crew_cards' ? 2 : 3;
+    const ordered = list.slice().sort((a, b) => rank(a) - rank(b));
+
+    Studio.queueBusy = true;
+    Studio.stopRequested = false;
+    document.getElementById('btn-stop-queue').classList.remove('hidden');
+    document.getElementById('btn-gen-missing').disabled = true;
+    document.getElementById('btn-gen-cat').disabled = true;
+
+    const stEl = document.getElementById('queue-status');
+    const pctEl = document.getElementById('queue-pct');
+    const barEl = document.getElementById('queue-bar');
+
+    let done = 0;
+    for (const item of ordered) {
+      if (Studio.stopRequested) break;
+      const pct = Math.round((done / ordered.length) * 100);
+      stEl.textContent = `Generating (${done + 1}/${ordered.length}): ${item.name} [${item.id}]${item.referenceId ? ' ← Ref: ' + item.referenceId : ''}...`;
+      pctEl.textContent = `${pct}%`;
+      barEl.style.width = `${pct}%`;
+
+      await generateAssetAI(item);
+      done++;
+      renderFoundryTab();
+      updateHeaderTelemetry();
+    }
+
+    barEl.style.width = '100%';
+    pctEl.textContent = '100%';
+    stEl.textContent = Studio.stopRequested
+      ? `Queue stopped at ${done} / ${ordered.length} assets.`
+      : `Batch complete (${done} assets generated & saved in IndexedDB v32).`;
+
+    Studio.queueBusy = false;
+    document.getElementById('btn-stop-queue').classList.add('hidden');
+    document.getElementById('btn-gen-missing').disabled = false;
+    document.getElementById('btn-gen-cat').disabled = false;
+  }
+
+  async function generateOfficerFullSuite(cid) {
+    const bare = cleanCrewId(cid);
+    const items = Studio.manifest.filter(m => m.crewId === bare);
+    if (!items.length) return;
+    document.getElementById('inspector-modal').classList.add('hidden');
+    toast(`Generating ${CREW_DNA[bare]?.name || bare}: Neutral Anchor → Expressions → All Signature Cards!`);
+    await runGenerationQueue(items);
+  }
+
+  /* =========================================================================
+     8. TAB 1 RENDERER — FOUNDRY GALLERY & OFFICER VISUAL DNA STRIP
+     ========================================================================= */
+  const CATEGORIES = [
+    { id: 'all', label: 'All Assets' },
+    { id: 'ships', label: '🚀 Ships, Enemies & Bosses' },
+    { id: 'weapons', label: '🎯 Weapons & Hangars' },
+    { id: 'crew', label: '👤 Crew Portraits' },
+    { id: 'crew_cards', label: '🧬 Crew Signature Cards' },
+    { id: 'cards', label: '🃏 Ship & Tech Cards' },
+    { id: 'planets', label: '🪐 Parallax Planets' },
+    { id: 'backdrops', label: '🌌 Space & Cutscenes' },
+    { id: 'interiors', label: '🏢 Indoor Decks & Rooms' },
+    { id: 'variants', label: '🎲 Art Variants (Random Per Encounter)' }
+  ];
+
+  /* =========================================================================
+     v3.4 MULTI-VARIANT ART POOLS — <id>__v2 / <id>__v3 for every regular enemy hull & derelict room.
+     App 3 picks one at random per encounter (bosses & story-locked art stay canon).
+     ========================================================================= */
+  const VARIANT_COUNT = 2; // extra variants per base (=> __v2, __v3)
+  function isVariantBase(m) {
+    if (!m || /__v\d+$/.test(m.id)) return false;
+    if (m.cat === 'ships' && m.dir === -1 && !/^boss_/.test(m.id)) return true;   // enemy hulls & enemy fighters
+    if (m.cat === 'interiors' && /^room_/.test(m.id)) return true;                // derelict away-mission rooms
+    return false;
+  }
+  function variantPrompt(base, v) {
+    const clause = base.cat === 'ships'
+      ? `ART VARIANT ${v} OF THIS HULL CLASS: same faction, same overall size and orientation, but clearly different superstructure details, armor plating pattern, weathering / battle damage and accent lighting so it reads as a sister ship of the same class.`
+      : `ART VARIANT ${v} OF THIS ROOM TYPE: same function and mood, but a different layout, camera angle, lighting colour and damage state so repeat visits feel like a different derelict.`;
+    return `${base.prompt} ${clause}`;
+  }
+  async function ensureVariantSlots() {
+    const bases = Studio.manifest.filter(isVariantBase);
+    for (const b of bases) {
+      for (let v = 2; v < 2 + VARIANT_COUNT; v++) {
+        const vid = `${b.id}__v${v}`;
+        let slot = Studio.manifest.find(m => m.id === vid);
+        if (!slot) {
+          slot = { id: vid, cat: 'variants', baseId: b.id, cutout: b.cutout, dir: b.dir, w: b.w, h: b.h, name: `${b.name} — Variant ${v}`, prompt: variantPrompt(b, v) };
+          Studio.manifest.push(slot);
+        } else if (!Studio.vault[vid]?.customPrompt) {
+          Object.assign(slot, { cat: 'variants', baseId: b.id, cutout: b.cutout, dir: b.dir, w: b.w, h: b.h, prompt: variantPrompt(b, v) });
+        }
+        if (!Studio.vault[vid]) {
+          const fb = makeProceduralFallback(Object.assign({}, slot, { id: vid + '_fb' }));
+          Studio.vault[vid] = { dataUrl: fb, rawDataUrl: fb, isAi: false };
+          Studio.imgs[vid] = await loadImg(fb);
+        }
+        if (b.cat === 'ships' && Studio.rigs[b.id] && !Studio.rigs[vid]) {
+          Studio.rigs[vid] = JSON.parse(JSON.stringify(Studio.rigs[b.id]));
+        }
+      }
+    }
+  }
+
+  function getFilteredItems() {
+    return Studio.catFilter === 'all'
+      ? Studio.manifest
+      : Studio.manifest.filter(m => m.cat === Studio.catFilter);
+  }
+
+  function renderFoundryTab() {
+    document.getElementById('cat-filter-bar').innerHTML = CATEGORIES.map(c => {
+      const list = c.id === 'all' ? Studio.manifest : Studio.manifest.filter(m => m.cat === c.id);
+      const aiCnt = list.filter(m => Studio.vault[m.id]?.isAi).length;
+      return `<button data-act="set-cat" data-cat="${c.id}" class="btn-act !py-1 !px-2.5 !text-[11px] ${Studio.catFilter === c.id ? 'active' : ''}">
+        ${c.label} <span class="text-[10px] opacity-80">(${aiCnt}/${list.length})</span>
+      </button>`;
+    }).join('');
+
+    /* Officer Visual DNA Strip (Shown on Crew Portraits, Crew Cards, or All) */
+    const strip = document.getElementById('officer-dna-strip');
+    if (Studio.catFilter === 'crew' || Studio.catFilter === 'crew_cards' || Studio.catFilter === 'all') {
+      strip.classList.remove('hidden');
+      const cardsHtml = Object.entries(CREW_DNA).map(([cid, d]) => {
+        const pNeu = Studio.vault[`crew_${cid}_neutral`];
+        const pLoy = Studio.vault[`crew_${cid}_loyal`];
+        const pDef = Studio.vault[`crew_${cid}_defiant`];
+        const sigCards = Studio.manifest.filter(m => m.cat === 'crew_cards' && m.crewId === cid);
+
+        return `
+          <div class="bg-[#050b17] border border-purple-400/35 rounded-xl p-2.5 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <strong class="text-xs font-black text-white truncate">${esc(d.name)} <code class="text-[10px] text-purple-300">(${esc(cid)})</code></strong>
+                <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold ${pNeu?.isAi ? 'bg-emerald-950 text-emerald-300 border border-emerald-400/40' : 'bg-slate-900 text-slate-400 border border-slate-700'}">
+                  ${pNeu?.isAi ? '✓ Anchor Locked' : '2x Fallback'}
+                </span>
+              </div>
+              <div class="text-[10.5px] text-slate-300 mt-1 leading-snug line-clamp-2">
+                ${esc(d.gender)} • ${esc(d.ethnicity)} • ${esc(d.age)} • ${esc(d.hair)} • ${esc(d.faceShape)}
+              </div>
+
+              <!-- 3 Expression Thumbnails + Signature Card Thumbnails -->
+              <div class="flex items-center gap-1.5 mt-2 overflow-x-auto pb-0.5">
+                ${[['N', `crew_${cid}_neutral`, pNeu], ['★', `crew_${cid}_loyal`, pLoy], ['⚠', `crew_${cid}_defiant`, pDef]].map(([tag, pid, rec]) => `
+                  <div data-act="open-inspector" data-id="${pid}" class="relative w-11 h-11 rounded-lg overflow-hidden border ${rec?.isAi ? 'border-emerald-400' : 'border-slate-700'} flex-none cursor-pointer" title="${pid}">
+                    <img src="${rec?.dataUrl || ''}" class="w-full h-full object-cover">
+                    <span class="absolute bottom-0 right-0 px-1 bg-slate-950/85 text-[8.5px] font-black text-amber-300">${tag}</span>
+                  </div>`).join('')}
+                <div class="w-px h-8 bg-slate-700 mx-0.5 flex-none"></div>
+                ${sigCards.map(sc => {
+                  const sRec = Studio.vault[sc.id];
+                  return `<div data-act="open-inspector" data-id="${esc(sc.id)}" class="relative w-16 h-11 rounded-lg overflow-hidden border ${sRec?.isAi ? 'border-sky-400' : 'border-slate-700'} flex-none cursor-pointer" title="${esc(sc.name)}">
+                    <img src="${sRec?.dataUrl || ''}" class="w-full h-full object-cover">
+                    <span class="absolute bottom-0 left-0 right-0 bg-slate-950/80 text-[8px] font-bold text-sky-200 truncate px-1">${esc(sc.id.replace(/^card_(?:crew|sig)_[a-z0-9]+_/, ''))}</span>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <button data-act="gen-officer-suite" data-cid="${esc(cid)}" class="btn-act w-full !py-1 !text-[10.5px]" style="background:linear-gradient(135deg,#7e22ce,#581c87);border-color:#d8b4fe;color:#fff;">
+              👤 Generate Officer + All Their Cards (${3 + sigCards.length})
+            </button>
+          </div>`;
+      }).join('');
+
+      strip.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-black text-purple-200 tracking-wider uppercase">👤 Active Officer Visual DNA Strip (Same-Person Reference Lock Across Portraits &amp; Signature Cards)</span>
+          <span class="text-[10.5px] text-slate-400">Click any portrait or card thumbnail to inspect / touch-up</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">${cardsHtml}</div>`;
+    } else {
+      strip.classList.add('hidden');
+    }
+
+    /* Asset Cards Grid */
+    const items = getFilteredItems();
+    document.getElementById('asset-grid').innerHTML = items.map(m => {
+      const rec = Studio.vault[m.id] || { dataUrl: '', isAi: false };
+      const topBadge = m.referenceId
+        ? `🔗 ${m.crewId}`
+        : m.cutout
+        ? (m.cat === 'planets' ? '1:1 CUTOUT' : m.dir === -1 ? '⬅ BOW LEFT' : 'BOW RIGHT ➜')
+        : (m.cat === 'interiors' ? '🏢 INDOOR' : '16:9 PLATE');
+
+      return `
+        <div class="bg-[#0b1324] border ${rec.isAi ? 'border-emerald-400/65' : 'border-sky-400/25'} rounded-xl p-2.5 flex flex-col justify-between gap-2 hover:border-sky-400 transition">
+          <div data-act="open-inspector" data-id="${esc(m.id)}" class="relative w-full h-28 rounded-lg overflow-hidden border border-slate-800 ${m.cutout ? 'chk-bg' : 'bg-[#040814]'} flex items-center justify-center cursor-pointer">
+            <img src="${rec.dataUrl}" alt="${esc(m.name)}" class="${m.cutout ? 'max-w-full max-h-full object-contain p-1' : 'w-full h-full object-cover'}">
+            <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-slate-950/88 border border-slate-700 text-[8.5px] font-black text-slate-200">${esc(topBadge)}</span>
+            <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded text-[8.5px] font-black ${rec.isAi ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'}">${rec.isAi ? '✨ AI' : '2x PBR'}</span>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-slate-100 truncate">${esc(m.name)}</div>
+            <div class="text-[10px] text-slate-400 mono truncate">${esc(m.id)}</div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button data-act="open-inspector" data-id="${esc(m.id)}" class="btn-act flex-1 !py-1 !px-2 !text-[10.5px]">🖌️ Inspect</button>
+            ${m.cutout ? `<button data-act="quick-flip" data-id="${esc(m.id)}" class="btn-act !py-1 !px-2 !text-[10.5px]" title="Flip Pixels Horizontal">⇄</button>` : ''}
+            <button data-act="quick-gen" data-id="${esc(m.id)}" class="btn-act !py-1 !px-2 !text-[10.5px]" style="background:#0284c7;border-color:#7dd3fc;color:#fff;" title="Generate AI Art">⚡</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  /* =========================================================================
+     9. INTERACTIVE CUTOUT & NON-DESTRUCTIVE HULL BRUSH INSPECTOR MODAL
+     ========================================================================= */
+  async function openInspectorModal(id) {
+    const item = Studio.manifest.find(m => m.id === id);
+    const rec = Studio.vault[id];
+    if (!item || !rec) return;
+
+    Studio.insp.id = id;
+    Studio.insp.brushMode = 'view';
+    ['view', 'restore', 'erase'].forEach(k => {
+      document.getElementById('bmode-' + k).classList.toggle('active', k === 'view');
+    });
+
+    document.getElementById('insp-title').textContent = item.name;
+    document.getElementById('insp-meta').textContent = `${item.id} • ${item.w}×${item.h} • ${rec.isAi ? 'AI Generated' : '2x Procedural Fallback'}`;
+    document.getElementById('insp-prompt').value = rec.customPrompt || item.prompt;
+
+    const orientEl = document.getElementById('insp-orient-hint');
+    orientEl.textContent = item.cutout
+      ? (item.cat === 'planets' ? '1:1 Cutout Celestial Body over Live Starfield' : item.dir === -1 ? '⬅ Enemy Orientation: Bow LEFT / Engines RIGHT' : 'Player & Weapon Orientation: Engines LEFT / Bow & Muzzle RIGHT ➜')
+      : (item.cat === 'interiors' ? '🏢 Strictly Indoor Architectural Plate (Zero Planets/Space)' : 'Full-Bleed Opaque Plate');
+
+    document.getElementById('insp-cutout-bar').classList.toggle('hidden', !item.cutout);
+    document.getElementById('insp-plate-flip').classList.toggle('hidden', !!item.cutout);
+
+    const dnaBanner = document.getElementById('insp-dna-banner');
+    const regenOffBtn = document.getElementById('btn-insp-regen-officer');
+    if (item.crewId && CREW_DNA[item.crewId]) {
+      const d = CREW_DNA[item.crewId];
+      const anchorRec = Studio.vault[`crew_${item.crewId}_neutral`];
+      dnaBanner.classList.remove('hidden');
+      dnaBanner.innerHTML = `
+        <div class="flex items-center gap-3">
+          <img src="${anchorRec?.dataUrl || ''}" class="w-12 h-12 rounded-lg object-cover border border-purple-400 flex-none">
+          <div class="text-[11px] leading-snug">
+            <strong class="text-purple-200">🧬 Reference-Locked Person Identity: ${esc(d.name)} (<code class="mono">crew_${esc(item.crewId)}_neutral</code>)</strong>
+            <div class="text-slate-300 mt-0.5">${esc(d.gender)} • ${esc(d.ethnicity)} • Age ${esc(d.age)} • ${esc(d.skinTone)} • ${esc(d.faceShape)} • ${esc(d.hair)} • ${esc(d.eyes)} • ${esc(d.attire)}</div>
+          </div>
+        </div>`;
+      regenOffBtn.classList.remove('hidden');
+      regenOffBtn.setAttribute('data-cid', item.crewId);
+    } else {
+      dnaBanner.classList.add('hidden');
+      regenOffBtn.classList.add('hidden');
+    }
+
+    const curImg = await loadImg(rec.dataUrl);
+    const rawImg = await loadImg(rec.rawDataUrl || rec.dataUrl);
+    const wcv = Studio.insp.workCv;
+    wcv.width = item.w || curImg.width || 380;
+    wcv.height = item.h || curImg.height || 220;
+    const wctx = wcv.getContext('2d');
+    wctx.clearRect(0, 0, wcv.width, wcv.height);
+    wctx.drawImage(curImg, 0, 0, wcv.width, wcv.height);
+
+    prepareDespilledRawCanvas(rawImg, wcv.width, wcv.height, Studio.insp.despilledRawCv);
+    document.getElementById('inspector-modal').classList.remove('hidden');
+  }
+
+  function applyInspectorBrush(clientX, clientY) {
+    const item = Studio.manifest.find(m => m.id === Studio.insp.id);
+    if (!item || !item.cutout || Studio.insp.brushMode === 'view') return;
+    const cv = document.getElementById('insp-canvas');
+    const rect = cv.getBoundingClientRect();
+    const wcv = Studio.insp.workCv;
+    const sc = Math.min((rect.width * 0.88) / wcv.width, (rect.height * 0.88) / wcv.height);
+    const ox = (rect.width - wcv.width * sc) * 0.5;
+    const oy = (rect.height - wcv.height * sc) * 0.5;
+    const lx = (clientX - rect.left - ox) / sc;
+    const ly = (clientY - rect.top - oy) / sc;
+    if (lx < -20 || ly < -20 || lx > wcv.width + 20 || ly > wcv.height + 20) return;
+
+    const r = Number(document.getElementById('insp-brush-size').value || 20) / sc;
+    const wctx = wcv.getContext('2d');
+    wctx.save();
+    wctx.beginPath();
+    wctx.arc(lx, ly, r, 0, Math.PI * 2);
+    wctx.clip();
+    if (Studio.insp.brushMode === 'erase') {
+      wctx.clearRect(lx - r - 2, ly - r - 2, r * 2 + 4, r * 2 + 4);
+    } else if (Studio.insp.brushMode === 'restore') {
+      wctx.drawImage(Studio.insp.despilledRawCv, 0, 0);
+    }
+    wctx.restore();
+  }
+
+  function animateInspectorCanvas(now) {
+    requestAnimationFrame(animateInspectorCanvas);
+    const modal = document.getElementById('inspector-modal');
+    if (modal.classList.contains('hidden') || !Studio.insp.id) return;
+    const cv = document.getElementById('insp-canvas');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
+    if (w < 20 || h < 20) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const t = now * 0.001;
+
+    ctx.fillStyle = '#030816';
+    ctx.fillRect(0, 0, w, h);
+    for (let i = 0; i < 80; i++) {
+      ctx.fillStyle = i % 4 === 0 ? '#38bdf8' : 'rgba(248,250,252,0.8)';
+      const sx = ((i * 113 + t * (26 + (i % 4) * 16)) % w);
+      const sy = (i * 59) % h;
+      ctx.fillRect(sx, sy, i % 5 === 0 ? 2.4 : 1.5, i % 5 === 0 ? 2.4 : 1.5);
+    }
+
+    const wcv = Studio.insp.workCv;
+    const sc = Math.min((w * 0.88) / Math.max(1, wcv.width), (h * 0.88) / Math.max(1, wcv.height));
+    const dw = wcv.width * sc, dh = wcv.height * sc;
+    const dx = (w - dw) * 0.5, dy = (h - dh) * 0.5;
+    ctx.drawImage(wcv, dx, dy, dw, dh);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.36)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(dx, dy, dw, dh);
+  }
+
+  /* =========================================================================
+     10. TAB 2 — 3KM DORSAL (`▲`) / VENTRAL (`▼`) HARDPOINT & HANGAR RIGGER
+     ========================================================================= */
+  function populateRigShipSelect() {
+    const sel = document.getElementById('rig-ship-select');
+    const ships = Studio.manifest.filter(m => (m.cat === 'ships' || (m.cat === 'variants' && Studio.rigs[m.id])) && !m.id.startsWith('fighter_'));
+    if (!ships.some(s => s.id === Studio.rigState.shipId) && ships.length) {
+      Studio.rigState.shipId = ships[0].id;
+    }
+    sel.innerHTML = ships.map(s => {
+      const prefix = s.dir === -1 ? '👾 ENEMY / BOSS: ' : '🚀 FLAGSHIP: ';
+      return `<option value="${esc(s.id)}" ${s.id === Studio.rigState.shipId ? 'selected' : ''}>${prefix}${esc(s.name)} (${esc(s.id)})</option>`;
+    }).join('');
+    renderRigSidebar();
+  }
+
+  function autoSnapRigToSolidHull(shipId) {
+    const img = Studio.imgs[shipId];
+    const item = Studio.manifest.find(m => m.id === shipId);
+    const isEnemy = item ? item.dir === -1 : /^(enemy_|boss_)/.test(shipId);
+    const rig = normalizeRigMounts(Studio.rigs[shipId], isEnemy);
+    if (!img || !img.width) return false;
+
+    const W = 180, H = 108;
+    scratch.width = W; scratch.height = H;
+    sctx.clearRect(0, 0, W, H);
+    sctx.save();
+    if (rig.flipX) { sctx.translate(W, 0); sctx.scale(-1, 1); }
+    sctx.drawImage(img, 0, 0, W, H);
+    sctx.restore();
+    const data = sctx.getImageData(0, 0, W, H).data;
+
+    const cols = new Array(W);
+    let minX = W, maxX = 0, anyOpaque = false;
+    for (let x = 0; x < W; x++) {
+      let top = -1, bot = -1;
+      for (let y = 0; y < H; y++) {
+        if (data[(y * W + x) * 4 + 3] > 60) {
+          if (top < 0) top = y;
+          bot = y;
+        }
+      }
+      if (top >= 0) {
+        anyOpaque = true;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        cols[x] = { top: top / (H - 1), bot: bot / (H - 1) };
+      } else cols[x] = null;
+    }
+    if (!anyOpaque) return false;
+
+    const minNx = minX / (W - 1), maxNx = maxX / (W - 1);
+    const clampCol = (nx, minYLimit, maxYLimit, pad = 0.04) => {
+      const cx = Math.max(minNx + 0.03, Math.min(maxNx - 0.03, nx));
+      const ix = Math.max(0, Math.min(W - 1, Math.round(cx * (W - 1))));
+      let c = cols[ix];
+      for (let r = 1; r < 18 && !c; r++) c = cols[Math.min(W - 1, ix + r)] || cols[Math.max(0, ix - r)];
+      if (!c) return { x: +cx.toFixed(3), y: 0.50 };
+      const lo = Math.max(minYLimit, c.top + pad);
+      const hi = Math.min(maxYLimit, c.bot - pad);
+      const mid = (c.top + c.bot) * 0.5;
+      const y = lo <= hi ? Math.max(lo, Math.min(hi, mid)) : Math.max(c.top + 0.02, Math.min(c.bot - 0.02, minYLimit < 0.5 ? Math.min(0.44, mid) : Math.max(0.56, mid)));
+      return { x: +cx.toFixed(3), y: +y.toFixed(3) };
+    };
+
+    /* Clamp Dorsal Turrets to Upper Opaque Hull (y <= 0.44) & Ventral Turrets to Lower Belly (y >= 0.56)! */
+    rig.turrets.forEach(t => {
+      if (t.mount === 'ventral_turret') {
+        const p = clampCol(t.x, 0.56, 0.92, 0.03);
+        t.x = p.x; t.y = Math.max(0.56, p.y);
+      } else {
+        t.mount = 'dorsal_turret';
+        const p = clampCol(t.x, 0.08, 0.44, 0.03);
+        t.x = p.x; t.y = Math.min(0.44, p.y);
+      }
+    });
+
+    if (rig.spinal) {
+      const bowX = isEnemy ? minNx + 0.05 : maxNx - 0.05;
+      const p = clampCol(bowX, 0.34, 0.66, 0.02);
+      rig.spinal.x = p.x; rig.spinal.y = p.y;
+    }
+    rig.torpedoes.forEach(tp => {
+      const p = clampCol(tp.x, 0.25, 0.78, 0.04);
+      tp.x = p.x; tp.y = +Math.max(p.y, Math.min(0.76, tp.y)).toFixed(3);
+    });
+    rig.hangars.forEach(hb => {
+      const p = clampCol(hb.x, 0.32, 0.68, 0.05);
+      hb.x = p.x; hb.y = p.y;
+    });
+    rig.thrusters.forEach(th => {
+      const sternX = isEnemy ? maxNx - 0.03 : minNx + 0.03;
+      const p = clampCol(sternX, 0.24, 0.76, 0.02);
+      th.x = p.x;
+    });
+
+    Studio.rigs[shipId] = rig;
+    SafeStore.set('sb_foundry_rigs_v32', Studio.rigs);
+    return true;
+  }
+
+  function saveRigs() {
+    SafeStore.set('sb_foundry_rigs_v32', Studio.rigs);
+    updateHeaderTelemetry();
+  }
+
+  function renderRigSidebar() {
+    const sid = Studio.rigState.shipId;
+    const item = Studio.manifest.find(m => m.id === sid);
+    const isEnemy = item ? item.dir === -1 : /^(enemy_|boss_)/.test(sid);
+    const rig = normalizeRigMounts(Studio.rigs[sid], isEnemy);
+    Studio.rigs[sid] = rig;
+
+    const flipBtn = document.getElementById('btn-rig-flipx');
+    flipBtn.textContent = `⇄ Toggle Hull FlipX: ${rig.flipX ? 'ON' : 'OFF'}`;
+    flipBtn.classList.toggle('active', !!rig.flipX);
+
+    const banner = document.getElementById('rig-orient-banner');
+    banner.innerHTML = isEnemy
+      ? `<span class="text-rose-400">⬅ BOW / NOSE (WEAPONS LEFT)</span><span class="text-slate-200 mono">${esc(sid)} • flipX:${!!rig.flipX}</span><span class="text-amber-300">ENGINES RIGHT 🔥</span>`
+      : `<span class="text-emerald-300">🔥 ENGINES LEFT</span><span class="text-slate-200 mono">${esc(sid)} • flipX:${!!rig.flipX}</span><span class="text-sky-300">BOW / NOSE RIGHT ➜</span>`;
+
+    const rows = [];
+    if (rig.spinal) {
+      const sel = Studio.rigState.selKind === 'spinal';
+      rows.push(`
+        <div data-act="rig-sel-sock" data-kind="spinal" data-idx="0" class="p-2 rounded-lg border cursor-pointer ${sel ? 'bg-sky-950/50 border-sky-400' : 'bg-[#050b18] border-slate-800'}">
+          <div class="flex items-center justify-between">
+            <strong class="text-xs text-sky-300">⚡ Spinal Bow Lance</strong>
+            <span class="mono text-[10.5px] text-slate-400">X:${rig.spinal.x.toFixed(2)} Y:${rig.spinal.y.toFixed(2)}</span>
+          </div>
+        </div>`);
+    }
+
+    rig.turrets.forEach((t, i) => {
+      const isVent = t.mount === 'ventral_turret';
+      const sel = Studio.rigState.selKind === 'turrets' && Studio.rigState.selIdx === i;
+      rows.push(`
+        <div data-act="rig-sel-sock" data-kind="turrets" data-idx="${i}" class="p-2 rounded-lg border cursor-pointer space-y-1.5 ${sel ? 'bg-amber-950/35 border-amber-400' : 'bg-[#050b18] border-slate-800'}">
+          <div class="flex items-center justify-between gap-1">
+            <button data-act="rig-toggle-mount" data-idx="${i}" class="px-2 py-0.5 rounded text-[10.5px] font-black border ${isVent ? 'bg-amber-950/80 border-amber-400 text-amber-200' : 'bg-sky-950/80 border-sky-400 text-sky-200'}" title="Click to toggle Dorsal vs Ventral Mount">
+              ${isVent ? '▼ VENTRAL MOUNT' : '▲ DORSAL MOUNT'}
+            </button>
+            <span class="mono text-[10px] text-slate-400">X:${t.x.toFixed(2)} Y:${t.y.toFixed(2)}</span>
+            <button data-act="rig-del-sock" data-kind="turrets" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 text-[10px] font-bold">✕</button>
+          </div>
+          <select data-rig-turret-sp="${i}" class="!py-1 !text-[11px]">
+            <option value="wpn_turret_kinetic" ${t.sprite === 'wpn_turret_kinetic' ? 'selected' : ''}>30mm Rotary PDC (wpn_turret_kinetic)</option>
+            <option value="wpn_turret_rail" ${t.sprite === 'wpn_turret_rail' ? 'selected' : ''}>Heavy Gauss Rail (wpn_turret_rail)</option>
+            <option value="wpn_turret_beam" ${t.sprite === 'wpn_turret_beam' ? 'selected' : ''}>Directed Beam (wpn_turret_beam)</option>
+          </select>
+        </div>`);
+    });
+
+    rig.torpedoes.forEach((tp, i) => {
+      const sel = Studio.rigState.selKind === 'torpedoes' && Studio.rigState.selIdx === i;
+      rows.push(`
+        <div data-act="rig-sel-sock" data-kind="torpedoes" data-idx="${i}" class="p-2 rounded-lg border cursor-pointer flex items-center justify-between ${sel ? 'bg-orange-950/40 border-orange-400' : 'bg-[#050b18] border-slate-800'}">
+          <strong class="text-xs text-orange-300">🚀 Torpedo Bay #${i + 1}</strong>
+          <span class="mono text-[10px] text-slate-400">X:${tp.x.toFixed(2)} Y:${tp.y.toFixed(2)}</span>
+          <button data-act="rig-del-sock" data-kind="torpedoes" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 text-[10px] font-bold">✕</button>
+        </div>`);
+    });
+
+    rig.hangars.forEach((hb, i) => {
+      const sel = Studio.rigState.selKind === 'hangars' && Studio.rigState.selIdx === i;
+      rows.push(`
+        <div data-act="rig-sel-sock" data-kind="hangars" data-idx="${i}" class="p-2 rounded-lg border cursor-pointer space-y-1 ${sel ? 'bg-yellow-950/35 border-yellow-400' : 'bg-[#050b18] border-slate-800'}">
+          <div class="flex items-center justify-between">
+            <strong class="text-xs text-yellow-300">🛫 Sliding Hangar #${i + 1}</strong>
+            <span class="mono text-[10px] text-slate-400">X:${hb.x.toFixed(2)} Y:${hb.y.toFixed(2)}</span>
+            <button data-act="rig-del-sock" data-kind="hangars" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 text-[10px] font-bold">✕</button>
+          </div>
+          <div class="flex items-center gap-2 text-[10px] text-slate-300">
+            <span>W:</span><input type="range" min="8" max="34" value="${Math.round((hb.w || 0.18) * 100)}" data-rig-hbw="${i}">
+            <span>H:</span><input type="range" min="6" max="26" value="${Math.round((hb.h || 0.12) * 100)}" data-rig-hbh="${i}">
+          </div>
+        </div>`);
+    });
+
+    rig.thrusters.forEach((th, i) => {
+      const sel = Studio.rigState.selKind === 'thrusters' && Studio.rigState.selIdx === i;
+      rows.push(`
+        <div data-act="rig-sel-sock" data-kind="thrusters" data-idx="${i}" class="p-2 rounded-lg border cursor-pointer flex items-center justify-between ${sel ? 'bg-emerald-950/40 border-emerald-400' : 'bg-[#050b18] border-slate-800'}">
+          <strong class="text-xs text-emerald-300">🔥 Stern Thruster #${i + 1}</strong>
+          <span class="mono text-[10px] text-slate-400">X:${th.x.toFixed(2)} Y:${th.y.toFixed(2)}</span>
+          <button data-act="rig-del-sock" data-kind="thrusters" data-idx="${i}" class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 text-[10px] font-bold">✕</button>
+        </div>`);
+    });
+
+    document.getElementById('rig-socket-list').innerHTML = rows.join('');
+  }
+
+  function getRigBox(w, h) {
+    const sid = Studio.rigState.shipId;
+    const item = Studio.manifest.find(m => m.id === sid);
+    const isEnemy = item ? item.dir === -1 : /^(enemy_|boss_)/.test(sid);
+    const img = Studio.imgs[sid];
+    const iw = (img && img.width) || 420, ih = (img && img.height) || 240;
+    let sw = Math.min(w * 0.62, 480);
+    let sh = sw * (ih / Math.max(1, iw));
+    if (sh > h * 0.68) { const s = (h * 0.68) / sh; sw *= s; sh *= s; }
+    const cx = isEnemy ? w * 0.57 : w * 0.42;
+    const cy = h * 0.52;
+    return { cx, cy, sw, sh, x0: cx - sw * 0.5, y0: cy - sh * 0.5, isEnemy };
+  }
+
+  function animateRiggerCanvas(now) {
+    requestAnimationFrame(animateRiggerCanvas);
+    if (Studio.tab !== 'rigger') return;
+    const cv = document.getElementById('rigger-canvas');
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = cv.parentElement.clientWidth, h = cv.parentElement.clientHeight;
+    if (w < 20 || h < 20) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const t = now * 0.001;
+
+    /* Moving Parallax Backdrop */
+    const bg = Studio.imgs.bg_act1;
+    if (bg && bg.width) {
+      const sc = Math.max(w / bg.width, h / bg.height);
+      ctx.globalAlpha = 0.58;
+      ctx.drawImage(bg, (w - bg.width * sc) * 0.5, (h - bg.height * sc) * 0.5, bg.width * sc, bg.height * sc);
+      ctx.globalAlpha = 1;
+    } else {
+      ctx.fillStyle = '#030711'; ctx.fillRect(0, 0, w, h);
+    }
+    for (let i = 0; i < 65; i++) {
+      ctx.fillStyle = i % 5 === 0 ? '#7dd3fc' : 'rgba(255,255,255,0.7)';
+      const sx = ((i * 139 - t * (18 + (i % 4) * 12)) % w + w) % w;
+      ctx.fillRect(sx, (i * 83) % h, 1.8, 1.8);
+    }
+
+    const rs = Studio.rigState;
+    const box = getRigBox(w, h);
+    const rig = Studio.rigs[rs.shipId];
+    if (!rig) return;
+
+    /* Subtle Mid-Hull Dorsal / Ventral Divider Guide */
+    if (rs.showPins) {
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(box.x0, box.cy); ctx.lineTo(box.x0 + box.sw, box.cy); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    /* Aim Reticle */
+    ctx.strokeStyle = 'rgba(244, 63, 94, 0.78)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(rs.aimX, rs.aimY, 14, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(rs.aimX - 20, rs.aimY); ctx.lineTo(rs.aimX + 20, rs.aimY); ctx.moveTo(rs.aimX, rs.aimY - 20); ctx.lineTo(rs.aimX, rs.aimY + 20); ctx.stroke();
+
+    /* 1. Stern Engine Thrusters */
+    rig.thrusters.forEach((th, idx) => {
+      const px = box.x0 + th.x * box.sw, py = box.y0 + th.y * box.sh;
+      const dir = box.isEnemy ? 1 : -1;
+      const len = (28 + Math.sin(t * 24 + idx * 2) * 8) * (th.r || 1);
+      const g = ctx.createLinearGradient(px, py, px + dir * len, py);
+      g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, th.col || '#38bdf8'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.ellipse(px + dir * len * 0.45, py, len * 0.55, 5.5 * (th.r || 1), 0, 0, Math.PI * 2); ctx.fill();
+    });
+
+    /* 2. Base Hull Sprite */
+    const shipImg = Studio.imgs[rs.shipId];
+    if (shipImg && shipImg.width) {
+      ctx.save();
+      ctx.translate(box.cx, box.cy);
+      if (rig.flipX) ctx.scale(-1, 1);
+      ctx.drawImage(shipImg, -box.sw * 0.5, -box.sh * 0.5, box.sw, box.sh);
+      ctx.restore();
+    }
+
+    /* 3. Spinal Lance & Test Beam */
+    if (rig.spinal) {
+      const sx = box.x0 + rig.spinal.x * box.sw, sy = box.y0 + rig.spinal.y * box.sh;
+      const spImg = Studio.imgs[rig.spinal.sprite || 'wpn_spinal_lance'];
+      const lw = box.sw * 0.27, lh = lw * 0.38;
+      if (spImg && spImg.width) {
+        ctx.save(); ctx.translate(sx, sy); if (box.isEnemy) ctx.scale(-1, 1);
+        ctx.drawImage(spImg, -lw * 0.45, -lh * 0.5, lw, lh); ctx.restore();
+      }
+      if (rs.spinalBeam > 0.02) {
+        rs.spinalBeam *= 0.89;
+        const tipX = sx + (box.isEnemy ? -lw * 0.45 : lw * 0.45);
+        ctx.strokeStyle = `rgba(56, 189, 248, ${rs.spinalBeam})`;
+        ctx.lineWidth = 8 * rs.spinalBeam + 2;
+        ctx.beginPath(); ctx.moveTo(tipX, sy); ctx.lineTo(rs.aimX, rs.aimY); ctx.stroke();
+      }
+    }
+
+    /* 4. Hydraulically Sliding Carrier Hangar Doors (wpn_hangar_bay + wpn_hangar_door) */
+    if (rs.hangarDir === 1) {
+      rs.hangarOpen = Math.min(1, rs.hangarOpen + 0.048);
+      if (rs.hangarOpen >= 1) setTimeout(() => { rs.hangarDir = -1; }, 480);
+    } else if (rs.hangarDir === -1) {
+      rs.hangarOpen = Math.max(0, rs.hangarOpen - 0.036);
+      if (rs.hangarOpen <= 0) rs.hangarDir = 0;
+    }
+
+    const bayImg = Studio.imgs.wpn_hangar_bay, doorImg = Studio.imgs.wpn_hangar_door;
+    rig.hangars.forEach((hb) => {
+      const hx = box.x0 + hb.x * box.sw, hy = box.y0 + hb.y * box.sh;
+      const hw = (hb.w || 0.18) * box.sw, hh = (hb.h || 0.12) * box.sh;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(hx - hw * 0.5, hy - hh * 0.5, hw, hh); ctx.clip();
+      if (bayImg && bayImg.width) ctx.drawImage(bayImg, hx - hw * 0.5, hy - hh * 0.5, hw, hh);
+
+      if (rs.hangarOpen > 0.04) {
+        const dir = box.isEnemy ? -1 : 1;
+        const scroll = ((t * 38) % 14) * dir;
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 1.5;
+        for (let off = -hw * 0.42; off <= hw * 0.42; off += 14) {
+          const cxC = hx + off + scroll;
+          ctx.beginPath(); ctx.moveTo(cxC - 3 * dir, hy - hh * 0.22); ctx.lineTo(cxC + 3 * dir, hy); ctx.lineTo(cxC - 3 * dir, hy + hh * 0.22); ctx.stroke();
+        }
+      }
+
+      const halfH = hh * 0.52;
+      const slide = rs.hangarOpen * (halfH * 0.90);
+      if (doorImg && doorImg.width) {
+        ctx.drawImage(doorImg, hx - hw * 0.5, hy - hh * 0.5 - slide, hw, halfH);
+        ctx.save(); ctx.translate(hx, hy + hh * 0.5 + slide); ctx.scale(1, -1);
+        ctx.drawImage(doorImg, -hw * 0.5, 0, hw, halfH); ctx.restore();
+      }
+      ctx.restore();
+      ctx.strokeStyle = rs.hangarOpen > 0.1 ? '#fbbf24' : 'rgba(148,163,184,0.6)';
+      ctx.lineWidth = 1.4;
+      ctx.strokeRect(hx - hw * 0.5, hy - hh * 0.5, hw, hh);
+    });
+
+    /* 5. Torpedo Launch Pods */
+    const tpImg = Studio.imgs.wpn_torpedo_bay;
+    rig.torpedoes.forEach((tp) => {
+      const px = box.x0 + tp.x * box.sw, py = box.y0 + tp.y * box.sh;
+      const pw = box.sw * 0.115, ph = pw * 0.52;
+      if (tpImg && tpImg.width) {
+        ctx.save(); ctx.translate(px, py); if (box.isEnemy) ctx.scale(-1, 1);
+        ctx.drawImage(tpImg, -pw * 0.5, -ph * 0.5, pw, ph); ctx.restore();
+      }
+    });
+
+    /* 6. Live atan2 Aiming Dorsal (`▲`) & Ventral (`▼`) Turrets */
+    rig.turrets.forEach((tu, idx) => {
+      const px = box.x0 + tu.x * box.sw, py = box.y0 + tu.y * box.sh;
+      const ang = Math.atan2(rs.aimY - py, rs.aimX - px);
+      const recAmt = rs.turretRecoil[idx] || 0;
+      rs.turretRecoil[idx] = recAmt * 0.80;
+
+      const tImg = Studio.imgs[tu.sprite || 'wpn_turret_kinetic'];
+      const tw = box.sw * 0.135, th = tw * 0.56;
+      ctx.save();
+      ctx.translate(px - Math.cos(ang) * recAmt, py - Math.sin(ang) * recAmt);
+      ctx.rotate(ang);
+      if (Math.abs(ang) > Math.PI * 0.5) ctx.scale(1, -1);
+      if (tImg && tImg.width) ctx.drawImage(tImg, -tw * 0.34, -th * 0.5, tw, th);
+      ctx.restore();
+    });
+
+    /* 7. Test-Fire Beams, Tangent-Aimed Torpedoes & Launched Viper Sorties */
+    for (let i = rs.beams.length - 1; i >= 0; i--) {
+      const b = rs.beams[i]; b.life -= 0.08;
+      if (b.life <= 0) { rs.beams.splice(i, 1); continue; }
+      ctx.strokeStyle = b.col; ctx.globalAlpha = b.life; ctx.lineWidth = 4 * b.life + 1.5;
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    for (let i = rs.fighters.length - 1; i >= 0; i--) {
+      const f = rs.fighters[i]; f.x += f.vx; f.y += f.vy; f.sc = Math.min(1, f.sc + 0.032); f.life -= 0.012;
+      if (f.life <= 0) { rs.fighters.splice(i, 1); continue; }
+      const fim = Studio.imgs[f.sprite];
+      if (fim && fim.width) {
+        ctx.save(); ctx.globalAlpha = Math.min(1, f.life * 2); ctx.translate(f.x, f.y);
+        if (box.isEnemy) ctx.scale(-1, 1);
+        ctx.drawImage(fim, -30 * f.sc, -18 * f.sc, 60 * f.sc, 36 * f.sc);
+        ctx.restore();
+      }
+    }
+
+    const projImg = Studio.imgs.wpn_torpedo_proj;
+    for (let i = rs.torps.length - 1; i >= 0; i--) {
+      const m = rs.torps[i]; m.p += 0.030;
+      if (m.p >= 1) {
+        for (let s = 0; s < 14; s++) rs.sparks.push({ x: m.x2, y: m.y2, vx: (Math.random() - 0.5) * 5, vy: (Math.random() - 0.5) * 5, life: 1 });
+        rs.torps.splice(i, 1); continue;
+      }
+      const u = 1 - m.p;
+      const x = u * u * m.x1 + 2 * u * m.p * m.cx + m.p * m.p * m.x2;
+      const y = u * u * m.y1 + 2 * u * m.p * m.cy + m.p * m.p * m.y2;
+      /* Quadratic Bezier velocity derivative for true nose-forward torpedo rotation! */
+      const dx = 2 * u * (m.cx - m.x1) + 2 * m.p * (m.x2 - m.cx);
+      const dy = 2 * u * (m.cy - m.y1) + 2 * m.p * (m.y2 - m.cy);
+      const tang = Math.atan2(dy, dx);
+      rs.sparks.push({ x, y, vx: 0, vy: 0, life: 0.45 });
+
+      ctx.save(); ctx.translate(x, y); ctx.rotate(tang);
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.ellipse(-18, 0, 7, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+      if (projImg && projImg.width) ctx.drawImage(projImg, -18, -7, 36, 14);
+      ctx.restore();
+    }
+
+    for (let i = rs.sparks.length - 1; i >= 0; i--) {
+      const sp = rs.sparks[i]; sp.x += sp.vx; sp.y += sp.vy; sp.life -= 0.05;
+      if (sp.life <= 0) { rs.sparks.splice(i, 1); continue; }
+      ctx.fillStyle = `rgba(251, 146, 60, ${sp.life})`;
+      ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+    }
+
+    /* 8. Color-Coded Draggable Socket Handles */
+    if (rs.showPins) {
+      const drawPin = (pt, col, kind, idx, label) => {
+        const px = box.x0 + pt.x * box.sw, py = box.y0 + pt.y * box.sh;
+        const sel = rs.selKind === kind && rs.selIdx === idx;
+        ctx.fillStyle = col;
+        ctx.strokeStyle = sel ? '#ffffff' : '#020617';
+        ctx.lineWidth = sel ? 2.6 : 1.5;
+        ctx.beginPath(); ctx.arc(px, py, sel ? 8 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.font = '800 9.5px Inter, sans-serif';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText(label, px + 10, py + 3);
+      };
+      if (rig.spinal) drawPin(rig.spinal, '#60a5fa', 'spinal', 0, '⚡SP');
+      rig.turrets.forEach((tu, i) => {
+        const isVent = tu.mount === 'ventral_turret';
+        drawPin(tu, isVent ? '#fbbf24' : '#38bdf8', 'turrets', i, isVent ? `▼V${i + 1}` : `▲D${i + 1}`);
+      });
+      rig.torpedoes.forEach((tp, i) => drawPin(tp, '#fb923c', 'torpedoes', i, `🚀TP${i + 1}`));
+      rig.hangars.forEach((hb, i) => drawPin(hb, '#facc15', 'hangars', i, `🛫H${i + 1}`));
+      rig.thrusters.forEach((th, i) => drawPin(th, '#34d399', 'thrusters', i, `🔥E${i + 1}`));
+    }
+  }
+
+  function triggerRigTestFire(mountFilter) {
+    const cv = document.getElementById('rigger-canvas');
+    const box = getRigBox(cv.clientWidth, cv.clientHeight);
+    const rig = Studio.rigs[Studio.rigState.shipId];
+    if (!rig) return;
+    let fired = 0;
+    rig.turrets.forEach((tu, idx) => {
+      if (tu.mount !== mountFilter) return;
+      fired++;
+      Studio.rigState.turretRecoil[idx] = 8;
+      const px = box.x0 + tu.x * box.sw, py = box.y0 + tu.y * box.sh;
+      const ang = Math.atan2(Studio.rigState.aimY - py, Studio.rigState.aimX - px);
+      const mx = px + Math.cos(ang) * 20, my = py + Math.sin(ang) * 20;
+      Studio.rigState.beams.push({
+        x1: mx, y1: my, x2: Studio.rigState.aimX, y2: Studio.rigState.aimY,
+        col: mountFilter === 'ventral_turret' ? '#fbbf24' : '#38bdf8',
+        life: 1.0
+      });
+      for (let s = 0; s < 6; s++) {
+        Studio.rigState.sparks.push({ x: Studio.rigState.aimX, y: Studio.rigState.aimY, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, life: 0.9 });
+      }
+    });
+    if (!fired) toast(`No ${mountFilter === 'ventral_turret' ? '▼ Ventral' : '▲ Dorsal'} turrets rigged on this ship!`);
+  }
+
+  /* =========================================================================
+     11. TAB 3 — EXPORT & IMPORT (`starbreaker_assets.json` v3.2 + CROSS-ALIASES)
+     ========================================================================= */
+  function convertDataUrlToWebp(dataUrl) {
+    return new Promise((resolve) => {
+      if (!dataUrl || !dataUrl.startsWith('data:image/')) return resolve(dataUrl);
+      const im = new Image();
+      im.onload = () => {
+        const cv = document.createElement('canvas');
+        cv.width = im.width; cv.height = im.height;
+        cv.getContext('2d').drawImage(im, 0, 0);
+        const webp = cv.toDataURL('image/webp', 0.88);
+        resolve(webp.startsWith('data:image/webp') && webp.length < dataUrl.length ? webp : dataUrl);
+      };
+      im.onerror = () => resolve(dataUrl);
+      im.src = dataUrl;
+    });
+  }
+
+  async function exportAssetPackV32() {
+    const useWebp = document.getElementById('chk-webp-opt').checked;
+    const assets = {};
+    const aiFlags = {};
+
+    for (const item of Studio.manifest) {
+      const key = normalizeAssetKey(item.id);
+      const rec = Studio.vault[item.id];
+      if (!rec?.dataUrl) continue;
+      /* v3.4: only export variants that have real AI art — App 3 would otherwise roll a placeholder hull */
+      if (item.cat === 'variants' && !rec.isAi) continue;
+      /* Keep PNG transparency intact for cutouts; optionally optimize opaque plates as WebP */
+      assets[key] = (!item.cutout && useWebp) ? await convertDataUrlToWebp(rec.dataUrl) : rec.dataUrl;
+      aiFlags[key] = !!rec.isAi;
+    }
+
+    /* 1. Base Officer Neutral Portrait Aliases (`crew_<id>` -> `crew_<id>_neutral`) */
+    Object.keys(CREW_DNA).forEach((cid) => {
+      const neu = `crew_${cid}_neutral`;
+      if (assets[neu]) assets[`crew_${cid}`] = assets[neu];
+    });
+
+    /* 2. Bidirectional `card_crew_*` <-> `card_sig_*` Cross-Aliases (AI Art Always Wins Over Fallback!) */
+    let crossAliasCount = 0;
+    Object.entries(CARD_SIG_ALIASES).forEach(([crewKey, sigKeys]) => {
+      /* Find best generated source among crewKey + its sigKeys */
+      const group = [crewKey, ...sigKeys];
+      const bestAiKey = group.find(k => aiFlags[k] && assets[k]);
+      const bestAnyKey = bestAiKey || group.find(k => assets[k]);
+      if (!bestAnyKey) return;
+      group.forEach((targetKey) => {
+        if (!assets[targetKey] || (bestAiKey && !aiFlags[targetKey])) {
+          assets[targetKey] = assets[bestAnyKey];
+          crossAliasCount++;
+        }
+      });
+    });
+
+    /* 2b. v3.4 Generalized aliases for ALL officers: any card_sig_<id>_<slug> art also fills the canonical
+       card_crew_<id>_<slug> key when that key is missing or only has fallback art. (App 3 resolves sig_* ids to
+       crew_* itself, so crew -> sig copies are skipped to keep the GitHub Pages JSON small.) */
+    Object.keys(assets).forEach((k) => {
+      const m = k.match(/^card_sig_([a-z0-9]+)_(.+)$/);
+      if (!m) return;
+      const canon = `card_crew_${m[1]}_${m[2]}`;
+      if (!assets[canon] || (aiFlags[k] && !aiFlags[canon])) {
+        assets[canon] = assets[k];
+        aiFlags[canon] = aiFlags[k];
+        crossAliasCount++;
+      }
+    });
+
+    /* 3. Ensure All Exported shipRigs Have Normalized Dorsal & Ventral Mounts */
+    const cleanRigs = {};
+    Object.entries(Studio.rigs).forEach(([sid, rig]) => {
+      const normSid = normalizeAssetKey(sid);
+      if (/__v\d+$/.test(normSid) && !aiFlags[normSid]) return;
+      const item = Studio.manifest.find(m => m.id === normSid);
+      const isEnemy = item ? item.dir === -1 : /^(enemy_|boss_)/.test(normSid);
+      cleanRigs[normSid] = normalizeRigMounts(JSON.parse(JSON.stringify(rig)), isEnemy);
+    });
+
+    const payload = {
+      version: '3.2',
+      exportedAt: new Date().toISOString(),
+      assets,
+      shipRigs: cleanRigs
+    };
+
+    const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'starbreaker_assets.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`Exported starbreaker_assets.json v3.2 (${Object.keys(assets).length} keys incl. ${crossAliasCount} card_sig_* aliases & ${Object.keys(cleanRigs).length} rigs)!`);
+  }
+
+  async function ingestImportedAssetRecords(rawMap) {
+    let loaded = 0, deduped = 0;
+    for (const [rawKey, val] of Object.entries(rawMap || {})) {
+      if (['version', 'exportedAt', 'shipRigs', 'rigs', 'crewDna'].includes(rawKey)) continue;
+      const key = normalizeAssetKey(rawKey);
+      if (!key) continue;
+      if (rawKey !== key) deduped++;
+
+      const src = typeof val === 'string' ? val : (val?.dataUrl || val?.src || val?.url);
+      if (typeof src !== 'string' || !src.startsWith('data:image')) continue;
+      const isAi = (typeof val === 'object' && val !== null && 'isAi' in val) ? !!val.isAi : true;
+
+      /* Ensure slot exists in manifest if custom asset was imported */
+      if (!Studio.manifest.some(m => m.id === key)) {
+        const isCut = /^(ship_|enemy_|boss_|fighter_|planet_|wpn_)/.test(key) && key !== 'wpn_hangar_bay' && key !== 'wpn_hangar_door';
+        Studio.manifest.push({
+          id: key,
+          cat: /__v\d+$/.test(key) ? 'variants' : key.startsWith('crew_') ? 'crew' : /^card_(?:crew|sig)_/.test(key) ? 'crew_cards' : key.startsWith('card_') ? 'cards' : key.startsWith('planet_') ? 'planets' : key.startsWith('wpn_') ? 'weapons' : isCut ? 'ships' : /^(deck_|room_)/.test(key) ? 'interiors' : 'backdrops',
+          cutout: isCut,
+          dir: /^(enemy_|boss_)/.test(key) ? -1 : 1,
+          w: isCut ? 400 : 320, h: isCut ? 228 : 200,
+          name: key, prompt: `Hard-sci-fi asset ${key}`
+        });
+      }
+
+      const cur = Studio.vault[key];
+      if (!cur || !cur.isAi || isAi) {
+        const rec = {
+          dataUrl: src,
+          rawDataUrl: (typeof val === 'object' && val?.rawDataUrl) ? val.rawDataUrl : src,
+          isAi,
+          customPrompt: val?.customPrompt || cur?.customPrompt || null
+        };
+        Studio.vault[key] = rec;
+        Studio.imgs[key] = await loadImg(src);
+        await FoundryDB.put(key, rec);
+        loaded++;
+      }
+    }
+    return { loaded, deduped };
+  }
+
+  function renderExportTab() {
+    const aiCnt = Studio.manifest.filter(m => Studio.vault[m.id]?.isAi).length;
+    const crewCards = Studio.manifest.filter(m => m.cat === 'crew_cards');
+    const customCards = Studio.manifest.filter(m => m.cat === 'cards');
+    const dorsalShips = Object.values(Studio.rigs).filter(r => (r.turrets || []).some(t => t.mount === 'dorsal_turret') && (r.turrets || []).some(t => t.mount === 'ventral_turret')).length;
+
+    const stillFallback = Studio.manifest.filter(m => m.cat !== 'variants' && !Studio.vault[m.id]?.isAi);
+    const variantSlots = Studio.manifest.filter(m => m.cat === 'variants');
+    const variantsDone = variantSlots.filter(m => Studio.vault[m.id]?.isAi).length;
+    const fbByCat = {};
+    stillFallback.forEach(m => { (fbByCat[m.cat] = fbByCat[m.cat] || []).push(m.id); });
+
+    document.getElementById('export-audit-box').innerHTML = `
+      <h3 class="text-xs font-black text-sky-300 uppercase tracking-wider mb-2.5">✅ v3.4 Asset &amp; Hardpoint Compatibility Audit</h3>
+      <div class="mb-2.5 p-3 rounded-lg bg-[#050b18] border ${stillFallback.length ? 'border-amber-400/40' : 'border-emerald-400/40'} text-xs">
+        <strong class="${stillFallback.length ? 'text-amber-300' : 'text-emerald-300'}">${stillFallback.length ? `🖼️ ${stillFallback.length} slot(s) still on procedural fallback art` : '🖼️ Every required slot has AI art — nothing left to generate'}</strong>
+        <div class="text-[11px] text-violet-200 mt-1">🎲 Optional art variants: <strong>${variantsDone} / ${variantSlots.length}</strong> generated (only generated variants are exported; open the 🎲 Art Variants tab and press ⚡ Generate Missing to add more).</div>
+        ${stillFallback.length ? `<div class="text-[10.5px] text-slate-400 mt-1">Tip: import your existing <code class="mono">starbreaker_assets.json</code> first so finished art is kept, then use ⚡ Generate Missing to fill only these.</div>
+        <div class="mt-1.5 space-y-0.5 mono text-[10.5px] text-slate-300">${Object.entries(fbByCat).map(([c, ids]) => `<div><span class="text-sky-300">${esc(c)}</span> (${ids.length}): ${ids.slice(0, 14).map(esc).join(', ')}${ids.length > 14 ? ' …' : ''}</div>`).join('')}</div>` : ''}
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-lg bg-[#050b18] border border-sky-400/25">
+          <strong class="text-emerald-300">🎨 AI Artwork Coverage:</strong> ${aiCnt} / ${Studio.manifest.length} slots generated<br>
+          <span class="text-slate-400 text-[11px]">Un-generated slots export crisp 2x PBR procedural fallbacks so App 3 never hits a broken image.</span>
+        </div>
+        <div class="p-3 rounded-lg bg-[#050b18] border border-sky-400/25">
+          <strong class="text-purple-300">🧬 Person-Locked Crew &amp; Signature Cards:</strong> ${Object.keys(CREW_DNA).length} Officers • ${crewCards.length} Officer Cards • ${customCards.length} Ship/Tech Cards<br>
+          <span class="text-slate-400 text-[11px]">Zero <code class="mono">crew_crew_*</code> duplicates. Exports <code class="mono">card_crew_* ↔ card_sig_*</code> aliases automatically.</span>
+        </div>
+        <div class="p-3 rounded-lg bg-[#050b18] border border-sky-400/25">
+          <strong class="text-amber-300">🎯 Dorsal (▲) &amp; Ventral (▼) Ship Rigs:</strong> ${dorsalShips} / ${Object.keys(Studio.rigs).length} hulls have separated upper &amp; lower turret mounts.
+        </div>
+        <div class="p-3 rounded-lg bg-[#050b18] border border-sky-400/25">
+          <strong class="text-sky-300">🏢 Indoor vs. Space Separation:</strong> All ${Studio.manifest.filter(m => m.cat === 'interiors').length} <code class="mono">deck_*</code> &amp; <code class="mono">room_*</code> plates enforce strict indoor prompts (zero indoor Dyson spheres).
+        </div>
+      </div>`;
+  }
+
+  function updateHeaderTelemetry() {
+    const aiCnt = Studio.manifest.filter(m => Studio.vault[m.id]?.isAi).length;
+    document.getElementById('progress-pill').textContent = `${aiCnt} / ${Studio.manifest.length} AI Assets • ${Object.keys(Studio.rigs).length} Rigs`;
+  }
+
+  function renderAll() {
+    updateHeaderTelemetry();
+    renderFoundryTab();
+    if (Studio.tab === 'rigger') renderRigSidebar();
+    if (Studio.tab === 'export') renderExportTab();
+  }
+
+  /* =========================================================================
+     12. EVENT LISTENERS & AUTO-DISCOVERY BOOTSTRAP
+     ========================================================================= */
+  async function autoDiscoverStory(showNotice = false) {
+    const storageKeys = ['sb_narrative_v32', 'sb_narrative_v31', 'sb_story_web_v3', 'sb_story_studio_v31'];
+    for (const k of storageKeys) {
+      const raw = SafeStore.raw(k);
+      if (raw) {
+        try {
+          const n = await syncStoryObject(JSON.parse(raw), `Browser Sync (${k})`);
+          if (showNotice) toast(`Synced Narrative Architect story from ${k} (${n} new/updated slots)!`);
+          return true;
+        } catch (_) {}
+      }
+    }
+    try {
+      const res = await fetch('./starbreaker_story.json?v=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) {
+        const n = await syncStoryObject(await res.json(), 'starbreaker_story.json');
+        if (showNotice) toast(`Synced ./starbreaker_story.json (${n} new/updated slots)!`);
+        return true;
+      }
+    } catch (_) {}
+    if (showNotice) toast('No shared browser story found — upload or paste starbreaker_story.json.');
+    return false;
+  }
+
+  function bindEvents() {
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-act]');
+      if (!btn) return;
+      const act = btn.getAttribute('data-act');
+
+      if (act === 'switch-tab') {
+        Studio.tab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b === btn));
+        ['foundry', 'rigger', 'export'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('hidden', t !== Studio.tab);
+        });
+        renderAll();
+      } else if (act === 'set-cat') {
+        Studio.catFilter = btn.getAttribute('data-cat');
+        renderFoundryTab();
+      } else if (act === 'save-api-key') {
+        SafeStore.set('sb_foundry_apikey', document.getElementById('api-key-input').value.trim());
+        toast('Saved Gemini API Key in browser storage.');
+      } else if (act === 'gen-missing') {
+        const missing = getFilteredItems().filter(m => !Studio.vault[m.id]?.isAi && (Studio.catFilter === 'variants' || m.cat !== 'variants'));
+        if (!missing.length) return toast('All assets in current view already have AI art!');
+        runGenerationQueue(missing);
+      } else if (act === 'gen-filtered') {
+        runGenerationQueue(getFilteredItems().filter(m => Studio.catFilter === 'variants' || m.cat !== 'variants'));
+      } else if (act === 'stop-queue') {
+        Studio.stopRequested = true;
+      } else if (act === 'quick-gen') {
+        const item = Studio.manifest.find(m => m.id === btn.getAttribute('data-id'));
+        if (item) runGenerationQueue([item]);
+      } else if (act === 'gen-officer-suite' || act === 'insp-regen-officer') {
+        generateOfficerFullSuite(btn.getAttribute('data-cid'));
+      } else if (act === 'quick-flip') {
+        const id = btn.getAttribute('data-id');
+        const item = Studio.manifest.find(m => m.id === id);
+        const rec = Studio.vault[id];
+        if (item && rec) {
+          const mime = item.cutout ? 'image/png' : 'image/jpeg';
+          rec.dataUrl = await flipDataUrlHoriz(rec.dataUrl, mime);
+          rec.rawDataUrl = await flipDataUrlHoriz(rec.rawDataUrl, 'image/jpeg');
+          Studio.imgs[id] = await loadImg(rec.dataUrl);
+          await FoundryDB.put(id, rec);
+          renderFoundryTab();
+          toast(`Flipped ${item.name} horizontally!`);
+        }
+      } else if (act === 'open-inspector') {
+        openInspectorModal(btn.getAttribute('data-id'));
+      } else if (act === 'close-inspector') {
+        document.getElementById('inspector-modal').classList.add('hidden');
+        Studio.insp.id = null;
+      } else if (act === 'set-brush') {
+        Studio.insp.brushMode = btn.getAttribute('data-mode');
+        ['view', 'restore', 'erase'].forEach(k => {
+          document.getElementById('bmode-' + k).classList.toggle('active', k === Studio.insp.brushMode);
+        });
+      } else if (act === 'insp-rerun-chroma') {
+        const id = Studio.insp.id;
+        const item = Studio.manifest.find(m => m.id === id);
+        const rec = Studio.vault[id];
+        if (item && rec && item.cutout) {
+          const rawImg = await loadImg(rec.rawDataUrl || rec.dataUrl);
+          const freshUrl = runChromaGreenCutout(rawImg, item.w || 380, item.h || 220);
+          const freshImg = await loadImg(freshUrl);
+          const wcv = Studio.insp.workCv;
+          wcv.getContext('2d').clearRect(0, 0, wcv.width, wcv.height);
+          wcv.getContext('2d').drawImage(freshImg, 0, 0, wcv.width, wcv.height);
+          toast('Re-ran #00FF44 chroma cutout — click Save Brush Edits to keep.');
+        }
+      } else if (act === 'insp-flip-horiz') {
+        const id = Studio.insp.id;
+        const item = Studio.manifest.find(m => m.id === id);
+        const rec = Studio.vault[id];
+        if (!item || !rec) return;
+        const wcv = Studio.insp.workCv;
+        const tmp = document.createElement('canvas');
+        tmp.width = wcv.width; tmp.height = wcv.height;
+        const tctx = tmp.getContext('2d');
+        tctx.translate(tmp.width, 0); tctx.scale(-1, 1); tctx.drawImage(wcv, 0, 0);
+        wcv.getContext('2d').clearRect(0, 0, wcv.width, wcv.height);
+        wcv.getContext('2d').drawImage(tmp, 0, 0);
+
+        rec.rawDataUrl = await flipDataUrlHoriz(rec.rawDataUrl || rec.dataUrl, 'image/jpeg');
+        const rawImg = await loadImg(rec.rawDataUrl);
+        prepareDespilledRawCanvas(rawImg, wcv.width, wcv.height, Studio.insp.despilledRawCv);
+        rec.dataUrl = wcv.toDataURL(item.cutout ? 'image/png' : 'image/jpeg', 0.90);
+        Studio.imgs[id] = await loadImg(rec.dataUrl);
+        await FoundryDB.put(id, rec);
+        renderFoundryTab();
+        toast('Flipped pixels horizontally & saved!');
+      } else if (act === 'insp-save-mask') {
+        const id = Studio.insp.id;
+        const item = Studio.manifest.find(m => m.id === id);
+        const rec = Studio.vault[id];
+        if (!item || !rec) return;
+        rec.customPrompt = document.getElementById('insp-prompt').value.trim() || null;
+        rec.dataUrl = Studio.insp.workCv.toDataURL(item.cutout ? 'image/png' : 'image/jpeg', 0.91);
+        Studio.imgs[id] = await loadImg(rec.dataUrl);
+        await FoundryDB.put(id, rec);
+        renderFoundryTab();
+        toast('Saved brush edits & prompt to IndexedDB!');
+      } else if (act === 'insp-regen-single') {
+        const item = Studio.manifest.find(m => m.id === Studio.insp.id);
+        if (!item) return;
+        Studio.vault[item.id].customPrompt = document.getElementById('insp-prompt').value.trim() || null;
+        toast(`Regenerating ${item.name} with Gemini...`);
+        if (await generateAssetAI(item)) {
+          await openInspectorModal(item.id);
+          renderAll();
+          toast(`Regenerated ${item.name}!`);
+        }
+      } else if (act === 'insp-revert-proc') {
+        const item = Studio.manifest.find(m => m.id === Studio.insp.id);
+        if (!item) return;
+        const fb = makeProceduralFallback(item);
+        Studio.vault[item.id] = { dataUrl: fb, rawDataUrl: fb, isAi: false, customPrompt: null };
+        Studio.imgs[item.id] = await loadImg(fb);
+        await FoundryDB.put(item.id, Studio.vault[item.id]);
+        await openInspectorModal(item.id);
+        renderAll();
+      } else if (act === 'insp-download-png') {
+        const id = Studio.insp.id;
+        if (!id) return;
+        const a = document.createElement('a');
+        a.href = Studio.insp.workCv.toDataURL('image/png');
+        a.download = `${id}.png`;
+        a.click();
+      } else if (act === 'rig-toggle-flipx') {
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        if (rig) {
+          rig.flipX = !rig.flipX;
+          autoSnapRigToSolidHull(Studio.rigState.shipId);
+          saveRigs();
+          renderRigSidebar();
+        }
+      } else if (act === 'rig-bake-flip') {
+        const sid = Studio.rigState.shipId;
+        const rec = Studio.vault[sid];
+        if (rec) {
+          rec.dataUrl = await flipDataUrlHoriz(rec.dataUrl, 'image/png');
+          rec.rawDataUrl = await flipDataUrlHoriz(rec.rawDataUrl, 'image/jpeg');
+          Studio.imgs[sid] = await loadImg(rec.dataUrl);
+          if (Studio.rigs[sid]) Studio.rigs[sid].flipX = false;
+          await FoundryDB.put(sid, rec);
+          autoSnapRigToSolidHull(sid);
+          saveRigs();
+          renderAll();
+          toast(`Baked horizontal pixel flip directly into ${sid}!`);
+        }
+      } else if (act === 'rig-autosnap') {
+        if (autoSnapRigToSolidHull(Studio.rigState.shipId)) {
+          renderRigSidebar();
+          toast('Auto-snapped ▲ Dorsal (y≤0.44), ▼ Ventral (y≥0.56), Spinal, Hangars & Engines onto solid hull!');
+        }
+      } else if (act === 'rig-reset') {
+        const sid = Studio.rigState.shipId;
+        const defs = buildDefaultRigs();
+        const item = Studio.manifest.find(m => m.id === sid);
+        const isEnemy = item ? item.dir === -1 : /^(enemy_|boss_)/.test(sid);
+        Studio.rigs[sid] = defs[sid]
+          ? JSON.parse(JSON.stringify(defs[sid]))
+          : buildDefaultEnemyRig(sid.includes('carrier') || sid.includes('omega') || sid.includes('leviathan') || sid.includes('archon'));
+        Studio.rigs[sid] = normalizeRigMounts(Studio.rigs[sid], isEnemy);
+        saveRigs();
+        renderRigSidebar();
+        toast(`Reset ${sid} hardpoint rig.`);
+      } else if (act === 'rig-add-socket') {
+        const kind = btn.getAttribute('data-kind');
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        if (!rig) return;
+        if (kind === 'dorsal') {
+          rig.turrets.push({ id: 'td_' + Date.now().toString(36).slice(-3), x: 0.52, y: 0.32, mount: 'dorsal_turret', sprite: 'wpn_turret_kinetic' });
+          Studio.rigState.selKind = 'turrets'; Studio.rigState.selIdx = rig.turrets.length - 1;
+        } else if (kind === 'ventral') {
+          rig.turrets.push({ id: 'tv_' + Date.now().toString(36).slice(-3), x: 0.54, y: 0.68, mount: 'ventral_turret', sprite: 'wpn_turret_beam' });
+          Studio.rigState.selKind = 'turrets'; Studio.rigState.selIdx = rig.turrets.length - 1;
+        } else if (kind === 'torp') {
+          rig.torpedoes.push({ id: 'tp_' + Date.now().toString(36).slice(-3), x: 0.66, y: 0.55 });
+          Studio.rigState.selKind = 'torpedoes'; Studio.rigState.selIdx = rig.torpedoes.length - 1;
+        } else if (kind === 'hangar') {
+          rig.hangars.push({ id: 'hb_' + Date.now().toString(36).slice(-3), x: 0.48, y: 0.50, w: 0.17, h: 0.11 });
+          Studio.rigState.selKind = 'hangars'; Studio.rigState.selIdx = rig.hangars.length - 1;
+        } else if (kind === 'thruster') {
+          const isEnemy = /^(enemy_|boss_)/.test(Studio.rigState.shipId);
+          rig.thrusters.push({ x: isEnemy ? 0.90 : 0.10, y: 0.50, r: 1.1, col: isEnemy ? '#f43f5e' : '#38bdf8' });
+          Studio.rigState.selKind = 'thrusters'; Studio.rigState.selIdx = rig.thrusters.length - 1;
+        }
+        saveRigs();
+        renderRigSidebar();
+      } else if (act === 'rig-toggle-mount') {
+        e.stopPropagation();
+        const idx = Number(btn.getAttribute('data-idx'));
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        const t = rig?.turrets?.[idx];
+        if (t) {
+          t.mount = t.mount === 'ventral_turret' ? 'dorsal_turret' : 'ventral_turret';
+          t.y = t.mount === 'ventral_turret' ? Math.max(0.58, 1 - t.y) : Math.min(0.42, 1 - t.y);
+          saveRigs();
+          renderRigSidebar();
+        }
+      } else if (act === 'rig-sel-sock') {
+        Studio.rigState.selKind = btn.getAttribute('data-kind');
+        Studio.rigState.selIdx = Number(btn.getAttribute('data-idx'));
+        renderRigSidebar();
+      } else if (act === 'rig-del-sock') {
+        e.stopPropagation();
+        const kind = btn.getAttribute('data-kind');
+        const idx = Number(btn.getAttribute('data-idx'));
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        if (rig && Array.isArray(rig[kind])) {
+          rig[kind].splice(idx, 1);
+          saveRigs();
+          renderRigSidebar();
+        }
+      } else if (act === 'test-dorsal') {
+        triggerRigTestFire('dorsal_turret');
+      } else if (act === 'test-ventral') {
+        triggerRigTestFire('ventral_turret');
+      } else if (act === 'test-spinal') {
+        Studio.rigState.spinalBeam = 1.0;
+      } else if (act === 'test-torpedo') {
+        const cv = document.getElementById('rigger-canvas');
+        const box = getRigBox(cv.clientWidth, cv.clientHeight);
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        const tubes = rig.torpedoes.length ? rig.torpedoes : [{ x: 0.65, y: 0.55 }];
+        tubes.forEach((tp, i) => {
+          const x1 = box.x0 + tp.x * box.sw, y1 = box.y0 + tp.y * box.sh;
+          Studio.rigState.torps.push({
+            x1, y1,
+            cx: (x1 + Studio.rigState.aimX) * 0.5,
+            cy: Math.min(y1, Studio.rigState.aimY) - 68 - i * 24,
+            x2: Studio.rigState.aimX, y2: Studio.rigState.aimY,
+            p: 0
+          });
+        });
+      } else if (act === 'test-hangar') {
+        Studio.rigState.hangarDir = 1;
+        const cv = document.getElementById('rigger-canvas');
+        const box = getRigBox(cv.clientWidth, cv.clientHeight);
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        const bays = rig.hangars.length ? rig.hangars : [{ x: 0.50, y: 0.50 }];
+        setTimeout(() => {
+          bays.forEach((hb, i) => {
+            Studio.rigState.fighters.push({
+              x: box.x0 + hb.x * box.sw,
+              y: box.y0 + hb.y * box.sh,
+              vx: box.isEnemy ? -3.4 : 3.4,
+              vy: i % 2 === 0 ? -0.65 : 0.65,
+              sc: 0.32,
+              life: 1.0,
+              sprite: box.isEnemy ? 'fighter_enemy' : 'fighter_viper'
+            });
+          });
+        }, 200);
+      } else if (act === 'tog-rig-pins') {
+        Studio.rigState.showPins = !Studio.rigState.showPins;
+        btn.classList.toggle('active', Studio.rigState.showPins);
+        btn.textContent = Studio.rigState.showPins ? '📍 Pins ON' : '📍 Pins OFF';
+      } else if (act === 'open-story-modal') {
+        document.getElementById('story-modal').classList.remove('hidden');
+      } else if (act === 'close-story-modal') {
+        document.getElementById('story-modal').classList.add('hidden');
+      } else if (act === 'upload-story-file') {
+        document.getElementById('file-story-in').click();
+      } else if (act === 'apply-pasted-story') {
+        try {
+          const parsed = JSON.parse(document.getElementById('story-paste-box').value);
+          const cnt = await syncStoryObject(parsed, 'Pasted Story JSON');
+          document.getElementById('story-modal').classList.add('hidden');
+          toast(`Synced Story DNA & Card Foundry (${cnt} new/updated slots)!`);
+        } catch (err) {
+          toast('Invalid Story JSON: ' + err.message);
+        }
+      } else if (act === 'resync-browser-story') {
+        await autoDiscoverStory(true);
+        document.getElementById('story-modal').classList.add('hidden');
+      } else if (act === 'export-json') {
+        exportAssetPackV32();
+      } else if (act === 'import-assets-btn') {
+        document.getElementById('file-assets-in').click();
+      } else if (act === 'wipe-db') {
+        if (!confirm('Reset all cached AI images in IndexedDB back to 2x procedural fallbacks?')) return;
+        await FoundryDB.clear();
+        for (const m of Studio.manifest) {
+          const fb = makeProceduralFallback(m);
+          Studio.vault[m.id] = { dataUrl: fb, rawDataUrl: fb, isAi: false };
+          Studio.imgs[m.id] = await loadImg(fb);
+        }
+        renderAll();
+        toast('Reset cached AI vault.');
+      }
+    });
+
+    /* Rigger Dropdown & Sliders */
+    document.getElementById('rig-ship-select').addEventListener('change', (e) => {
+      Studio.rigState.shipId = e.target.value;
+      Studio.rigState.selKind = 'turrets';
+      Studio.rigState.selIdx = 0;
+      renderRigSidebar();
+    });
+
+    document.getElementById('rig-socket-list').addEventListener('input', (e) => {
+      const rig = Studio.rigs[Studio.rigState.shipId];
+      if (!rig) return;
+      if (e.target.hasAttribute('data-rig-turret-sp')) {
+        const idx = Number(e.target.getAttribute('data-rig-turret-sp'));
+        if (rig.turrets[idx]) rig.turrets[idx].sprite = e.target.value;
+      } else if (e.target.hasAttribute('data-rig-hbw')) {
+        const idx = Number(e.target.getAttribute('data-rig-hbw'));
+        if (rig.hangars[idx]) rig.hangars[idx].w = Number(e.target.value) / 100;
+      } else if (e.target.hasAttribute('data-rig-hbh')) {
+        const idx = Number(e.target.getAttribute('data-rig-hbh'));
+        if (rig.hangars[idx]) rig.hangars[idx].h = Number(e.target.value) / 100;
+      }
+      saveRigs();
+    });
+
+    /* Interactive Rigger Pointer Dragging */
+    const rigCv = document.getElementById('rigger-canvas');
+    rigCv.addEventListener('pointerdown', (e) => {
+      const r = rigCv.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const box = getRigBox(r.width, r.height);
+      const rig = Studio.rigs[Studio.rigState.shipId];
+      if (!rig) return;
+
+      const cands = [];
+      if (rig.spinal) cands.push({ kind: 'spinal', idx: 0, pt: rig.spinal });
+      ['turrets', 'torpedoes', 'hangars', 'thrusters'].forEach(k => {
+        (rig[k] || []).forEach((pt, idx) => cands.push({ kind: k, idx, pt }));
+      });
+      let hit = null, best = 20;
+      cands.forEach(c => {
+        const d = Math.hypot(mx - (box.x0 + c.pt.x * box.sw), my - (box.y0 + c.pt.y * box.sh));
+        if (d < best) { best = d; hit = c; }
+      });
+      if (hit && Studio.rigState.showPins) {
+        Studio.rigState.selKind = hit.kind;
+        Studio.rigState.selIdx = hit.idx;
+        Studio.rigState.dragging = true;
+        rigCv.setPointerCapture(e.pointerId);
+        renderRigSidebar();
+      } else {
+        Studio.rigState.aimX = mx;
+        Studio.rigState.aimY = my;
+      }
+    });
+
+    rigCv.addEventListener('pointermove', (e) => {
+      const r = rigCv.getBoundingClientRect();
+      const mx = e.clientX - r.left, my = e.clientY - r.top;
+      const box = getRigBox(r.width, r.height);
+      if (Studio.rigState.dragging) {
+        const rig = Studio.rigs[Studio.rigState.shipId];
+        const pt = Studio.rigState.selKind === 'spinal'
+          ? rig.spinal
+          : rig?.[Studio.rigState.selKind]?.[Studio.rigState.selIdx];
+        if (pt) {
+          pt.x = +Math.max(0.02, Math.min(0.98, (mx - box.x0) / box.sw)).toFixed(3);
+          pt.y = +Math.max(0.04, Math.min(0.96, (my - box.y0) / box.sh)).toFixed(3);
+          document.getElementById('rig-coord-label').textContent = `X: ${pt.x.toFixed(3)} • Y: ${pt.y.toFixed(3)}`;
+        }
+      } else {
+        Studio.rigState.aimX = mx;
+        Studio.rigState.aimY = my;
+      }
+    });
+
+    const endRigDrag = () => {
+      if (Studio.rigState.dragging) {
+        Studio.rigState.dragging = false;
+        saveRigs();
+        renderRigSidebar();
+      }
+    };
+    rigCv.addEventListener('pointerup', endRigDrag);
+    rigCv.addEventListener('pointercancel', endRigDrag);
+
+    /* Inspector Brush Painting */
+    const inspCv = document.getElementById('insp-canvas');
+    inspCv.addEventListener('pointerdown', (e) => {
+      if (Studio.insp.brushMode !== 'view') {
+        Studio.insp.painting = true;
+        inspCv.setPointerCapture(e.pointerId);
+        applyInspectorBrush(e.clientX, e.clientY);
+      }
+    });
+    inspCv.addEventListener('pointermove', (e) => {
+      if (Studio.insp.painting) applyInspectorBrush(e.clientX, e.clientY);
+    });
+    inspCv.addEventListener('pointerup', () => { Studio.insp.painting = false; });
+    inspCv.addEventListener('pointercancel', () => { Studio.insp.painting = false; });
+
+    /* File Inputs */
+    document.getElementById('file-story-in').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const cnt = await syncStoryObject(JSON.parse(await f.text()), f.name);
+        document.getElementById('story-modal').classList.add('hidden');
+        toast(`Synced ${f.name} (${cnt} new/updated slots)!`);
+      } catch (err) { toast('Invalid Story JSON: ' + err.message); }
+      e.target.value = '';
+    });
+
+    document.getElementById('file-assets-in').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try {
+        const j = JSON.parse(await f.text());
+        if (j.shipRigs || j.rigs) {
+          Object.entries(j.shipRigs || j.rigs).forEach(([k, v]) => {
+            const nk = normalizeAssetKey(k);
+            Studio.rigs[nk] = normalizeRigMounts(v, /^(enemy_|boss_)/.test(nk));
+          });
+          saveRigs();
+        }
+        const res = await ingestImportedAssetRecords(j.assets || j.images || j);
+        populateRigShipSelect();
+        renderAll();
+        toast(`Imported ${res.loaded} assets (${res.deduped} legacy keys deduplicated)!`);
+      } catch (err) { toast('Invalid Assets JSON: ' + err.message); }
+      e.target.value = '';
+    });
+  }
+
+  async function boot() {
+    const savedKey = SafeStore.get('sb_foundry_apikey', '');
+    if (savedKey) document.getElementById('api-key-input').value = savedKey;
+
+    initRigs();
+
+    /* 1. Seed instant 2x procedural fallbacks */
+    for (const item of Studio.manifest) {
+      const fb = makeProceduralFallback(item);
+      Studio.vault[item.id] = { dataUrl: fb, rawDataUrl: fb, isAi: false };
+      Studio.imgs[item.id] = await loadImg(fb);
+    }
+
+    /* 2. Seed built-in v3.4 crew DNA, then let a synced Narrative Architect story override it */
+    await syncStoryObject(BUILTIN_STORY_SEED, 'Built-in v3.4 Crew DNA');
+    await autoDiscoverStory(false);
+
+    /* 3. Migrate legacy IndexedDB vaults (v3, v31) -> v32 with automatic crew_crew_* deduplication */
+    const legacyDbs = [
+      'StarbreakerFoundryDB_v3',
+      'StarbreakerArtFoundry_v3',
+      'StarbreakerArtFoundry_v31',
+      'StarbreakerArtFoundryDB_v31'
+    ];
+    for (const name of legacyDbs) {
+      const ldb = await FoundryDB.openNamed(name);
+      if (ldb) {
+        const recs = await FoundryDB.readAll(ldb);
+        if (Object.keys(recs).length) await ingestImportedAssetRecords(recs);
+      }
+    }
+    const curDb = await FoundryDB.open();
+    if (curDb) {
+      const curRecs = await FoundryDB.readAll(curDb);
+      if (Object.keys(curRecs).length) await ingestImportedAssetRecords(curRecs);
+    }
+
+    bindEvents();
+    populateRigShipSelect();
+    renderAll();
+    requestAnimationFrame(animateRiggerCanvas);
+    requestAnimationFrame(animateInspectorCanvas);
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

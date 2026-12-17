@@ -241,12 +241,14 @@
         "Ward-Craft"
       ],
       "signatureCards": [
-        "crew_nephalia_mend",
-        "crew_nephalia_bulwark"
+        "crew_nephalia_orison",
+        "crew_nephalia_brace",
+        "crew_nephalia_strike"
       ],
       "deck": [
-        "crew_nephalia_mend",
-        "crew_nephalia_bulwark"
+        "crew_nephalia_orison",
+        "crew_nephalia_brace",
+        "crew_nephalia_strike"
       ],
       "starter": false,
       "trust": 64,
@@ -1179,8 +1181,8 @@
     {
       "id": "crew_nephalia_mend",
       "name": "Quiet Vigil",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "nephalia",
       "type": "system",
       "rarity": "uncommon",
       "cost": 1,
@@ -1202,13 +1204,14 @@
           "draw": 1
         },
         "desc": "Repair +11 Hull HP, +8% Morale & Draw 1."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_nephalia_bulwark",
       "name": "Shiverpeak Bulwark",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "nephalia",
       "type": "system",
       "rarity": "uncommon",
       "cost": 2,
@@ -1228,13 +1231,14 @@
           "plating": 2
         },
         "desc": "Gain +16 Shields and +2 Plating."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_nephalia_intervention",
       "name": "Intervention",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "nephalia",
       "type": "system",
       "rarity": "rare",
       "cost": 2,
@@ -1256,13 +1260,14 @@
           "exhaust": true
         },
         "desc": "Gain +14 Shields and clear debuffs. Single-Use. Costs 1⚡."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_nephalia_lantern",
       "name": "Lantern of Ascalon",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "nephalia",
       "type": "system",
       "rarity": "rare",
       "cost": 0,
@@ -1284,13 +1289,14 @@
           "exhaust": true
         },
         "desc": "Repair +7 Hull HP and Draw 2. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_nephalia_unsetting_dawn",
       "name": "The Unsetting Dawn",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "nephalia",
       "type": "system",
       "rarity": "rare",
       "cost": 3,
@@ -1318,13 +1324,14 @@
           "exhaust": true
         },
         "desc": "Repair +24 Hull HP, +14 Shields, +15% Morale, clear debuffs & Draw 2. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_nephalia_reckoning",
       "name": "The Reckoning",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "nephalia",
       "type": "weapon",
       "rarity": "rare",
       "cost": 2,
@@ -1348,13 +1355,14 @@
           "exhaust": true
         },
         "desc": "Dorsal Mount. Deal 26 damage, apply 5 Burn; lose 6 Hull HP. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_kael_last_order",
       "name": "The Last Lawful Order",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "kael",
       "type": "weapon",
       "rarity": "rare",
       "cost": 2,
@@ -1378,13 +1386,14 @@
           "exhaust": true
         },
         "desc": "Dorsal Mount. Deal 20 damage, apply 3 Exposed & gain +1 Power. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_kael_nothing_left",
       "name": "Nothing Left to Lose",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "kael",
       "type": "weapon",
       "rarity": "rare",
       "cost": 1,
@@ -1408,13 +1417,14 @@
           "exhaust": true
         },
         "desc": "Dorsal Mount. Deal 20 damage & apply 2 Exposed; lose 5 Hull HP. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_saba_okafor_release",
       "name": "Okafor's Release",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "saba",
       "type": "system",
       "rarity": "rare",
       "cost": 2,
@@ -1440,13 +1450,14 @@
           "exhaust": true
         },
         "desc": "Repair +18 Hull HP, +10 Shields, clear debuffs & Draw 1. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_sable_halvorsen_key",
       "name": "Halvorsen's Key",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "sable",
       "type": "system",
       "rarity": "rare",
       "cost": 1,
@@ -1472,13 +1483,14 @@
           "exhaust": true
         },
         "desc": "Strip enemy Shields, apply 4 Jammed & 3 Exposed, Draw 2. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_jax_fly_her_far",
       "name": "Fly Her Far",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "jax",
       "type": "system",
       "rarity": "rare",
       "cost": 2,
@@ -1500,13 +1512,14 @@
           "heal": 8
         },
         "desc": "Gain +13 Shields, +5 Plating & repair +8 Hull HP."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_lyra_sato_run",
       "name": "Sato's Run",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "lyra",
       "type": "system",
       "rarity": "rare",
       "cost": 2,
@@ -1537,13 +1550,14 @@
           "exhaust": true
         },
         "desc": "Hangar Bay. Deploy 2 Vipers, apply 3 Exposed, +1 Evasion & trigger ALL active craft. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_orin_living_chord",
       "name": "The Living Chord",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "orin",
       "type": "weapon",
       "rarity": "rare",
       "cost": 2,
@@ -1567,13 +1581,14 @@
           "cleanse": true
         },
         "desc": "Ventral Mount. Deal 13 damage, ignite 7 Burn, gain +8 Shields & clear debuffs."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "crew_rook_blue_ink",
       "name": "Blue Ink",
-      "ship": "neutral",
-      "crewId": null,
+      "ship": "crew",
+      "crewId": "rook",
       "type": "weapon",
       "rarity": "rare",
       "cost": 1,
@@ -1601,7 +1616,8 @@
           "exhaust": true
         },
         "desc": "Dorsal Mount. Strip Shields, deal 16 damage, 2 Exposed, cripple Engines & +10 Credits. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "cross_two_hands",
@@ -1631,7 +1647,8 @@
           "morale": 6
         },
         "desc": "Gain +15 Shields, +2 Plating, repair +8 Hull HP & +6% Morale."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "cross_requisition_returned",
@@ -1661,7 +1678,8 @@
           "exhaust": true
         },
         "desc": "0⚡: Gain +2⚡ Energy, +8 Shields & Draw 2. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "starbreaker_charge",
@@ -1689,7 +1707,8 @@
           "exhaust": true
         },
         "desc": "Torpedo Bay. Deal 30 AoE damage; lose 8 Hull HP. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "mira_drawing",
@@ -1719,7 +1738,8 @@
           "exhaust": true
         },
         "desc": "0⚡: Repair +9 Hull HP, +12% Morale & Draw 2. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "demeter_seedstock",
@@ -1749,7 +1769,8 @@
           "exhaust": true
         },
         "desc": "Repair +9 Hull HP, +10% Morale & +14 Credits. Single-Use."
-      }
+      },
+      "storyOnly": true
     },
     {
       "id": "ghost_wing_core",
@@ -1782,7 +1803,8 @@
           "shield": 3
         },
         "desc": "Hangar Bay. Deploy 1 Viper, apply 3 Exposed, +3 Shields & Draw 1."
-      }
+      },
+      "storyOnly": true
     }
   ],
   "cutscenes": [
@@ -5859,7 +5881,7 @@
         {
           "id": "teach_vigil",
           "label": "Ask Nephalia to teach the crew her evening Vigil",
-          "preview": "+9 Nephalia Trust • +8% Morale • Upgrade 1 Random System Card (+)",
+          "preview": "+9 Nephalia Trust • +8% Morale • Upgrade 1 Random System Card (+) • Unlock Quiet Vigil",
           "fx": {
             "trust": {
               "nephalia": 9
@@ -5869,7 +5891,8 @@
             "setFlags": {
               "nephalia_bonded_2": true,
               "nephalia_crew_vigil": true
-            }
+            },
+            "addCard": "crew_nephalia_mend"
           }
         }
       ],
@@ -5908,7 +5931,7 @@
         {
           "id": "stand_beside",
           "label": "\"Whatever you choose, I stand beside you.\"",
-          "preview": "+8 Nephalia Trust • +10% Morale • Continue conversation →",
+          "preview": "+8 Nephalia Trust • +10% Morale • Continue conversation → • Unlock Shiverpeak Bulwark",
           "fx": {
             "trust": {
               "nephalia": 8
@@ -5917,7 +5940,8 @@
             "setFlags": {
               "nephalia_bonded_3": true
             },
-            "nextNodeId": "chat_nephalia_3d"
+            "nextNodeId": "chat_nephalia_3d",
+            "addCard": "crew_nephalia_bulwark"
           }
         },
         {
@@ -7532,7 +7556,7 @@
       "rooms": [
         {
           "id": "rm_airlock",
-          "name": "Room 1/3 • Docking Collar 03",
+          "name": "Docking Collar 03",
           "artId": "room_airlock",
           "hazard": "Vacuum Micro-Breaches",
           "text": "Your shuttle locks onto Collar 03. Venting steam and zero-G slag drift down the dark access corridor.",
@@ -7549,7 +7573,7 @@
               "preview": "Trait Match: 0 Squad Damage • +1 ⛽ Fuel & advance",
               "fx": {
                 "fuel": 1,
-                "next": 1
+                "next": "rm_smelter"
               }
             },
             {
@@ -7559,14 +7583,36 @@
               "fx": {
                 "squadDmg": 22,
                 "credits": 22,
-                "next": 1
+                "next": "rm_smelter"
+              }
+            },
+            {
+              "id": "trace_crawlway",
+              "label": "[ASTROGATION / SYNTH-LINK] Trace the dry coolant crawlway on the foundry schematics",
+              "trait": [
+                "Astrogation",
+                "Synth-Link"
+              ],
+              "preview": "0 Squad Damage • Bypass route into the walls",
+              "fx": {
+                "next": "rm_crawlway"
+              }
+            },
+            {
+              "id": "order_seven_override",
+              "label": "[ORDER SEVEN] Kael keys his old Navy override into the outside mag-locks while Jax talks him through the foundry wiring",
+              "requiresCombo": "order_seven",
+              "hidden": true,
+              "preview": "0 Squad Damage • Straight to the sealed booth",
+              "fx": {
+                "next": "rm_booth"
               }
             }
           ]
         },
         {
           "id": "rm_smelter",
-          "name": "Room 2/3 • Automated Sentry Gantry",
+          "name": "Automated Sentry Gantry",
           "artId": "room_reactor",
           "hazard": "Defense Turrets",
           "text": "Corrupted foundry defense lasers sweep red targeting arcs across the catwalk ahead of a barricaded control booth.",
@@ -7581,7 +7627,7 @@
               "preview": "Trait Match: Sentries disabled • +30 Credits & advance",
               "fx": {
                 "credits": 30,
-                "next": 2
+                "next": "rm_booth"
               }
             },
             {
@@ -7590,14 +7636,55 @@
               "preview": "-28% Squad Integrity • Advance to Control Booth",
               "fx": {
                 "squadDmg": 28,
-                "next": 2
+                "next": "rm_booth"
+              }
+            },
+            {
+              "id": "ride_conveyor",
+              "label": "[STRIP CREW] Cut the slag conveyor loose and ride it over the gantry",
+              "requiresCombo": "strip_crew",
+              "preview": "0 Squad Damage • +35 Credits & reach the booth",
+              "fx": {
+                "credits": 35,
+                "next": "rm_booth"
+              }
+            }
+          ]
+        },
+        {
+          "id": "rm_crawlway",
+          "name": "Coolant Crawlway",
+          "artId": "room_reactor",
+          "hazard": "Thermal Pockets",
+          "text": "A dry coolant duct barely wider than a hardsuit. Every twenty metres someone has scratched names and shift numbers into the lining, and once, in careful capitals: BELT-YARD 19 SENDS ITS LOVE. The duct splits above the sentry gantry.",
+          "actions": [
+            {
+              "id": "vent_to_booth",
+              "label": "Crawl the long way round to the booth's air vent",
+              "preview": "-10% Squad Integrity • Reach the booth unseen",
+              "fx": {
+                "squadDmg": 10,
+                "next": "rm_booth"
+              }
+            },
+            {
+              "id": "drop_behind_gantry",
+              "label": "[TACTICS / ORDNANCE] Drop behind the sentry gantry and pull its targeting core",
+              "trait": [
+                "Tactics",
+                "Ordnance"
+              ],
+              "preview": "0 Squad Damage • +30 Credits • Come out on the gantry",
+              "fx": {
+                "credits": 30,
+                "next": "rm_smelter"
               }
             }
           ]
         },
         {
           "id": "rm_booth",
-          "name": "Room 3/3 • Chief Engineer's Booth",
+          "name": "Chief Engineer's Booth",
           "artId": "room_vault",
           "hazard": "Failing O2 Scrubbers",
           "text": "Inside the booth, a stranded fleet specialist has spent weeks rationing air beside an intact deuterium rack. Scratched into the wall above them is a tally of days, and the words THEY LOCKED IT FROM OUTSIDE.",
@@ -7625,7 +7712,9 @@
             }
           ]
         }
-      ]
+      ],
+      "allowSupport": true,
+      "entry": "rm_airlock"
     },
     {
       "id": "derelict_blacksite",
@@ -7634,7 +7723,7 @@
       "rooms": [
         {
           "id": "bs_entry",
-          "name": "Room 1/3 • Antenna Spine",
+          "name": "Antenna Spine",
           "artId": "room_airlock",
           "hazard": "EMP Arcs",
           "text": "Residual capacitor arcs crackle across the airlock threshold.",
@@ -7649,7 +7738,7 @@
               "preview": "Trait Match: 0 Squad Damage • +25 Credits & advance",
               "fx": {
                 "credits": 25,
-                "next": 1
+                "next": "bs_medlab"
               }
             },
             {
@@ -7658,14 +7747,23 @@
               "preview": "-24% Squad Integrity & advance",
               "fx": {
                 "squadDmg": 24,
-                "next": 1
+                "next": "bs_medlab"
+              }
+            },
+            {
+              "id": "follow_dead_feed",
+              "label": "[HIDDEN] Follow the dead telemetry feed down the antenna spine",
+              "hidden": true,
+              "preview": "0 Squad Damage • Unlisted compartment",
+              "fx": {
+                "next": "bs_archive"
               }
             }
           ]
         },
         {
           "id": "bs_medlab",
-          "name": "Room 2/3 • Stasis Ward",
+          "name": "Stasis Ward",
           "artId": "room_medbay",
           "hazard": "Coolant Leak",
           "text": "Navy analysts lie in emergency stasis pods beside pre-collapse evacuation projections. One of them sealed herself in with the station's only copy of the departure logs.",
@@ -7681,7 +7779,7 @@
               "preview": "Trait Match: +140 🧬 Cryo-Souls & advance",
               "fx": {
                 "souls": 140,
-                "next": 2
+                "next": "bs_vault"
               }
             },
             {
@@ -7691,14 +7789,60 @@
               "fx": {
                 "hull": 12,
                 "squadDmg": 15,
-                "next": 2
+                "next": "bs_vault"
+              }
+            },
+            {
+              "id": "talk_her_through",
+              "label": "[FIELD TRIAGE] Wake the analyst slowly and talk her through the thaw",
+              "requiresCombo": "field_triage",
+              "preview": "+200 🧬 Cryo-Souls • She hands over the departure logs herself",
+              "fx": {
+                "souls": 200,
+                "next": "bs_vault",
+                "setFlags": {
+                  "relay09_analyst_saved": true
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "bs_archive",
+          "name": "Signal Archive",
+          "artId": "room_reactor",
+          "hazard": "Data-Wipe Charges",
+          "text": "A sealed tape vault the station's own schematics don't list. Physical reels, hand-labelled by date. Someone wanted copies that nobody could wipe from a distance — and rigged thermite to the racks in case anybody came for them in person.",
+          "actions": [
+            {
+              "id": "pull_reels",
+              "label": "[SYNTH-LINK / ASTROGATION] Disarm the racks and pull the labelled reels",
+              "trait": [
+                "Synth-Link",
+                "Astrogation"
+              ],
+              "preview": "0 Squad Damage • Archive Log + 40 Credits",
+              "fx": {
+                "credits": 40,
+                "next": "bs_vault",
+                "log": "LOG-RELAY09-B: The hand-labelled reels date the private arks' boarding priority list eleven days BEFORE the first ARCHON-ZERO incident report reached Fleet Command."
+              }
+            },
+            {
+              "id": "grab_reels",
+              "label": "Grab what you can before the charges cook off",
+              "preview": "-14% Squad Integrity • +30 Credits",
+              "fx": {
+                "squadDmg": 14,
+                "credits": 30,
+                "next": "bs_vault"
               }
             }
           ]
         },
         {
           "id": "bs_vault",
-          "name": "Room 3/3 • Cipher Core",
+          "name": "Cipher Core",
           "artId": "room_vault",
           "hazard": "Memory Purge Timer",
           "text": "The master holoprojector displays solar-core telemetry beside an untouched Antimatter Spinal Slug.",
@@ -7726,7 +7870,9 @@
             }
           ]
         }
-      ]
+      ],
+      "allowSupport": true,
+      "entry": "bs_entry"
     }
   ],
   "awayRooms": [
@@ -9147,6 +9293,41 @@
       "aspect": "16:9",
       "label": "Flagship Armory Locker 09",
       "prompt": "Cramped marine armory inside a warship, racks of boarding grapples and breaching charges, a dented brass ledger open on a steel bench under a single work lamp, strictly indoor sci-fi architecture, no indoor planets, no text"
+    }
+  ],
+  "awayCombos": [
+    {
+      "id": "order_seven",
+      "crewIds": [
+        "kael",
+        "jax"
+      ],
+      "icon": "⚙️",
+      "name": "Order Seven",
+      "desc": "Jax knows every Belt-Yard foundry by heart; Kael knows how the Navy sealed them. Together they open doors from the inside. +50% Credits, +1 ⛽ on clear, unlocks override routes.",
+      "effects": {
+        "creditMult": 1.5,
+        "clearFuel": 1
+      }
+    },
+    {
+      "id": "two_hands",
+      "crewIds": [
+        "rook",
+        "nephalia"
+      ],
+      "icon": "🤲",
+      "name": "Two Hands at the Door",
+      "requires": {
+        "flags": [
+          "rook_nephalia_reconciled"
+        ]
+      },
+      "desc": "Rook opens the doors; Nephalia walks through first. Neither carries it alone anymore. Squad damage halved, +3 Trust each on clear.",
+      "effects": {
+        "squadDmgMult": 0.5,
+        "trustBonus": 3
+      }
     }
   ]
 }

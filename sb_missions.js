@@ -908,7 +908,12 @@
         r.awaySave = {
           missionId: this.away.mission.id,
           leaderId: this.away.leaderId,
+          supportId: this.away.supportId || null,
           roomIdx: this.away.roomIdx,
+          visited: (this.away.visited || []).slice(),
+          used: Object.assign({}, this.away.used || {}),
+          shieldUsed: !!this.away.shieldUsed,
+          artPicks: Object.assign({}, this.away.artPicks || {}),
           squadHp: this.away.squadHp,
           launched: !!this.away.launched,
           lootLog: (this.away.lootLog || []).slice()
@@ -947,7 +952,12 @@
           this.away = {
             mission: m,
             leaderId: r.awaySave.leaderId || (r.crew[0] && cleanCid(r.crew[0].id)),
-            roomIdx: r.awaySave.roomIdx || 0,
+            supportId: r.awaySave.supportId || null,
+            roomIdx: typeof r.awaySave.roomIdx === 'number' ? r.awaySave.roomIdx : (m.entryIdx || 0),
+            visited: Array.isArray(r.awaySave.visited) ? r.awaySave.visited.slice() : [r.awaySave.roomIdx || 0],
+            used: Object.assign({}, r.awaySave.used || {}),
+            shieldUsed: !!r.awaySave.shieldUsed,
+            artPicks: r.awaySave.artPicks || this.pickRoomArt(m),
             squadHp: typeof r.awaySave.squadHp === 'number' ? r.awaySave.squadHp : 100,
             launched: !!r.awaySave.launched,
             airlockAnim: 0.4,
@@ -1529,7 +1539,8 @@
     },
 
     /* =========================================================================
-       B. ANIMATED MULTI-ROOM AWAY MISSIONS + OFFICER BIOSCAN HINTS + CLOSE GUARD
+       B. v3.4 FORKED / INTERCONNECTED AWAY-MISSION ROOM GRAPHS
+          + SUPPORT OFFICER ASSISTS + TRAIT & OFFICER-PAIR COMBO PERKS
        ========================================================================= */
     normalizeAwayMission(m) {
       const roomLookup = (SB.story && Array.isArray(SB.story.awayRooms)) ? SB.story.awayRooms : [];
@@ -1542,12 +1553,15 @@
           id: rDef.id || ('rm_' + idx),
           name: rDef.name || rDef.title || `Compartment ${idx + 1}`,
           artId: normArtKey(rDef.artId || rDef.bg || rDef.sceneArt || 'room_airlock'),
+          lockArt: !!rDef.lockArt,
           hazard: rDef.hazard || 'Derelict Structural Hazard',
           text: rDef.text || rDef.body || rDef.desc || 'Suit lamps sweep across buckled zero-G bulkheads.',
           actions: rawActs.map((a, ai) => {
             const tr = a.trait || a.traits || a.requiresTrait || null;
             const traitArr = tr ? (Array.isArray(tr) ? tr : [tr]) : null;
             const fxRaw = Object.assign({}, a.outcomes || a.fx || {});
+            if (fxRaw.nextRoom !== undefined && fxRaw.next === undefined) fxRaw.next = fxRaw.nextRoom;
+            /* Legacy linear missions: no explicit route => next room in list (or complete on the last) */
             if (fxRaw.next === undefined && !fxRaw.complete) {
               if (idx >= rawRooms.length - 1) fxRaw.complete = true;
               else fxRaw.next = idx + 1;
@@ -1557,6 +1571,9 @@
               label: a.label || a.text || 'Advance Breaching Team',
               trait: traitArr,
               preview: a.preview || a.hint || 'Advance into next compartment.',
+              requiresCombo: a.requiresCombo || null,
+              hidden: !!a.hidden,
+              repeatable: !!a.repeatable,
               fx: fxRaw
             };
           })
@@ -1564,12 +1581,20 @@
       }).filter(rObj => rObj && rObj.actions.length > 0);
 
       if (!roomObjs.length) return null;
+      const entryIdx = (() => {
+        if (typeof m.entry === 'number') return Math.max(0, Math.min(roomObjs.length - 1, m.entry));
+        const i = m.entry ? roomObjs.findIndex(r => r.id === m.entry) : -1;
+        return i >= 0 ? i : 0;
+      })();
       return {
         id: m.id || 'away_custom',
         act: m.act || null,
         requires: m.requires || null,
         title: (m.title || m.name || 'DERELICT HULK').toUpperCase(),
         desc: m.desc || m.text || m.body || 'Boarding shuttle locked onto airlock collar.',
+        entryIdx,
+        allowSupport: m.allowSupport !== false,
+        comboPerks: Array.isArray(m.comboPerks) ? m.comboPerks : [],
         rooms: roomObjs
       };
     },
@@ -1596,49 +1621,163 @@
       return FALLBACK_DERELICTS;
     },
 
-    /* PRE-BREACH HAZARD SCANNER & OFFICER RECOMMENDATION ENGINE */
+    /* Resolve an action route (room index OR room id) to a room index; -1 = no room */
+    resolveRoomIdx(mission, next) {
+      if (typeof next === 'number') return next >= 0 && next < mission.rooms.length ? next : -1;
+      if (typeof next === 'string' && next) {
+        if (/^\d+$/.test(next)) return this.resolveRoomIdx(mission, Number(next));
+        return mission.rooms.findIndex(r => r.id === next);
+      }
+      return -1;
+    },
+
+    awayGraph(mission) {
+      const edges = mission.rooms.map((rm) => {
+        const out = [];
+        rm.actions.forEach(a => {
+          const t = this.resolveRoomIdx(mission, a.fx.next);
+          if (t >= 0 && !out.some(e => e.to === t)) out.push({ to: t, hidden: !!a.hidden || !!a.requiresCombo });
+        });
+        return out;
+      });
+      const depth = mission.rooms.map(() => -1);
+      depth[mission.entryIdx] = 0;
+      const q = [mission.entryIdx];
+      while (q.length) {
+        const u = q.shift();
+        edges[u].forEach(e => { if (depth[e.to] < 0) { depth[e.to] = depth[u] + 1; q.push(e.to); } });
+      }
+      const maxD = Math.max(0, ...depth);
+      depth.forEach((d, i) => { if (d < 0) depth[i] = maxD + 1; });
+      return { edges, depth };
+    },
+
+    /* ---------- COMBO PERKS ---------- */
+    TRAIT_COMBOS: [
+      { id: 'breach_and_clear', traits: ['Tactics', 'Ordnance'], icon: '💥', name: 'Breach & Clear', desc: 'Every breaching order costs 40% less Squad Integrity.', effects: { squadDmgMult: 0.6 } },
+      { id: 'strip_crew', traits: ['Engineering', 'Salvage'], icon: '🔩', name: 'Strip Crew', desc: '+50% Credits from salvage and +1 ⛽ Fuel on mission clear.', effects: { creditMult: 1.5, clearFuel: 1 } },
+      { id: 'field_triage', traits: ['Cryo-Med', 'Empathy'], icon: '🩺', name: 'Field Triage', desc: 'Squad recovers 12% Integrity on entering each new compartment.', effects: { squadHealPerRoom: 12 } },
+      { id: 'hull_schematics', traits: ['Astrogation', 'Synth-Link'], icon: '🗺️', name: 'Hull Schematics', desc: 'Reveals the full derelict map, including hidden routes.', effects: { revealMap: true } },
+      { id: 'ward_line', traits: ['Ward-Craft', 'Tactics'], icon: '🛡️', name: 'Ward Line', desc: 'The first squad-damage hit of the mission is fully absorbed.', effects: { firstHitShield: true } },
+      { id: 'survivor_protocol', traits: ['Empathy', 'Salvage'], icon: '🧬', name: 'Survivor Protocol', desc: '+50% Cryo-Souls rescued from derelicts.', effects: { soulsMult: 1.5 } },
+      { id: 'cryo_rig', traits: ['Cryo-Med', 'Engineering'], icon: '❄️', name: 'Cryo Rig', desc: 'Repair +8 Flagship Hull on mission clear.', effects: { clearHull: 8 } },
+      { id: 'ghost_charges', traits: ['Synth-Link', 'Ordnance'], icon: '👻', name: 'Ghost Charges', desc: 'Breaching orders cost 25% less Squad Integrity and pay +25% Credits.', effects: { squadDmgMult: 0.75, creditMult: 1.25 } }
+    ],
+
+    awayPerks(mission, leader, support) {
+      if (!leader || !support) return [];
+      const lt = (leader.traits || []).map(t => String(t).toLowerCase());
+      const st = (support.traits || []).map(t => String(t).toLowerCase());
+      const perks = [];
+      this.TRAIT_COMBOS.forEach(p => {
+        const [a, b] = p.traits.map(t => t.toLowerCase());
+        const cross = (lt.includes(a) && st.includes(b)) || (lt.includes(b) && st.includes(a));
+        if (cross) perks.push(Object.assign({ source: 'traits' }, p));
+      });
+      const pairIds = [cleanCid(leader.id), cleanCid(support.id)];
+      const pairPerks = [].concat((SB.story && Array.isArray(SB.story.awayCombos)) ? SB.story.awayCombos : [], mission.comboPerks || []);
+      pairPerks.forEach(p => {
+        if (!p || !Array.isArray(p.crewIds) || p.crewIds.length < 2) return;
+        const ids = p.crewIds.map(cleanCid);
+        if (!ids.every(id => pairIds.includes(id))) return;
+        if (p.requires && !this.meetsRequires(p.requires)) return;
+        perks.push(Object.assign({ source: 'pair', icon: p.icon || '🤝' }, p));
+      });
+      return perks;
+    },
+
+    perkEffects(perks) {
+      const fx = { squadDmgMult: 1, creditMult: 1, soulsMult: 1, squadHealPerRoom: 0, clearFuel: 0, clearHull: 0, trustBonus: 0, revealMap: false, firstHitShield: false };
+      perks.forEach(p => {
+        const e = p.effects || {};
+        if (e.squadDmgMult) fx.squadDmgMult *= e.squadDmgMult;
+        if (e.creditMult) fx.creditMult *= e.creditMult;
+        if (e.soulsMult) fx.soulsMult *= e.soulsMult;
+        fx.squadHealPerRoom += e.squadHealPerRoom || 0;
+        fx.clearFuel += e.clearFuel || 0;
+        fx.clearHull += e.clearHull || 0;
+        fx.trustBonus += e.trustBonus || 0;
+        if (e.revealMap) fx.revealMap = true;
+        if (e.firstHitShield) fx.firstHitShield = true;
+      });
+      return fx;
+    },
+
+    awayOfficers() {
+      const aw = this.away, r = SB.run;
+      if (!aw || !r) return { leader: null, support: null };
+      const leader = r.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || r.crew[0];
+      const support = aw.supportId ? r.crew.find(c => cleanCid(c.id) === cleanCid(aw.supportId) && cleanCid(c.id) !== cleanCid(leader.id)) : null;
+      return { leader, support: support || null };
+    },
+
+    actionAccess(act, leader, support, perkIds) {
+      const has = (o, t) => !!o && (o.traits || []).some(x => String(x).toLowerCase() === String(t).toLowerCase());
+      const comboOk = !act.requiresCombo || perkIds.includes(act.requiresCombo);
+      if (!act.trait) return { ok: comboOk, by: null, comboOk };
+      if (act.trait.some(t => has(leader, t))) return { ok: comboOk, by: 'leader', comboOk };
+      if (act.trait.some(t => has(support, t))) return { ok: comboOk, by: 'support', comboOk };
+      return { ok: false, by: null, comboOk };
+    },
+
     analyzeAwayMissionForCrew(mission, crewList) {
       const roomScans = (mission.rooms || []).map((rm, idx) => {
         const reqSet = [];
         let hasRecruit = false;
         (rm.actions || []).forEach(a => {
-          if (Array.isArray(a.trait)) {
-            a.trait.forEach(t => { if (t && !reqSet.includes(t)) reqSet.push(t); });
-          }
+          if (Array.isArray(a.trait) && !a.hidden) a.trait.forEach(t => { if (t && !reqSet.includes(t)) reqSet.push(t); });
           if (a.fx && (a.fx.recruitCrew || a.fx.recruitNextCrew)) hasRecruit = true;
         });
         return { roomNum: idx + 1, hazard: rm.hazard || `Room ${idx + 1}`, traits: reqSet, hasRecruit };
       });
-
       const traitRoomsTotal = roomScans.filter(rs => rs.traits.length > 0).length;
       let bestScore = -1;
       const crewScores = {};
-
       (crewList || []).forEach(c => {
         const cid = cleanCid(c.id);
         const offTraitsLower = (c.traits || []).map(t => String(t).toLowerCase());
         const matchedRooms = [];
         const matchedTraitNames = new Set();
-
         roomScans.forEach(rs => {
           if (!rs.traits.length) return;
           const hits = rs.traits.filter(rt => offTraitsLower.includes(String(rt).toLowerCase()));
-          if (hits.length > 0) {
-            matchedRooms.push(rs.roomNum);
-            hits.forEach(h => matchedTraitNames.add(String(h).toLowerCase()));
-          }
+          if (hits.length > 0) { matchedRooms.push(rs.roomNum); hits.forEach(h => matchedTraitNames.add(String(h).toLowerCase())); }
         });
-
         const score = matchedRooms.length;
         if (score > bestScore) bestScore = score;
-        crewScores[cid] = {
-          score,
-          matchedRooms,
-          matchedTraitNames
-        };
+        crewScores[cid] = { score, matchedRooms, matchedTraitNames };
       });
-
       return { roomScans, traitRoomsTotal, bestScore, crewScores };
+    },
+
+    /* Best support = covers the most rooms the leader can't, then the most combo perks */
+    suggestSupport(mission, leaderId) {
+      const r = SB.run;
+      const leader = r.crew.find(c => cleanCid(c.id) === cleanCid(leaderId));
+      if (!leader || !mission.allowSupport) return null;
+      const scan = this.analyzeAwayMissionForCrew(mission, r.crew);
+      const lRooms = new Set((scan.crewScores[cleanCid(leader.id)] || { matchedRooms: [] }).matchedRooms);
+      let best = null, bestScore = -1;
+      r.crew.forEach(c => {
+        if (cleanCid(c.id) === cleanCid(leader.id)) return;
+        const extra = (scan.crewScores[cleanCid(c.id)] || { matchedRooms: [] }).matchedRooms.filter(x => !lRooms.has(x)).length;
+        const score = extra * 3 + this.awayPerks(mission, leader, c).length * 2;
+        if (score > bestScore) { bestScore = score; best = c; }
+      });
+      return best ? cleanCid(best.id) : null;
+    },
+
+    pickRoomArt(mission) {
+      const picks = {};
+      mission.rooms.forEach(rm => {
+        picks[rm.id] = (typeof SB.pickArtVariant === 'function') ? SB.pickArtVariant(rm.artId, { lock: rm.lockArt }) : rm.artId;
+      });
+      return picks;
+    },
+
+    roomArt(room) {
+      const aw = this.away;
+      return (aw && aw.artPicks && aw.artPicks[room.id]) || room.artId;
     },
 
     openAwayDispatch(mapNode, forcedMissionId = null) {
@@ -1652,19 +1791,21 @@
         const pool = avail.length ? avail : (unseen.length ? unseen : all);
         mission = pool[r.jumpsInAct % pool.length];
       }
-
-      /* Auto-preselect the highest trait-matching Bridge Officer as recommended shuttle leader */
       const scan = this.analyzeAwayMissionForCrew(mission, r.crew);
       let bestLeaderId = r.crew[0] ? cleanCid(r.crew[0].id) : null;
       if (scan.bestScore > 0) {
         const bestOff = r.crew.find(c => (scan.crewScores[cleanCid(c.id)] || {}).score === scan.bestScore);
         if (bestOff) bestLeaderId = cleanCid(bestOff.id);
       }
-
       this.away = {
         mission,
         leaderId: bestLeaderId,
-        roomIdx: 0,
+        supportId: this.suggestSupport(mission, bestLeaderId),
+        roomIdx: mission.entryIdx,
+        visited: [mission.entryIdx],
+        used: {},
+        shieldUsed: false,
+        artPicks: this.pickRoomArt(mission),
         squadHp: 100,
         launched: false,
         airlockAnim: 1.0,
@@ -1675,64 +1816,72 @@
       this.renderAwayDispatchModal();
     },
 
+    perkPillsHtml(perks) {
+      if (!perks.length) return '<span style="font-size:11px;color:var(--muted);">No combo perks with this pairing.</span>';
+      return perks.map(p => `<span class="pill ok" style="font-size:10.5px;" data-tip-title="${p.icon} ${p.name}" data-tip="${String(p.desc || '').split('"').join('&quot;')}">${p.icon} ${p.name}</span>`).join('');
+    },
+
     renderAwayDispatchModal() {
       const aw = this.away, r = SB.run;
       if (!aw || !r) return;
-      const leader = r.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || r.crew[0];
-      const previewArt = SB.getImg(aw.mission.rooms[0].artId);
+      const { leader, support } = this.awayOfficers();
+      const previewArt = SB.getImg(this.roomArt(aw.mission.rooms[aw.mission.entryIdx]));
       const scan = this.analyzeAwayMissionForCrew(aw.mission, r.crew);
+      const perks = this.awayPerks(aw.mission, leader, support);
+      const graph = this.awayGraph(aw.mission);
+      const forks = graph.edges.filter(e => e.length > 1).length;
 
       const scanPills = scan.roomScans.map(rs => {
         const tLabel = rs.traits.length ? rs.traits.join(' / ') : (rs.hasRecruit ? 'Survivor Beacon' : 'Standard Breach');
         return `<span class="pill ${rs.traits.length ? 'warn' : 'ok'}" style="font-size:10.5px;">Rm ${rs.roomNum} (${rs.hazard}): <strong>${tLabel}</strong></span>`;
       }).join('');
 
-      const leaderScore = leader ? (scan.crewScores[cleanCid(leader.id)] || { score: 0, matchedRooms: [] }) : { score: 0, matchedRooms: [] };
+      const officerCard = (c, role) => {
+        const cid = cleanCid(c.id);
+        const isLeader = leader && cid === cleanCid(leader.id);
+        const isSupport = support && cid === cleanCid(support.id);
+        const sel = role === 'leader' ? isLeader : isSupport;
+        const info = scan.crewScores[cid] || { score: 0, matchedRooms: [], matchedTraitNames: new Set() };
+        const isBest = scan.bestScore > 0 && info.score === scan.bestScore;
+        const pSrc = SB.getImg(portraitIdFor(c)).src;
+        const badge = role === 'leader'
+          ? (isBest ? `<span class="pill ok" style="font-size:10px;">★ BEST MATCH (RM ${info.matchedRooms.join(', ')})</span>`
+            : info.score > 0 ? `<span class="pill" style="font-size:10px;border-color:var(--cyan);color:#bae6fd;">✓ RM ${info.matchedRooms.join(', ')}</span>`
+            : `<span class="pill danger" style="font-size:10px;">⚠ 0 TRAIT MATCHES</span>`)
+          : (() => {
+              const pp = leader ? this.awayPerks(aw.mission, leader, c) : [];
+              return pp.length ? `<span class="pill ok" style="font-size:10px;">${pp.map(p => p.icon + ' ' + p.name).join(' • ')}</span>` : `<span class="pill" style="font-size:10px;">Assist: ${(c.traits || []).join(' / ')}</span>`;
+            })();
+        const disabled = role === 'support' && isLeader;
+        return `<div class="slot-card ${sel ? 'selected' : ''}" data-action="${role === 'leader' ? 'pick-away-leader' : 'pick-away-support'}" data-crew="${cid}" style="cursor:${disabled ? 'not-allowed' : 'pointer'};${disabled ? 'opacity:0.35;' : ''}padding:7px 9px;gap:4px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <img src="${pSrc}" style="width:38px;height:38px;border-radius:7px;object-fit:cover;border:1.5px solid ${sel ? 'var(--gold)' : 'var(--cyan)'};">
+            <div style="min-width:0;"><strong style="font-size:12px;color:#f8fafc;">${c.name}</strong>
+              <div style="font-size:10px;color:var(--cyan);">${(c.traits || []).join(' • ')}</div></div>
+          </div>
+          <div>${disabled ? '<span class="pill" style="font-size:10px;">Leading</span>' : badge}</div>
+        </div>`;
+      };
 
       SB.openModal(`AWAY-TEAM SHUTTLE DISPATCH // ${aw.mission.title}`, `
         ${this.purgeBannerHtml()}
         <img class="scene-plate" src="${previewArt.src}" alt="${aw.mission.title}">
         <div class="card-box" style="margin-bottom:10px;padding:9px 12px;border-color:rgba(56,189,248,0.45);background:rgba(8,19,38,0.92);">
-          <div style="font-size:11px;font-weight:800;color:var(--cyan);letter-spacing:0.06em;margin-bottom:5px;">📡 LONG-RANGE DERELICT HAZARD &amp; TRAIT BIOSCAN</div>
+          <div style="font-size:11px;font-weight:800;color:var(--cyan);letter-spacing:0.06em;margin-bottom:5px;">📡 HAZARD &amp; TRAIT BIOSCAN • ${aw.mission.rooms.length} COMPARTMENTS${forks ? ` • ${forks} FORKED JUNCTION${forks > 1 ? 'S' : ''}` : ''}</div>
           <div class="pill-row">${scanPills}</div>
         </div>
-        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
-          ${aw.mission.desc} Select <strong>1 Bridge Officer</strong> to lead 2 Armored Breaching Squads:
-        </p>
-        <div class="grid-3">
-          ${r.crew.map(c => {
-            const cid = cleanCid(c.id);
-            const sel = leader && cid === cleanCid(leader.id);
-            const pSrc = SB.getImg(portraitIdFor(c)).src;
-            const info = scan.crewScores[cid] || { score: 0, matchedRooms: [], matchedTraitNames: new Set() };
-            const isBest = scan.bestScore > 0 && info.score === scan.bestScore;
-
-            const recBadge = isBest
-              ? `<span class="pill ok" style="font-size:10px;">★ BEST MATCH (${info.score}/${Math.max(1, scan.traitRoomsTotal)} ROOMS: RM ${info.matchedRooms.join(', ')})</span>`
-              : info.score > 0
-              ? `<span class="pill" style="font-size:10px;border-color:var(--cyan);color:#bae6fd;">✓ PARTIAL MATCH (RM ${info.matchedRooms.join(', ')})</span>`
-              : `<span class="pill danger" style="font-size:10px;">⚠ 0 TRAIT MATCHES (HIGH BREACH DAMAGE)</span>`;
-
-            const traitChips = (c.traits || []).map(t => {
-              const hit = info.matchedTraitNames && info.matchedTraitNames.has(String(t).toLowerCase());
-              return `<span class="pill ${hit ? 'ok' : ''}" style="font-size:10px;">${hit ? '✓ ' : ''}${t}</span>`;
-            }).join('');
-
-            return `<div class="slot-card ${sel ? 'selected' : ''}" data-action="pick-away-leader" data-crew="${cid}" style="cursor:pointer;${isBest && !sel ? 'border-color:rgba(52,211,153,0.55);' : ''}">
-              <div style="display:flex;gap:9px;align-items:center;">
-                <img src="${pSrc}" style="width:46px;height:46px;border-radius:7px;object-fit:cover;border:1.5px solid ${isBest ? 'var(--emerald)' : 'var(--cyan)'};">
-                <div>
-                  <strong style="font-size:12.5px;color:#f8fafc;">${c.name}</strong>
-                  <div style="font-size:10.5px;color:var(--cyan);">${c.role} • Trust ${c.trust}</div>
-                </div>
-              </div>
-              <div>${recBadge}</div>
-              <div class="pill-row">${traitChips}</div>
-            </div>`;
-          }).join('')}
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">${aw.mission.desc}</p>
+        <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:0.06em;margin:4px 0 5px;">👤 SHUTTLE LEADER</div>
+        <div class="grid-3">${r.crew.map(c => officerCard(c, 'leader')).join('')}</div>
+        ${aw.mission.allowSupport && r.crew.length > 1 ? `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 5px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:11px;font-weight:800;color:var(--emerald);letter-spacing:0.06em;">🤝 SUPPORT OFFICER (OPTIONAL) — unlocks their traits as assists &amp; combo perks</span>
+          <button data-action="pick-away-support" data-crew="" class="${support ? '' : 'btn-cyan'}" style="font-size:10.5px;padding:3px 8px;">${support ? 'Go without support' : '✓ No support'}</button>
         </div>
-        ${leader ? `<div class="kw-box" style="margin-top:10px;border-left-color:${leaderScore.score > 0 ? 'var(--emerald)' : 'var(--gold)'};">
-          <strong>Selected Shuttle Leader — ${leader.name}:</strong> ${leaderScore.score > 0 ? `Counters detected hazards in <strong>Room ${leaderScore.matchedRooms.join(' &amp; Room ')}</strong> with zero squad damage` : `Has no direct trait match for this hulk's hazards—expect breaching suit damage`} (+6 Trust on mission clear).
+        <div class="grid-3">${r.crew.map(c => officerCard(c, 'support')).join('')}</div>
+        <div class="kw-box" style="margin-top:8px;border-left-color:${perks.length ? 'var(--emerald)' : 'var(--cyan)'};">
+          <strong>Active Combo Perks:</strong> <span class="pill-row" style="display:inline-flex;">${this.perkPillsHtml(perks)}</span>
+          ${support ? `<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">Both officers share squad casualties: a wiped squad costs each of them Trust.</div>` : ''}
         </div>` : ''}
       `, `
         <button data-action="abort-away-dispatch" class="btn-red">← LEAVE DERELICT UNBOARDED</button>
@@ -1751,34 +1900,53 @@
       SB.saveAll();
 
       const room = aw.mission.rooms[aw.roomIdx];
-      const leader = r.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || r.crew[0];
+      const { leader, support } = this.awayOfficers();
+      const perks = this.awayPerks(aw.mission, leader, support);
+      const perkIds = perks.map(p => p.id);
+      const pfx = this.perkEffects(perks);
       const sel = room.actions.find(a => a.id === aw.selActionId) || null;
+
+      const actHtml = room.actions.map(act => {
+        const acc = this.actionAccess(act, leader, support, perkIds);
+        if (act.hidden && !acc.comboOk && !pfx.revealMap) return '';
+        if (act.hidden && !pfx.revealMap && !act.requiresCombo) return '';
+        const used = !act.repeatable && aw.used[aw.roomIdx + ':' + act.id];
+        const tgt = this.resolveRoomIdx(aw.mission, act.fx.next);
+        const route = act.fx.complete ? '✓ EXTRACT POINT' : tgt >= 0 ? `→ ${aw.mission.rooms[tgt].name}${aw.visited.includes(tgt) ? ' (visited)' : ''}` : '';
+        const comboName = act.requiresCombo ? ((perks.find(p => p.id === act.requiresCombo) || this.TRAIT_COMBOS.find(p => p.id === act.requiresCombo) || { name: act.requiresCombo }).name) : '';
+        const tag = used ? '✓ DONE'
+          : !acc.comboOk ? `🔒 Requires ${comboName} combo`
+          : !acc.ok ? `(Requires ${act.trait.join('/')})`
+          : act.requiresCombo ? `⚡ COMBO: ${comboName}`
+          : acc.by === 'support' ? `🤝 ASSIST: ${support.name.split(' ').pop()}`
+          : acc.by === 'leader' ? '✓ TRAIT MATCH' : '';
+        const enabled = acc.ok && !used;
+        const isSel = sel && sel.id === act.id;
+        return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${enabled ? '' : 'disabled'}>
+          <strong style="color:${isSel ? 'var(--gold)' : enabled ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} <span style="font-size:10.5px;color:${acc.by === 'support' || act.requiresCombo ? '#6ee7b7' : 'inherit'};">${tag}</span></strong>
+          <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${act.preview}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}</span>
+        </button>`;
+      }).join('');
 
       SB.openModal(`AWAY TEAM TELEMETRY // ${aw.mission.title}`, `
         <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;background:#030712;">
-          <canvas id="away-anim-canvas" style="width:100%;height:clamp(155px,27dvh,225px);display:block;"></canvas>
+          <canvas id="away-anim-canvas" style="width:100%;height:clamp(170px,30dvh,245px);display:block;"></canvas>
         </div>
         <div class="pill-row" style="margin-bottom:8px;">
           <span class="pill ${aw.squadHp > 45 ? 'ok' : 'danger'}">🛡️ SQUAD INTEGRITY: ${aw.squadHp}%</span>
-          <span class="pill warn">⚠️ HAZARD: ${room.hazard.toUpperCase()}</span>
-          <span class="pill">👤 ${leader.name.toUpperCase()} (${leader.traits.join(', ')})</span>
+          <span class="pill warn">⚠️ ${room.hazard.toUpperCase()}</span>
+          <span class="pill">👤 ${leader.name.toUpperCase()}</span>
+          ${support ? `<span class="pill" style="border-color:var(--emerald);color:#a7f3d0;">🤝 ${support.name.toUpperCase()}</span>` : ''}
+          ${perks.map(p => `<span class="pill ok" data-tip-title="${p.icon} ${p.name}" data-tip="${String(p.desc || '').split('"').join('&quot;')}">${p.icon} ${p.name}</span>`).join('')}
         </div>
         <p style="font-size:12.5px;line-height:1.48;color:#e2e8f0;margin-bottom:10px;"><strong>${room.name}:</strong> ${room.text}</p>
-        ${room.actions.map(act => {
-          const reqTraits = act.trait;
-          const hasTrait = !reqTraits || reqTraits.some(t => leader.traits.map(x => x.toLowerCase()).includes(String(t).toLowerCase()));
-          const isSel = sel && sel.id === act.id;
-          return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${!hasTrait ? 'disabled' : ''}>
-            <strong style="color:${isSel ? 'var(--gold)' : hasTrait ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} ${!hasTrait ? `(Requires ${reqTraits.join('/')})` : '✓ TRAIT MATCH'}</strong>
-            <span style="font-size:11px;color:${hasTrait ? 'var(--cyan)' : '#64748b'};">${act.preview}</span>
-          </button>`;
-        }).join('')}
+        ${actHtml}
         <button class="choice-btn ${aw.selActionId === '__extract__' ? 'selected' : ''}" data-action="pick-away-action" data-aid="__extract__">
           <strong style="color:var(--emerald);font-size:12px;">🛸 EMERGENCY AIRLOCK EXTRACTION (RETURN TO FLAGSHIP)</strong>
-          <span style="font-size:11px;color:#a7f3d0;">Extract away team safely right now, keeping all salvage recovered so far (${aw.lootLog.length ? aw.lootLog.join(', ') : 'No losses'}).</span>
+          <span style="font-size:11px;color:#a7f3d0;">Extract now, keeping salvage recovered so far (${aw.lootLog.length ? aw.lootLog.join(', ') : 'No losses'}).</span>
         </button>
       `, `
-        <span style="font-size:11px;color:var(--muted);">${aw.selActionId ? 'Order locked in preview — confirm to execute.' : 'Tap an order above to preview (or click Peek Star Chart to check map/deck).'}</span>
+        <span style="font-size:11px;color:var(--muted);">${aw.selActionId ? 'Order locked in preview — confirm to execute.' : 'Tap an order to preview. Forked hulks let you choose your route.'}</span>
         <div class="pill-row">
           ${aw.selActionId ? `<button data-action="clear-away-action">← CANCEL</button><button data-action="confirm-away-action" class="btn-gold">⚡ EXECUTE ORDER</button>` : ''}
         </div>
@@ -1786,7 +1954,6 @@
         closeLabel: '🗺️ PEEK STAR CHART',
         onClose: () => this.pauseToStarChart()
       });
-
       this.ensureModalAnimLoop();
     },
 
@@ -1810,14 +1977,28 @@
       const room = aw.mission.rooms[aw.roomIdx];
       const act = room.actions.find(a => a.id === aw.selActionId);
       if (!act) return;
-      const fx = act.fx || {};
+      const { leader, support } = this.awayOfficers();
+      const perks = this.awayPerks(aw.mission, leader, support);
+      const pfx = this.perkEffects(perks);
+      const acc = this.actionAccess(act, leader, support, perks.map(p => p.id));
+      if (!acc.ok) return;
 
-      if (fx.squadDmg) {
-        aw.squadHp = Math.max(0, aw.squadHp - fx.squadDmg);
-        SB.Audio.playSfx('kinetic');
-      } else {
-        SB.Audio.playSfx('airlock');
-      }
+      /* Combo perks scale the raw outcome before it is applied */
+      const fx = Object.assign({}, act.fx || {});
+      if (fx.credits > 0 && pfx.creditMult !== 1) fx.credits = Math.round(fx.credits * pfx.creditMult);
+      if (fx.souls > 0 && pfx.soulsMult !== 1) fx.souls = Math.round(fx.souls * pfx.soulsMult);
+      let dmg = fx.squadDmg ? Math.round(fx.squadDmg * pfx.squadDmgMult) : 0;
+      if (dmg > 0 && pfx.firstHitShield && !aw.shieldUsed) { aw.shieldUsed = true; dmg = 0; aw.lootLog.push('🛡️ Ward Line absorbed a hit'); }
+      delete fx.squadDmg;
+      const nextIdx = fx.complete ? -1 : this.resolveRoomIdx(aw.mission, fx.next);
+      delete fx.next; delete fx.nextRoom;
+      const isComplete = !!fx.complete || nextIdx < 0;
+      delete fx.complete;
+
+      if (dmg > 0) { aw.squadHp = Math.max(0, aw.squadHp - dmg); SB.Audio.playSfx('kinetic'); }
+      else SB.Audio.playSfx('airlock');
+      if (!act.repeatable) aw.used[aw.roomIdx + ':' + act.id] = true;
+      if (acc.by === 'support' && support) fx.trust = Object.assign({}, fx.trust || {}, { [cleanCid(support.id)]: ((fx.trust || {})[cleanCid(support.id)] || 0) + 2 });
 
       const gained = this.applyEffects(fx);
       const roomScenes = (this.pendingCutsceneQueue || []).splice(0);
@@ -1826,7 +2007,9 @@
       if (aw.squadHp <= 0) {
         r.hull = Math.max(1, r.hull - 7);
         r.morale = Math.max(10, r.morale - 8);
-        this.applyEffects({ trust: { [aw.leaderId]: -8 } });
+        const loss = { [aw.leaderId]: -8 };
+        if (support) loss[cleanCid(support.id)] = -5;
+        this.applyEffects({ trust: loss });
         const fracScenes = (this.pendingCutsceneQueue || []).splice(0);
         const allScenes = roomScenes.concat(fracScenes);
         const lootSnap = aw.lootLog.slice();
@@ -1842,20 +2025,26 @@
         return;
       }
 
-      if (fx.complete || aw.roomIdx >= aw.mission.rooms.length - 1) {
+      if (isComplete) {
         r.flags['away_done_' + aw.mission.id] = true;
-        const trustGain = this.applyEffects({ trust: { [aw.leaderId]: 6 } });
+        const trust = { [aw.leaderId]: 6 + pfx.trustBonus };
+        if (support) trust[cleanCid(support.id)] = 4 + pfx.trustBonus;
+        const clearFx = { trust };
+        if (pfx.clearFuel) clearFx.fuel = pfx.clearFuel;
+        if (pfx.clearHull) clearFx.hull = pfx.clearHull;
+        const trustGain = this.applyEffects(clearFx);
         if (trustGain.length) aw.lootLog.push(...trustGain);
         this.pendingCutsceneQueue = roomScenes.concat(this.pendingCutsceneQueue || []);
         const lootSnap = aw.lootLog.slice();
         const titleSnap = aw.mission.title;
+        const perkSnap = perks.map(p => `${p.icon} ${p.name}`);
         this.clearActiveEncounter();
-
         const showClearModal = () => {
           SB.openModal(`DERELICT CLEARED // ${titleSnap}`, `
             <div class="card-box" style="border-color:var(--gold);">
               <strong style="color:var(--gold);font-size:13.5px;">MISSION ACCOMPLISHED</strong>
               <p style="font-size:12.5px;margin-top:6px;line-height:1.5;color:#e2e8f0;">Total Recovered: ${lootSnap.length ? lootSnap.join(' • ') : 'Compartments secured.'}</p>
+              ${perkSnap.length ? `<p style="font-size:11px;margin-top:4px;color:#a7f3d0;">Combo perks: ${perkSnap.join(' • ')}</p>` : ''}
             </div>
           `, `<span></span><button data-action="close-modal" class="btn-gold">🚀 RETURN TO EXODUS CONVOY →</button>`);
         };
@@ -1864,18 +2053,23 @@
       }
 
       const advanceRoom = () => {
-        aw.roomIdx = typeof fx.next === 'number' ? fx.next : aw.roomIdx + 1;
+        const firstVisit = !aw.visited.includes(nextIdx);
+        aw.roomIdx = nextIdx;
+        if (firstVisit) {
+          aw.visited.push(nextIdx);
+          if (pfx.squadHealPerRoom && aw.squadHp < 100) {
+            const heal = Math.min(100 - aw.squadHp, pfx.squadHealPerRoom);
+            aw.squadHp += heal;
+            aw.lootLog.push(`🩺 +${heal}% Squad`);
+          }
+        }
         aw.airlockAnim = 1.0;
         aw.selActionId = null;
         this.syncAwaySave();
         this.renderAwayRoomModal();
       };
-      if (roomScenes.length && SB.Cutscene) {
-        SB.closeModal();
-        SB.Cutscene.play(roomScenes, advanceRoom);
-      } else {
-        advanceRoom();
-      }
+      if (roomScenes.length && SB.Cutscene) { SB.closeModal(); SB.Cutscene.play(roomScenes, advanceRoom); }
+      else advanceRoom();
     },
 
     /* =========================================================================
@@ -2650,7 +2844,7 @@
       if (!cv || !aw || !SB.run) return;
       const { ctx, w, h } = syncModalCanvas(cv);
       const room = aw.mission.rooms[aw.roomIdx];
-      const img = SB.getImg(room.artId);
+      const img = SB.getImg(this.roomArt(room));
 
       ctx.fillStyle = '#040915';
       ctx.fillRect(0, 0, w, h);
@@ -2687,19 +2881,44 @@
       }
       ctx.restore();
 
-      const total = aw.mission.rooms.length;
-      const stepW = Math.min(58, Math.max(36, (w - 90) / Math.max(1, total)));
-      ctx.fillStyle = 'rgba(5, 11, 24, 0.86)';
-      drawRoundRect(ctx, 12, 10, 24 + (total - 1) * stepW + 16, 28, 7);
-      ctx.fill();
-      for (let i = 0; i < total; i++) {
-        const nx = 28 + i * stepW, ny = 24;
-        if (i < total - 1) {
-          ctx.strokeStyle = i < aw.roomIdx ? '#34d399' : 'rgba(148,163,184,0.4)';
-          ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(nx + 8, ny); ctx.lineTo(nx + stepW - 8, ny); ctx.stroke();
-        }
-        ctx.fillStyle = i === aw.roomIdx ? '#fbbf24' : i < aw.roomIdx ? '#34d399' : '#1e293b';
-        ctx.beginPath(); ctx.arc(nx, ny, i === aw.roomIdx ? 6.2 + Math.sin(t * 6) * 1.3 : 5.2, 0, Math.PI * 2); ctx.fill();
+      /* v3.4 Room-graph minimap: columns = breach depth, edges = routes; unexplored rooms stay '?' */
+      {
+        const { leader: gL, support: gS } = this.awayOfficers();
+        const reveal = this.perkEffects(this.awayPerks(aw.mission, gL, gS)).revealMap;
+        const graph = this.awayGraph(aw.mission);
+        const cols = Math.max(...graph.depth) + 1;
+        const byCol = Array.from({ length: cols }, () => []);
+        graph.depth.forEach((d, i) => byCol[d].push(i));
+        const colW = Math.min(52, Math.max(34, (w * 0.5) / Math.max(1, cols)));
+        const rowsMax = Math.max(...byCol.map(c => c.length));
+        const panelW = 22 + (cols - 1) * colW + 22, panelH = 18 + Math.max(1, rowsMax) * 22;
+        const pos = [];
+        byCol.forEach((list, ci) => list.forEach((ri, k) => {
+          pos[ri] = { x: 23 + ci * colW, y: 10 + panelH / 2 + (k - (list.length - 1) / 2) * 22 };
+        }));
+        const known = (i) => reveal || aw.visited.includes(i) || graph.edges[aw.roomIdx].some(e => e.to === i);
+        ctx.fillStyle = 'rgba(5, 11, 24, 0.86)';
+        drawRoundRect(ctx, 12, 10, panelW, panelH, 7);
+        ctx.fill();
+        graph.edges.forEach((list, from) => list.forEach(e => {
+          if (!pos[from] || !pos[e.to]) return;
+          if (e.hidden && !reveal && !aw.visited.includes(e.to)) return;
+          const walked = aw.visited.includes(from) && aw.visited.includes(e.to);
+          const live = from === aw.roomIdx;
+          ctx.strokeStyle = walked ? '#34d399' : live ? 'rgba(251,191,36,0.85)' : 'rgba(148,163,184,0.35)';
+          ctx.lineWidth = live ? 2.2 : 1.6;
+          ctx.setLineDash(e.hidden ? [3, 3] : []);
+          ctx.beginPath(); ctx.moveTo(pos[from].x, pos[from].y); ctx.lineTo(pos[e.to].x, pos[e.to].y); ctx.stroke();
+          ctx.setLineDash([]);
+        }));
+        aw.mission.rooms.forEach((rm, i) => {
+          const p = pos[i]; if (!p) return;
+          const cur = i === aw.roomIdx, vis = aw.visited.includes(i), kn = known(i);
+          ctx.fillStyle = cur ? '#fbbf24' : vis ? '#34d399' : kn ? '#0c4a6e' : '#1e293b';
+          ctx.beginPath(); ctx.arc(p.x, p.y, cur ? 6.4 + Math.sin(t * 6) * 1.2 : 5.4, 0, Math.PI * 2); ctx.fill();
+          if (!kn) { ctx.fillStyle = '#94a3b8'; ctx.font = '800 8px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', p.x, p.y + 3); }
+        });
+        ctx.textAlign = 'left';
       }
 
       const leader = SB.run.crew.find(c => cleanCid(c.id) === cleanCid(aw.leaderId)) || SB.run.crew[0];
@@ -2921,8 +3140,19 @@
         if (key === 'away_inline') Missions.renderAwayDispatchModal();
       },
 
+      'pick-away-support': (b) => {
+        if (Missions.away) {
+          SB.Audio.playSfx('ui');
+          const cid = cleanCid(b.getAttribute('data-crew') || '');
+          if (cid && cid === cleanCid(Missions.away.leaderId)) return;
+          Missions.away.supportId = cid || null;
+          Missions.syncAwaySave();
+          Missions.renderAwayDispatchModal();
+        }
+      },
       'pick-away-leader': (b) => {
         if (Missions.away) {
+          if (cleanCid(b.getAttribute('data-crew')) === cleanCid(Missions.away.supportId || '')) Missions.away.supportId = cleanCid(Missions.away.leaderId);
           SB.Audio.playSfx('ui');
           Missions.away.leaderId = cleanCid(b.getAttribute('data-crew'));
           Missions.syncAwaySave();

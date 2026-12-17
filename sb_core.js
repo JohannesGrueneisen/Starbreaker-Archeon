@@ -873,7 +873,12 @@
     hydrateBeats(rawBeats, ctxData = {}) {
       if (!Array.isArray(rawBeats)) return [];
       const r = SB.run;
-      return rawBeats.map((b) => {
+      /* v3.4 CONDITIONAL BEATS: drop any beat whose beat.requires isn't met by the live run */
+      const runRef = ctxData.run || r;
+      let gated = rawBeats.filter(b => b && (b._hydrated || !b.requires || this.matchesCutsceneReq(b.requires, runRef)));
+      if (!gated.length) gated = rawBeats.filter(b => b && !b.requires);
+      return gated.map((b) => {
+        if (b._hydrated) return b;
         const bg = normalizeAssetKey(b.bg || b.artId || b.backdrop || 'cutscene_exodus');
         const interior = isInteriorArt(bg, b.sceneMode);
         const sceneMode = interior ? 'interior' : 'space';
@@ -917,7 +922,8 @@
           bg,
           planet,
           shipSprite,
-          text: this.interpolate(b.text || '', localCtx)
+          text: this.interpolate(b.text || '', localCtx),
+          _hydrated: true
         };
       });
     },
@@ -926,13 +932,33 @@
       if (!req) return true;
       const r = runRef || SB.run;
       if (!r) return false;
+      const flags = r.flags || {};
+      const findOff = (cid) => (r.crew || []).find(c => cleanCrewId(c.id) === cleanCrewId(cid));
+      const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
       if (req.minLoop && ((SB.state.archive && SB.state.archive.loops) || 1) < req.minLoop) return false;
-      if (Array.isArray(req.flags) && req.flags.some(f => !r.flags[f])) return false;
-      if (Array.isArray(req.notFlags) && req.notFlags.some(f => !!r.flags[f])) return false;
+      if (req.minAct && (r.act || 1) < req.minAct) return false;
+      if (req.maxAct && (r.act || 1) > req.maxAct) return false;
+      if (Array.isArray(req.flags) && req.flags.some(f => !flags[f])) return false;
+      if (Array.isArray(req.notFlags) && req.notFlags.some(f => !!flags[f])) return false;
+      /* officerAlive / aboard: every listed officer must currently serve aboard */
+      if (asList(req.officerAlive).concat(asList(req.aboard)).some(cid => !findOff(cid))) return false;
+      if (asList(req.notAboard).some(cid => !!findOff(cid))) return false;
+      if (req.shipId && asList(req.shipId).indexOf(r.shipId) < 0) return false;
       if (req.minTrust && typeof req.minTrust === 'object') {
         for (const [cid, val] of Object.entries(req.minTrust)) {
-          const off = (r.crew || []).find(c => cleanCrewId(c.id) === cleanCrewId(cid));
+          const off = findOff(cid);
           if (!off || off.trust < val) return false;
+        }
+      }
+      if (req.maxTrust && typeof req.maxTrust === 'object') {
+        for (const [cid, val] of Object.entries(req.maxTrust)) {
+          const off = findOff(cid);
+          if (!off || off.trust > val) return false;
+        }
+      }
+      if (req.minFactionRep && typeof req.minFactionRep === 'object') {
+        for (const [fac, val] of Object.entries(req.minFactionRep)) {
+          if (((r.factions || {})[fac] || 0) < val) return false;
         }
       }
       if (req.anyFlagOrTrust) {
@@ -1041,9 +1067,8 @@
 
     play(beats, onDone) {
       if (!Array.isArray(beats) || !beats.length) { if (onDone) onDone(); return; }
-      const hydrated = (beats[0] && (beats[0].sceneMode === 'interior' || beats[0].sceneMode === 'space'))
-        ? beats
-        : this.hydrateBeats(beats, {});
+      const hydrated = (beats[0] && beats[0]._hydrated) ? beats : this.hydrateBeats(beats, {});
+      if (!hydrated.length) { if (onDone) onDone(); return; }
       this.beats = hydrated;
       this.idx = 0;
       this.onDone = onDone || null;
@@ -1117,7 +1142,7 @@
         SB.drawParallaxSpace(ctx, w, h, tSec, b.bg || 'cutscene_exodus', b.planet || null, { kenBurns: true, sceneMode: 'space' });
         if (b.shipSprite) {
           const sImg = SB.getImg(b.shipSprite);
-          const rig = SB.assets && SB.assets.rigs && SB.assets.rigs[b.shipSprite];
+          const rig = SB.assets && SB.assets.rigs && (SB.assets.rigs[b.shipSprite] || SB.assets.rigs[String(b.shipSprite || '').replace(/__v\d+$/, '')]);
           const maxW = Math.min(490, w * 0.52), maxH = Math.min(270, h * 0.42);
           const sx = w * 0.5 + Math.sin(tSec * 0.55) * 16;
           const sy = h * 0.43 + Math.cos(tSec * 0.85) * 6;
@@ -1361,10 +1386,27 @@
       return `crew_${baseId}_${mood}`;
     },
 
+    /* v3.4 MULTI-VARIANT ART POOLS: <key>__v2 / __v3 … are alternates of <key> */
+    baseArtKey(key) { return String(key || '').replace(/__v\d+$/, ''); },
+    listArtVariants(key) {
+      const base = this.baseArtKey(normalizeAssetKey(key));
+      const out = [base];
+      for (let v = 2; v <= 6; v++) { if (this.assets.customImages[`${base}__v${v}`]) out.push(`${base}__v${v}`); }
+      return out;
+    },
+    /* Random variant per encounter. Story overrides: an explicit __vN key or opts.lock keeps the exact art. */
+    pickArtVariant(key, opts = {}) {
+      const norm = normalizeAssetKey(key);
+      if (!norm || opts.lock || /__v\d+$/.test(norm)) return norm;
+      const pool = this.listArtVariants(norm);
+      return pool[Math.floor(Math.random() * pool.length)];
+    },
+
     getImg(id) {
       if (!id) id = 'ship_vanguard';
       const norm = normalizeAssetKey(id);
       if (this.assets.customImages[norm]) return this.assets.customImages[norm];
+      if (/__v\d+$/.test(norm)) return this.getImg(this.baseArtKey(norm));
       if (this.assets.customImages[id]) return this.assets.customImages[id];
 
       const aliases = ASSET_ALIASES[norm] || ASSET_ALIASES[id];
@@ -1584,7 +1626,8 @@
         cardDefs: rawCardDefs,
         artRequests: Array.isArray(raw.artRequests) ? raw.artRequests : [],
         customEnemies: Array.isArray(raw.customEnemies) ? raw.customEnemies : [],
-        customShips: Array.isArray(raw.customShips) ? raw.customShips : []
+        customShips: Array.isArray(raw.customShips) ? raw.customShips : [],
+        awayCombos: Array.isArray(raw.awayCombos) ? raw.awayCombos : []
       };
       this.storyLoaded = true;
       this.storySourceLabel = sourceLabel;
@@ -2984,7 +3027,8 @@
             ctx.strokeStyle = 'rgba(52, 211, 153, 0.36)';
             ctx.lineWidth = 1.7;
           } else {
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            /* v3.4 act-themed idle lanes: Rim slate • Graveyard violet • Dyson gold */
+            ctx.strokeStyle = r.act === 2 ? 'rgba(167, 139, 250, 0.26)' : r.act === 3 ? 'rgba(251, 191, 36, 0.24)' : 'rgba(148, 163, 184, 0.22)';
             ctx.lineWidth = 1.25;
           }
           ctx.beginPath();

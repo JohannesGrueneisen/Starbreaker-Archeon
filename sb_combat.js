@@ -2280,7 +2280,7 @@
     /* FULL MULTI-LAYER ARTICULATED SHIP, DORSAL/VENTRAL HARDPOINT & ANIMATED HANGAR RENDERER */
     drawArticulatedShip(ctx, o) {
       const rig = SB.Data.getShipRig(o.spriteId, o.isEnemy, o.isCarrier);
-      const customRig = SB.assets && SB.assets.rigs && SB.assets.rigs[o.spriteId];
+      const customRig = SB.assets && SB.assets.rigs && (SB.assets.rigs[o.spriteId] || SB.assets.rigs[String(o.spriteId || '').replace(/__v\d+$/, '')]);
       const flipX = !!(customRig && customRig.flipX);
       const x0 = o.cx - o.w / 2, y0 = o.cy - o.h / 2;
 
