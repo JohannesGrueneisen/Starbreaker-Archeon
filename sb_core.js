@@ -2293,7 +2293,7 @@
           return this.Data.getCard ? this.Data.getCard(idStr) : { name: idStr, cost: 1, desc: '' };
         });
         const cardNames = cCards.map(k => k.name.split(': ').pop()).join(' + ');
-        const tipBody = `${c.bio} — Cards: ${cCards.map(k => `${k.name} (${k.cost}⚡: ${k.desc})`).join(' | ')}`.split('"').join('&quot;');
+        const tipBody = `${c.bio} — Signature cards (offered as battle rewards while aboard): ${cCards.map(k => `${k.name} (${k.cost}⚡: ${k.desc})`).join(' | ')}`.split('"').join('&quot;');
 
         return `<div class="draft-crew-card ${isPicked ? 'selected' : ''}" data-action="toggle-draft-crew" data-crew="${cid}" style="cursor:pointer;" data-tip-title="${c.name} (${c.role})" data-tip="${tipBody}">
           <div style="display:flex;gap:8px;align-items:center;">
@@ -2778,14 +2778,12 @@
         return true;
       });
 
+      /* v3.4 Simple start: only the ship's 10 basic cards. Officers' signature cards are compiled now
+         but earned later — each battle's salvage offers one from an officer aboard. */
       const deck = ship.starter.slice();
       crew.forEach(c => c.cards.forEach(rawCardId => {
         const idStr = typeof rawCardId === 'object' ? rawCardId.id : String(rawCardId || '');
-        if (idStr) {
-          /* Ensure card is compiled in SB.Data.CARDS and always added to starting deck */
-          if (this.Data && typeof this.Data.getCard === 'function') this.Data.getCard(idStr);
-          deck.push(idStr);
-        }
+        if (idStr && this.Data && typeof this.Data.getCard === 'function') this.Data.getCard(idStr);
       }));
 
       const slot = this.state.slots[this.state.activeSlot];

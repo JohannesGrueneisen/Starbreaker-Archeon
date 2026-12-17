@@ -1195,6 +1195,7 @@
         fuel: fuelDrop,
         fuelClaimed: false,
         cards: SB.Data.draftRewardCards(r.shipId, 3),
+        officerCard: (typeof SB.Data.draftOfficerCard === 'function') ? SB.Data.draftOfficerCard(r) : null,
         cardClaimed: false,
         subsystems: (this.nodeType === 'elite' || this.nodeType === 'boss')
           ? SB.Data.draftSubsystems(r.subsystems, 2, this.nodeType === 'boss') : [],
@@ -1243,10 +1244,11 @@
 
       const cardsHtml = s.cardClaimed
         ? `<div class="pill ok">✅ ARMAMENT CARD INSTALLED</div>`
-        : `<div class="pill-row">${s.cards.map(cid => {
+        : `<div class="pill-row">${s.cards.concat(s.officerCard ? [s.officerCard] : []).map(cid => {
             const c = SB.Data.getCard(cid, r);
             const sel = s.previewKind === 'card' && s.previewId === cid;
-            return `<button data-action="pick-salvage" data-kind="card" data-id="${cid}" class="${sel ? 'btn-gold' : ''}">${c.name} (${c.cost}⚡)</button>`;
+            const isOff = cid === s.officerCard;
+            return `<button data-action="pick-salvage" data-kind="card" data-id="${cid}" class="${sel ? 'btn-gold' : ''}" ${isOff ? 'style="border-color:var(--emerald);"' : ''}>${isOff ? '👤 ' : ''}${c.name} (${c.cost}⚡)</button>`;
           }).join('')}</div>`;
 
       const subHtml = !s.subsystems.length ? '' : (s.subsysClaimed
@@ -1262,7 +1264,7 @@
           ${s.creditsClaimed ? `<span class="pill ok">✅ +${s.credits} CR CLAIMED</span>` : `<button data-action="claim-credits" class="btn-emerald">💳 CLAIM +${s.credits} CREDITS</button>`}
           ${s.fuel > 0 ? (s.fuelClaimed ? `<span class="pill ok">✅ +${s.fuel} FUEL REFINED</span>` : `<button data-action="claim-fuel" class="btn-cyan">⛽ REFINE +${s.fuel} HYPER-FUEL</button>`) : ''}
         </div>
-        <strong style="font-size:11.5px;color:var(--cyan);">FLAGSHIP ARMAMENT DRAFT (TAP TO PREVIEW, THEN CONFIRM):</strong>
+        <strong style="font-size:11.5px;color:var(--cyan);">FLAGSHIP ARMAMENT DRAFT (TAP TO PREVIEW, THEN CONFIRM — PICK 1):</strong>${s.officerCard && !s.cardClaimed ? '<span style="font-size:10.5px;color:#6ee7b7;margin-left:6px;">👤 = a signature card from one of your officers</span>' : ''}
         <div style="margin-top:6px;">${cardsHtml}</div>
         ${subHtml}
         ${previewHtml}

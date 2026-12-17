@@ -53,28 +53,28 @@
       hp: 84, fuel: 7, subsys: 'autoloader', maxBays: 2,
       tag: '3.1km Heavy Spinal & Dorsal/Ventral Broadside Dreadnought',
       desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Excels at Plating fortification and kinetic Shield-Ram slams.',
-      starter: ['v_autocannon','v_autocannon','v_ventral_flak','v_ventral_flak','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram']
+      starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun']
     },
     {
       id: 'spectre', name: 'Spectre-7 Stealth Cruiser', sprite: 'ship_spectre',
       hp: 68, fuel: 8, subsys: 'cloak_coil', maxBays: 2,
       tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser',
       desc: 'Agile black-ops cruiser pairing dorsal pulse lasers with ventral plasma needles, 0-cost Micro-Dart swarms, and Evasion ambush multipliers.',
-      starter: ['s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_belly_laser','s_dart_pod']
+      starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_cloak','s_needle']
     },
     {
       id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign',
       hp: 78, fuel: 7, subsys: 'flight_uplink', maxBays: 4,
       tag: '3.6km Twin-Prong Deep-Space Squadron Mothership',
       desc: 'Deep-space carrier with hydraulically sliding blast-door hangars, dorsal/ventral CIWS turrets, Viper Fighters, Aegis Drones & Ion Heavy Bombers.',
-      starter: ['c_point','c_point','c_ventral_ciws','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble']
+      starter: ['c_point','c_point','c_point','c_point','c_point','c_barrier','c_barrier','c_barrier','c_barrier','c_viper']
     },
     {
       id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon',
       hp: 72, fuel: 7, subsys: 'tachyon_prism', maxBays: 2,
       tag: '2.8km Experimental Horizon-Stance Capital Craft',
       desc: 'Cycles dorsal solar emitters and ventral void projectors between Solar Flare (2x weapon output), Void Shell (+50% Shields & +2⚡ exit burst), and 3x Apex Singularity.',
-      starter: ['a_bolt','a_bolt','a_ventral_shear','a_ventral_shear','a_ward','a_ward','a_ward','a_solar','a_void','a_flip']
+      starter: ['a_bolt','a_bolt','a_bolt','a_bolt','a_bolt','a_ward','a_ward','a_ward','a_ward','a_solar']
     }
   ];
 
@@ -1813,6 +1813,28 @@
     return `<div style="margin-top:14px;"><strong style="color:var(--gold);font-size:12px;">TACTICAL COMBAT &amp; HARDPOINT GLOSSARY</strong>${items}</div>`;
   }
 
+  /* v3.4 Simple starts: every ship begins with 5 basic attacks, 4 basic shields and 1 signature card.
+     Former starter cards that no longer begin in a deck become normal (common) rewards you can win. */
+  (function demoteRetiredStarters() {
+    const inStarter = new Set(SHIPS.flatMap(s => s.starter));
+    Object.values(CARDS).forEach(c => { if (c && c.rarity === 'starter' && !inStarter.has(c.id) && c.ship !== 'token') c.rarity = 'common'; });
+  })();
+
+  /* One card from an officer currently aboard that isn't in the deck yet (officers' cards are earned, not given) */
+  function draftOfficerCard(run) {
+    if (!run || !Array.isArray(run.crew)) return null;
+    const owned = new Set((run.deck || []).map(id => String(id).replace(/\+$/, '')));
+    const pool = [];
+    run.crew.forEach(c => (c.cards || []).forEach(raw => {
+      const id = typeof raw === 'object' && raw ? raw.id : String(raw || '');
+      if (id && !owned.has(id)) pool.push(id);
+    }));
+    if (!pool.length) return null;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    getCard(pick, run);
+    return pick;
+  }
+
   function draftRewardCards(shipId, count = 3) {
     syncStoryData();
     const pool = Object.values(CARDS).filter(c =>
@@ -1879,6 +1901,7 @@
     renderKeywordBox,
     renderGlossaryHtml,
     draftRewardCards,
+    draftOfficerCard,
     draftSubsystems
   };
 
