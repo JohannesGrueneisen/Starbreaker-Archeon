@@ -2217,74 +2217,142 @@
     },
 
     /* =========================================================================
-       ORGANIC PLANAR GABRIEL ASTROGATION STAR-WEB GENERATOR (21 INTERCONNECTED STARS)
+       v3.4 ACT-UNIQUE PLANAR STAR-WEB GENERATOR
+       Act I   — THE SHATTERED RIM: 3 entry stars, staggered cluster bands, dense web.
+       Act II  — THE NEBULA GRAVEYARD: 2 entry stars, braided upper/lower corridors
+                 split by a lane-blocking Dead Nebula with a derelict "Graveyard Heart".
+       Act III — THE DYSON CORE: 4 entry stars on concentric Dyson shells funnelling
+                 into the core; two shell plates only leave 2 breach chokepoints each.
+       All node IDs are namespaced per act (a{act}_s_{idx}) so visited history
+       can never collide across acts.
        ========================================================================= */
     buildActMap(act) {
+      act = Math.max(1, Math.min(3, act || 1));
       let seed = (Date.now() ^ (act * 2654435761)) >>> 0;
       const rand = () => {
         seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
         return seed / 4294967296;
       };
       const rng = (lo, hi) => lo + rand() * (hi - lo);
-
-      const bgs = this.assets.planetBgs;
+      const clampY = (y) => Math.max(0.12, Math.min(0.88, y));
       const pts = [];
+      const features = [];
+      const tryPlace = (px, py, minD, flags) => {
+        px = +px.toFixed(3); py = +clampY(py).toFixed(3);
+        if (!pts.every(p => Math.hypot(px - p.nx, py - p.ny) >= minD)) return false;
+        pts.push(Object.assign({ nx: px, ny: py, entry: false, pocket: false, isBoss: false }, flags || {}));
+        return true;
+      };
+      const placeJitter = (bx, by, jx, jy, minD, flags) => {
+        for (let a = 0; a < 26; a++) {
+          if (tryPlace(bx + rng(-jx, jx), by + rng(-jy, jy), minD, flags)) return true;
+        }
+        return false;
+      };
 
-      /* 1. 3 Left-Rim Entry Stars */
-      const entryYs = [0.21 + rng(-0.035, 0.035), 0.50 + rng(-0.045, 0.045), 0.79 + rng(-0.035, 0.035)];
-      entryYs.forEach((ey) => {
-        pts.push({
-          id: `s_${pts.length}`,
-          nx: +(0.072 + rng(-0.01, 0.02)).toFixed(3),
-          ny: +ey.toFixed(3),
-          entry: true,
-          pocket: false,
-          isBoss: false
+      /* Lane blockers (edges may not pass through these) */
+      let insideVoid = null;
+      const shells = [];
+
+      if (act === 1) {
+        /* ---------- ACT I: THE SHATTERED RIM ---------- */
+        [0.21, 0.50, 0.79].forEach(ey => tryPlace(0.072 + rng(-0.01, 0.02), ey + rng(-0.035, 0.035), 0.05, { entry: true }));
+        const bands = [0.19, 0.31, 0.43, 0.55, 0.67, 0.79];
+        bands.forEach((bx, bIdx) => {
+          const cnt = (bIdx === 1 || bIdx === 3 || bIdx === 4) ? 3 : 2;
+          const baseYs = cnt === 2
+            ? (bIdx % 2 === 0 ? [0.29, 0.71] : [0.25, 0.67])
+            : (bIdx % 2 === 1 ? [0.19, 0.50, 0.81] : [0.22, 0.53, 0.82]);
+          baseYs.forEach(by => placeJitter(bx, by, 0.034, 0.065, 0.092));
         });
-      });
+        [[0.37, 0.12], [0.62, 0.88]].forEach(([hx, hy]) => placeJitter(hx, hy, 0.035, 0.012, 0.085, { pocket: true }));
+        features.push({ kind: 'debris', seed: Math.floor(rand() * 9999) });
+      } else if (act === 2) {
+        /* ---------- ACT II: THE NEBULA GRAVEYARD ---------- */
+        const vcx = 0.50 + rng(-0.03, 0.03), vcy = 0.50 + rng(-0.04, 0.04);
+        const vrx = 0.135, vry = 0.205;
+        features.push({ kind: 'void', cx: +vcx.toFixed(3), cy: +vcy.toFixed(3), rx: vrx, ry: vry });
+        insideVoid = (x, y) => Math.pow((x - vcx) / vrx, 2) + Math.pow((y - vcy) / vry, 2) < 1;
 
-      /* 2. Staggered Organic Interior Star Clusters */
-      const bands = [0.19, 0.31, 0.43, 0.55, 0.67, 0.79];
-      bands.forEach((bx, bIdx) => {
-        const cnt = (bIdx === 1 || bIdx === 3 || bIdx === 4) ? 3 : 2;
-        const baseYs = cnt === 2
-          ? (bIdx % 2 === 0 ? [0.29, 0.71] : [0.25, 0.67])
-          : (bIdx % 2 === 1 ? [0.19, 0.50, 0.81] : [0.22, 0.53, 0.82]);
+        [0.33, 0.67].forEach(ey => tryPlace(0.075 + rng(-0.008, 0.015), ey + rng(-0.04, 0.04), 0.05, { entry: true }));
+        /* Graveyard Heart — derelict pocket at the centre of the dead nebula */
+        tryPlace(vcx + rng(-0.015, 0.015), vcy + rng(-0.03, 0.03), 0.05, { pocket: true, heart: true });
 
-        baseYs.forEach((by) => {
-          for (let attempt = 0; attempt < 26; attempt++) {
-            const px = +(bx + rng(-0.034, 0.034)).toFixed(3);
-            const py = +Math.max(0.13, Math.min(0.87, by + rng(-0.065, 0.065))).toFixed(3);
-            if (pts.every(p => Math.hypot(px - p.nx, py - p.ny) >= 0.092)) {
-              pts.push({ id: `s_${pts.length}`, nx: px, ny: py, entry: false, pocket: false, isBoss: false });
-              break;
+        const phase = rng(0, Math.PI * 2);
+        const bands = [0.18, 0.29, 0.40, 0.51, 0.62, 0.73, 0.83];
+        let extras = 0;
+        bands.forEach((bx, bi) => {
+          const upY = 0.235 + Math.sin(bx * 11 + phase) * 0.06;
+          const loY = 0.765 + Math.sin(bx * 11 + phase + 2.1) * 0.06;
+          [upY, loY].forEach(by => {
+            for (let a = 0; a < 26; a++) {
+              const px = bx + rng(-0.028, 0.028), py = by + rng(-0.035, 0.035);
+              if (insideVoid(px, py)) continue;
+              if (tryPlace(px, py, 0.09)) break;
+            }
+          });
+          /* Mid-lane crossroads only where the nebula doesn't reach */
+          if ((bi === 1 || bi === 5) && !insideVoid(bx, 0.5)) placeJitter(bx, 0.5, 0.025, 0.05, 0.09);
+          /* Occasional outer-drift stars braid the corridors */
+          if (extras < 2 && bi >= 2 && bi <= 5 && rand() < 0.42) {
+            if (placeJitter(bx + 0.05, rand() < 0.5 ? 0.12 : 0.88, 0.02, 0.01, 0.085)) extras++;
+          }
+        });
+      } else {
+        /* ---------- ACT III: THE DYSON CORE ---------- */
+        const CX = 0.945, YS = 1.25;
+        const ringPt = (r, th) => ({ x: CX - r * Math.cos(th), y: 0.5 + YS * r * Math.sin(th) });
+        const rings = [
+          { r: 0.845, n: 4, entry: true },
+          { r: 0.715, n: 3 },
+          { r: 0.585, n: 4 },
+          { r: 0.455, n: 3 },
+          { r: 0.330, n: 3 },
+          { r: 0.205, n: 2 }
+        ];
+        rings.forEach((ring, ri) => {
+          const thMax = Math.asin(Math.min(0.96, 0.37 / (YS * ring.r))) * 0.94;
+          const step = ring.n > 1 ? (2 * thMax) / (ring.n - 1) : 0;
+          const off = rng(-step * 0.18, step * 0.18);
+          for (let k = 0; k < ring.n; k++) {
+            const th = ring.n > 1 ? (-thMax + k * step + off) : 0;
+            for (let a = 0; a < 16; a++) {
+              const p = ringPt(ring.r + rng(-0.012, 0.012), th + rng(-0.03, 0.03));
+              if (tryPlace(p.x, p.y, ring.entry ? 0.06 : 0.085, { entry: !!ring.entry, ring: ri })) break;
             }
           }
         });
-      });
+        /* Shell-breach salvage pockets hugging the top & bottom of the shell lattice */
+        placeJitter(0.50 + rng(-0.03, 0.03), 0.12, 0.02, 0.005, 0.085, { pocket: true });
+        placeJitter(0.66 + rng(-0.03, 0.03), 0.88, 0.02, 0.005, 0.085, { pocket: true });
+        shells.push({ r: 0.65 }, { r: 0.39 });
+      }
 
-      /* 3. Off-Axis Nebula Salvage Pockets (High-Reward Detours!) */
-      [[0.37, 0.11], [0.62, 0.89]].forEach(([hx, hy]) => {
-        const px = +(hx + rng(-0.035, 0.035)).toFixed(3);
-        const py = +(hy + (hy < 0.5 ? rng(0, 0.025) : rng(-0.025, 0))).toFixed(3);
-        if (pts.every(p => Math.hypot(px - p.nx, py - p.ny) >= 0.085)) {
-          pts.push({ id: `s_${pts.length}`, nx: px, ny: py, entry: false, pocket: true, isBoss: false });
-        }
-      });
-
-      /* 4. Sector Boss Hypergate */
-      const bossIdx = pts.length;
-      pts.push({ id: `s_${bossIdx}`, nx: 0.925, ny: 0.50, entry: false, pocket: false, isBoss: true });
-
-      /* 5. Planar Gabriel Graph Triangulation (Zero Crossing Lanes!) */
-      const edgePairs = [];
+      /* Sector Boss Hypergate */
+      pts.push({ nx: 0.925, ny: 0.50, entry: false, pocket: false, isBoss: true });
+      const bossIdx = pts.length - 1;
+      const ids = pts.map((_, i) => `a${act}_s_${i}`);
       const n = pts.length;
+
+      const segHitsVoid = (a, b) => {
+        if (!insideVoid || a.heart || b.heart) return false;
+        for (let s = 1; s < 10; s++) {
+          const t = s / 10;
+          if (insideVoid(a.nx + (b.nx - a.nx) * t, a.ny + (b.ny - a.ny) * t)) return true;
+        }
+        return false;
+      };
+
+      /* Planar Gabriel Graph Triangulation (zero crossing lanes) */
+      let edgePairs = [];
       for (let i = 0; i < n; i++) {
         for (let j = i + 1; j < n; j++) {
           const pi = pts[i], pj = pts[j];
           if (Math.abs(pi.nx - pj.nx) > 0.225) continue;
           const dx = pi.nx - pj.nx, dy = (pi.ny - pj.ny) * 0.68;
           if (Math.hypot(dx, dy) > 0.285) continue;
+          if (pi.entry && pj.entry && act !== 3) continue;
+          if (segHitsVoid(pi, pj)) continue;
 
           const mx = (pi.nx + pj.nx) * 0.5, my = (pi.ny + pj.ny) * 0.5;
           const rSq = (Math.pow(pi.nx - mx, 2) + Math.pow((pi.ny - my) * 0.68, 2)) * 0.97;
@@ -2305,23 +2373,43 @@
         }
       }
 
-      /* 6. Guarantee 100% Web Connectivity From Entry Rim to Boss Hypergate */
-      while (true) {
+      /* Act III: Dyson shell plates — only 2 breach lanes survive per shell */
+      if (shells.length) {
+        const CX = 0.945, YS = 1.25;
+        const radOf = (p) => Math.hypot(CX - p.nx, (p.ny - 0.5) / YS);
+        const angOf = (x, y) => Math.atan2((y - 0.5) / YS, CX - x);
+        shells.forEach(sh => {
+          const crossing = edgePairs.filter(([u, v]) => (radOf(pts[u]) - sh.r) * (radOf(pts[v]) - sh.r) < 0 && !pts[u].isBoss && !pts[v].isBoss);
+          if (crossing.length <= 2) return;
+          crossing.sort(() => rand() - 0.5);
+          const a0 = crossing[0];
+          const ang = ([u, v]) => angOf((pts[u].nx + pts[v].nx) / 2, (pts[u].ny + pts[v].ny) / 2);
+          /* second breach: the crossing lane furthest (in angle) from the first */
+          let a1 = crossing[1], bestD = -1;
+          crossing.slice(1).forEach(e => { const d = Math.abs(ang(e) - ang(a0)); if (d > bestD) { bestD = d; a1 = e; } });
+          const keep = new Set([a0, a1]);
+          edgePairs = edgePairs.filter(e => !crossing.includes(e) || keep.has(e));
+        });
+      }
+
+      /* Guarantee 100% connectivity from the entry rim to the boss hypergate */
+      for (let guard = 0; guard < 40; guard++) {
         const adj = Array.from({ length: n }, () => []);
         edgePairs.forEach(([u, v]) => { adj[u].push(v); adj[v].push(u); });
         const q = pts.map((p, i) => (p.entry ? i : -1)).filter(i => i >= 0);
         const vis = new Set(q);
         for (let qi = 0; qi < q.length; qi++) {
-          for (const nxt of adj[q[qi]]) {
-            if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); }
-          }
+          for (const nxt of adj[q[qi]]) if (!vis.has(nxt)) { vis.add(nxt); q.push(nxt); }
         }
         if (vis.size === n) break;
         let best = null;
         vis.forEach(u => {
           for (let v = 0; v < n; v++) {
             if (vis.has(v)) continue;
-            const d = Math.hypot(pts[u].nx - pts[v].nx, (pts[u].ny - pts[v].ny) * 0.68);
+            let d = Math.hypot(pts[u].nx - pts[v].nx, (pts[u].ny - pts[v].ny) * 0.68);
+            const crosses = edgePairs.some(([a, b]) => a !== u && a !== v && b !== u && b !== v && segmentsIntersect(pts[u], pts[v], pts[a], pts[b]));
+            if (crosses) d += 1;
+            if (segHitsVoid(pts[u], pts[v])) d += 0.5;
             if (!best || d < best.d) best = { d, u, v };
           }
         });
@@ -2329,61 +2417,214 @@
         edgePairs.push([best.u, best.v]);
       }
 
-      const adjIds = Array.from({ length: n }, () => []);
-      edgePairs.forEach(([u, v]) => {
-        adjIds[u].push(pts[v].id);
-        adjIds[v].push(pts[u].id);
+      /* Breach markers = every lane that finally crosses a shell (incl. connectivity repairs) */
+      if (shells.length) {
+        const CX = 0.945, YS = 1.25;
+        const radOf = (p) => Math.hypot(CX - p.nx, (p.ny - 0.5) / YS);
+        const segCross = (a, b, R) => {
+          for (let t = 0; t <= 1.0001; t += 0.02) {
+            const x = a.nx + (b.nx - a.nx) * t, y = a.ny + (b.ny - a.ny) * t;
+            if (radOf({ nx: x, ny: y }) <= R) return { x, y };
+          }
+          return null;
+        };
+        const shellData = shells.map(sh => {
+          const gaps = [];
+          edgePairs.forEach(([u, v]) => {
+            const ru = radOf(pts[u]) - sh.r, rv = radOf(pts[v]) - sh.r;
+            if (ru * rv >= 0) return;
+            const outer = ru > 0 ? pts[u] : pts[v], inner = ru > 0 ? pts[v] : pts[u];
+            const hit = segCross(outer, inner, sh.r);
+            if (hit) gaps.push(+Math.atan2((hit.y - 0.5) / YS, CX - hit.x).toFixed(3));
+          });
+          return { r: sh.r, gaps };
+        });
+        features.push({ kind: 'shells', cx: CX, ys: YS, shells: shellData });
+      }
+
+      const adjIdx = Array.from({ length: n }, () => []);
+      edgePairs.forEach(([u, v]) => { adjIdx[u].push(v); adjIdx[v].push(u); });
+
+      /* Act-specific beacon distribution */
+      const QUOTA = {
+        1: { elite: 2, derelict: 3, market: 2, drydock: 2, anomaly: 5 },
+        2: { elite: 3, derelict: 4, market: 1, drydock: 2, anomaly: 4 },
+        3: { elite: 4, derelict: 2, market: 1, drydock: 2, anomaly: 3 }
+      }[act];
+      const types = pts.map(p => (p.isBoss ? 'boss' : p.entry ? 'combat' : null));
+      const counts = { elite: 0, derelict: 0, market: 0, drydock: 0, anomaly: 0 };
+      const setType = (i, t) => { types[i] = t; if (counts[t] !== undefined) counts[t]++; };
+
+      /* Last-chance repair anchorage beside the Warden */
+      const bossNb = adjIdx[bossIdx].filter(i => !pts[i].entry).sort((a, b) => pts[b].nx - pts[a].nx);
+      if (bossNb.length) setType(bossNb[0], 'drydock');
+
+      pts.forEach((p, i) => {
+        if (types[i] || !p.pocket) return;
+        if (act === 1) setType(i, counts.derelict === 0 ? 'derelict' : 'market');
+        else if (act === 2) setType(i, 'derelict');
+        else setType(i, counts.elite === 0 ? 'elite' : 'derelict');
       });
 
-      /* 7. Tactical Beacon Type Assignment Across the Web */
-      let marketCount = 0, derelictCount = 0, eliteCount = 0, drydockCount = 0;
-      const bossNeighbors = new Set(adjIds[bossIdx]);
-
-      const nodes = pts.map((p, idx) => {
-        const col = Math.max(0, Math.min(9, Math.round(p.nx * 9.5)));
-        let type = 'combat';
-        if (p.isBoss) {
-          type = 'boss';
-        } else if (p.entry) {
-          type = 'combat';
-        } else if (bossNeighbors.has(p.id) && drydockCount === 0) {
-          type = 'drydock'; drydockCount++;
-        } else if (p.pocket) {
-          type = derelictCount === 0 ? 'derelict' : 'market';
-          if (type === 'derelict') derelictCount++; else marketCount++;
-        } else if (p.nx >= 0.72 && drydockCount < 2 && rand() < 0.55) {
-          type = 'drydock'; drydockCount++;
-        } else if (p.nx >= 0.34 && p.nx <= 0.72 && derelictCount < 3 && (idx % 4 === 1)) {
-          type = 'derelict'; derelictCount++;
-        } else if (p.nx >= 0.40 && eliteCount < 2 && (p.ny < 0.28 || p.ny > 0.72)) {
-          type = 'elite'; eliteCount++;
-        } else if (p.nx >= 0.24 && marketCount < 2 && (idx % 5 === 2)) {
-          type = 'market'; marketCount++;
-        } else if (p.nx >= 0.38 && p.nx <= 0.58 && drydockCount < 2 && Math.abs(p.ny - 0.5) < 0.18) {
-          type = 'drydock'; drydockCount++;
-        } else if (idx % 3 === 0) {
-          type = 'anomaly';
+      const pool = pts.map((_, i) => i).filter(i => !types[i]);
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = pool[i]; pool[i] = pool[j]; pool[j] = t; }
+      const nearEntry = (i) => adjIdx[i].some(k => pts[k].entry);
+      const nearSame = (i, t) => adjIdx[i].some(k => types[k] === t);
+      const RULES = {
+        elite: (i) => pts[i].nx >= (act === 3 ? 0.30 : 0.40) && !nearEntry(i) && !nearSame(i, 'elite'),
+        derelict: (i) => pts[i].nx >= 0.24 && pts[i].nx <= 0.86,
+        market: (i) => pts[i].nx >= 0.22 && pts[i].nx <= 0.76 && !nearSame(i, 'market'),
+        drydock: (i) => pts[i].nx >= 0.42 && !nearSame(i, 'drydock'),
+        anomaly: () => true
+      };
+      ['market', 'elite', 'drydock', 'derelict', 'anomaly'].forEach(t => {
+        for (const i of pool) {
+          if (counts[t] >= QUOTA[t]) break;
+          if (!types[i] && RULES[t](i)) setType(i, t);
         }
+      });
+      if (counts.market === 0) { const i = pool.find(k => !types[k] && pts[k].nx >= 0.2); if (i !== undefined) setType(i, 'market'); }
 
+      const ACT_SUFFIX = {
+        1: STAR_SUFFIXES,
+        2: [' Wreck', ' Ossuary', ' Hulkfield', ' Shroud', ' Pyre', ' Silence', ' Cairn', ' Drift', ' Barrow', ' Veil'],
+        3: [' Shell', ' Lattice', ' Corona', ' Spoke', ' Mirror', ' Furnace', ' Collector', ' Array', ' Ring', ' Vault']
+      }[act];
+
+      const bgs = this.assets.planetBgs || [`bg_act${act}`];
+      const nodes = pts.map((p, idx) => {
         const pName = STAR_PREFIXES[(idx * 3 + act * 5) % STAR_PREFIXES.length];
-        const sName = p.isBoss ? 'Hypergate' : STAR_SUFFIXES[(idx * 7 + act * 2) % STAR_SUFFIXES.length];
+        const sName = p.isBoss ? (act === 3 ? 'Dyson Core' : 'Hypergate') : ACT_SUFFIX[(idx * 7 + act * 2) % ACT_SUFFIX.length];
         return {
-          id: p.id,
-          starName: `${pName.charAt(0).toUpperCase() + pName.slice(1)} ${sName.trim()}`,
+          id: ids[idx],
+          starName: `${pName.charAt(0).toUpperCase() + pName.slice(1)} ${String(sName).trim()}`,
           nx: p.nx,
           ny: p.ny,
-          col,
+          col: Math.max(0, Math.min(9, Math.round(p.nx * 9.5))),
           row: p.ny < 0.36 ? 0 : p.ny > 0.64 ? 2 : 1,
           entry: !!p.entry,
           pocket: !!p.pocket,
-          type,
+          type: types[idx] || 'combat',
           bgId: bgs[(act * 3 + idx) % bgs.length],
           planetId: `planet_act${act}`,
-          edges: adjIds[idx]
+          edges: adjIdx[idx].map(k => ids[k])
         };
       });
 
-      return { act, isWeb: true, nodes };
+      return { act, isWeb: true, schema: 2, layout: ['', 'rim', 'graveyard', 'dyson'][act], features, nodes };
+    },
+
+    /* v3.4 SAVE AUTO-HEAL: namespaces legacy s_N IDs and purges cross-act visited collisions */
+    healRunMap(r) {
+      if (!r || !r.map || !Array.isArray(r.map.nodes)) return;
+      const act = r.act || r.map.act || 1;
+      const prefix = `a${act}_`;
+      const legacy = r.map.nodes.some(n => !String(n.id).startsWith(prefix));
+      if (legacy) {
+        const remap = {};
+        r.map.nodes.forEach(n => { remap[n.id] = prefix + String(n.id).replace(/^a\d+_/, ''); });
+        /* Act 2/3 legacy saves: Act 1 IDs are mixed into visited and can't be separated —
+           keep only the current star so every un-cleared beacon (incl. the Boss) is live again. */
+        const keep = act >= 2 ? (r.curNodeId ? [r.curNodeId] : []) : (r.visited || []);
+        r.map.nodes.forEach(n => {
+          n.edges = (n.edges || []).map(e => remap[e]).filter(Boolean);
+          n.id = remap[n.id];
+        });
+        r.curNodeId = r.curNodeId ? (remap[r.curNodeId] || null) : null;
+        r.visited = keep.map(id => remap[id]).filter(Boolean);
+        if (r.activeEncounter && r.activeEncounter.nodeId && remap[r.activeEncounter.nodeId]) {
+          r.activeEncounter.nodeId = remap[r.activeEncounter.nodeId];
+        }
+        if (this.ui && this.ui.selNodeId) this.ui.selNodeId = remap[this.ui.selNodeId] || null;
+        r.map.act = act;
+        r.map.schema = 2;
+        this.saveAll();
+      }
+      const valid = new Set(r.map.nodes.map(n => n.id));
+      if (!Array.isArray(r.visited)) r.visited = [];
+      const before = r.visited.length;
+      r.visited = r.visited.filter(id => valid.has(id));
+      /* A boss is never a "cleared waypoint" — defeating it always advances the act */
+      const boss = r.map.nodes.find(n => n.type === 'boss');
+      if (boss && r.curNodeId !== boss.id) r.visited = r.visited.filter(id => id !== boss.id);
+      if (r.curNodeId && !valid.has(r.curNodeId)) r.curNodeId = null;
+      if (r.visited.length !== before && !legacy) this.saveAll();
+    },
+
+    /* Act-specific Star-Web terrain: Act I debris, Act II Dead Nebula, Act III Dyson shells */
+    drawMapFeatures(ctx, map, toScreen, w, h, spanW, spanH, tSec) {
+      if (!map || !Array.isArray(map.features)) return;
+      map.features.forEach(f => {
+        ctx.save();
+        if (f.kind === 'void') {
+          const c = toScreen(f.cx, f.cy);
+          const rx = f.rx * spanW, ry = f.ry * spanH;
+          const pulse = 1 + Math.sin(tSec * 0.9) * 0.025;
+          ctx.translate(c.x, c.y);
+          ctx.scale(1, ry / rx);
+          const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx * 1.25 * pulse);
+          g.addColorStop(0, 'rgba(10, 2, 24, 0.86)');
+          g.addColorStop(0.62, 'rgba(76, 29, 149, 0.30)');
+          g.addColorStop(0.9, 'rgba(139, 92, 246, 0.10)');
+          g.addColorStop(1, 'rgba(139, 92, 246, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, rx * 1.25 * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.35)';
+          ctx.setLineDash([4, 7]); ctx.lineDashOffset = tSec * 6;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore(); ctx.save();
+          ctx.font = '800 9px -apple-system, sans-serif';
+          ctx.fillStyle = 'rgba(196, 181, 253, 0.62)';
+          ctx.textAlign = 'center';
+          ctx.fillText('☠ DEAD NEBULA', c.x, c.y - ry * 0.55);
+          ctx.font = '700 8px -apple-system, sans-serif';
+          ctx.fillText('LANES BLOCKED', c.x, c.y - ry * 0.55 + 11);
+        } else if (f.kind === 'shells') {
+          (f.shells || []).forEach((sh, si) => {
+            const gaps = sh.gaps || [];
+            ctx.strokeStyle = `rgba(251, 191, 36, ${0.34 + Math.sin(tSec * 1.6 + si) * 0.08})`;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            let drawing = false;
+            ctx.beginPath();
+            for (let a = -1.56; a <= 1.56; a += 0.02) {
+              const ny = 0.5 + f.ys * sh.r * Math.sin(a);
+              const nx = f.cx - sh.r * Math.cos(a);
+              const open = gaps.some(g => Math.abs(g - a) < 0.075 / Math.max(0.3, sh.r));
+              if (ny < -0.04 || ny > 1.04 || open) { if (drawing) { ctx.stroke(); ctx.beginPath(); drawing = false; } continue; }
+              const p = toScreen(nx, ny);
+              if (!drawing) { ctx.moveTo(p.x, p.y); drawing = true; } else ctx.lineTo(p.x, p.y);
+            }
+            if (drawing) ctx.stroke();
+            gaps.forEach(g => {
+              const p = toScreen(f.cx - sh.r * Math.cos(g), 0.5 + f.ys * sh.r * Math.sin(g));
+              ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+              ctx.font = '800 8.5px -apple-system, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText('BREACH', p.x, p.y - 4);
+            });
+          });
+          ctx.font = '800 9px -apple-system, sans-serif';
+          ctx.fillStyle = 'rgba(253, 230, 138, 0.6)';
+          ctx.textAlign = 'right';
+          ctx.fillText('DYSON SHELL PLATING — CROSS AT BREACHES', w - 14, h - 10);
+        } else if (f.kind === 'debris') {
+          let s = f.seed || 7;
+          const rr = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; };
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+          for (let i = 0; i < 46; i++) {
+            const x = rr() * w, y = rr() * h, sz = 1 + rr() * 2.6;
+            ctx.save();
+            ctx.translate(x + Math.sin(tSec * 0.3 + i) * 2, y);
+            ctx.rotate(rr() * 6 + tSec * 0.1 * (i % 2 ? 1 : -1));
+            ctx.fillRect(-sz, -sz * 0.6, sz * 2, sz * 1.2);
+            ctx.restore();
+          }
+        }
+        ctx.restore();
+      });
     },
 
     startNewRun() {
@@ -2467,6 +2708,7 @@
       const r = this.run;
       if (!r) return;
       this.ensureConvoyDockButtons();
+      this.healRunMap(r);
       if (r.map) this.ensureStarWebCoords(r.map, r);
 
       const hullEl = document.getElementById('cv-hull');
@@ -2632,6 +2874,7 @@
       const r = this.run;
       const cv = document.getElementById('convoy-canvas');
       if (!r || !cv || !r.map) return;
+      this.healRunMap(r);
       this.ensureStarWebCoords(r.map, r);
 
       const wrap = document.getElementById('convoy-map-wrap');
@@ -2645,6 +2888,7 @@
       const padX = 52, padY = 34;
       const spanW = w - padX * 2, spanH = h - padY * 2;
       const toScreen = (nx, ny) => ({ x: padX + nx * spanW, y: padY + ny * spanH });
+      this.drawMapFeatures(ctx, r.map, toScreen, w, h, spanW, spanH, tSec);
 
       /* 1. Curved Archon Purge Wave Shockfront & Next-Cycle Projection Line */
       const pWave = typeof r.purgeWave === 'number' ? r.purgeWave : -0.14;
@@ -2927,6 +3171,9 @@
     routeEncounter(node, caughtByPurge, wasVisited = false, wasZeroFuel = false) {
       const r = this.run;
       if (!r) return;
+
+      /* Sector Wardens can never be skipped as a "cleared" transit waypoint */
+      if (node.type === 'boss') wasVisited = false;
 
       /* Revisiting an already-cleared star: safe transit waypoint UNLESS overtaken by the Purge Wave! */
       if (wasVisited) {

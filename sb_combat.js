@@ -140,7 +140,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.3',
+    VERSION: '3.4',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -784,11 +784,6 @@
         this.spawnSparks(ex, ey, '#fb923c', 8);
 
         if (!enemy.isDrone) {
-          if (zone === 'weapons' && !enemy.weaponsJammedTurn && rem >= Math.max(5, enemy.maxHp * 0.16)) {
-            enemy.weaponsJammedTurn = true;
-            enemy.jammed += 1;
-            this.addPopup(ex - 20, ey - 42, '🎯 WEAPONS JAMMED!', '#fbbf24');
-          }
           const crippleRatio = SB.run.subsystems.includes('boarding_clamps') ? 0.35 : 0.25;
           if (zone === 'engines' || forceEngineHit) {
             enemy.engineDmg += rem * (forceEngineHit ? 1.6 : 1.0);
@@ -805,6 +800,21 @@
         }
       } else {
         this.addPopup(ex, ey - 16, 'SHIELD BLOCKED', '#38bdf8');
+      }
+
+      /* v3.4 WEAPONS-ZONE JAM: every connecting weapons-zone shot jams the warship's batteries
+         (once per enemy per player turn, even through shields). Heavy hull hits add a 2nd stack. */
+      if (zone === 'weapons' && !enemy.isDrone && enemy.hp > 0) {
+        if (!enemy.weaponsJammedTurn) {
+          enemy.weaponsJammedTurn = true;
+          const heavy = rem >= Math.max(8, Math.round(enemy.maxHp * 0.16));
+          const stacks = heavy ? 2 : 1;
+          enemy.jammed += stacks;
+          SB.Audio.playSfx('emp', 0.3);
+          this.vfx.push({ kind: 'arc', x1: ex - 30, y1: ey - 10, x2: ex + 10, y2: ey + 8, color: '#a78bfa', life: 1.0 });
+          this.addPopup(ex - 20, ey - 42, `🎯 WEAPONS JAMMED +${stacks} (-25% DMG)`, '#fbbf24');
+          if (this.inspectedUid === enemy.uid) this.renderEnemyInspector(enemy.uid);
+        }
       }
 
       if (enemy.hp <= 0 && !enemy._exploded) {
@@ -1280,6 +1290,11 @@
           r.shipAlertReady = true;
           r.hull = Math.min(r.maxHull, r.hull + Math.round(r.maxHull * 0.25));
           r.fuel += 2;
+          /* v3.4: Fresh, act-namespaced Star-Web — wipe previous act's cleared waypoints */
+          r.visited = [];
+          r.jumpsInAct = 0;
+          r.awaySave = null;
+          if (SB.ui) SB.ui.selNodeId = null;
           r.map = SB.buildActMap(r.act);
           SB.state.archive.bestAct = Math.max(SB.state.archive.bestAct || 1, r.act);
 
@@ -1612,7 +1627,11 @@
               this.aim.lockZone = hit.zone;
               const est = this.previewCardDamage(card, hit.enemy, hit.zone);
               const tip = document.getElementById('arena-tooltip');
-              const zNote = hit.zone === 'weapons' ? '🎯 WEAPONS (85% DMG + JAM)' : hit.zone === 'engines' ? '🪝 ENGINES (85% DMG + CRIPPLE FOR BOARDING)' : '💥 CORE (100% HULL DMG)';
+              const zNote = hit.zone === 'weapons'
+                ? (hit.enemy.weaponsJammedTurn
+                    ? '🎯 WEAPONS (85% DMG • ALREADY JAMMED THIS TURN)'
+                    : '🎯 WEAPONS (85% DMG + JAM: -25% NEXT ATTACK)')
+                : hit.zone === 'engines' ? '🪝 ENGINES (85% DMG + CRIPPLE FOR BOARDING)' : '💥 CORE (100% HULL DMG)';
               tip.innerHTML = `<strong style="color:var(--gold);">LOCK: ${hit.enemy.name}</strong> • ${zNote}${est !== null ? ` • <strong style="color:var(--emerald);">FINAL DMG: ${est}</strong>` : ''}`;
               tip.style.display = 'block';
             }
@@ -1750,7 +1769,7 @@
         <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">
           Power: ${e.power} • Exposed: ${e.exposed} • Jammed: ${e.jammed} • Burn: ${e.burn}
         </div>
-        ${e.enginesCrippled ? `<button data-action="open-boarding" data-uid="${e.uid}" class="btn-emerald" style="width:100%;margin-top:6px;">🪝 BOARD CRIPPLED WARSHIP</button>` : (!e.isDrone && !e.isBoss ? `<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Tip: Aim weapon drag-arrow at stern <strong>ENGINES</strong> to cripple &amp; capture intact!</div>` : '')}
+        ${e.enginesCrippled ? `<button data-action="open-boarding" data-uid="${e.uid}" class="btn-emerald" style="width:100%;margin-top:6px;">🪝 BOARD CRIPPLED WARSHIP</button>` : (!e.isDrone ? `<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Tip: Aim at the bow <strong>WEAPONS</strong> reticle to Jam (-25% next attack)${e.isBoss ? '' : ', or the stern <strong>ENGINES</strong> to cripple &amp; capture intact'}!</div>` : '')}
       `;
       box.style.display = 'block';
     },
@@ -1764,9 +1783,14 @@
         const midY = e._opaqueCy || e._cy;
         if (Math.abs(x - e._cx) <= hw && Math.abs(y - midY) <= hh) {
           if (e.isDrone) return { enemy: e, zone: 'core' };
-          const leftEdge = e._cx - (e._opaqueW || e._w || 140) * 0.5;
-          const relX = (x - leftEdge) / Math.max(1, e._opaqueW || e._w || 140);
-          const zone = relX < 0.34 ? 'weapons' : relX > 0.68 ? 'engines' : 'core';
+          /* v3.4: Lock the zone whose on-screen reticle is closest to the pointer, so the
+             zone you SEE highlighted is always the zone the shot resolves against. */
+          let zone = 'core', best = Infinity;
+          ['weapons', 'core', 'engines'].forEach(zn => {
+            const zp = this.getEnemyZoneCoords(e, zn);
+            const d = Math.hypot((x - zp.x), (y - zp.y) * 0.6);
+            if (d < best) { best = d; zone = zn; }
+          });
           return { enemy: e, zone };
         }
       }
@@ -2118,10 +2142,10 @@
         const ibY = Math.max(18, opaqueTop - 13);
         const dmgVal = mv.dmg ? this.calcEnemyHitDmg(e, mv.dmg) : 0;
         const intentTxt = mv.intent === 'spawn' ? '🚀 LAUNCH DRONE'
-          : mv.dmg ? `⚔ ${dmgVal}${mv.hits > 1 ? 'x' + mv.hits : ''}${mv.shield ? ' 🛡' + mv.shield : ''}`
+          : mv.dmg ? `⚔ ${dmgVal}${mv.hits > 1 ? 'x' + mv.hits : ''}${mv.shield ? ' 🛡' + mv.shield : ''}${e.jammed > 0 ? ' ⚡JAM' : ''}`
           : mv.shield || mv.allyShield ? `🛡 +${mv.shield || mv.allyShield}` : `⚡ ${mv.name}`;
         ctx.font = '800 10.5px -apple-system, sans-serif';
-        const tw = Math.max(66, Math.min(w * 0.45, ctx.measureText(intentTxt).width + 18));
+        const tw = Math.max(66, Math.min(w * 0.45, ctx.measureText(intentTxt).width + 28));
         const ibX = clampX(ex, tw, w, 8);
         ctx.fillStyle = 'rgba(9, 17, 34, 0.92)';
         ctx.strokeStyle = mv.dmg ? 'rgba(244,63,94,0.78)' : 'rgba(56,189,248,0.72)';
