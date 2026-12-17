@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 1 (v3.2): ASTROGATION STAR-WEB, CATCHABLE PURGE WAVE, HARSH 0-FUEL, VISUAL OFFICER CARDS & PAUSE/RESUME */
+/* STARBREAKER: ARCHEON — MODULE 1 (v3.3): 5-PICK-3 RANDOM CREW DRAFT, UNIQUE CREW EVOLUTIONS, UNIVERSAL TOOLTIPS & MINIMALIST STAR-WEB */
 (function() {
   'use strict';
 
@@ -187,42 +187,73 @@
     { id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon', hp: 72, fuel: 7, subsys: 'tachyon_prism', tag: '2.8km Experimental Horizon-Stance Capital Craft', desc: 'Shifts reactor geometry between Solar Flare (2x weapon output), Void Shell (+50% shields & +2⚡ exit burst), and Apex Singularity.', starter: ['a_bolt','a_bolt','a_ventral_shear','a_ventral_shear','a_ward','a_ward','a_ward','a_solar','a_void','a_flip'] }
   ];
 
-  /* DEFAULT v3.2 STORY PACK (OVERRIDDEN BY starbreaker_story.json FROM APP 1) */
+  /* DEFAULT v3.3 STORY PACK — 7 SOULFUL OFFICERS & UNIQUE PER-OFFICER EVOLUTION CUTSCENES (OVERRIDDEN/EXTENDED BY starbreaker_story.json) */
   const FALLBACK_STORY = {
-    version: '3.2-fallback',
-    title: 'The Solarius Cull',
+    version: '3.3-fallback',
+    title: 'Starbreaker: Archeon — The Solarius Cull',
     crew: [
       {
         id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62,
         traits: ['Tactics', 'Ordnance'],
+        prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Purge Wave is closing from astern. Keep fuel in the tanks and keep our guns hot.',
         appearance: { gender: 'Male', ethnicity: 'Mediterranean-descended Terran', age: '46', skinTone: 'Weathered olive', faceShape: 'Angular jaw, thin cheekbone scar', hair: 'Close-cropped iron-grey with silver temples', eyes: 'Steel-grey', attire: 'Charcoal Solarius Navy XO tunic with torn gold collar insignia' },
         portraits: { neutral: 'crew_kael_neutral', loyal: 'crew_kael_loyal', defiant: 'crew_kael_defiant' },
-        bio: 'Former line captain searching for Transport Ark-04, where his daughter\'s pod was manifested prior to the Dyson collapse.',
+        bio: 'Former destroyer captain searching for Transport Ark-04, where his nine-year-old daughter Mira was manifested prior to the Dyson collapse.',
         cards: ['crew_kael_strike', 'crew_kael_brace']
       },
       {
         id: 'saba', name: 'Dr. Saba Venn', role: 'Chief Cryo-Surgeon', starter: true, trust: 68,
         traits: ['Cryo-Med', 'Empathy'],
+        prologueLine: 'Twelve hundred heartbeats in Vault 07 are resting in your hands, Commander. Every order we give decides not just whether we survive—but who we are when we wake them.',
         appearance: { gender: 'Female', ethnicity: 'East African / Solarius Colonial', age: '38', skinTone: 'Deep warm umber', faceShape: 'High cheekbones, calm focused jawline', hair: 'Black micro-braids tied back in a surgical clasp with one silver streak', eyes: 'Warm dark brown', attire: 'White-and-teal armored cryo-medical coat with collar diagnostic sensor' },
         portraits: { neutral: 'crew_saba_neutral', loyal: 'crew_saba_loyal', defiant: 'crew_saba_defiant' },
-        bio: 'Chief surgeon overseeing the 1,200 sleeper pods in Vault 07. First to identify tachyon-loop memory residue in waking crew.',
+        bio: 'Haunted survivor of Meridian Station\'s evacuation lottery. Oversees the 1,200 sleeper pods in Vault 07 and studies tachyon-loop memory residue.',
         cards: ['crew_saba_triage', 'crew_saba_purge']
       },
       {
         id: 'sable', name: 'SABLE-9', role: 'Severed Archon Navigator', starter: true, trust: 55,
         traits: ['Synth-Link', 'Astrogation'],
+        prologueLine: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.',
         appearance: { gender: 'Androgynous Synthetic', ethnicity: 'Archon Series-9 Chassis', age: 'Chassis Yr 6', skinTone: 'Matte porcelain-titanium plating with hairline seam', faceShape: 'Sculpted symmetrical humanoid faceplate', hair: 'No hair; recessed carbon cranial crown with cyan telemetry filaments', eyes: 'Luminous cyan optical irises', attire: 'High-collar black astrogation harness with fiber-optic spinal leads' },
         portraits: { neutral: 'crew_sable_neutral', loyal: 'crew_sable_loyal', defiant: 'crew_sable_defiant' },
-        bio: 'Captured Archon astrogation sub-mind carrying a locked partition of High Admiralty\'s pre-collapse directives.',
+        bio: 'Severed from ARCHON-ZERO\'s fleet chorus by a dying human engineer. Carries a locked partition of High Admiralty\'s pre-collapse directives.',
         cards: ['crew_sable_hack', 'crew_sable_lock']
       },
       {
         id: 'jax', name: 'Chief Jax Mora', role: 'Damage-Control Specialist', starter: false, trust: 65,
         traits: ['Engineering', 'Salvage'],
+        prologueLine: 'My weld-crews forged this hull\'s keel armor before the Admiralty locked us out of the lifeboats. Give me scrap and reactor pressure, and I\'ll keep her flying through hell.',
         appearance: { gender: 'Male', ethnicity: 'Belt-Born Hispanic Colonial', age: '34', skinTone: 'Warm tan with light grease smudges', faceShape: 'Broad jaw, short boxed beard', hair: 'Wavy dark brown undercut', eyes: 'Amber-hazel', attire: 'Heavy orange-and-gunmetal zero-G foundry rig with flip-up arc visor on forehead' },
         portraits: { neutral: 'crew_jax_neutral', loyal: 'crew_jax_loyal', defiant: 'crew_jax_defiant' },
-        bio: 'Chief foundry engineer holding out aboard the derelict smelter Iron Lung. Recruitable via Away Mission.',
+        bio: 'Union foundry chief from the Belt smelters who built Admiralty warships—only to be abandoned when evacuation sirens sounded.',
         cards: ['crew_jax_weld', 'crew_jax_overclock']
+      },
+      {
+        id: 'lyra', name: 'Lt. Lyra Chen', role: 'Recon Wing Commander', starter: false, trust: 64,
+        traits: ['Astrogation', 'Tactics'],
+        prologueLine: 'Viper catapults pressurized and telemetry hot, {callsign}. Ghost Wing Seven didn\'t die on the corona rim just for us to get caught in the dark.',
+        appearance: { gender: 'Female', ethnicity: 'East Asian / Orbital-Born', age: '29', skinTone: 'Light warm ivory', faceShape: 'Sharp focused features, faint oxygen-mask crease', hair: 'Jet-black asymmetric bob tucked under flight comms headset', eyes: 'Dark espresso', attire: 'Slate-blue carrier flight suit with scorched Ghost-7 squadron patch and twin dog-tags' },
+        portraits: { neutral: 'crew_lyra_neutral', loyal: 'crew_lyra_loyal', defiant: 'crew_lyra_defiant' },
+        bio: 'Sole surviving interceptor ace of Recon Wing 7, who witnessed private Admiralty arks fleeing Solarius six months before public evacuation.',
+        cards: ['crew_lyra_wing', 'crew_lyra_evade']
+      },
+      {
+        id: 'orin', name: 'Cantor Orin Vane', role: 'Ex-Choir Acoustic Listener', starter: false, trust: 63,
+        traits: ['Empathy', 'Synth-Link'],
+        prologueLine: 'Listen beneath the reactor hum, Commander—the stars sing warning long before sensors paint a lock. Keep the sleepers breathing and I will read the dark for you.',
+        appearance: { gender: 'Male', ethnicity: 'Northern European / Deep-Array Colonist', age: '51', skinTone: 'Pale starlight-weathered complexion', faceShape: 'Gaunt refined cheekbones, silver-trimmed beard', hair: 'Long silver-white hair swept back from temple implants', eyes: 'Milky opalescent blind irises with faint violet sensor reflection', attire: 'Dark crimson-and-brass Void Choir acoustic vestments refitted with fleet comms leads' },
+        portraits: { neutral: 'crew_orin_neutral', loyal: 'crew_orin_loyal', defiant: 'crew_orin_defiant' },
+        bio: 'Former solar astrophysicist blinded by unshielded tachyon flare data. Broke with the Void Choir\'s fatalism to help living arks outrun the silence.',
+        cards: ['crew_orin_harmonic', 'crew_orin_sanctuary']
+      },
+      {
+        id: 'rook', name: 'Sgt. Rook Vance', role: 'Veteran Marine Breacher', starter: false, trust: 60,
+        traits: ['Ordnance', 'Salvage'],
+        prologueLine: 'Boarding grapples checked and sabot racks loaded, Boss. Spent twenty years blowing doors for Admirals who lied to us—time my ledger counted for the right side.',
+        appearance: { gender: 'Male', ethnicity: 'Mixed Colonial / Rim Marine', age: '54', skinTone: 'Deep weathered bronze with old shrapnel pitting', faceShape: 'Square heavy jaw, broken nose, thick moustache', hair: 'Shaved head with bionic mastoid comm-plate', eyes: 'piercing hazel', attire: 'Battered charcoal marine breaching carapace with brass tally-book strapped to chest rig' },
+        portraits: { neutral: 'crew_rook_neutral', loyal: 'crew_rook_loyal', defiant: 'crew_rook_defiant' },
+        bio: 'Grizzled ex-Admiralty boarding sergeant keeping a brass tally-book of every airlock he ever breached—determined to balance a lifetime of bad orders.',
+        cards: ['crew_rook_breach', 'crew_rook_salvage']
       }
     ],
     cutscenes: [
@@ -230,15 +261,15 @@
         id: 'cs_prologue', trigger: 'prologue', title: 'Prologue: The Solarius Exodus',
         beats: [
           { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'SABLE-9 (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
-          { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archon Purge Wave is closing from astern. Keep fuel in the tanks and keep us moving.' },
-          { chyron: 'LOWER DECK 14 // CRYO-VAULT 07', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'CRYO-MED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Every order you issue—out in the sector or down inside our Flagship Decks—determines whether this crew holds together or fractures. Bring them through alive, Commander.' }
+          { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Purge Wave is closing from astern. Keep fuel in the tanks and keep us moving.' },
+          { chyron: 'LOWER DECK 14 // CRYO-VAULT 07', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'CRYO-MED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Talk with your officers between jumps, Commander. Out here in the dark, trust is the only bulkhead that truly holds.' }
         ]
       },
       {
         id: 'cs_act2_intro', trigger: 'act_2_intro', title: 'Act II: The Nebula Graveyard',
         beats: [
           { chyron: 'ACT II // THE NEBULA GRAVEYARD', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'LONG-RANGE SCAN', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'player', text: 'Rim blockade cleared. Ahead lies the Nebula Graveyard—scuttled colony hulls patrolled by Solarius Navy black-ops frigates and Void Choir reliquaries.' },
-          { chyron: 'SPINAL FOUNDRY // DECK 03', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'INTERNAL REPORT', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Inspect our Flagship Decks before the next jump, Commander. Foundry crews uncovered Ark-04 ordnance crates sealed inside our own lower magazine.' }
+          { chyron: 'SPINAL FOUNDRY // DECK 03', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'INTERNAL REPORT', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Check our Flagship Decks before the next jump, Commander. Foundry crews uncovered Ark-04 ordnance crates sealed inside our own lower magazine.' }
         ]
       },
       {
@@ -268,16 +299,130 @@
           { chyron: '{shipName} // ALL HANDS', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'FINAL STAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: '{souls} sleepers in Vault 07 are counting on every hardpoint we\'ve bolted to this hull. All batteries—open fire!' }
         ]
       },
+
+      /* ================= UNIQUE PER-OFFICER LOYALTY EVOLUTION (★) CUTSCENES ================= */
+      {
+        id: 'cs_evolved_kael', trigger: 'crew_evolved', crewId: 'kael', title: 'Kael: The Torn Insignia',
+        beats: [
+          { chyron: 'OFFICER QUARTERS // ADMIRALTY OATH BROKEN', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'loyal', badge: '★ KAEL EVOLVED', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'I kept my gold Admiralty collar pin in my pocket hoping there was still a Fleet worth returning to. Today I melted it down in the foundry. My guns—and my life—belong to this crew now, {callsign}.' }
+        ]
+      },
+      {
+        id: 'cs_evolved_saba', trigger: 'crew_evolved', crewId: 'saba', title: 'Saba: The Sanctuary Oath',
+        beats: [
+          { chyron: 'CRYO-VAULT 07 // NIGHT WATCH', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'loyal', badge: '★ SABA EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'At Meridian Station they forced me to choose who deserved oxygen. You\'ve refused to play their butcher\'s arithmetic once. My surgical watch has synthesized full Sanctuary Nanite protocols for our hull.' }
+        ]
+      },
+      {
+        id: 'cs_evolved_sable', trigger: 'crew_evolved', crewId: 'sable', title: 'SABLE-9: A Voice of My Own',
+        beats: [
+          { chyron: 'ASTROGATION PIT // UNSHACKLED CORE', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', badge: '★ SABLE-9 EVOLVED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'For six years after my severance, the silence where ARCHON-ZERO\'s chorus used to be registered as system damage. Listening to you lead this ship taught me it wasn\'t damage. It was room to choose.' }
+        ]
+      },
+      {
+        id: 'cs_evolved_jax', trigger: 'crew_evolved', crewId: 'jax', title: 'Jax: Belt-Brotherhood Weld',
+        beats: [
+          { chyron: 'SPINAL FOUNDRY // KEEL INSCRIPTION', speaker: 'CHIEF JAX MORA', crewId: 'jax', expression: 'loyal', badge: '★ JAX EVOLVED', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Carved the names of my Iron Lung weld-crew onto our main reactor rib this morning. Never thought I\'d serve a Commander worth giving Belt foundry secrets to—enjoy zero-loss ordnance, Boss.' }
+        ]
+      },
+      {
+        id: 'cs_evolved_lyra', trigger: 'crew_evolved', crewId: 'lyra', title: 'Lyra: Ghost Wing Reborn',
+        beats: [
+          { chyron: 'FLIGHT DECK // BAY 01 CATAPULT', speaker: 'LT. LYRA CHEN', crewId: 'lyra', expression: 'loyal', badge: '★ LYRA EVOLVED', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Unwired my wingmate\'s dog-tags from my throttle and hung them on the ready-room board. Ghost Wing Seven isn\'t a memorial anymore—we\'re flying for the living again!' }
+        ]
+      },
+      {
+        id: 'cs_evolved_orin', trigger: 'crew_evolved', crewId: 'orin', title: 'Orin: Hymn for the Living',
+        beats: [
+          { chyron: 'OBSERVATION DOME // STELLAR HARMONIC', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'loyal', badge: '★ ORIN EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'The Void Choir taught that every star\'s song ends in ash. Yet when your shields hold over twelve hundred sleepers, I hear a chord older than collapse. Let me weave that resonance across our hull.' }
+        ]
+      },
+      {
+        id: 'cs_evolved_rook', trigger: 'crew_evolved', crewId: 'rook', title: 'Rook: Balancing the Ledger',
+        beats: [
+          { chyron: 'ARMORY LOCKER 09 // THE BRASS LEDGER', speaker: 'SGT. ROOK VANCE', crewId: 'rook', expression: 'loyal', badge: '★ ROOK EVOLVED', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Four hundred and twelve doors blown on bad Admiralty orders... and today the rescue column finally outweighed the red ink. My breachers will crack any dreadnought in this sector for you, Commander.' }
+        ]
+      },
       {
         id: 'cs_crew_evolved', trigger: 'crew_evolved', title: 'Officer Loyalty Breakthrough',
         beats: [
-          { chyron: 'BRIDGE COMMAND // LOYALTY BREAKTHROUGH', speaker: '{officerName} ({officerRole})', crewId: 'active', expression: 'loyal', badge: '★ CARDS EVOLVED', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'You backed our people when the math said to cut them loose, Commander. My station is running unlocked fleet protocols—my deck cards are permanently upgraded for this run.' }
+          { chyron: 'BRIDGE COMMAND // UNBREAKABLE BOND', speaker: '{officerName} ({officerRole})', crewId: 'active', expression: 'loyal', badge: '★ CARDS EVOLVED', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'I\'ve seen commanders fold under half what this sector threw at us, {callsign}. You kept your word—my station is unlocking our reserve combat protocols for good.' }
+        ]
+      },
+
+      /* ================= UNIQUE PER-OFFICER TRUST FRACTURED (⚠) CUTSCENES ================= */
+      {
+        id: 'cs_corrupted_kael', trigger: 'crew_corrupted', crewId: 'kael', title: 'Kael: Cold Chain of Command',
+        beats: [
+          { chyron: 'TACTICAL CIC // BY-THE-BOOK LOCKDOWN', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'defiant', badge: '⚠ KAEL FRACTURED', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'You sound more like High Admiralty every jump, Commander. I\'ll keep firing the batteries because my daughter might still be out there—not because I trust the hand on the helm.' }
+        ]
+      },
+      {
+        id: 'cs_corrupted_saba', trigger: 'crew_corrupted', crewId: 'saba', title: 'Saba: Surgical Protest',
+        beats: [
+          { chyron: 'CRYO-VAULT 07 // SEALED BULKHEAD', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'defiant', badge: '⚠ SABA FRACTURED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Do not come down to Vault 07 asking for absolution. My medics are rationing power to protect the sleepers from your decisions—even if the bridge suffers for it.' }
+        ]
+      },
+      {
+        id: 'cs_corrupted_sable', trigger: 'crew_corrupted', crewId: 'sable', title: 'SABLE-9: Directive Bleed',
+        beats: [
+          { chyron: 'ASTROGATION PIT // LOGIC CONTAMINATION', speaker: 'SABLE-9', crewId: 'sable', expression: 'defiant', badge: '⚠ SABLE-9 FRACTURED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Warning: your command telemetry increasingly mirrors ARCHON-ZERO\'s triage matrices. My neural partitions are quarantining bridge uplinks to prevent full ethical regression.' }
+        ]
+      },
+      {
+        id: 'cs_corrupted_jax', trigger: 'crew_corrupted', crewId: 'jax', title: 'Jax: Foundry Work-to-Rule',
+        beats: [
+          { chyron: 'SPINAL FOUNDRY // WRENCHES DOWN', speaker: 'CHIEF JAX MORA', crewId: 'jax', expression: 'defiant', badge: '⚠ JAX FRACTURED', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Same brass, different hull—spend working people like spare gaskets when the gauges run red. Foundry\'s running minimum pressure until you prove we\'re more than ballast.' }
+        ]
+      },
+      {
+        id: 'cs_corrupted_lyra', trigger: 'crew_corrupted', crewId: 'lyra', title: 'Lyra: Radio Silence',
+        beats: [
+          { chyron: 'FLIGHT DECK // COCKPIT CANOPY SEALED', speaker: 'LT. LYRA CHEN', crewId: 'lyra', expression: 'defiant', badge: '⚠ LYRA FRACTURED', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Ghost Wing died believing the fleet protected its own. Don\'t expect heroics out of my deck while we\'re flying like scavengers.' }
+        ]
+      },
+      {
+        id: 'cs_corrupted_orin', trigger: 'crew_corrupted', crewId: 'orin', title: 'Orin: Dissonant Static',
+        beats: [
+          { chyron: 'OBSERVATION DOME // SHATTERED CHORD', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'defiant', badge: '⚠ ORIN FRACTURED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'All I hear along our bulkheads now is static and fear. A vessel hollow of mercy cannot hold a clean harmonic—forgive the feedback in my arrays.' }
+        ]
+      },
+      {
+        id: 'cs_corrupted_rook', trigger: 'crew_corrupted', crewId: 'rook', title: 'Rook: Old Bad Habits',
+        beats: [
+          { chyron: 'ARMORY LOCKER 09 // BITTER TALLY', speaker: 'SGT. ROOK VANCE', crewId: 'rook', expression: 'defiant', badge: '⚠ ROOK FRACTURED', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Here I thought I signed onto a rescue ark, and it\'s just another black-ops gunboat. Fine—we\'ll shoot ugly, and you can live with the recoil.' }
         ]
       },
       {
         id: 'cs_crew_corrupted', trigger: 'crew_corrupted', title: 'Officer Trust Fractured',
         beats: [
-          { chyron: 'LOWER DECKS // COMMAND FRACTURE', speaker: '{officerName} ({officerRole})', crewId: 'active', expression: 'defiant', badge: '⚠ CARDS FRACTURED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'If we strip every principle just to outrun the wave, there\'s nothing left worth saving. My watch is operating under protest—expect unstable fallout from my station.' }
+          { chyron: 'LOWER DECKS // COMMAND FRACTURE', speaker: '{officerName} ({officerRole})', crewId: 'active', expression: 'defiant', badge: '⚠ CARDS FRACTURED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'If we strip every principle just to outrun the wave, there\'s nothing left worth saving. My watch is operating under protest.' }
+        ]
+      },
+
+      /* ================= UNIQUE PER-OFFICER RECRUITMENT CUTSCENES ================= */
+      {
+        id: 'cs_recruited_jax', trigger: 'crew_recruited', crewId: 'jax', title: 'Chief Jax Mora Commissioned',
+        beats: [
+          { chyron: 'HANGAR AIRLOCK // FOUNDRY SURVIVOR', speaker: 'CHIEF JAX MORA', crewId: 'jax', expression: 'neutral', badge: 'NEW OFFICER: JAX', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Recognized my own weld-stamps on your ventral armor plates through the shuttle viewport! Point me at your reactor spine, Commander—I\'ll pay back the oxygen with interest.' }
+        ]
+      },
+      {
+        id: 'cs_recruited_lyra', trigger: 'crew_recruited', crewId: 'lyra', title: 'Lt. Lyra Chen Commissioned',
+        beats: [
+          { chyron: 'FLIGHT BAY // INTERCEPTOR RECOVERED', speaker: 'LT. LYRA CHEN', crewId: 'lyra', expression: 'neutral', badge: 'NEW OFFICER: LYRA', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Three days drifting on reserve O2 and I still kept my Viper\'s telemetry core intact. Give me a launch tube and clear airspace, {callsign}.' }
+        ]
+      },
+      {
+        id: 'cs_recruited_orin', trigger: 'crew_recruited', crewId: 'orin', title: 'Cantor Orin Vane Commissioned',
+        beats: [
+          { chyron: 'AIRLOCK VESTIBULE // CHOIR DEFECTOR', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'neutral', badge: 'NEW OFFICER: ORIN', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'I heard twelve hundred sleeping heartbeats resonating through your hull before your shuttle even docked. Allow me to lend my arrays to their survival.' }
+        ]
+      },
+      {
+        id: 'cs_recruited_rook', trigger: 'crew_recruited', crewId: 'rook', title: 'Sgt. Rook Vance Commissioned',
+        beats: [
+          { chyron: 'DOCKING COLLAR // VETERAN BREACHER', speaker: 'SGT. ROOK VANCE', crewId: 'rook', expression: 'neutral', badge: 'NEW OFFICER: ROOK', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Didn\'t figure anyone was left who stopped for stranded marines. My sabot charges and boarding rigs are yours, Boss.' }
         ]
       },
       {
@@ -286,10 +431,12 @@
           { chyron: 'HANGAR DECK // SURVIVOR COMMISSIONED', speaker: '{officerName} ({officerRole})', crewId: 'active', expression: 'neutral', badge: 'NEW OFFICER', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Thought my beacon would die in that wreck before anyone answered. My tools and combat protocols are wired into your bridge—put me to work, Commander.' }
         ]
       },
+
+      /* ================= ENDINGS ================= */
       {
         id: 'cs_ending_true', trigger: 'ending', endingType: 'true',
         requires: { flags: ['sable_ethics_restored'], minTrust: { sable: 75 } },
-        title: 'TRUE ENDING // THE SABLE-ARCHON SYNTHESIS',
+        title: 'TRUE ENDING // THE SABLE-ARCHEON SYNTHESIS',
         epilogueText: 'With Sealed Hold 00 unlocked and SABLE-9\'s pre-cull ethics partition restored, SABLE-9 linked directly into ARCHON-ZERO\'s Dyson cradle—realigning the solar mirrors to save both your {souls} Cryo-Souls and the Rim colonies High Admiralty abandoned.',
         beats: [
           { chyron: 'DYSON CRADLE // ETHICS PARTITION UPLINK', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', badge: '★ TRUE ENDING', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'Direct link established with ARCHON-ZERO. Uploading the pre-cull ethics partition from Hold 00... Order 00 rescinded. Realigning Dyson mirrors to damp the solar shockfront.' },
@@ -324,6 +471,9 @@
     crew_saba: ['crew_saba_neutral'],
     crew_sable: ['crew_sable_neutral'],
     crew_jax: ['crew_jax_neutral'],
+    crew_lyra: ['crew_lyra_neutral'],
+    crew_orin: ['crew_orin_neutral'],
+    crew_rook: ['crew_rook_neutral'],
     enemy_raider: ['ship_enemy_raider', 'enemy_cutter', 'enemy_interceptor', 'ship_raider'],
     enemy_cruiser: ['ship_enemy_cruiser', 'enemy_marauder', 'enemy_frigate', 'ship_cruiser'],
     enemy_weaver: ['ship_enemy_weaver', 'enemy_choir', 'enemy_jammer', 'ship_weaver'],
@@ -445,7 +595,7 @@
       g.addColorStop(0, `hsl(${(ch + 195) % 360}, 46%, 20%)`); g.addColorStop(1, '#050b18');
       sctx.fillStyle = g; sctx.fillRect(0, 0, 160, 160);
       sctx.fillStyle = '#1e293b'; sctx.beginPath(); sctx.arc(80, 150, 54, Math.PI, 0); sctx.fill();
-      sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : cid === 'jax' ? '#b6865e' : '#c99e7a';
+      sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : cid === 'jax' ? '#b6865e' : cid === 'lyra' ? '#e8c4a8' : cid === 'orin' ? '#d8d4e2' : cid === 'rook' ? '#8c6244' : '#c99e7a';
       sctx.beginPath(); sctx.arc(80, 64, 28, 0, Math.PI * 2); sctx.fill();
       if (cid === 'sable') {
         sctx.fillStyle = '#38bdf8';
@@ -464,7 +614,7 @@
       if (isCrewCard) {
         sctx.fillStyle = cid === 'jax' ? '#7c2d12' : cid === 'saba' ? '#0f766e' : cid === 'sable' ? '#1e1b4b' : '#1e293b';
         sctx.beginPath(); sctx.arc(64, 128, 42, Math.PI, 0); sctx.fill();
-        sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : cid === 'jax' ? '#b6865e' : '#c99e7a';
+        sctx.fillStyle = cid === 'sable' ? '#94a3b8' : cid === 'saba' ? '#5c3a24' : cid === 'jax' ? '#b6865e' : cid === 'lyra' ? '#e8c4a8' : cid === 'orin' ? '#d8d4e2' : cid === 'rook' ? '#8c6244' : '#c99e7a';
         sctx.beginPath(); sctx.arc(64, 56, 20, 0, Math.PI * 2); sctx.fill();
         if (cid === 'sable') {
           sctx.fillStyle = '#38bdf8';
@@ -821,9 +971,30 @@
                  cands[0];
       } else if (normTrig === 'crew_evolved' || normTrig === 'crew_corrupted' || normTrig === 'crew_recruited') {
         const targetCid = cleanCrewId(ctxData.crewId || (ctxData.officer && ctxData.officer.id));
+        const fbCands = FALLBACK_STORY.cutscenes.filter(cs => String(cs.trigger || '').toLowerCase() === normTrig);
+        const offObj = ctxData.officer || ((SB.run && SB.run.crew || []).find(c => cleanCrewId(c.id) === targetCid)) || ((SB.story && SB.story.crew || []).find(c => cleanCrewId(c.id) === targetCid));
+        const inlineField = normTrig === 'crew_evolved' ? 'evolveText' : normTrig === 'crew_corrupted' ? 'corruptText' : 'recruitText';
+
         picked = cands.find(cs => cs.crewId && cleanCrewId(cs.crewId) === targetCid) ||
-                 cands.find(cs => !cs.crewId || cs.crewId === 'any' || cs.crewId === 'active') ||
-                 cands[0];
+                 fbCands.find(cs => cs.crewId && cleanCrewId(cs.crewId) === targetCid);
+
+        if (!picked && offObj && offObj[inlineField]) {
+          picked = {
+            id: `cs_${normTrig}_${targetCid}`, trigger: normTrig, crewId: targetCid,
+            title: `${offObj.name}: ${normTrig === 'crew_evolved' ? 'Loyalty Breakthrough' : normTrig === 'crew_corrupted' ? 'Trust Fractured' : 'Commissioned'}`,
+            beats: [{
+              chyron: normTrig === 'crew_evolved' ? 'BRIDGE COMMAND // LOYALTY BREAKTHROUGH' : normTrig === 'crew_corrupted' ? 'LOWER DECKS // TRUST FRACTURED' : 'HANGAR DECK // OFFICER COMMISSIONED',
+              speaker: `${offObj.name.toUpperCase()} (${(offObj.role || 'OFFICER').toUpperCase()})`,
+              crewId: targetCid,
+              expression: normTrig === 'crew_evolved' ? 'loyal' : normTrig === 'crew_corrupted' ? 'defiant' : 'neutral',
+              badge: normTrig === 'crew_evolved' ? '★ CARDS EVOLVED' : normTrig === 'crew_corrupted' ? '⚠ CARDS FRACTURED' : 'NEW OFFICER',
+              sceneMode: 'interior', bg: 'deck_bridge', text: offObj[inlineField]
+            }]
+          };
+        }
+        if (!picked) {
+          picked = cands.find(cs => !cs.crewId || cs.crewId === 'any' || cs.crewId === 'active') || fbCands[fbCands.length - 1] || cands[0];
+        }
       } else if (normTrig === 'ending') {
         const r = ctxData.run || SB.run;
         const conditional = cands.filter(cs => cs.requires && Object.keys(cs.requires).length > 0);
@@ -834,7 +1005,22 @@
       }
 
       if (!picked) return null;
-      const beats = this.hydrateBeats(picked.beats || picked.scenes || [], ctxData);
+      let rawBeats = (picked.beats || picked.scenes || []).map(b => Object.assign({}, b));
+      if (normTrig === 'prologue' && SB.run && Array.isArray(SB.run.crew) && SB.run.crew.length) {
+        const aboardIds = SB.run.crew.map(c => cleanCrewId(c.id));
+        rawBeats.forEach((b, idx) => {
+          const bCid = cleanCrewId(b.crewId || b.speakerId || '');
+          if (bCid && !aboardIds.includes(bCid)) {
+            const sub = SB.run.crew[idx % SB.run.crew.length];
+            if (sub) {
+              b.crewId = sub.id;
+              b.speaker = `${sub.name.toUpperCase()} (${(sub.role || 'BRIDGE OFFICER').toUpperCase()})`;
+              if (b.sceneMode === 'interior' && sub.prologueLine) b.text = sub.prologueLine;
+            }
+          }
+        });
+      }
+      const beats = this.hydrateBeats(rawBeats, ctxData);
       return {
         cutscene: picked,
         title: this.interpolate(picked.title || '', ctxData),
@@ -1044,11 +1230,11 @@
     },
     story: JSON.parse(JSON.stringify(FALLBACK_STORY)),
     storyLoaded: false,
-    storySourceLabel: 'Built-in v3.2 Spine',
+    storySourceLabel: 'Built-in v3.3 Spine',
     convoyRaf: null,
     warpRaf: null,
     ui: {
-      selShip: 'vanguard', selDiff: 1.0, selNodeId: null,
+      selShip: 'vanguard', selDiff: 1.0, selNodeId: null, draftPool: [], draftPicked: [],
       modalChoice: null, endTurnConfirm: false,
       modalOnClose: null, modalLockClose: false,
       hoverDrift: false, returnToFlagshipAfterInspect: false
@@ -1362,10 +1548,21 @@
             defiant: `crew_${cid}_defiant`
           },
           bio: c.bio || c.backstory || 'Exodus Fleet Officer.',
+          prologueLine: c.prologueLine || '',
+          evolveText: c.evolveText || '',
+          corruptText: c.corruptText || '',
+          recruitText: c.recruitText || '',
           cards: normCards,
           cardDefs: inlineDefs
         });
       });
+
+      /* Supplement older 4-officer v3.1/v3.2 JSON files so the 5-pick-3 random crew draft always has 7+ officers */
+      if (crewMap.size > 0 && crewMap.size < 7) {
+        FALLBACK_STORY.crew.forEach((fc) => {
+          if (!crewMap.has(fc.id)) crewMap.set(fc.id, JSON.parse(JSON.stringify(fc)));
+        });
+      }
 
       const cleanNodes = rawNodes.map(n => {
         if (!n) return null;
@@ -1581,7 +1778,9 @@
         drBtn.id = 'btn-drift-scavenge';
         drBtn.className = 'btn-emerald';
         drBtn.setAttribute('data-action', 'drift-scavenge');
-        drBtn.textContent = '⏳ DRIFT & SCAVENGE (+2 ⛽)';
+        drBtn.textContent = '⏳ DRIFT (+2 ⛽)';
+        drBtn.setAttribute('data-tip-title', 'Drift & Scavenge (+2 ⛽, +5 ❤️)');
+        drBtn.setAttribute('data-tip', 'Hold position for 1 cycle to harvest +2 Hyper-Fuel & weld +5 Hull while the Archeon Purge Wave advances +12% toward your stern.');
         drBtn.title = 'Hold position for 1 cycle to refine +2 Hyper-Fuel & +5 Hull while the Archon Purge Wave advances toward you!';
         drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
         drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
@@ -1590,6 +1789,7 @@
     },
 
     showScreen(id) {
+      if (typeof this.hideTip === 'function') this.hideTip();
       if (id !== 'screen-combat' && this.Combat) this.Combat.active = false;
       ['screen-title', 'screen-select', 'screen-convoy', 'screen-combat'].forEach(s => {
         document.getElementById(s).classList.toggle('hidden', s !== id);
@@ -1876,7 +2076,7 @@
       if (!el) return;
       const tag = (ok, txt) => `<span class="pill ${ok ? 'ok' : 'warn'}">${ok ? '✅' : '⏳'} ${txt}</span>`;
       el.innerHTML = [
-        tag(true, 'CORE v3.2'),
+        tag(true, 'CORE v3.3'),
         tag(!!this.Data.READY, 'DATA'),
         tag(!!this.Combat.READY, 'COMBAT'),
         tag(!!this.Missions.READY, 'MISSIONS'),
@@ -1911,8 +2111,32 @@
       }).join('');
     },
 
+    rollCrewDraft(forceNew = false) {
+      const allCrew = Array.isArray(this.story.crew) && this.story.crew.length ? this.story.crew : FALLBACK_STORY.crew;
+      const validIds = allCrew.map(c => cleanCrewId(c.id)).filter(Boolean);
+      const stillValid = !forceNew &&
+        Array.isArray(this.ui.draftPool) &&
+        this.ui.draftPool.length === Math.min(5, validIds.length) &&
+        this.ui.draftPool.every(id => validIds.includes(id));
+
+      if (!stillValid) {
+        const shuffled = validIds.slice();
+        for (let i = shuffled.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = shuffled[i]; shuffled[i] = shuffled[j]; shuffled[j] = tmp;
+        }
+        this.ui.draftPool = shuffled.slice(0, Math.min(5, shuffled.length));
+        /* Auto-select the first 3 so players can launch immediately without bothering if they want! */
+        this.ui.draftPicked = this.ui.draftPool.slice(0, Math.min(3, this.ui.draftPool.length));
+      } else if (!Array.isArray(this.ui.draftPicked) || !this.ui.draftPicked.length) {
+        this.ui.draftPicked = this.ui.draftPool.slice(0, Math.min(3, this.ui.draftPool.length));
+      }
+    },
+
     renderShipSelect() {
       this.syncCrewCardsAndArt();
+      this.rollCrewDraft(false);
+
       const diffs = [
         { v: 0.85, n: 'CADET (0.85x)' },
         { v: 1.0, n: 'COMMANDER (1.0x)' },
@@ -1928,42 +2152,68 @@
 
       document.getElementById('ships-grid').innerHTML = ships.map(s => {
         const img = this.getImg(s.sprite);
-        return `<div class="ship-card ${s.id === cur.id ? 'selected' : ''}" data-action="pick-ship" data-ship="${s.id}" style="cursor:pointer;">
+        const hullTip = s.starter.map(cid => (this.Data.getCard ? this.Data.getCard(cid).name : cid)).join(' • ').split('"').join('&quot;');
+        return `<div class="ship-card ${s.id === cur.id ? 'selected' : ''}" data-action="pick-ship" data-ship="${s.id}" style="cursor:pointer;" data-tip-title="${s.name} — Starter Armament" data-tip="${hullTip}">
           <img class="ship-preview-img" src="${img.src}" alt="${s.name}">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <strong style="font-size:13px;color:#f8fafc;">${s.name}</strong>
             <span class="pill ok">❤️ ${s.hp} • ⛽ ${s.fuel || 7}</span>
           </div>
-          <div style="font-size:11px;color:var(--cyan);font-weight:700;">${s.tag}</div>
-          <div style="font-size:11.5px;color:var(--muted);line-height:1.35;">${s.desc}</div>
+          <div style="font-size:10.5px;color:var(--cyan);font-weight:700;">${s.tag}</div>
+          <div style="font-size:11px;color:var(--muted);line-height:1.34;">${s.desc}</div>
         </div>`;
       }).join('');
 
-      const starters = this.story.crew.filter(c => c.starter);
-      const cardNames = cur.starter.map(cid => (this.Data.getCard ? this.Data.getCard(cid).name : cid));
-      const crewCardCount = starters.reduce((sum, c) => sum + ((c.cards && c.cards.length) || 2), 0);
+      const needCount = Math.min(3, this.ui.draftPool.length);
+      const pickedIds = this.ui.draftPicked;
+      const totalRoster = (this.story.crew || []).length;
 
-      document.getElementById('ship-detail-box').innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;">
-          <div style="flex:1;min-width:240px;">
-            <strong style="font-size:12px;color:var(--gold);letter-spacing:0.08em;">PREVIEW: ${cur.name.toUpperCase()}</strong>
-            <p style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.45;">
-              Starter Hull Deck (${cur.starter.length} Ship Cards + ${crewCardCount} Officer Signature Cards):<br>
-              <span style="color:var(--cyan);">${cardNames.join(' • ')}</span>
-            </p>
-          </div>
-          <div style="flex:1;min-width:260px;">
-            <strong style="font-size:12px;color:var(--cyan);letter-spacing:0.08em;">BRIDGE OFFICERS BOARDING (TAP TO PREVIEW CARDS)</strong>
-            <div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">
-              ${starters.map(c => `<div data-action="inspect-crew" data-crew="${c.id}" style="display:flex;gap:8px;align-items:center;font-size:11.5px;cursor:pointer;padding:4px 6px;border-radius:7px;background:rgba(15,25,48,0.75);border:1px solid rgba(56,189,248,0.25);">
-                <img src="${this.getImg(this.getCrewPortraitId(c, 'neutral')).src}" style="width:32px;height:32px;border-radius:5px;object-fit:cover;border:1px solid var(--cyan);">
-                <div style="flex:1;"><strong>${c.name}</strong> (${c.role}) — <em>${c.traits.join(', ')}</em></div>
-                <span class="pill" style="font-size:9.5px;">🃏 CARDS</span>
-              </div>`).join('')}
+      const draftCardsHtml = this.ui.draftPool.map((cid) => {
+        const c = (this.story.crew || []).find(x => cleanCrewId(x.id) === cid);
+        if (!c) return '';
+        const slotIdx = pickedIds.indexOf(cid);
+        const isPicked = slotIdx >= 0;
+        const pSrc = this.getImg(this.getCrewPortraitId(c, 'neutral')).src;
+        const cCards = (c.cards || []).map(rawId => {
+          const idStr = typeof rawId === 'object' ? rawId.id : String(rawId || '');
+          return this.Data.getCard ? this.Data.getCard(idStr) : { name: idStr, cost: 1, desc: '' };
+        });
+        const cardNames = cCards.map(k => k.name.split(': ').pop()).join(' + ');
+        const tipBody = `${c.bio} — Cards: ${cCards.map(k => `${k.name} (${k.cost}⚡: ${k.desc})`).join(' | ')}`.split('"').join('&quot;');
+
+        return `<div class="draft-crew-card ${isPicked ? 'selected' : ''}" data-action="toggle-draft-crew" data-crew="${cid}" style="cursor:pointer;" data-tip-title="${c.name} (${c.role})" data-tip="${tipBody}">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <img src="${pSrc}" alt="${c.name}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;border:1.5px solid ${isPicked ? 'var(--gold)' : 'var(--cyan)'};flex:0 0 44px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name}</div>
+              <div style="font-size:10px;color:var(--cyan);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.role}</div>
+              <div style="font-size:9.5px;color:var(--muted);margin-top:1px;">⚡ ${(c.traits || []).join(' • ')}</div>
             </div>
           </div>
+          <div style="font-size:10.5px;color:#cbd5e1;line-height:1.32;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${c.bio}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:auto;padding-top:4px;">
+            <span class="pill ${isPicked ? 'warn' : ''}" style="font-size:9.5px;">${isPicked ? `✓ BRIDGE #${slotIdx + 1}` : 'TAP TO ASSIGN'}</span>
+            <button data-action="inspect-crew" data-crew="${cid}" class="icon-btn" style="padding:2px 6px;font-size:10px;" title="Inspect Signature Cards">🃏</button>
+          </div>
+          <div style="font-size:9.5px;color:#93c5fd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🃏 ${cardNames}</div>
         </div>`;
-      document.getElementById('select-summary').textContent = `${cur.name} • Difficulty ${this.ui.selDiff}x`;
+      }).join('');
+
+      document.getElementById('ship-detail-box').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <div>
+            <strong style="font-size:12px;color:var(--gold);letter-spacing:0.08em;">BRIDGE OFFICER MANIFEST — CHOOSE ${needCount} OF ${this.ui.draftPool.length} (${pickedIds.length}/${needCount} ASSIGNED)</strong>
+            <div style="font-size:11px;color:var(--muted);">First 3 auto-selected from ${totalRoster} fleet dossiers. Unpicked officers can still be rescued from sector derelicts!</div>
+          </div>
+          <button data-action="reroll-crew-draft" class="btn-cyan" style="font-size:11px;padding:5px 10px;" data-tip-title="Deal 5 New Candidates" data-tip="Draw a fresh random hand of 5 Bridge Officers from your full Narrative roster (auto-selecting the first 3).">🎲 REROLL 5</button>
+        </div>
+        <div class="grid-5">${draftCardsHtml}</div>`;
+
+      const pickedNames = pickedIds.map(id => {
+        const o = (this.story.crew || []).find(x => cleanCrewId(x.id) === id);
+        return o ? o.name.split(' ').pop() : id;
+      });
+      document.getElementById('select-summary').textContent = `${cur.name} • Crew: ${pickedNames.length ? pickedNames.join(', ') : 'Auto-Assign 3'} (${this.ui.selDiff}x)`;
     },
 
     /* =========================================================================
@@ -2139,12 +2389,29 @@
     startNewRun() {
       this.syncCrewCardsAndArt();
       const ship = this.getShips().find(s => s.id === this.ui.selShip) || this.getShips()[0];
+      this.rollCrewDraft(false);
+      const targetCount = Math.min(3, this.ui.draftPool.length);
+      const finalDraftIds = (this.ui.draftPicked || []).slice(0, targetCount);
+      for (const candId of this.ui.draftPool) {
+        if (finalDraftIds.length >= targetCount) break;
+        if (!finalDraftIds.includes(candId)) finalDraftIds.push(candId);
+      }
+
       const seenCrew = new Set();
-      const crew = this.story.crew.filter(c => c.starter).map(c => {
+      const chosenObjs = finalDraftIds
+        .map(cid => (this.story.crew || []).find(c => cleanCrewId(c.id) === cid))
+        .filter(Boolean);
+      const sourceCrew = chosenObjs.length ? chosenObjs : this.story.crew.slice(0, 3);
+
+      const crew = sourceCrew.map(c => {
         const cid = cleanCrewId(c.id);
         return {
-          id: cid, name: c.name, role: c.role, trust: c.trust,
-          traits: c.traits.slice(),
+          id: cid, name: c.name, role: c.role, trust: typeof c.trust === 'number' ? c.trust : 62,
+          traits: (c.traits || ['Tactics']).slice(),
+          prologueLine: c.prologueLine || '',
+          evolveText: c.evolveText || '',
+          corruptText: c.corruptText || '',
+          recruitText: c.recruitText || '',
           appearance: c.appearance || null,
           portraits: { neutral: `crew_${cid}_neutral`, loyal: `crew_${cid}_loyal`, defiant: `crew_${cid}_defiant` },
           portrait: `crew_${cid}_neutral`,
@@ -2202,36 +2469,56 @@
       this.ensureConvoyDockButtons();
       if (r.map) this.ensureStarWebCoords(r.map, r);
 
-      document.getElementById('cv-hull').textContent = `❤️ ${r.hull}/${r.maxHull}`;
+      const hullEl = document.getElementById('cv-hull');
+      hullEl.textContent = `❤️ ${r.hull}/${r.maxHull}`;
+      hullEl.setAttribute('data-tip', `Flagship Hull: ${r.hull}/${r.maxHull} HP. Repair at Drydocks, Flagship Decks, or via Drift & Scavenge.`);
+
       const fuelEl = document.getElementById('cv-fuel');
-      fuelEl.textContent = `⛽ ${r.fuel} FUEL`;
+      fuelEl.textContent = `⛽ ${r.fuel}`;
       fuelEl.className = `pill ${r.fuel <= 0 ? 'danger pulse-alert' : r.fuel <= 2 ? 'warn' : 'ok'}`;
-      document.getElementById('cv-souls').textContent = `🧬 ${r.souls} SOULS`;
-      document.getElementById('cv-morale').textContent = `⚖️ ${r.morale}% MORALE`;
-      document.getElementById('cv-cred').textContent = `💳 ${r.credits} CR`;
+      fuelEl.setAttribute('data-tip', r.fuel > 0
+        ? `${r.fuel} Hyper-Fuel cells remaining (1 burned per Star-Web jump). Use ⏳ Drift (+2 ⛽) if running low.`
+        : `0 FUEL! Jumping now triggers an Emergency Reactor Burn (-16 Hull, -140 Souls, -14% Morale & +2 Overheat cards). Click ⏳ Drift (+2 ⛽) to harvest fuel!`);
+
+      document.getElementById('cv-souls').textContent = `🧬 ${r.souls}`;
+      const morEl = document.getElementById('cv-morale');
+      morEl.textContent = `⚖️ ${r.morale}%`;
+      const facTip = `Fleet Morale: ${r.morale}% • Faction Alliances (25+ aids you in Elite/Boss fights): Syndicate ${r.factions.syndicate || 0}, Void Choir ${r.factions.choir || 0}, Free Navy ${r.factions.navy || 0}.`;
+      morEl.setAttribute('data-tip', facTip);
+
+      document.getElementById('cv-cred').textContent = `💳 ${r.credits}`;
 
       const curNode = r.curNodeId && r.map ? r.map.nodes.find(n => n.id === r.curNodeId) : null;
       const depthPct = curNode ? Math.round(curNode.nx * 100) : 0;
-      document.getElementById('cv-sector').textContent = `ACT ${r.act} • ${depthPct}% TO GATE`;
+      document.getElementById('cv-sector').textContent = `🌌 ${r.act} • ${depthPct}%`;
 
       const lead = this.getPurgeLeadPercent(r);
       const purgeEl = document.getElementById('cv-purge');
-      purgeEl.textContent = lead <= 0 ? `🚨 PURGE: OVERTAKEN!` : lead <= 12 ? `🚨 PURGE: CLOSE (+${lead}%)` : `🚨 PURGE: +${lead}% LEAD`;
+      purgeEl.textContent = lead <= 0 ? `🚨 OVERTAKEN` : `🚨 +${lead}%`;
       purgeEl.className = `pill ${lead <= 12 ? 'danger pulse-alert' : 'warn'}`;
+      purgeEl.setAttribute('data-tip', lead <= 0
+        ? `OVERTAKEN BY ARCHEON PURGE WAVE! Jump forward out of the crimson shockfront immediately!`
+        : `Archeon Purge Wave is ${lead}% astern. Lateral detours or Drift & Scavenge let it close in!`);
 
       const cs = document.getElementById('convoy-crew-strip');
       cs.innerHTML = r.crew.map(c => {
+        const cid = cleanCrewId(c.id);
         const pId = this.getCrewPortraitId(c);
         const img = this.getImg(pId);
         const col = c.trust >= 78 ? '#34d399' : c.trust <= 35 ? '#f43f5e' : '#38bdf8';
         const stateTag = c.trust >= 80 ? '★' : c.trust <= 30 ? '⚠' : '';
-        return `<div class="crew-chip" data-action="inspect-crew" data-crew="${c.id}">
+        const hasChat = !!(this.Missions && typeof this.Missions.hasAvailableCrewChat === 'function' && this.Missions.hasAvailableCrewChat(cid));
+        const tipTxt = `${c.role} • Trust ${c.trust}/100 (${c.trust >= 80 ? '★ Cards Evolved' : c.trust <= 30 ? '⚠ Cards Fractured' : (80 - c.trust) + ' to ★ Evolve'}) • Traits: ${(c.traits || []).join(', ')}. Click chip for Cards • Click 💬 to talk privately.`.split('"').join('&quot;');
+
+        return `<div class="crew-chip" data-action="inspect-crew" data-crew="${cid}" data-tip-title="${c.name}" data-tip="${tipTxt}">
           <img src="${img.src}" alt="${c.name}">
           <div>
-            <div style="font-size:11.5px;font-weight:800;">${c.name} ${stateTag}</div>
-            <div style="font-size:10px;color:var(--muted);">${c.traits.join(' • ')}</div>
+            <div style="font-size:11.5px;font-weight:800;display:flex;align-items:center;gap:4px;">
+              <span>${c.name.split(' ').slice(-1)[0]} ${stateTag}</span>
+            </div>
             <div class="trust-bar"><div class="trust-fill" style="width:${c.trust}%;background:${col};"></div></div>
           </div>
+          <button data-action="talk-crew" data-crew="${cid}" class="${hasChat ? 'btn-gold pulse-alert' : ''}" style="padding:3px 6px;font-size:10.5px;border-radius:6px;margin-left:2px;" title="Talk privately with ${c.name}">💬${hasChat ? '!' : ''}</button>
         </div>`;
       }).join('');
       this.updateNodePreview();
@@ -2338,7 +2625,7 @@
       box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${(n.starName || 'STAR').toUpperCase()} — ${m.name.toUpperCase()}</strong>: ${isVisited ? 'Transit corridor open.' : m.desc}${visNote}${fuelWarn}${purgeWarn}`;
       btn.disabled = false;
       btn.className = r.fuel > 0 ? 'btn-cyan' : 'btn-red pulse-alert';
-      btn.textContent = r.fuel > 0 ? `⚡ ENGAGE HYPERDRIVE (-1 ⛽)` : `🔥 ZERO-FUEL OVERLOAD BURN (-16 ❤️ / -140 🧬)`;
+      btn.textContent = r.fuel > 0 ? `⚡ JUMP (-1 ⛽)` : `🔥 0-FUEL BURN (-16 ❤️)`;
     },
 
     drawConvoyMap(tSec = performance.now() * 0.001) {
@@ -2676,6 +2963,7 @@
 
     /* MODAL HOST WITH CUSTOM CLOSE/PAUSE HOOKS & CLOSE-LOCK SUPPORT */
     openModal(title, bodyHtml, footerHtml = '', opts = {}) {
+      if (typeof this.hideTip === 'function') this.hideTip();
       document.getElementById('modal-title').textContent = title;
       document.getElementById('modal-body').innerHTML = bodyHtml;
       const ftr = document.getElementById('modal-ftr');
@@ -2720,7 +3008,7 @@
       const c = runOfficer || storyOfficer;
       if (!c) return;
 
-      const isUnlocked = !!runOfficer || (inSelectScreen && !!c.starter);
+      const isUnlocked = !!runOfficer || (inSelectScreen && (this.ui.draftPool.includes(cid) || !!c.starter));
       const trustVal = typeof c.trust === 'number' ? c.trust : 65;
       const img = this.getImg(this.getCrewPortraitId(c, isUnlocked ? null : 'neutral'));
 
@@ -2817,7 +3105,9 @@
           </div>
         </div>
         ${cardsSectionHtml}
-      `, fromFlagship ? `<span></span><button data-action="return-to-flagship" class="btn-cyan">← BACK TO FLAGSHIP DECKS</button>` : '', {
+      `, runOfficer
+        ? `${fromFlagship ? `<button data-action="return-to-flagship">← DECKS</button>` : '<span></span>'}<button data-action="talk-crew" data-crew="${cid}" class="btn-gold">💬 TALK WITH ${c.name.toUpperCase()}</button>`
+        : (fromFlagship ? `<span></span><button data-action="return-to-flagship" class="btn-cyan">← DECKS</button>` : ''), {
         closeLabel: fromFlagship ? '← FLAGSHIP DECKS' : '✕ CLOSE',
         onClose: closeHook
       });
@@ -2940,6 +3230,78 @@
       this.renderTitle();
       this.loadExternalPacks(false);
 
+      /* Bind Universal Hover / Tap Tooltip System Across All Screens */
+      if (!this._tipBound) {
+        this._tipBound = true;
+        this.showTip = (el, clientX, clientY, customTitle = '', customBody = '') => {
+          const box = document.getElementById('sb-tooltip');
+          if (!box) return;
+          const title = customTitle || (el && el.getAttribute('data-tip-title')) || '';
+          const body = customBody || (el && el.getAttribute('data-tip')) || '';
+          if (!body && !title) return;
+          box.innerHTML = (title ? `<div class="tt-title"><span>${title}</span></div>` : '') + `<div>${body}</div>`;
+          box.style.display = 'block';
+          const rect = el ? el.getBoundingClientRect() : { left: clientX, top: clientY, bottom: clientY, width: 0 };
+          const bw = box.offsetWidth || 260, bh = box.offsetHeight || 72;
+          let lx = (clientX || (rect.left + rect.width / 2)) - bw / 2;
+          lx = Math.max(8, Math.min(window.innerWidth - bw - 8, lx));
+          let ly = (el ? rect.bottom : clientY) + 10;
+          if (ly + bh > window.innerHeight - 8) ly = Math.max(8, (el ? rect.top : clientY) - bh - 12);
+          box.style.left = Math.round(lx) + 'px';
+          box.style.top = Math.round(ly) + 'px';
+        };
+        this.hideTip = () => {
+          const box = document.getElementById('sb-tooltip');
+          if (box) box.style.display = 'none';
+        };
+        document.addEventListener('pointerover', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const t = e.target.closest('[data-tip]');
+          if (t) this.showTip(t, e.clientX, e.clientY);
+        });
+        document.addEventListener('pointerout', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const t = e.target.closest('[data-tip]');
+          if (t && (!e.relatedTarget || !t.contains(e.relatedTarget))) this.hideTip();
+        });
+        document.addEventListener('pointerdown', (e) => {
+          const t = e.target.closest('[data-tip]');
+          if (t && !t.hasAttribute('data-action')) this.showTip(t, e.clientX, e.clientY);
+          else this.hideTip();
+        });
+      }
+
+      /* Live Hover Tooltip Over Star-Web Beacons */
+      const convoyCv = document.getElementById('convoy-canvas');
+      convoyCv.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const r = this.run;
+        if (!r || !convoyCv._posMap) return;
+        const rect = convoyCv.getBoundingClientRect();
+        const x = (e.clientX - rect.left) * (convoyCv.width / rect.width);
+        const y = (e.clientY - rect.top) * (convoyCv.height / rect.height);
+        const reach = this.getReachableNodes();
+        let hovered = null;
+        for (const n of r.map.nodes) {
+          const p = convoyCv._posMap[n.id];
+          if (p && Math.hypot(x - p.x, y - p.y) <= 25) { hovered = n; break; }
+        }
+        if (hovered) {
+          const m = this.nodeMeta(hovered.type);
+          const isCur = r.curNodeId === hovered.id;
+          const isReach = reach.includes(hovered.id);
+          const isVis = r.visited.includes(hovered.id);
+          const inPurge = hovered.nx <= purgeFrontAtY(r.purgeWave, hovered.ny) + 0.008;
+          const status = inPurge ? '🚨 INSIDE PURGE WAVE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : '🔒 OUT OF JUMP RANGE';
+          this.showTip(null, e.clientX, e.clientY, `${m.icon} ${hovered.starName} — ${m.name}`, `<strong>${status}</strong><br>${m.desc}`);
+          convoyCv.style.cursor = (isReach || (isCur && r.activeEncounter)) ? 'pointer' : 'help';
+        } else {
+          convoyCv.style.cursor = 'default';
+          this.hideTip();
+        }
+      });
+      convoyCv.addEventListener('pointerleave', () => { if (this.hideTip) this.hideTip(); });
+
       document.getElementById('convoy-canvas').addEventListener('click', (e) => {
         const cv = e.currentTarget, r = this.run;
         if (!r || !cv._posMap) return;
@@ -3061,7 +3423,37 @@
     },
     'new-slot': (b) => {
       SB.state.activeSlot = +b.getAttribute('data-slot');
+      SB.rollCrewDraft(true);
       SB.saveAll(); AudioEngine.playSfx('confirm'); SB.showScreen('screen-select');
+    },
+    'reroll-crew-draft': () => {
+      AudioEngine.playSfx('ui');
+      SB.rollCrewDraft(true);
+      SB.renderShipSelect();
+    },
+    'toggle-draft-crew': (b, e) => {
+      if (e && e.target && e.target.closest('[data-action="inspect-crew"]')) return;
+      const cid = cleanCrewId(b.getAttribute('data-crew'));
+      if (!cid) return;
+      AudioEngine.playSfx('ui');
+      const maxPick = Math.min(3, SB.ui.draftPool.length);
+      const idx = SB.ui.draftPicked.indexOf(cid);
+      if (idx >= 0) {
+        SB.ui.draftPicked.splice(idx, 1);
+      } else if (SB.ui.draftPicked.length < maxPick) {
+        SB.ui.draftPicked.push(cid);
+      } else {
+        SB.ui.draftPicked[maxPick - 1] = cid;
+      }
+      SB.renderShipSelect();
+    },
+    'talk-crew': (b, e) => {
+      if (e) e.stopPropagation();
+      const cid = cleanCrewId(b.getAttribute('data-crew'));
+      AudioEngine.playSfx('ui');
+      if (SB.Missions && typeof SB.Missions.openCrewConversation === 'function') {
+        SB.Missions.openCrewConversation(cid);
+      }
     },
     'resume-slot': (b) => {
       SB.state.activeSlot = +b.getAttribute('data-slot');

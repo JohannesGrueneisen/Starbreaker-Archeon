@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 3 (v3.2): TRUE PLAYABILITY HAND, DORSAL/VENTRAL HARDPOINTS, PLAYER HULL BAR & CLAMPED BOSS LABELS */
+/* STARBREAKER: ARCHEON — MODULE 3 (v3.3): TRUE PLAYABILITY HAND, DORSAL/VENTRAL HARDPOINTS, PLAYER HULL BAR & CLAMPED BOSS LABELS */
 (function() {
   'use strict';
 
@@ -140,7 +140,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.2',
+    VERSION: '3.3',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -165,6 +165,7 @@
     retainEnergy: false,
     nextTurnShield: 0,
     activeCardMount: null,
+    hoveredCardIdx: -1,
     phaseBanner: { text: '', sub: '', life: 0, color: '#38bdf8' },
     player: {
       shield: 0, shieldAnim: 0, shieldHitAngle: 0, shieldHitLife: 0,
@@ -1412,43 +1413,59 @@
       const r = SB.run;
       if (!r) return;
       document.getElementById('cb-hull').textContent = `❤️ ${r.hull}/${r.maxHull}`;
-      document.getElementById('cb-cred').textContent = `💳 ${r.credits} CR`;
+      document.getElementById('cb-cred').textContent = `💳 ${r.credits}`;
       document.getElementById('cb-convoy').textContent = `⛽ ${r.fuel} • 🧬 ${r.souls}`;
-      document.getElementById('cb-sector').textContent = `ACT ${r.act}-${Math.max(1, r.col + 1)}`;
-      document.getElementById('cb-deck-btn').textContent = `📦 DECK (${r.deck.length})`;
+      document.getElementById('cb-sector').textContent = `ACT ${r.act}`;
+      document.getElementById('cb-deck-btn').textContent = `📦 ${r.deck.length}`;
       document.getElementById('cb-energy').textContent = `⚡ ${this.energy}/${this.maxEnergy}`;
-      document.getElementById('cb-draw-btn').textContent = `DRAW (${this.drawPile.length})`;
-      document.getElementById('cb-disc-btn').textContent = `DISC (${this.discardPile.length})`;
-      document.getElementById('cb-burn-btn').textContent = `BURN (${this.exhaustPile.length})`;
+      document.getElementById('cb-draw-btn').textContent = `📥 ${this.drawPile.length}`;
+      document.getElementById('cb-disc-btn').textContent = `♻️ ${this.discardPile.length}`;
+      document.getElementById('cb-burn-btn').textContent = `🔥 ${this.exhaustPile.length}`;
 
       const endBtn = document.getElementById('cb-end-btn');
-      endBtn.textContent = SB.ui.endTurnConfirm ? '⚡ CONFIRM END?' : 'END TURN';
+      endBtn.textContent = SB.ui.endTurnConfirm ? '⚡ END?' : 'END TURN';
       endBtn.className = SB.ui.endTurnConfirm ? 'btn-red' : 'btn-gold';
 
       const mech = document.getElementById('cb-mech-pill');
       if (r.shipId === 'sovereign' || this.squadron.length > 0) {
-        mech.textContent = `🚀 BAYS ${this.squadron.length}/${this.maxBays}${this.wingFocus ? ' • FOC +' + this.wingFocus : ''}`;
+        mech.textContent = `🚀 ${this.squadron.length}/${this.maxBays}${this.wingFocus ? ' +' + this.wingFocus : ''}`;
+        mech.setAttribute('data-tip-title', 'Carrier Squadron Bays');
+        mech.setAttribute('data-tip', `Orbiting autonomous craft (${this.squadron.length}/${this.maxBays}). Wing Focus: +${this.wingFocus}. Click for bay details.`);
       } else if (r.shipId === 'aeon' || this.stance !== 'neutral') {
         mech.textContent = `⚛️ ${this.stance.toUpperCase()}`;
+        const stDef = this.stance === 'solar' ? SB.Data.KEYWORDS['Solar Flare']
+          : this.stance === 'void' ? SB.Data.KEYWORDS['Void Shell']
+          : this.stance === 'apex' ? SB.Data.KEYWORDS['Apex Singularity']
+          : 'Neutral reactor geometry. Play Solar Ignition or Void Folding to shift stances.';
+        mech.setAttribute('data-tip-title', `Horizon Stance: ${this.stance.toUpperCase()}`);
+        mech.setAttribute('data-tip', stDef || '');
       } else if (this.player.evasion > 0) {
-        mech.textContent = `👻 EVADE ${this.player.evasion}`;
+        mech.textContent = `👻 ${this.player.evasion}`;
+        mech.setAttribute('data-tip-title', 'Optical Phase Evasion');
+        mech.setAttribute('data-tip', SB.Data.KEYWORDS['Evasion']);
       } else {
-        mech.textContent = `🛡 SHD ${this.player.shield}${this.player.plating ? ' • PLT +' + this.player.plating : ''}`;
+        mech.textContent = `🛡 ${this.player.shield}${this.player.plating ? ' +' + this.player.plating : ''}`;
+        mech.setAttribute('data-tip-title', 'Hexagonal Shields & Plating');
+        mech.setAttribute('data-tip', `Active Shields: ${this.player.shield} (absorbs hits this turn). Hull Plating: +${this.player.plating} Shields each turn end.`);
       }
 
+      /* COMPACT ICON-ONLY SUBSYSTEM & ACTIVE STATUS INDICATORS (HOVER OR CLICK FOR DETAILS) */
       const subRow = document.getElementById('cb-subsys-row');
       const pills = r.subsystems.map(sid => {
         const s = SB.Data.SUBSYSTEMS[sid];
-        return s ? `<button class="pill" data-action="inspect-subsys" data-sub="${sid}">${s.icon} ${s.name}</button>` : '';
+        if (!s) return '';
+        const safeDesc = s.desc.split('"').join('&quot;');
+        return `<span class="fx-ind" data-action="inspect-subsys" data-sub="${sid}" data-tip-title="${s.icon} ${s.name}" data-tip="${safeDesc}">${s.icon}</span>`;
       });
-      if (this.player.power) pills.push(`<button class="pill ok" data-action="inspect-kw" data-kw="Power">⚔ POWER +${this.player.power}</button>`);
-      if (this.player.plating) pills.push(`<button class="pill ok" data-action="inspect-kw" data-kw="Plating">🛡 PLATING +${this.player.plating}</button>`);
-      if (this.player.evasion) pills.push(`<button class="pill ok" data-action="inspect-kw" data-kw="Evasion">👻 EVASION ${this.player.evasion}</button>`);
-      if (this.player.exposed) pills.push(`<button class="pill danger" data-action="inspect-kw" data-kw="Exposed">⚠ EXPOSED ${this.player.exposed}</button>`);
-      if (this.player.jammed) pills.push(`<button class="pill danger" data-action="inspect-kw" data-kw="Jammed">⚡ JAMMED ${this.player.jammed}</button>`);
+      if (this.player.power) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Power" data-tip-title="⚔ Power +${this.player.power}" data-tip="${SB.Data.KEYWORDS['Power']}">⚔+${this.player.power}</span>`);
+      if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Plating" data-tip-title="🛡 Plating +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Plating']}">🛡+${this.player.plating}</span>`);
+      if (this.player.evasion) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Evasion" data-tip-title="👻 Evasion (${this.player.evasion})" data-tip="${SB.Data.KEYWORDS['Evasion']}">👻${this.player.evasion}</span>`);
+      if (this.wingFocus) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Wing Focus" data-tip-title="🚀 Wing Focus +${this.wingFocus}" data-tip="${SB.Data.KEYWORDS['Wing Focus']}">🚀+${this.wingFocus}</span>`);
+      if (this.player.exposed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Exposed" data-tip-title="⚠ Exposed (${this.player.exposed})" data-tip="${SB.Data.KEYWORDS['Exposed']}">⚠${this.player.exposed}</span>`);
+      if (this.player.jammed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Jammed" data-tip-title="⚡ Jammed (${this.player.jammed})" data-tip="${SB.Data.KEYWORDS['Jammed']}">⚡${this.player.jammed}</span>`);
       this.enemies.forEach(e => {
         if (e.enginesCrippled && e.hp > 0) {
-          pills.push(`<button class="pill ok pulse-alert" data-action="open-boarding" data-uid="${e.uid}">🪝 BOARD ${e.name.split(' ')[0].toUpperCase()}</button>`);
+          pills.push(`<button class="pill ok pulse-alert" data-action="open-boarding" data-uid="${e.uid}" data-tip-title="🪝 Boarding Available!" data-tip="Enemy drives crippled! Click to seize their Trophy Weapon, offer Mercy for Faction Allies, or loot their Black Box.">🪝 BOARD</button>`);
         }
       });
       subRow.innerHTML = pills.join('');
@@ -1458,6 +1475,7 @@
       const dock = document.getElementById('zone4-hand');
       const r = SB.run;
       if (!dock || !r) return;
+      this.hoveredCardIdx = -1;
       const n = this.hand.length;
       const vw = dock.clientWidth || window.innerWidth;
       const cardW = Math.min(118, Math.max(92, Math.floor((vw - 18) / Math.max(3.2, n * 0.72))));
@@ -1481,15 +1499,15 @@
         const dynDmg = this.previewCardDamage(card, null, 'core');
         const dynShd = this.previewCardShield(card);
         let desc = card.desc;
-        if (dynDmg !== null && card.fx.dmg !== undefined) desc = desc.replace(/\b\d+\s+damage/, `${dynDmg} damage`);
-        if (dynShd !== null && card.fx.shield !== undefined) desc = desc.replace(/\+\d+\s+Shields/, `+${dynShd} Shields`);
+        if (dynDmg !== null && card.fx.dmg !== undefined) desc = desc.replace(/\b\d+\s+(?:damage|dmg)/i, `${dynDmg} damage`);
+        if (dynShd !== null && card.fx.shield !== undefined) desc = desc.replace(/\+\d+\s+Shields/i, `+${dynShd} Shields`);
 
         const mountShort = card.mount === 'dorsal_turret' ? '▲ DORSAL'
           : card.mount === 'ventral_turret' ? '▼ VENTRAL'
-          : card.mount === 'dual_turret' ? '⇅ DUAL-ARC'
+          : card.mount === 'dual_turret' ? '⇅ DUAL'
           : card.mount === 'spinal_mount' ? '⚡ SPINAL'
-          : card.mount === 'torpedo_bay' ? '🚀 TORPEDO'
-          : card.mount === 'hangar_bay' ? '🛫 HANGAR'
+          : card.mount === 'torpedo_bay' ? '🚀 TORP'
+          : card.mount === 'hangar_bay' ? '🛫 BAY'
           : '';
 
         const orbColor = !playable && check.kind === 'cost' ? '#e11d48' : (cost < card.cost ? '#10b981' : '#0284c7');
@@ -1498,15 +1516,17 @@
           : `${card.type}${mountShort ? ' • ' + mountShort : ''}`;
 
         return `<div class="hand-card ${playable ? '' : 'unplayable'}" data-hidx="${idx}"
-          style="width:${cardW}px;left:${left}px;top:${6 + Math.round(arcY)}px;z-index:${10 + idx};transform:rotate(${rot.toFixed(1)}deg);${playable ? 'opacity:1;' : 'opacity:0.46;filter:saturate(0.45);'}"
-          data-base-tf="rotate(${rot.toFixed(1)}deg)">
-          <div class="card-hdr">
-            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:${cardW - 30}px;">${card.name}</span>
-            <span class="card-cost" style="background:${orbColor};">${cost}</span>
+          style="width:${cardW}px;left:${left}px;top:${6 + Math.round(arcY)}px;z-index:${10 + idx};transform:rotate(${rot.toFixed(1)}deg);"
+          data-rot="${rot.toFixed(1)}">
+          <div class="hand-card-inner" style="${playable ? 'opacity:1;' : 'opacity:0.48;filter:saturate(0.45);'}">
+            <div class="card-hdr">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:${cardW - 30}px;">${card.name}</span>
+              <span class="card-cost" style="background:${orbColor};">${cost}</span>
+            </div>
+            <img class="card-art" src="${img.src}" alt="${card.name}" draggable="false">
+            <div class="card-type">${typeLabel}</div>
+            <div class="card-desc">${desc}</div>
           </div>
-          <img class="card-art" src="${img.src}" alt="${card.name}" draggable="false">
-          <div class="card-type">${typeLabel}</div>
-          <div class="card-desc">${desc}</div>
         </div>`;
       }).join('');
 
@@ -1522,24 +1542,30 @@
       });
     },
 
+    /* STATIONARY-WRAPPER HOVER LIFT: OUTER HITBOX STAYS ANCHORED SO HOVER TOOLTIPS NEVER FLICKER */
     liftCard(el, idx, up) {
       if (!el) return;
+      const inner = el.querySelector('.hand-card-inner') || el;
       const tip = document.getElementById('arena-tooltip');
+      const rot = parseFloat(el.getAttribute('data-rot') || '0');
       if (up) {
+        if (typeof SB.hideTip === 'function') SB.hideTip();
+        this.hoveredCardIdx = idx;
         el.classList.add('lifted');
-        el.style.transform = 'translateY(-62px) scale(1.22) rotate(0deg)';
+        inner.style.transform = `rotate(${-rot}deg) translateY(-56px) scale(1.19)`;
         const card = SB.Data.getCard(this.hand[idx], SB.run);
         this.activeCardMount = card.mount || null;
         const check = this.isCardPlayable(card);
-        const kws = SB.Data.extractKeywords(card.desc);
+        const kws = SB.Data.extractKeywords(card.desc, card);
         const lockWarn = !check.ok ? ` <span style="color:#fda4af;font-weight:800;">[LOCKED: ${check.reason}]</span>` : '';
-        tip.innerHTML = `<strong style="color:var(--gold);">${card.name} (${this.effectiveCost(card)}⚡)</strong>${lockWarn} — ${card.desc}` +
-          (kws.length ? `<div style="color:var(--cyan);margin-top:2px;">${kws.map(k => `<strong>${k.term}:</strong> ${k.def}`).join(' • ')}</div>` : '');
+        tip.innerHTML = `<div><strong style="color:var(--gold);">${card.name} (${this.effectiveCost(card)}⚡)</strong>${lockWarn} — ${card.desc}</div>` +
+          (kws.length ? `<div style="color:#7dd3fc;margin-top:4px;padding-top:4px;border-top:1px solid rgba(56,189,248,0.22);font-size:10.5px;">${kws.map(k => `<strong style="color:#fef08a;">${k.term}:</strong> ${k.def}`).join(' • ')}</div>` : '');
         tip.style.display = 'block';
       } else {
         el.classList.remove('lifted');
-        el.style.transform = el.getAttribute('data-base-tf') || '';
-        if (!this.drag.active) {
+        inner.style.transform = '';
+        if (!this.drag.active && this.hoveredCardIdx === idx) {
+          this.hoveredCardIdx = -1;
           this.activeCardMount = null;
           tip.style.display = 'none';
         }
@@ -1549,13 +1575,15 @@
     onCardPointerDown(e, el, idx) {
       if (this.busy || !this.active) return;
       SB.Audio.unlock();
+      const inner = el.querySelector('.hand-card-inner') || el;
+      const rot = parseFloat(el.getAttribute('data-rot') || '0');
       const card = SB.Data.getCard(this.hand[idx], SB.run);
       const check = this.isCardPlayable(card);
       if (!check.ok) {
         SB.Audio.playSfx('ui');
         this.liftCard(el, idx, true);
         this.addPopup(this.player._cx || 175, (this.player._cy || 175) - 34, check.kind === 'cost' ? `NEED ${this.effectiveCost(card)}⚡ ENERGY` : check.reason, '#f43f5e');
-        setTimeout(() => { if (!this.drag.active) this.liftCard(el, idx, false); }, 900);
+        setTimeout(() => { if (!this.drag.active) this.liftCard(el, idx, false); }, 1100);
         return;
       }
 
@@ -1576,7 +1604,7 @@
 
         if (dy > 34) {
           if (card.target === 'enemy') {
-            el.style.transform = 'translateY(-46px) scale(1.12) rotate(0deg)';
+            inner.style.transform = `rotate(${-rot}deg) translateY(-44px) scale(1.12)`;
             this.aim = { active: true, x: ax, y: ay, lockEnemyUid: null, lockZone: 'core', cardIdx: idx, startX: el.getBoundingClientRect().left + el.offsetWidth / 2 - rect.left, startY: rect.height - 6 };
             const hit = this.hitTestEnemyAndZone(ax, ay);
             if (hit) {
@@ -1590,12 +1618,12 @@
             }
           } else {
             const dx = ev.clientX - this.drag.startX;
-            el.style.transform = `translate(${dx}px, ${-dy}px) scale(1.12) rotate(0deg)`;
+            inner.style.transform = `rotate(${-rot}deg) translate(${dx}px, ${-dy}px) scale(1.12)`;
             this.aim = { active: true, deployLine: true, ready: ay < rect.height - 26, cardIdx: idx };
           }
         } else {
           this.aim = { active: false };
-          el.style.transform = 'translateY(-62px) scale(1.22) rotate(0deg)';
+          inner.style.transform = `rotate(${-rot}deg) translateY(-56px) scale(1.19)`;
         }
       };
 
@@ -1615,6 +1643,7 @@
           this.playHandCard(idx, null, 'core'); return;
         }
         this.activeCardMount = null;
+        this.hoveredCardIdx = -1;
         this.liftCard(el, idx, false);
       };
 
@@ -1627,6 +1656,63 @@
       const cv = document.getElementById('arena-canvas');
       if (cv._sbBound) return;
       cv._sbBound = true;
+
+      /* Live Mouse-Hover Explanations Over Enemy Warships & Player Flagship on Canvas */
+      cv.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse' || this.drag.active || this.hoveredCardIdx >= 0) return;
+        const tip = document.getElementById('arena-tooltip');
+        const rect = cv.getBoundingClientRect();
+        const ax = e.clientX - rect.left, ay = e.clientY - rect.top;
+        const hit = this.hitTestEnemyAndZone(ax, ay);
+        if (hit) {
+          const en = hit.enemy;
+          const mv = this.getEnemyCurrentMove(en);
+          const dmg = mv.dmg ? this.calcEnemyHitDmg(en, mv.dmg) : 0;
+          const intentStr = mv.intent === 'spawn' ? `Opens hangar bay to launch 1 autonomous drone`
+            : mv.dmg ? `Next Intent: <strong>${mv.name}</strong> for <strong>${dmg}${mv.hits > 1 ? ' × ' + mv.hits : ''} damage</strong>${mv.shield ? ` + ${mv.shield} Shields` : ''}`
+            : `Next Intent: <strong>${mv.name}</strong>${mv.shield || mv.allyShield ? ` (+${mv.shield || mv.allyShield} Shields)` : ''}`;
+          const fxNotes = [];
+          if (en.shield > 0) fxNotes.push(`🛡 Shields ${en.shield}: Absorbs incoming damage this turn`);
+          if (en.power > 0) fxNotes.push(`⚔ Power +${en.power}: Deals +${en.power} damage per hit`);
+          if (en.exposed > 0) fxNotes.push(`🎯 Exposed ${en.exposed}: Takes +50% weapon damage`);
+          if (en.jammed > 0) fxNotes.push(`⚡ Jammed ${en.jammed}: Deals 25% less weapon damage`);
+          if (en.burn > 0) fxNotes.push(`🔥 Plasma Burn ${en.burn}: Takes ${en.burn} direct Hull damage at start of turn`);
+          if (en.enginesCrippled) fxNotes.push(`🪝 Engines Crippled: Click ship to Board & Capture Trophy Weapon!`);
+          tip.innerHTML = `<div><strong style="color:var(--gold);">${en.name}</strong> (${en.hp}/${en.maxHp} Hull) — ${intentStr}</div>` +
+            (fxNotes.length ? `<div style="color:#7dd3fc;margin-top:3px;font-size:10.5px;">${fxNotes.join(' • ')}</div>` : '');
+          tip.style.display = 'block';
+          cv.style.cursor = en.enginesCrippled ? 'pointer' : 'help';
+          return;
+        }
+
+        /* Hover over Player 3km Flagship */
+        const r = SB.run;
+        if (r && this.player._cx && Math.abs(ax - this.player._cx) <= (this.player._w || 220) * 0.48 && Math.abs(ay - this.player._cy) <= (this.player._h || 120) * 0.46) {
+          const pNotes = [
+            `❤️ Hull ${r.hull}/${r.maxHull}`,
+            this.player.shield ? `🛡 Shields ${this.player.shield} (absorbs hits)` : '',
+            this.player.plating ? `Plating +${this.player.plating} (+${this.player.plating} Shields/turn)` : '',
+            this.player.power ? `⚔ Power +${this.player.power} (+${this.player.power} dmg/hit)` : '',
+            this.player.evasion ? `👻 Evasion ${this.player.evasion} (dodges next hit)` : '',
+            this.player.exposed ? `⚠ Exposed ${this.player.exposed} (+50% dmg taken)` : '',
+            this.player.jammed ? `⚡ Jammed ${this.player.jammed} (-25% weapon dmg)` : ''
+          ].filter(Boolean).join(' • ');
+          tip.innerHTML = `<strong style="color:var(--cyan);">${r.shipName}</strong> — ${pNotes}`;
+          tip.style.display = 'block';
+          cv.style.cursor = 'help';
+          return;
+        }
+
+        cv.style.cursor = 'default';
+        if (this.hoveredCardIdx < 0 && !this.drag.active) tip.style.display = 'none';
+      });
+
+      cv.addEventListener('pointerleave', () => {
+        if (this.hoveredCardIdx < 0 && !this.drag.active) {
+          document.getElementById('arena-tooltip').style.display = 'none';
+        }
+      });
+
       cv.addEventListener('click', (e) => {
         if (this.drag.active) return;
         const rect = cv.getBoundingClientRect();
@@ -1634,8 +1720,9 @@
         if (hit) {
           SB.Audio.playSfx('ui');
           if (hit.enemy.enginesCrippled) { this.openBoardingModal(hit.enemy.uid); return; }
-          this.inspectedUid = hit.enemy.uid;
-          this.renderEnemyInspector(hit.enemy.uid);
+          this.inspectedUid = (this.inspectedUid === hit.enemy.uid) ? null : hit.enemy.uid;
+          if (this.inspectedUid) this.renderEnemyInspector(hit.enemy.uid);
+          else document.getElementById('enemy-inspector').style.display = 'none';
         } else {
           this.inspectedUid = null;
           document.getElementById('enemy-inspector').style.display = 'none';
@@ -2639,6 +2726,51 @@
         Combat.advanceAfterBattle();
       },
       'defeat-reset': () => { SB.closeModal(); SB.showScreen('screen-title'); }
+    });
+  }
+
+
+  /* UNIVERSAL [data-tip] FLOATING TOOLTIP DELEGATE (DESKTOP HOVER + MOBILE TAP) */
+  if (!SB._tipBound) {
+    SB._tipBound = true;
+    SB.showTip = function(el, clientX, clientY) {
+      const box = document.getElementById('sb-tooltip');
+      if (!box || !el) return;
+      const title = el.getAttribute('data-tip-title') || '';
+      const body = el.getAttribute('data-tip') || '';
+      if (!body && !title) return;
+      box.innerHTML = (title ? `<div class="tt-title"><span>${title}</span></div>` : '') + `<div>${body}</div>`;
+      box.style.display = 'block';
+      const rect = el.getBoundingClientRect();
+      const bw = box.offsetWidth || 260, bh = box.offsetHeight || 72;
+      let lx = (clientX || (rect.left + rect.width / 2)) - bw / 2;
+      lx = Math.max(8, Math.min(window.innerWidth - bw - 8, lx));
+      let ly = rect.bottom + 8;
+      if (ly + bh > window.innerHeight - 8) ly = Math.max(8, rect.top - bh - 8);
+      box.style.left = Math.round(lx) + 'px';
+      box.style.top = Math.round(ly) + 'px';
+    };
+    SB.hideTip = function() {
+      const box = document.getElementById('sb-tooltip');
+      if (box) box.style.display = 'none';
+    };
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const t = e.target.closest('[data-tip]');
+      if (t) SB.showTip(t, e.clientX, e.clientY);
+    });
+    document.addEventListener('pointerout', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const t = e.target.closest('[data-tip]');
+      if (t && (!e.relatedTarget || !t.contains(e.relatedTarget))) SB.hideTip();
+    });
+    document.addEventListener('pointerdown', (e) => {
+      const t = e.target.closest('[data-tip]');
+      if (t && !t.hasAttribute('data-action')) {
+        SB.showTip(t, e.clientX, e.clientY);
+      } else {
+        SB.hideTip();
+      }
     });
   }
 

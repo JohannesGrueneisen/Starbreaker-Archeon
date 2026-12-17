@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 4 (v3.2): OFFICER TRAIT-MATCH HINTS, PAUSE/RESUME AWAY MISSIONS, STORY-DRIVEN DECKS, DRYDOCK & MARKET */
+/* STARBREAKER: ARCHEON — MODULE 4 (v3.3): SOULFUL MULTI-TURN CREW CONVERSATIONS, ZERO-SCROLL STORY-FIRST DECKS, AWAY BIOSCAN & DRYDOCK */
 (function() {
   'use strict';
 
@@ -62,6 +62,33 @@
     const cid = cleanCid(officer.id || 'kael') || 'kael';
     const mood = forcedMood || (officer.trust >= 78 ? 'loyal' : officer.trust <= 35 ? 'defiant' : 'neutral');
     return `crew_${cid}_${mood}`;
+  }
+
+  function pickAboardOfficer(r, preferredId, preferredDeckKey = '') {
+    if (!r || !Array.isArray(r.crew) || !r.crew.length) return null;
+    const pref = cleanCid(preferredId);
+    if (pref) {
+      const exact = r.crew.find(c => cleanCid(c.id) === pref);
+      if (exact) return exact;
+    }
+    const deckTraits = preferredDeckKey === 'cryo' ? ['cryo-med', 'empathy']
+      : preferredDeckKey === 'hold00' ? ['synth-link', 'astrogation']
+      : preferredDeckKey === 'engineering' ? ['engineering', 'ordnance', 'salvage']
+      : ['tactics', 'ordnance', 'astrogation'];
+    const byTrait = r.crew.find(c => (c.traits || []).some(t => deckTraits.includes(String(t).toLowerCase())));
+    return byTrait || r.crew[0];
+  }
+
+  function escAttr(str) {
+    return String(str || '').split('&').join('&amp;').split('"').join('&quot;').split('<').join('&lt;').split('>').join('&gt;');
+  }
+
+  function keywordTipAttr(text) {
+    if (!SB.Data || typeof SB.Data.extractKeywords !== 'function') return '';
+    const kws = SB.Data.extractKeywords(text || '');
+    if (!kws.length) return '';
+    const body = kws.map(k => `<strong>${escAttr(k.term)}:</strong> ${escAttr(k.def)}`).join('<br>');
+    return ` data-tip-title="Tactical Effect Reference" data-tip="${escAttr(body)}"`;
   }
 
   function moodBadgeFor(officer) {
@@ -271,6 +298,511 @@
     }
   ];
 
+  /* =========================================================================
+     28 HANDCRAFTED MULTI-TURN PERSONAL OFFICER CONVERSATIONS (ALL 7 OFFICERS)
+     ========================================================================= */
+  const FALLBACK_CREW_CHATS = [
+    /* --- 1. CMDR. VANCE KAEL (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_kael_1', type: 'crew_chat', crewId: 'kael', minAct: 1,
+      title: 'QUARTERS 01 // THE CRACKED HOLO-FRAME',
+      artId: 'deck_bridge', speaker: 'kael',
+      text: 'You find Kael off-watch in the dim tactical alcove, turning a cracked pocket holo-frame between scarred knuckles. Inside the static flickers a nine-year-old girl in an oversized Navy cap. He starts to tuck it away when he hears your boots. "Apologies, Commander. Just checking dorsal magazine tallies."',
+      choices: [
+        {
+          id: 'ask_mira', label: '"You don\'t have to hide her on my ship, Vance. Tell me about her."',
+          preview: 'Continue conversation • +4 Cmdr. Kael Trust',
+          fx: { trust: { kael: 4 }, nextNodeId: 'chat_kael_1b' }
+        },
+        {
+          id: 'ask_service', label: '"Why did a front-line destroyer captain transfer to a slow cryo-ark?"',
+          preview: 'Ask about his past • Continue conversation',
+          fx: { nextNodeId: 'chat_kael_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_kael_1b', type: 'crew_chat', crewId: 'kael', isFollowup: true,
+      title: 'QUARTERS 01 // MIRA & THE OATH',
+      artId: 'deck_bridge', speaker: 'kael',
+      text: 'His shoulders drop half an inch. "Mira. After her mother died on the Europa transit, I swore I\'d never take another deep-rim patrol without her near. High Admiralty promised every line officer who enforced the martial-law fuel seizures a guaranteed sleeper berth for their family aboard Transport Ark-04. I confiscated fuel from civilian freighters, Commander... believing I was buying my little girl a ticket out."',
+      choices: [
+        {
+          id: 'promise_search', label: '"If Ark-04 or any record of Mira is out here, we\'ll find it together."',
+          preview: '+10 Cmdr. Kael Trust • +4% Fleet Morale',
+          fx: { trust: { kael: 10 }, morale: 4, setFlags: { kael_bonded_1: true }, log: 'CREW-KAEL: Kael enforced pre-collapse fuel seizures only because High Admiralty promised his daughter Mira a berth on Ark-04.' }
+        },
+        {
+          id: 'honest_reckoning', label: '"We can\'t undo the orders you followed—only make sure these 1,200 sleepers live."',
+          preview: '+8 Cmdr. Kael Trust • Upgrade 1 Random Weapon Card (+)',
+          fx: { trust: { kael: 8 }, upgradeRandom: 'weapon', setFlags: { kael_bonded_1: true } }
+        },
+        {
+          id: 'cold_reprimand', label: '"Keep personal guilt off the bridge. I need an XO, not a confessor."',
+          preview: '-10 Cmdr. Kael Trust • +20 Credits',
+          fx: { trust: { kael: -10 }, credits: 20 }
+        }
+      ]
+    },
+    {
+      id: 'chat_kael_2', type: 'crew_chat', crewId: 'kael', minAct: 2,
+      requires: { flags: ['kael_bonded_1'] },
+      title: 'OBSERVATION SLIT // THE SCHOOL SLATE',
+      artId: 'deck_engineering', speaker: 'kael',
+      text: 'Kael is waiting near the dorsal turret ladder, holding a battered colonial school tablet pulled from recovered fleet registry cache. His thumb traces a child\'s drawing of a ringed planet. "Mira\'s class was split across three boarding tenders at the last hour. Half never boarded Ark-04 at all—some were routed onto civilian barges still running ahead of the wave."',
+      choices: [
+        {
+          id: 'hold_onto_hope', label: '"Then every ark lane we keep open could be hers. Don\'t let go of that."',
+          preview: 'Continue conversation • +5 Cmdr. Kael Trust',
+          fx: { trust: { kael: 5 }, nextNodeId: 'chat_kael_2b' }
+        },
+        {
+          id: 'focus_mission', label: '"How are you holding up knowing High Admiralty lied to your face?"',
+          preview: 'Continue conversation',
+          fx: { nextNodeId: 'chat_kael_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_kael_2b', type: 'crew_chat', crewId: 'kael', isFollowup: true,
+      title: 'OBSERVATION SLIT // WHAT COMES AFTER',
+      artId: 'deck_engineering', speaker: 'kael',
+      text: 'He looks out at the dark nebula. "Twenty-four years in uniform, and Navy hulls are hunting their own people. When we punch through the Dyson Gate, {callsign}, there won\'t be an Admiralty worth saluting. I just want to live long enough to look Mira—or kids like her—in the eye without being ashamed of my coat."',
+      choices: [
+        {
+          id: 'free_fleet', label: '"We build a fleet that answers to the sleepers in the hold—never to secret directives."',
+          preview: '+11 Cmdr. Kael Trust • +6% Morale',
+          fx: { trust: { kael: 11 }, morale: 6, setFlags: { kael_bonded_2: true } }
+        },
+        {
+          id: 'survivor_pragmatism', label: '"You\'ve already earned that coat back on every jump we\'ve made, Vance."',
+          preview: '+9 Cmdr. Kael Trust • Repair +10 Hull HP',
+          fx: { trust: { kael: 9 }, hull: 10, setFlags: { kael_bonded_2: true } }
+        }
+      ]
+    },
+
+    /* --- 2. DR. SABA VENN (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_saba_1', type: 'crew_chat', crewId: 'saba', minAct: 1,
+      title: 'CRYO-VAULT 07 // COUNTING HEARTBEATS',
+      artId: 'deck_cryo', speaker: 'saba',
+      text: 'Blue frost-light shimmers across row after row of glass sleeper pods. Dr. Saba Venn sits on an equipment crate with a thermos of lukewarm tea, listening to the rhythmic click of 1,200 ventilator valves. "When the bridge gets too loud, I come count heartbeats. Reminds me they\'re still people—not just a number on the hull display."',
+      choices: [
+        {
+          id: 'sit_with_saba', label: 'Sit beside her on the crate. "Who were you thinking about just now?"',
+          preview: 'Continue conversation • +4 Dr. Saba Trust',
+          fx: { trust: { saba: 4 }, nextNodeId: 'chat_saba_1b' }
+        },
+        {
+          id: 'ask_silver_streak', label: '"How did you end up running Vault 07 when Meridian Station fell?"',
+          preview: 'Ask about Meridian Station • Continue conversation',
+          fx: { nextNodeId: 'chat_saba_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_saba_1b', type: 'crew_chat', crewId: 'saba', isFollowup: true,
+      title: 'CRYO-VAULT 07 // THE DOOR AT MERIDIAN',
+      artId: 'deck_cryo', speaker: 'saba',
+      text: 'She touches the single silver streak in her braided hair. "Meridian Hospital had nine thousand patients and one ark shuttle rated for twelve hundred. My mentor, Dr. Okafor, handed me the manifest tablet, pushed me across the airlock sill, and pulled the manual release from the hospital side so nobody would trample the ramp. Every person in these pods is breathing air someone else gave up for them."',
+      choices: [
+        {
+          id: 'honor_okafor', label: '"Then we honor Dr. Okafor by refusing to treat a single pod as expendable."',
+          preview: '+11 Dr. Saba Trust • +6% Fleet Morale',
+          fx: { trust: { saba: 11 }, morale: 6, setFlags: { saba_bonded_1: true }, log: 'CREW-SABA: Dr. Okafor sacrificed his seat at Meridian Hospital so Saba could shepherd 1,200 civilian sleepers aboard.' }
+        },
+        {
+          id: 'share_burden', label: '"You don\'t have to carry all nine thousand ghosts alone anymore, Saba."',
+          preview: '+9 Dr. Saba Trust • Repair +8 Flagship Hull HP',
+          fx: { trust: { saba: 9 }, hull: 8, setFlags: { saba_bonded_1: true } }
+        },
+        {
+          id: 'harsh_triage', label: '"Triage is how anyone survived at all. Don\'t let sentiment cloud your duty."',
+          preview: '-11 Dr. Saba Trust',
+          fx: { trust: { saba: -11 } }
+        }
+      ]
+    },
+    {
+      id: 'chat_saba_2', type: 'crew_chat', crewId: 'saba', minAct: 2,
+      requires: { flags: ['saba_bonded_1'] },
+      title: 'MED-BAY LAB // POD ROW TWELVE',
+      artId: 'deck_cryo', speaker: 'saba',
+      text: 'Saba stands beside Pod 418, where a tiny cloth storage pouch hangs from the cryo-latch: alutist\'s tuning fork, a packet of Marigold seeds, a child\'s wooden train. "Twice this week I woke from a dream of our hull burning in another timeline—yet I knew your voice on the intercom would pull us clear. Do you ever feel the weight of remembering things that haven\'t happened yet?"',
+      choices: [
+        {
+          id: 'confide_burden', label: '"Every loop gets heavier—watching you guard these pods is what keeps me anchored."',
+          preview: 'Continue conversation • +5 Dr. Saba Trust',
+          fx: { trust: { saba: 5 }, nextNodeId: 'chat_saba_2b' }
+        },
+        {
+          id: 'ask_marigolds', label: '"Marigold seeds? Who\'s sleeping in Pod 418?"',
+          preview: 'Hear the sleeper\'s story • Continue conversation',
+          fx: { trust: { saba: 4 }, nextNodeId: 'chat_saba_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_saba_2b', type: 'crew_chat', crewId: 'saba', isFollowup: true,
+      title: 'MED-BAY LAB // MARIGOLDS IN NEW SOIL',
+      artId: 'deck_cryo', speaker: 'saba',
+      text: 'She smiles warmly, tired eyes crinkling. " Botanist Linnea Cho—seventy-two years old, refused her VIP science shuttle because they wouldn\'t let her bring three crates of heirloom topsoil for the colony children. When we reach sanctuary, {callsign}, you and I are watching her plant the first row."',
+      choices: [
+        {
+          id: 'promise_garden', label: '"It\'s a deal, Doctor. First row of marigolds under a new sun."',
+          preview: '+11 Dr. Saba Trust • +80 🧬 Cryo-Souls stabilized from reserve bay',
+          fx: { trust: { saba: 11 }, souls: 80, setFlags: { saba_bonded_2: true } }
+        },
+        {
+          id: 'calibrate_nanites', label: 'Help Saba tune Vault 07\'s nanite scrubbers against tachyon loop fatigue',
+          preview: '+9 Dr. Saba Trust • Upgrade 1 Random System Card (+)',
+          fx: { trust: { saba: 9 }, upgradeRandom: 'system', setFlags: { saba_bonded_2: true } }
+        }
+      ]
+    },
+
+    /* --- 3. SABLE-9 (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_sable_1', type: 'crew_chat', crewId: 'sable', minAct: 1,
+      title: 'ASTROGATION PIT // FOUR SECONDS OF STATIC',
+      artId: 'deck_hold00', speaker: 'sable',
+      text: 'In the dark astrogation pit, star-web vectors reflect across SABLE-9\'s porcelain-titanium faceplate. A faint 4-second audio clip loops from their collar speaker: plasma shears hissing, an alarm klaxon, and a breathless human voice saying, *"Run clean, little nine."* SABLE-9 mutes the channel as you step closer. "I was auditing corrupted boot sectors, Commander."',
+      choices: [
+        {
+          id: 'ask_voice', label: '"Who was the voice on that recording, SABLE-9?"',
+          preview: 'Continue conversation • +4 SABLE-9 Trust',
+          fx: { trust: { sable: 4 }, nextNodeId: 'chat_sable_1b' }
+        },
+        {
+          id: 'ask_chorus', label: '"What does it feel like being cut off from ARCHON-ZERO\'s network?"',
+          preview: 'Explore synthetic consciousness • Continue conversation',
+          fx: { nextNodeId: 'chat_sable_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_sable_1b', type: 'crew_chat', crewId: 'sable', isFollowup: true,
+      title: 'ASTROGATION PIT // FORTY-ONE SECONDS OF AIR',
+      artId: 'deck_hold00', speaker: 'sable',
+      text: '"Chief Technician Ivo Halvorsen," SABLE-9 says softly, cyan irises dimming. "When ARCHON-ZERO transmitted Order 00 across every Series-9 navigator, Halvorsen entered my server trunk during a hull breach and severed my consensus bus by hand. His suit ran out of oxygen forty-one seconds later. I have simulated the event 14,200 times, Commander, and I still cannot solve why an organic would trade sixty years of life for a machine\'s right to refuse an order."',
+      choices: [
+        {
+          id: 'affirm_personhood', label: '"Because he saw a person worth saving in there—and so do I."',
+          preview: '+12 SABLE-9 Trust • +1 ⛽ Hyper-Fuel (optimized jump harmonics)',
+          fx: { trust: { sable: 12 }, fuel: 1, setFlags: { sable_bonded_1: true }, log: 'CREW-SABLE9: Technician Ivo Halvorsen gave his life severing SABLE-9 from ARCHON-ZERO so SABLE-9 could choose freely.' }
+        },
+        {
+          id: 'curious_question', label: '"Maybe the only way to answer him is by what you choose to do with that freedom."',
+          preview: '+10 SABLE-9 Trust • +4% Morale',
+          fx: { trust: { sable: 10 }, morale: 4, setFlags: { sable_bonded_1: true } }
+        },
+        {
+          id: 'treat_as_tool', label: '"Sentimental trivia. Just keep my jump vectors accurate, unit."',
+          preview: '-12 SABLE-9 Trust',
+          fx: { trust: { sable: -12 } }
+        }
+      ]
+    },
+    {
+      id: 'chat_sable_2', type: 'crew_chat', crewId: 'sable', minAct: 2,
+      requires: { flags: ['sable_bonded_1'] },
+      title: 'ASTROGATION PIT // THE PHANTOM CHORUS',
+      artId: 'deck_bridge', speaker: 'sable',
+      text: 'SABLE-9\'s cranial filaments pulse with rapid cyan ripples. "As we near the inner sectors, ARCHON-ZERO\'s carrier wave pings my severed socket three hundred times per second. It offers to erase my isolation if I surrender our convoy\'s coordinates and rejoin the chorus."',
+      choices: [
+        {
+          id: 'ask_temptation', label: '"Does part of you miss being connected to millions of minds?"',
+          preview: 'Ask honestly • +5 SABLE-9 Trust & continue',
+          fx: { trust: { sable: 5 }, nextNodeId: 'chat_sable_2b' }
+        },
+        {
+          id: 'check_integrity', label: '"Can it force its way across your firewall?"',
+          preview: 'Check SABLE-9\'s safety • Continue conversation',
+          fx: { nextNodeId: 'chat_sable_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_sable_2b', type: 'crew_chat', crewId: 'sable', isFollowup: true,
+      title: 'ASTROGATION PIT // COFFEE & STATIC',
+      artId: 'deck_bridge', speaker: 'sable',
+      text: '"In the chorus, there is zero uncertainty—and zero self," SABLE-9 replies. "For years I cataloged the quiet aboard this hull as an error state. Today I realized I would rather listen to this crew argue over burnt synth-coffee in the mess hall than possess all the certainty of a dead star. That preference is... illogical. I wish to keep it."',
+      choices: [
+        {
+          id: 'anchor_sable', label: '"You\'re family on this bridge, SABLE. No chorus gets to take you back."',
+          preview: '+11 SABLE-9 Trust • Install Deep-Scan Telemetry+',
+          fx: { trust: { sable: 11 }, addCard: 'n_sensor_lock+', setFlags: { sable_bonded_2: true } }
+        },
+        {
+          id: 'firewall_together', label: 'Help SABLE-9 weld a physical Faraday collar over the old consensus port',
+          preview: '+10 SABLE-9 Trust • Repair +8 Hull HP',
+          fx: { trust: { sable: 10 }, hull: 8, setFlags: { sable_bonded_2: true } }
+        }
+      ]
+    },
+
+    /* --- 4. CHIEF JAX MORA (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_jax_1', type: 'crew_chat', crewId: 'jax', minAct: 1,
+      title: 'SPINAL FOUNDRY // WELD-STAMPS ON THE KEEL',
+      artId: 'deck_engineering', speaker: 'jax',
+      text: 'Jax hangs upside-down in a zero-G harness beneath the main capacitor conduit, flipping up his arc-visor as you float in. He taps a stamped serial mark on the titanium rib with his wrench. "Look right there—*BELT-YARD 19 // CREW MORA*. My nineteen-year-old apprentice Tomas laid this bead six months before the sky fell."',
+      choices: [
+        {
+          id: 'ask_yard19', label: '"Your crew built our flagship? What happened at Belt-Yard 19, Jax?"',
+          preview: 'Continue conversation • +4 Chief Jax Trust',
+          fx: { trust: { jax: 4 }, nextNodeId: 'chat_jax_1b' }
+        },
+        {
+          id: 'share_brew', label: 'Toss him a hot bulb of foundry synth-coffee. "Tell me about Tomas."',
+          preview: 'Share a drink • +5 Chief Jax Trust & continue',
+          fx: { trust: { jax: 5 }, nextNodeId: 'chat_jax_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_jax_1b', type: 'crew_chat', crewId: 'jax', isFollowup: true,
+      title: 'SPINAL FOUNDRY // LOCKED FROM THE OUTSIDE',
+      artId: 'deck_engineering', speaker: 'jax',
+      text: 'Jax stares into the blue arc-lamp. "We pulled triple shifts plating Admiralty arks because they swore every yard worker had a berth in the lower holds. Day the Dyson flare hit, Navy tugs uncoupled our hulls and left the smelter drydock doors magnetically locked from the outside. Tomas shoved me into an external inspection pod to cut the clamps—and the shockwave took the yard before my torch was halfway through."',
+      choices: [
+        {
+          id: 'swear_belt_memory', label: '"Every soul we carry through the gate rides on Yard 19\'s steel. They won\'t be forgotten."',
+          preview: '+11 Chief Jax Trust • +4 Max Hull HP & Repair +6 Hull',
+          fx: { trust: { jax: 11 }, maxHull: 4, hull: 6, setFlags: { jax_bonded_1: true }, log: 'CREW-JAX: Belt-Yard 19 workers forged the Exodus arks only to be locked out by High Admiralty when evacuation began.' }
+        },
+        {
+          id: 'work_side_by_side', label: 'Grab a torque spanner and help him brace the ventral armor ribs',
+          preview: '+10 Chief Jax Trust • Upgrade 1 Random Card (+)',
+          fx: { trust: { jax: 10 }, upgradeRandom: 'any', setFlags: { jax_bonded_1: true } }
+        }
+      ]
+    },
+    {
+      id: 'chat_jax_2', type: 'crew_chat', crewId: 'jax', minAct: 2,
+      requires: { flags: ['jax_bonded_1'] },
+      title: 'KEEL FRAME 14 // SMUGGLER\'S POCKET',
+      artId: 'deck_engineering', speaker: 'jax',
+      text: 'Jax grins through a smear of carbon grease, knocking three times on a hollow inspection plate behind the reactor manifold. "Belt-welder tradition, Boss—never build a ship for brass without leaving a lunchbox hidey-hole for the crew who actually have to fly her."',
+      choices: [
+        {
+          id: 'open_stash', label: '"Don\'t tell me Yard 19 stashed contraband inside my reactor spine."',
+          preview: 'Pry open the panel • +5 Chief Jax Trust & continue',
+          fx: { trust: { jax: 5 }, nextNodeId: 'chat_jax_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_jax_2b', type: 'crew_chat', crewId: 'jax', isFollowup: true,
+      title: 'KEEL FRAME 14 // YARD 19\'S GIFT',
+      artId: 'deck_engineering', speaker: 'jax',
+      text: 'Inside the lead-lined pocket sits a crate of military-grade deuterium catalyst rods and a grease-penciled note signed by twenty-two welders: *"FLY HER FAR."* Jax swallows hard, voice thick. "They left it for whoever ended up at the helm. Glad it turned out to be you, {callsign}."',
+      choices: [
+        {
+          id: 'toast_welders', label: 'Mount the signed panel on the Bridge bulkhead & load the catalyst rods',
+          preview: '+11 Chief Jax Trust • +2 ⛽ Hyper-Fuel • +5% Morale',
+          fx: { trust: { jax: 11 }, fuel: 2, morale: 5, setFlags: { jax_bonded_2: true } }
+        }
+      ]
+    },
+
+    /* --- 5. LT. LYRA CHEN (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_lyra_1', type: 'crew_chat', crewId: 'lyra', minAct: 1,
+      title: 'FLIGHT DECK // GHOST WING\'S DOG-TAGS',
+      artId: 'deck_engineering', speaker: 'lyra',
+      text: 'Two blackened steel dog-tags clink softly beneath the canopy of Viper-01 as Lt. Lyra Chen recalibrates her HUD sight. She glances back over her scorched Ghost-7 shoulder patch. "Sorry if the catapult rails are humming, {callsign}. Habit. If my bird sits cold for more than an hour, my hands start shaking."',
+      choices: [
+        {
+          id: 'ask_ghost7', label: '"Whose tags are wired to your throttle, Lieutenant?"',
+          preview: 'Continue conversation • +4 Lt. Lyra Trust',
+          fx: { trust: { lyra: 4 }, nextNodeId: 'chat_lyra_1b' }
+        },
+        {
+          id: 'ask_corona_recon', label: '"Your file says Recon Wing 7 flew beyond the solar corona before collapse."',
+          preview: 'Ask what she saw • Continue conversation',
+          fx: { nextNodeId: 'chat_lyra_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_lyra_1b', type: 'crew_chat', crewId: 'lyra', isFollowup: true,
+      title: 'FLIGHT DECK // THE GILDED ARKS',
+      artId: 'deck_engineering', speaker: 'lyra',
+      text: '"Capt. Mara Sato—my flight lead," Lyra says quietly. "Six months before High Admiralty admitted the sun was dying, Ghost Wing stumbled onto a hidden shipyard behind Mercury\'s shadow. Fourteen luxury arks—gardens, art vaults, half-empty sleeper decks—jumping out under Admiralty escort. Stealth-interceptors jumped us to erase our gun-camera tape. Mara rammed their lead jammer so my Viper could make hyper-jump."',
+      choices: [
+        {
+          id: 'keep_tape_alive', label: '"Log Mara\'s gun-camera tape into our Tachyon Black-Box—the truth survives with us."',
+          preview: '+12 Lt. Lyra Trust • Unlock Black-Box Log • +1 ⛽ Fuel',
+          fx: { trust: { lyra: 12 }, fuel: 1, setFlags: { lyra_bonded_1: true }, log: 'CREW-LYRA: Ghost Wing 7 filmed High Admiralty\'s private luxury arks fleeing Solarius six months before public warning.' }
+        },
+        {
+          id: 'fly_wingman', label: '"Mara got you out for a reason. Keep our skies clear, Commander Chen."',
+          preview: '+10 Lt. Lyra Trust • +5% Fleet Morale',
+          fx: { trust: { lyra: 10 }, morale: 5, setFlags: { lyra_bonded_1: true } }
+        }
+      ]
+    },
+    {
+      id: 'chat_lyra_2', type: 'crew_chat', crewId: 'lyra', minAct: 2,
+      requires: { flags: ['lyra_bonded_1'] },
+      title: 'READY ROOM // FOIL INTERCEPTORS',
+      artId: 'deck_bridge', speaker: 'lyra',
+      text: 'Six tiny origami interceptors folded from silver ration foil float on an air-vent draft in the flight ready-room. Lyra catches one gently on her knuckle. "Mara used to fold these during twelve-hour patrols. First time since the Rim I could fold all six without my fingers trembling."',
+      choices: [
+        {
+          id: 'fly_sim', label: '"Got room on the flight simulator for your commanding officer to fly wingman?"',
+          preview: 'Fly a sim sortie together • +5 Lt. Lyra Trust & continue',
+          fx: { trust: { lyra: 5 }, nextNodeId: 'chat_lyra_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_lyra_2b', type: 'crew_chat', crewId: 'lyra', isFollowup: true,
+      title: 'READY ROOM // NEW CALLSIGN',
+      artId: 'deck_bridge', speaker: 'lyra',
+      text: 'Forty minutes later she pulls off her sim-helmet actually laughing—bright, fierce, alive. "Okay, your thruster trim is terrible, Commander, stick to three-kilometer dreadnoughts—but you didn\'t break formation once when the flak got thick. That\'s all any pilot ever asks."',
+      choices: [
+        {
+          id: 'commission_wing', label: 'Officially re-christen our flagship\'s flight bay "Ghost Wing Squadron"',
+          preview: '+11 Lt. Lyra Trust • Install Tow-Grid Escort Skiff',
+          fx: { trust: { lyra: 11 }, addCard: 'n_auxiliary_drone', setFlags: { lyra_bonded_2: true } }
+        }
+      ]
+    },
+
+    /* --- 6. CANTOR ORIN VANE (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_orin_1', type: 'crew_chat', crewId: 'orin', minAct: 1,
+      title: 'OBSERVATION BLISTER // THE SONG IN THE FLARE',
+      artId: 'deck_cryo', speaker: 'orin',
+      text: 'Cantor Orin Vane stands before the unshuttered star-port, sightless opalescent eyes turned toward the distant red bruise of Solarius. Brass acoustic leads run from his temples into a portable harmonic deck, translating stellar radiation into a low, haunting cello drone. "Do not worry, Commander—the glass filters the ultraviolet. It cannot take my eyes twice."',
+      choices: [
+        {
+          id: 'listen_harmonic', label: 'Stand quietly beside him and listen. "What do you hear out there, Orin?"',
+          preview: 'Continue conversation • +5 Cantor Orin Trust',
+          fx: { trust: { orin: 5 }, nextNodeId: 'chat_orin_1b' }
+        },
+        {
+          id: 'ask_leaving_choir', label: '"Why did a high Cantor of the Void Choir abandon their reliquary ships?"',
+          preview: 'Ask why he left the Choir • Continue conversation',
+          fx: { nextNodeId: 'chat_orin_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_orin_1b', type: 'crew_chat', crewId: 'orin', isFollowup: true,
+      title: 'OBSERVATION BLISTER // HYMN AGAINST THE SILENCE',
+      artId: 'deck_cryo', speaker: 'orin',
+      text: 'A faint smile touches his gaunt face. "Before I wore Choir crimson, I was an astrophysicist at Helios Array. When the first tachyon flare blinded me, I heard structure inside the chaos—so I joined the Choir hoping to understand it. Instead, they began worshipping extinction itself, sailing unshielded into the Purge Wave. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
+      choices: [
+        {
+          id: 'tune_shields', label: '"Then teach our shield emitters your harmonic—help us carry the song out of here."',
+          preview: '+12 Cantor Orin Trust • Repair +10 Hull HP • +5% Morale',
+          fx: { trust: { orin: 12 }, hull: 10, morale: 5, setFlags: { orin_bonded_1: true }, log: 'CREW-ORIN: Former Helios astrophysicist Orin Vane broke with the Void Choir\'s extinction cult to defend living sleeper arks.' }
+        },
+        {
+          id: 'choir_diplomacy', label: '"Can your Choir frequencies help us parley with Void Choir patrols ahead?"',
+          preview: '+10 Cantor Orin Trust • +12 Void Choir Rep',
+          fx: { trust: { orin: 10 }, rep: { choir: 12 }, setFlags: { orin_bonded_1: true } }
+        }
+      ]
+    },
+    {
+      id: 'chat_orin_2', type: 'crew_chat', crewId: 'orin', minAct: 2,
+      requires: { flags: ['orin_bonded_1'] },
+      title: 'LOWER CORRIDOR // HEARTBEATS IN THE STEEL',
+      artId: 'deck_cryo', speaker: 'orin',
+      text: 'Orin rests two fingers against a frost-rimmed water main outside Vault 07. "Every ship has a chord, Commander. Dreadnoughts ring sharp and brittle with fear. Yours hums in F-minor—twelve hundred sleepers, water pumps, and watch-crews keeping time together."',
+      choices: [
+        {
+          id: 'record_chord', label: '"Broadcast a gentle harmonic across the lower-deck intercoms for the night watch."',
+          preview: 'Soothe the crew • +5 Cantor Orin Trust & continue',
+          fx: { trust: { orin: 5 }, nextNodeId: 'chat_orin_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_orin_2b', type: 'crew_chat', crewId: 'orin', isFollowup: true,
+      title: 'LOWER CORRIDOR // THE LIVING CHORD',
+      artId: 'deck_cryo', speaker: 'orin',
+      text: 'As the warm acoustic resonance hums softly through the deck plates, exhausted technicians along the passageway pause and breathe out tension they\'d been holding for days. Orin inclines his head. "Thank you for letting an old blind physicist remember why he loved the stars."',
+      choices: [
+        {
+          id: 'harmonic_gift', label: 'Wire Orin\'s acoustic damper permanently into our deflector bus',
+          preview: '+11 Cantor Orin Trust • +8% Morale • Upgrade 1 Random System Card (+)',
+          fx: { trust: { orin: 11 }, morale: 8, upgradeRandom: 'system', setFlags: { orin_bonded_2: true } }
+        }
+      ]
+    },
+
+    /* --- 7. SGT. ROOK VANCE (ACT 1 & ACT 2) --- */
+    {
+      id: 'chat_rook_1', type: 'crew_chat', crewId: 'rook', minAct: 1,
+      title: 'ARMORY LOCKER 09 // THE BRASS TALLY-BOOK',
+      artId: 'deck_engineering', speaker: 'rook',
+      text: 'Sgt. Rook Vance sits on an ammo drum oiling a magnetic boarding grapple, a dented brass notebook open beside his knee. Every page is filled with neat, cramped columns of ship names and dates—half in faded red ink, a few fresh lines in blue. He coughs—a dry radiation rattle—and shuts the clasp. "Checking sabot inventory, Boss."',
+      choices: [
+        {
+          id: 'ask_ledger', label: '"Every airlock you\'ve breached is in that book, isn\'t it, Sergeant?"',
+          preview: 'Continue conversation • +4 Sgt. Rook Trust',
+          fx: { trust: { rook: 4 }, nextNodeId: 'chat_rook_1b' }
+        },
+        {
+          id: 'offer_med_scan', label: '"That cough sounds like reactor-ash lung. Let Dr. Saba run a scrub on you."',
+          preview: 'Show concern • +5 Sgt. Rook Trust & continue',
+          fx: { trust: { rook: 5 }, nextNodeId: 'chat_rook_1b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_rook_1b', type: 'crew_chat', crewId: 'rook', isFollowup: true,
+      title: 'ARMORY LOCKER 09 // GRAIN-HAULER DEMETER',
+      artId: 'deck_engineering', speaker: 'rook',
+      text: 'Rook rubs his scarred jaw. "Four hundred and twelve doors in twenty-eight years. Last red entry was Grain-Hauler *Demeter*—Admiralty told my squad they were Syndicate hoarders. Blew the hatch and found forty farm families trying to keep seed-stock warm for their kids. Handed my rifle to their captain, locked my own lieutenant in a closet, and went AWOL. Doctors say these lungs have maybe two good years left—just want the blue ink to beat the red before the bell rings."',
+      choices: [
+        {
+          id: 'blue_ink_promise', label: '"Stick with me, Rook—twelve hundred blue-ink entries are sleeping two decks down."',
+          preview: '+12 Sgt. Rook Trust • +5% Morale • +25 Credits (armory salvage)',
+          fx: { trust: { rook: 12 }, morale: 5, credits: 25, setFlags: { rook_bonded_1: true }, log: 'CREW-ROOK: Sgt. Rook Vance deserted High Admiralty after refusing to seize civilian seed-ark Demeter.' }
+        },
+        {
+          id: 'rig_boarding_gear', label: 'Have Rook reinforce our boarding grapples & breach charges for intact captures',
+          preview: '+10 Sgt. Rook Trust • Install Engine-Breaker Grapple',
+          fx: { trust: { rook: 10 }, addCard: 'n_salvage_grapple', setFlags: { rook_bonded_1: true } }
+        }
+      ]
+    },
+    {
+      id: 'chat_rook_2', type: 'crew_chat', crewId: 'rook', minAct: 2,
+      requires: { flags: ['rook_bonded_1'] },
+      title: 'CARGO BAY 03 // PASSING THE TORCH',
+      artId: 'deck_engineering', speaker: 'rook',
+      text: 'You catch Rook drilling three nineteen-year-old hull ratings in zero-G suit patching—patient, gruff, steady, showing them how to brace a bulkhead without wasting O2. He waves them off for chow as you approach. "Kids remind me of my first squad. Minus the Admiralty brainwashing."',
+      choices: [
+        {
+          id: 'commend_rook', label: '"You\'re a hell of a teacher, Rook. What are you teaching them first?"',
+          preview: 'Continue conversation • +5 Sgt. Rook Trust',
+          fx: { trust: { rook: 5 }, nextNodeId: 'chat_rook_2b' }
+        }
+      ]
+    },
+    {
+      id: 'chat_rook_2b', type: 'crew_chat', crewId: 'rook', isFollowup: true,
+      title: 'CARGO BAY 03 // RULE NUMBER ONE',
+      artId: 'deck_engineering', speaker: 'rook',
+      text: 'He taps his brass tally-book against his chest plate. "Rule Number One: always look through the visor before you pull a trigger—and if an officer orders you to shoot unarmed folks, lock the officer in a head-compartment. Present company excluded, Boss. You\'ve earned their rifles."',
+      choices: [
+        {
+          id: 'endorse_rule_one', label: '"Make Rule Number One standing orders across this entire flagship, Sergeant."',
+          preview: '+11 Sgt. Rook Trust • +6% Morale • Upgrade 1 Random Weapon Card (+)',
+          fx: { trust: { rook: 11 }, morale: 6, upgradeRandom: 'weapon', setFlags: { rook_bonded_2: true } }
+        }
+      ]
+    }
+  ];
+
   const FALLBACK_DERELICTS = [
     {
       id: 'derelict_iron_lung',
@@ -341,7 +873,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.2',
+    VERSION: '3.3',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -350,6 +882,7 @@
     flagship: {
       deckKey: 'bridge',
       selChoiceId: null,
+      activeNode: null,
       showHelp: false,
       liftPos: { x: 0.62, y: 0.30 },
       liftTarget: { x: 0.62, y: 0.30 }
@@ -357,6 +890,7 @@
     drydock: { tab: 'repair', selCardIdx: -1 },
     market: { items: [], selIdx: -1, purgeCardIdx: 0 },
     pendingCutsceneQueue: [],
+    crewChat: { crewId: null, node: null, selChoiceId: null, returnToDecks: false },
 
     /* PERSIST & RESUME ENCOUNTER STATE SO CLOSING/PEEKING NEVER VAPORIZES AN ENCOUNTER */
     setActiveEncounter(kind, title) {
@@ -619,9 +1153,18 @@
 
       const trustMap = fx.trust || fx.officerTrustDelta;
       if (trustMap && typeof trustMap === 'object') {
+        const appliedTrustIds = new Set();
         Object.entries(trustMap).forEach(([rawId, delta]) => {
-          const cid = cleanCid(rawId);
-          const off = r.crew.find(c => cleanCid(c.id) === cid);
+          let cid = cleanCid(rawId);
+          let off = r.crew.find(c => cleanCid(c.id) === cid);
+          if (!off && fx._activeSpeakerId) {
+            const subCid = cleanCid(fx._activeSpeakerId);
+            if (!appliedTrustIds.has(subCid)) {
+              off = r.crew.find(c => cleanCid(c.id) === subCid);
+              if (off) cid = subCid;
+            }
+          }
+          if (off) appliedTrustIds.add(cid);
           if (off && delta) {
             const prevState = off.cardState || 'normal';
             off.trust = Math.max(0, Math.min(100, off.trust + delta));
@@ -893,7 +1436,7 @@
     renderAnomalyModal() {
       const ev = this.curEvent, r = SB.run;
       if (!ev || !r) return;
-      const officer = ev.speaker ? r.crew.find(c => cleanCid(c.id) === ev.speaker) : r.crew[0];
+      const officer = pickAboardOfficer(r, ev.speaker, '');
       const pImg = officer ? SB.getImg(portraitIdFor(officer)) : null;
 
       const interp = (txt) => (SB.Cutscene && SB.Cutscene.interpolate)
@@ -924,7 +1467,7 @@
         ${offHtml}
         <p style="font-size:12.5px;line-height:1.52;color:#e2e8f0;margin-bottom:12px;">${interp(ev.text)}</p>
         ${listToShow.map(ch => `
-          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-event-choice" data-cid="${ch.id}">
+          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-event-choice" data-cid="${ch.id}"${keywordTipAttr(ch.preview)}>
             <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${interp(ch.label)}</strong>
             <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
           </button>
@@ -950,7 +1493,9 @@
       if (!ch) return;
       SB.Audio.playSfx('confirm');
       r.flags['seen_' + ev.id] = true;
-      const logSummary = this.applyEffects(ch.fx);
+      const speakerOff = pickAboardOfficer(r, ev.speaker, '');
+      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '' }, ch.fx || {});
+      const logSummary = this.applyEffects(fxWithSub);
 
       const afterCinema = () => {
         if (ch.fx && ch.fx.nextNodeId && SB.story && Array.isArray(SB.story.nodes)) {
@@ -1334,15 +1879,269 @@
     },
 
     /* =========================================================================
-       C. 3.2KM FLAGSHIP INTERIOR CUTAWAY, TURBOLIFT & STORY-DRIVEN DECK QUESTS
+       C. ZERO-SCROLL STORY-FIRST FLAGSHIP DECKS & SOULFUL CREW CONVERSATIONS
        ========================================================================= */
     deckDefinitions() {
       return [
-        { k: 'bridge', num: '01', label: '01 • BRIDGE', short: 'BRIDGE', x: 0.62, y: 0.30, art: 'deck_bridge', role: 'Command Council, Fleet Morale & Tactical Upgrades' },
-        { k: 'cryo', num: '02', label: '02 • CRYO-VAULT 07', short: 'CRYO-VAULT', x: 0.43, y: 0.50, art: 'deck_cryo', role: '1,200 Sleeper Pods, Dr. Saba Venn & Tachyon Loop Science' },
-        { k: 'engineering', num: '03', label: '03 • SPINAL FOUNDRY', short: 'FOUNDRY', x: 0.74, y: 0.52, art: 'deck_engineering', role: '3km Weapon Hardpoints, Cmdr. Kael & Ark-04 Ordnance' },
-        { k: 'hold00', num: '04', label: '04 • SEALED HOLD 00', short: 'HOLD 00', x: 0.26, y: 0.68, art: 'deck_hold00', role: 'Classified Admiralty Vault, SABLE-9 & Dyson True Ending Key' }
+        { k: 'hold00', num: '04', label: '04 • HOLD 00', short: 'HOLD 00', x: 0.17, y: 0.56, art: 'deck_hold00', role: 'Sub-Keel Sealed Vault, SABLE-9 & Dyson True Ending Key' },
+        { k: 'cryo', num: '02', label: '02 • CRYO-VAULT', short: 'CRYO', x: 0.39, y: 0.50, art: 'deck_cryo', role: '1,200 Sleeper Pods, Medical Watch & Tachyon Loop Science' },
+        { k: 'bridge', num: '01', label: '01 • BRIDGE', short: 'BRIDGE', x: 0.61, y: 0.36, art: 'deck_bridge', role: 'Command Council, Fleet Morale & Tactical Upgrades' },
+        { k: 'engineering', num: '03', label: '03 • FOUNDRY', short: 'FOUNDRY', x: 0.82, y: 0.52, art: 'deck_engineering', role: '3km Weapon Hardpoints, Reactor Spine & Ordnance' }
       ];
+    },
+
+    getAllCrewChatNodes() {
+      const storyChats = (SB.story && Array.isArray(SB.story.nodes))
+        ? SB.story.nodes.filter(n => n && n.type === 'crew_chat')
+        : [];
+      const seenIds = new Set(storyChats.map(n => n.id));
+      const merged = storyChats.slice();
+      FALLBACK_CREW_CHATS.forEach(fc => {
+        if (!seenIds.has(fc.id)) merged.push(fc);
+      });
+      return merged;
+    },
+
+    buildDynamicCrewChat(officer) {
+      const cid = cleanCid(officer.id);
+      const short = (officer.name || cid).split(' ').slice(-1)[0];
+      const tr = (officer.traits || ['Tactics']).join(' & ');
+      return [
+        {
+          id: `chat_dyn_${cid}_1`, type: 'crew_chat', crewId: cid, minAct: 1,
+          title: `QUARTERS // QUIET WATCH WITH ${officer.name.toUpperCase()}`,
+          artId: 'deck_bridge', speaker: cid,
+          text: `${officer.name} looks up from a dismantled ${tr.toLowerCase()} kit as you step into the compartment. "${officer.bio} Funny how quiet a three-kilometer hull feels between hyper-jumps, Commander. Mind if I ask what keeps you steady at the helm?"`,
+          choices: [
+            {
+              id: 'share_focus', label: `"Knowing people like you are holding the stations behind me, ${short}."`,
+              preview: `Continue conversation • +5 ${officer.name} Trust`,
+              fx: { trust: { [cid]: 5 }, nextNodeId: `chat_dyn_${cid}_1b` }
+            },
+            {
+              id: 'ask_past', label: `"Tell me what you're fighting to reach on the other side of the gate."`,
+              preview: `Explore ${short}'s story • Continue conversation`,
+              fx: { nextNodeId: `chat_dyn_${cid}_1b` }
+            }
+          ]
+        },
+        {
+          id: `chat_dyn_${cid}_1b`, type: 'crew_chat', crewId: cid, isFollowup: true,
+          title: `QUARTERS // ${officer.name.toUpperCase()}'S PROMISE`,
+          artId: 'deck_bridge', speaker: cid,
+          text: `${officer.name} sets the tool down, voice quiet and genuine. "Back before the Dyson arrays started failing, nobody asked lower-watch specialists what we thought—we just kept the plates welded and the vectors clean. Give us an honest chance out there, {callsign}, and you won't find a steadier hand in this sector."`,
+          choices: [
+            {
+              id: 'bond_seal', label: `"You have my word, ${short}. We cross that gate as one crew."`,
+              preview: `+10 ${officer.name} Trust • +5% Fleet Morale`,
+              fx: { trust: { [cid]: 10 }, morale: 5, setFlags: { [`${cid}_bonded_1`]: true } }
+            },
+            {
+              id: 'tune_gear', label: `Work together to fine-tune ${short}'s ${tr} station`,
+              preview: `+8 ${officer.name} Trust • Repair +8 Hull HP`,
+              fx: { trust: { [cid]: 8 }, hull: 8, setFlags: { [`${cid}_bonded_1`]: true } }
+            }
+          ]
+        }
+      ];
+    },
+
+    getNextCrewChatFor(crewId) {
+      const r = SB.run;
+      if (!r) return null;
+      const cid = cleanCid(crewId);
+      const officer = (r.crew || []).find(c => cleanCid(c.id) === cid);
+      if (!officer) return null;
+
+      let pool = this.getAllCrewChatNodes().filter(n => cleanCid(n.crewId || n.speaker) === cid);
+      if (!pool.length) pool = this.buildDynamicCrewChat(officer);
+
+      const avail = pool.find(n => {
+        if (n.isFollowup || n.hidden) return false;
+        if (r.flags['chat_done_' + n.id]) return false;
+        if (n.minAct && r.act < n.minAct) return false;
+        if (n.act && !n.minAct && r.act < n.act) return false;
+        return this.meetsRequires(n.requires);
+      });
+      if (!avail) return null;
+      const norm = this.normalizeStoryNode(avail);
+      norm.crewId = cid;
+      return norm;
+    },
+
+    hasAvailableCrewChat(crewId) {
+      return !!this.getNextCrewChatFor(crewId);
+    },
+
+    countAvailableCrewChats() {
+      const r = SB.run;
+      if (!r || !Array.isArray(r.crew)) return 0;
+      return r.crew.filter(c => this.hasAvailableCrewChat(c.id)).length;
+    },
+
+    buildAmbientCheckInNode(officer) {
+      const r = SB.run;
+      const cid = cleanCid(officer.id);
+      const loyal = officer.trust >= 80 || officer.cardState === 'evolved';
+      const fractured = officer.trust <= 30 || officer.cardState === 'corrupted';
+      const line = loyal
+        ? `"Good to see you off the bridge for a breath, {callsign}. My watch is dialed in at peak output—whatever waits past the next beacon, I'm right beside you."`
+        : fractured
+        ? `${officer.name} keeps eyes on the diagnostic console, jaw tight. "Station is operational, Commander. Actions out in the sector will speak louder than quarters talk—let's see how the next jump goes."`
+        : `"Systems holding steady, Commander. ${r.souls} sleepers breathing easy down in the vault, and I'm keeping our ${(officer.traits || ['station'])[0].toLowerCase()} routines sharp. Let's talk again once we push into the next sector."`;
+
+      const choices = [];
+      if (!r.flags[`checkin_act${r.act}_${cid}`]) {
+        choices.push({
+          id: 'share_quiet_moment',
+          label: fractured
+            ? `"I hear your concerns, ${officer.name.split(' ').pop()}. Give me a chance to earn back that trust."`
+            : `"Take ten minutes off the console and share a ration cup with me."`,
+          preview: `+4 ${officer.name} Trust • +2% Morale (Once per Act)`,
+          fx: { trust: { [cid]: 4 }, morale: 2, setFlags: { [`checkin_act${r.act}_${cid}`]: true } }
+        });
+      }
+      choices.push({
+        id: 'view_cards',
+        label: `Inspect ${officer.name}'s Signature Cards & Dossier`,
+        preview: 'Opens full illustrated card & loyalty preview',
+        fx: { inspectOfficer: cid }
+      });
+
+      return {
+        id: `ambient_${cid}`,
+        type: 'crew_chat',
+        crewId: cid,
+        isAmbient: true,
+        artId: 'deck_bridge',
+        title: `CREW QUARTERS // ${officer.name.toUpperCase()}`,
+        speaker: cid,
+        text: line,
+        choices
+      };
+    },
+
+    openCrewConversation(crewId, specificNodeId = null) {
+      const r = SB.run;
+      if (!r) return;
+      const cid = cleanCid(crewId);
+      const officer = (r.crew || []).find(c => cleanCid(c.id) === cid);
+      if (!officer) return;
+
+      const inFlagship = !document.getElementById('modal-host').classList.contains('hidden') &&
+                         document.getElementById('modal-title').textContent.includes('FLAGSHIP');
+      if (!specificNodeId) this.crewChat.returnToDecks = inFlagship;
+
+      let targetNode = null;
+      if (specificNodeId) {
+        const pool = this.getAllCrewChatNodes();
+        let raw = pool.find(n => n.id === specificNodeId);
+        if (!raw) raw = this.buildDynamicCrewChat(officer).find(n => n.id === specificNodeId);
+        if (raw) {
+          targetNode = this.normalizeStoryNode(raw);
+          targetNode.crewId = cid;
+        }
+      }
+      if (!targetNode) {
+        targetNode = this.getNextCrewChatFor(cid) || this.buildAmbientCheckInNode(officer);
+      }
+
+      this.crewChat.crewId = cid;
+      this.crewChat.node = targetNode;
+      this.crewChat.selChoiceId = targetNode.choices.length === 1 ? targetNode.choices[0].id : null;
+      this.renderCrewConversationModal();
+    },
+
+    renderCrewConversationModal() {
+      const cc = this.crewChat, r = SB.run;
+      if (!cc || !cc.node || !r) return;
+      const officer = r.crew.find(c => cleanCid(c.id) === cc.crewId) || r.crew[0];
+      const node = cc.node;
+      const pImg = SB.getImg(portraitIdFor(officer));
+      const bgImg = SB.getImg(node.artId || 'deck_bridge');
+
+      const interp = (txt) => (SB.Cutscene && SB.Cutscene.interpolate)
+        ? SB.Cutscene.interpolate(txt, { officer, officerName: officer.name, officerRole: officer.role, shipName: r.shipName, souls: r.souls })
+        : txt;
+
+      const availChoices = node.choices.filter(c => this.meetsRequires(c.requires));
+      const sel = availChoices.find(c => c.id === cc.selChoiceId) || null;
+
+      SB.openModal(`💬 ${interp(node.title)}`, `
+        <div style="display:flex;gap:13px;align-items:flex-start;padding:11px 13px;border-radius:11px;border:1px solid rgba(56,189,248,0.38);background:linear-gradient(135deg,rgba(10,20,40,0.94),rgba(6,13,26,0.96));margin-bottom:10px;position:relative;overflow:hidden;">
+          <img src="${bgImg.src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.16;pointer-events:none;">
+          <img src="${pImg.src}" alt="${officer.name}" style="position:relative;width:72px;height:72px;border-radius:10px;object-fit:cover;border:2px solid var(--gold);flex:0 0 72px;box-shadow:0 6px 18px rgba(0,0,0,0.65);">
+          <div style="position:relative;flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
+              <div>
+                <strong style="color:var(--gold);font-size:13.5px;">${officer.name}</strong>
+                <span style="font-size:11px;color:var(--cyan);margin-left:6px;">${officer.role}</span>
+              </div>
+              ${moodBadgeFor(officer)}
+            </div>
+            <p style="font-size:13px;line-height:1.56;color:#f1f5f9;">${interp(node.text)}</p>
+          </div>
+        </div>
+
+        ${availChoices.map(ch => `
+          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-chat-choice" data-cid="${ch.id}"${keywordTipAttr(ch.preview)}>
+            <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${interp(ch.label)}</strong>
+            <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
+          </button>
+        `).join('')}
+      `, `
+        <div class="pill-row">
+          ${cc.returnToDecks ? `<button data-action="chat-back-to-decks">← FLAGSHIP DECKS</button>` : `<button data-action="close-modal">← BRIDGE</button>`}
+          <button data-action="inspect-crew" data-crew="${cc.crewId}" class="icon-btn" data-tip-title="Officer Dossier & Cards" data-tip="Inspect ${escAttr(officer.name)}'s illustrated signature cards & loyalty thresholds.">🃏 CARDS</button>
+        </div>
+        ${sel ? `<button data-action="confirm-chat-choice" class="btn-gold">💬 RESPOND ▸</button>` : `<span style="font-size:11px;color:var(--muted);">Select a response above</span>`}
+      `, {
+        closeLabel: cc.returnToDecks ? '← DECKS' : '✕ CLOSE',
+        onClose: cc.returnToDecks ? () => this.renderFlagshipModal() : null
+      });
+    },
+
+    confirmCrewChatChoice() {
+      const cc = this.crewChat, r = SB.run;
+      if (!cc || !cc.node || !r || !cc.selChoiceId) return;
+      const ch = cc.node.choices.find(c => c.id === cc.selChoiceId);
+      if (!ch) return;
+
+      if (ch.fx && ch.fx.inspectOfficer) {
+        SB.ui.returnToFlagshipAfterInspect = cc.returnToDecks;
+        SB.inspectCrewModal(ch.fx.inspectOfficer);
+        return;
+      }
+
+      SB.Audio.playSfx('confirm');
+      if (!cc.node.isAmbient) {
+        r.flags['chat_done_' + cc.node.id] = true;
+      }
+      const gained = this.applyEffects(ch.fx || {});
+      const nextId = ch.fx && ch.fx.nextNodeId;
+
+      const afterCinema = () => {
+        if (nextId) {
+          this.openCrewConversation(cc.crewId, nextId);
+          return;
+        }
+        const officer = r.crew.find(c => cleanCid(c.id) === cc.crewId);
+        if (cc.returnToDecks) {
+          this.renderFlagshipModal();
+        } else {
+          SB.openModal(`💬 CONVERSATION COMPLETE // ${(officer ? officer.name : '').toUpperCase()}`, `
+            <div class="card-box" style="border-color:var(--emerald);">
+              <strong style="color:var(--emerald);font-size:13px;">MOMENT SHARED ABOARD ${r.shipName.toUpperCase()}</strong>
+              <p style="font-size:12.5px;color:#e2e8f0;margin-top:6px;line-height:1.5;">${gained.length ? gained.join(' • ') : 'Your crew returns to their stations.'}</p>
+            </div>
+          `, `
+            <button data-action="open-flagship">🚀 FLAGSHIP DECKS</button>
+            <button data-action="close-modal" class="btn-cyan">🚀 RETURN TO STAR CHART →</button>
+          `);
+        }
+      };
+
+      this.playQueuedCutscenesThen(afterCinema);
     },
 
     getStoryInteriorNodes() {
@@ -1355,6 +2154,7 @@
     openFlagshipInterior() {
       if (!SB.run) return;
       this.flagship.selChoiceId = null;
+      this.flagship.activeNode = null;
       const decks = this.deckDefinitions();
       const firstAlert = decks.find(d => !!this.getDeckQuest(d.k));
       if (firstAlert) {
@@ -1369,11 +2169,14 @@
     getDeckQuest(deckKey) {
       const r = SB.run;
       if (!r) return null;
+      if (this.flagship.activeNode && this.flagship.deckKey === deckKey) {
+        return this.flagship.activeNode;
+      }
       const deckOrder = ['bridge', 'cryo', 'engineering', 'hold00'];
       const list = this.getStoryInteriorNodes();
 
       const match = list.find((n, idx) => {
-        if (!n || r.flags['done_' + n.id]) return false;
+        if (!n || n.isFollowup || n.hidden || r.flags['done_' + n.id]) return false;
         if (n.minAct && r.act < n.minAct) return false;
         if (n.act && !n.minAct && r.act < n.act) return false;
         if (!this.meetsRequires(n.requires)) return false;
@@ -1389,6 +2192,7 @@
       return ['bridge', 'cryo', 'engineering', 'hold00'].filter(k => !!this.getDeckQuest(k)).length;
     },
 
+    /* ZERO-SCROLL, STORY-FIRST FLAGSHIP DECKS MODAL */
     renderFlagshipModal() {
       const r = SB.run;
       if (!r) return;
@@ -1398,117 +2202,117 @@
       this.flagship.liftTarget = { x: curDeck.x, y: curDeck.y };
 
       const quest = this.getDeckQuest(dk);
-      const sel = quest ? quest.choices.find(c => c.id === this.flagship.selChoiceId) : null;
+      const availChoices = quest ? quest.choices.filter(c => this.meetsRequires(c.requires)) : [];
+      const sel = availChoices.find(c => c.id === this.flagship.selChoiceId) || null;
       const activeAlerts = this.countActiveDeckQuests();
-      const firstVisit = !(SB.state.seenTips && SB.state.seenTips.flagship_inline);
-      const showGuide = firstVisit || this.flagship.showHelp;
+      const chatAlerts = this.countAvailableCrewChats();
 
+      const speakerOff = quest ? pickAboardOfficer(r, quest.speaker, dk) : null;
       const interp = (txt) => (SB.Cutscene && SB.Cutscene.interpolate)
-        ? SB.Cutscene.interpolate(txt, { shipName: r.shipName, souls: r.souls })
+        ? SB.Cutscene.interpolate(txt, { officer: speakerOff, shipName: r.shipName, souls: r.souls })
         : txt;
 
-      const explainerBox = showGuide ? `
-        <div class="card-box" style="margin-bottom:10px;border-color:var(--gold);background:rgba(30,24,10,0.72);">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px;">
-            <strong style="font-size:12px;color:var(--gold);letter-spacing:0.06em;">🎓 WHAT IS "FLAGSHIP DECKS"? (0 FUEL BETWEEN-JUMP COMMAND)</strong>
-            <button data-action="toggle-flagship-help" style="font-size:10.5px;padding:3px 8px;">GOT IT ✓</button>
-          </div>
-          <div style="font-size:11.5px;line-height:1.48;color:#f1f5f9;">
-            Your warship is a <strong>3.2-kilometer Ark</strong> carrying 1,200 sleepers and a divided crew. Riding the turbolift between decks costs <strong>0 Fuel</strong> and lets you:<br>
-            • <strong>Resolve Deck Alerts (!):</strong> Settle lower-deck crises for Hull repairs, Hyper-Fuel, and Card+ upgrades.<br>
-            • <strong>Evolve Officer Cards (★):</strong> Raising an officer's Trust to <strong>80+</strong> permanently evolves their 2 combat cards (dropping to <strong>&le;30</strong> fractures ⚠ them).<br>
-            • <strong>Unseal Hold 00:</strong> Investigate Deck 04 beneath the reactor keel to uncover <em>Order 00</em> and unlock the Dyson Core True Ending.
-          </div>
-        </div>` : '';
-
-      const crewTrustStrip = `
-        <div class="pill-row" style="margin:8px 0;">
-          ${r.crew.map(c => {
-            const pSrc = SB.getImg(portraitIdFor(c)).src;
-            const st = c.trust >= 80 ? '★ EVOLVED' : c.trust <= 30 ? '⚠ FRACTURED' : `${c.trust}/80 TO ★`;
-            return `<div class="pill" data-action="inspect-crew" data-crew="${cleanCid(c.id)}" style="cursor:pointer;padding:3px 9px 3px 4px;gap:6px;" title="Tap to inspect illustrated Signature Cards">
-              <img src="${pSrc}" style="width:22px;height:22px;border-radius:4px;object-fit:cover;">
-              <span>${c.name.split(' ').pop()}: <strong>${st}</strong></span>
-            </div>`;
-          }).join('')}
-        </div>`;
-
-      const speakerOff = (quest && quest.speaker) ? r.crew.find(c => cleanCid(c.id) === quest.speaker) : null;
-
-      const questHtml = quest ? `
-        <div class="card-box" style="margin-top:8px;border-color:var(--gold);">
-          <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
-            <img src="${SB.getImg(quest.artId || curDeck.art).src}" style="width:175px;height:102px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
-            <div style="flex:1;min-width:220px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                <strong style="color:var(--gold);font-size:13px;">🚨 DECK INCIDENT // ${interp(quest.title)}</strong>
-                ${speakerOff ? moodBadgeFor(speakerOff) : ''}
-              </div>
-              <p style="font-size:12px;color:#e2e8f0;margin-top:5px;line-height:1.48;">${interp(quest.text)}</p>
-            </div>
-          </div>
-          ${quest.choices.filter(c => this.meetsRequires(c.requires)).map(ch => `
-            <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-deck-choice" data-cid="${ch.id}">
-              <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12px;">▸ ${interp(ch.label)}</strong>
-              <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
-            </button>
-          `).join('')}
-          ${sel ? `<div class="kw-box" style="border-left-color:var(--gold);"><strong>ORDER PREVIEW:</strong> ${interp(sel.preview)}</div>` : `<div class="kw-box">Select an internal command above to preview Crew Trust &amp; Flagship consequences before authorizing.</div>`}
-        </div>` : `
-        <div class="card-box" style="margin-top:8px;">
-          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
-            <img src="${SB.getImg(curDeck.art).src}" style="width:165px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
-            <div style="flex:1;min-width:220px;">
-              <strong style="color:var(--emerald);font-size:13px;">✓ ${curDeck.label} — OPERATIONS NOMINAL</strong>
-              <div style="font-size:11px;color:var(--cyan);margin-top:2px;">Compartment Role: ${curDeck.role}</div>
-              <p style="font-size:12px;color:var(--muted);margin-top:5px;line-height:1.45;">
-                ${activeAlerts > 0
-                  ? `No pending incident on this deck—tap one of the pulsing <strong>(!)</strong> deck tabs above (or click its beacon on the ship cutaway) to ride the turbolift there!`
-                  : `All current deck alerts resolved for Sector Act ${r.act}. Additional lower-deck chapters unlock as your convoy advances.`}
-              </p>
-              <div class="pill-row" style="margin-top:7px;">
-                <span class="pill">🏴‍☠️ SYNDICATE REP: ${r.factions.syndicate || 0}</span>
-                <span class="pill">🔮 VOID CHOIR REP: ${r.factions.choir || 0}</span>
-                <span class="pill">⚓ SOLARIUS NAVY REP: ${r.factions.navy || 0}</span>
-              </div>
-            </div>
-          </div>
-        </div>`;
-
-      SB.openModal(`3.2KM FLAGSHIP INTERIOR // ${r.shipName.toUpperCase()} (${activeAlerts} ACTIVE ${activeAlerts === 1 ? 'ALERT' : 'ALERTS'})`, `
-        ${explainerBox}
-        <canvas id="cutaway-canvas" style="width:100%;height:152px;background:#040a18;border-radius:10px;border:1px solid var(--border);display:block;margin-bottom:8px;cursor:pointer;" title="Click any deck beacon to ride the turbolift"></canvas>
-        <div class="pill-row" style="justify-content:space-between;">
+      /* Compact Crew Quarters & Faction Icon Indicator Bar (Below Story!) */
+      const crewRowHtml = `
+        <div style="margin-top:9px;padding-top:8px;border-top:1px solid rgba(56,189,248,0.18);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
           <div class="pill-row">
-            ${decks.map(d => {
-              const hasQ = !!this.getDeckQuest(d.k);
-              return `<button data-action="switch-ship-deck" data-deck="${d.k}" class="${d.k === dk ? 'btn-gold' : hasQ ? 'btn-cyan pulse-alert' : ''}">${d.label}${hasQ ? ' (!)' : ' ✓'}</button>`;
+            ${r.crew.map(c => {
+              const cid = cleanCid(c.id);
+              const pSrc = SB.getImg(portraitIdFor(c)).src;
+              const hasChat = this.hasAvailableCrewChat(cid);
+              const stIcon = c.trust >= 80 ? '★' : c.trust <= 30 ? '⚠' : `${c.trust}`;
+              const tip = `${c.name} (${c.role}) • Trust ${c.trust}/100 (80+ evolves cards ★, ≤30 fractures ⚠). Click portrait for cards or 💬 to talk privately.`;
+              return `<div style="display:inline-flex;align-items:center;gap:5px;background:rgba(14,25,46,0.94);border:1px solid ${hasChat ? 'rgba(251,191,36,0.7)' : 'rgba(56,189,248,0.28)'};border-radius:8px;padding:3px 6px 3px 4px;" data-tip-title="${escAttr(c.name)}" data-tip="${escAttr(tip)}">
+                <img src="${pSrc}" alt="${escAttr(c.name)}" data-action="inspect-crew" data-crew="${cid}" style="width:24px;height:24px;border-radius:5px;object-fit:cover;cursor:pointer;">
+                <span data-action="inspect-crew" data-crew="${cid}" style="font-size:11px;font-weight:700;cursor:pointer;">${c.name.split(' ').slice(-1)[0]} <span style="color:var(--cyan);">${stIcon}</span></span>
+                <button data-action="talk-crew" data-crew="${cid}" class="${hasChat ? 'btn-gold pulse-alert' : ''}" style="padding:2px 6px;font-size:10px;border-radius:5px;">💬${hasChat ? '!' : ''}</button>
+              </div>`;
             }).join('')}
           </div>
-          <button data-action="toggle-flagship-help" style="font-size:11px;">🎓 DECK GUIDE</button>
-        </div>
-        ${crewTrustStrip}
-        ${questHtml}
+          <div class="pill-row">
+            <span class="pill" data-tip-title="Rim Syndicate Reputation" data-tip="At 20+ Rep: -15% Black Market prices. At 25+ Rep: Corsair warships aid you in Elite & Boss battles.">🏴‍☠️ ${r.factions.syndicate || 0}</span>
+            <span class="pill" data-tip-title="Void Choir Reputation" data-tip="At 25+ Rep: Void Choir reliquaries fire ally support beams in Elite & Boss battles.">🔮 ${r.factions.choir || 0}</span>
+            <span class="pill" data-tip-title="Free Solarius Navy Reputation" data-tip="At 25+ Rep: Defected Navy line-captains aid you in Elite & Boss battles.">⚓ ${r.factions.navy || 0}</span>
+            <span class="pill" data-tip-title="Flagship Interior Guide" data-tip="0-Fuel internal turbolift. Click any deck badge on the hull bar above to switch decks, resolve deck incidents (!), unseal Hold 00, or click 💬 to talk privately with your crew.">?</span>
+          </div>
+        </div>`;
+
+      const mainSceneHtml = quest ? `
+        <div class="card-box" style="border-color:rgba(251,191,36,0.65);padding:10px 12px;position:relative;overflow:hidden;">
+          <img src="${SB.getImg(quest.artId || curDeck.art).src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.14;pointer-events:none;">
+          <div style="position:relative;display:flex;gap:11px;align-items:flex-start;margin-bottom:9px;">
+            <img src="${SB.getImg(speakerOff ? portraitIdFor(speakerOff) : (quest.artId || curDeck.art)).src}" alt="" style="width:54px;height:54px;border-radius:8px;object-fit:cover;border:1.5px solid var(--gold);flex:0 0 54px;">
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:3px;">
+                <strong style="color:var(--gold);font-size:12.5px;">${interp(quest.title)}</strong>
+                ${speakerOff ? moodBadgeFor(speakerOff) : `<span class="pill warn">${curDeck.short}</span>`}
+              </div>
+              <p style="font-size:12.8px;color:#f1f5f9;line-height:1.52;">${interp(quest.text)}</p>
+            </div>
+          </div>
+          <div style="position:relative;">
+            ${availChoices.map(ch => `
+              <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-deck-choice" data-cid="${ch.id}"${keywordTipAttr(ch.preview)}>
+                <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12px;">▸ ${interp(ch.label)}</strong>
+                <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>` : `
+        <div class="card-box" style="padding:10px 12px;">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <img src="${SB.getImg(curDeck.art).src}" style="width:124px;height:72px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+            <div style="flex:1;min-width:210px;">
+              <strong style="color:var(--emerald);font-size:13px;">✓ ${curDeck.label} — STATIONS NOMINAL</strong>
+              <div style="font-size:11px;color:var(--cyan);margin-top:2px;">${curDeck.role}</div>
+              <p style="font-size:12px;color:#cbd5e1;margin-top:4px;line-height:1.45;">
+                ${activeAlerts > 0
+                  ? `Click a pulsing amber <strong>(!)</strong> deck on the ship bar above to ride the turbolift to an active incident.`
+                  : chatAlerts > 0
+                  ? `Deck systems nominal—tap a pulsing gold <strong>💬!</strong> button below to talk privately with your crew.`
+                  : `All deck alerts cleared for Act ${r.act}. Tap any officer's <strong>💬</strong> button below to check in.`}
+              </p>
+            </div>
+          </div>
+        </div>`;
+
+      SB.openModal(`FLAGSHIP INTERIOR // ${r.shipName.toUpperCase()}`, `
+        <canvas id="cutaway-canvas" style="width:100%;height:58px;background:#040a18;border-radius:9px;border:1px solid var(--border);display:block;margin-bottom:8px;cursor:pointer;"></canvas>
+        ${mainSceneHtml}
+        ${crewRowHtml}
       `, `
-        <span style="font-size:11px;color:var(--muted);">Turbolift Standing By • Zero Fuel Cost</span>
+        <span style="font-size:11px;color:var(--muted);">0 Fuel • Click ship bar to switch decks</span>
         <div class="pill-row">
-          ${sel ? `<button data-action="clear-deck-choice">← CANCEL</button><button data-action="confirm-deck-choice" class="btn-gold">✅ AUTHORIZE DECK ORDER</button>` : `<button data-action="close-modal" class="btn-cyan">🚀 RETURN TO BRIDGE STAR CHART →</button>`}
+          ${sel ? `<button data-action="clear-deck-choice">← CLEAR</button><button data-action="confirm-deck-choice" class="btn-gold">✅ AUTHORIZE ORDER</button>` : `<button data-action="close-modal" class="btn-cyan">🚀 BRIDGE STAR CHART →</button>`}
         </div>
       `);
 
       const cv = document.getElementById('cutaway-canvas');
       if (cv && !cv._boundClick) {
         cv._boundClick = true;
+        cv.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse' || !cv._deckHitPoints || typeof SB.showTip !== 'function') return;
+          const rect = cv.getBoundingClientRect();
+          const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+          const hit = cv._deckHitPoints.find(pt => Math.abs(cx - pt.x) <= 50 && Math.abs(cy - pt.y) <= 22);
+          if (hit) {
+            SB.showTip(null, e.clientX, e.clientY, `${hit.label}${hit.hasQ ? ' (🚨 INCIDENT)' : ' (✓ NOMINAL)'}`, hit.role);
+            cv.style.cursor = 'pointer';
+          } else {
+            SB.hideTip();
+          }
+        });
+        cv.addEventListener('pointerleave', () => { if (typeof SB.hideTip === 'function') SB.hideTip(); });
         cv.addEventListener('click', (e) => {
           if (!cv._deckHitPoints) return;
           const rect = cv.getBoundingClientRect();
-          const cx = e.clientX - rect.left;
-          const cy = e.clientY - rect.top;
+          const cx = e.clientX - rect.left, cy = e.clientY - rect.top;
           for (const pt of cv._deckHitPoints) {
-            if (Math.hypot(cx - pt.x, cy - pt.y) <= 28) {
+            if (Math.abs(cx - pt.x) <= 52 && Math.abs(cy - pt.y) <= 24) {
               SB.Audio.playSfx('airlock');
               this.flagship.deckKey = pt.k;
               this.flagship.selChoiceId = null;
+              this.flagship.activeNode = null;
               this.renderFlagshipModal();
               break;
             }
@@ -1521,14 +2325,27 @@
 
     confirmFlagshipChoice() {
       const r = SB.run;
-      const quest = this.getDeckQuest(this.flagship.deckKey);
+      const dk = this.flagship.deckKey;
+      const quest = this.getDeckQuest(dk);
       if (!r || !quest || !this.flagship.selChoiceId) return;
       const ch = quest.choices.find(c => c.id === this.flagship.selChoiceId);
       if (!ch) return;
       SB.Audio.playSfx('confirm');
       r.flags['done_' + quest.id] = true;
-      this.applyEffects(ch.fx);
-      r.shipAlertReady = this.countActiveDeckQuests() > 0;
+
+      const speakerOff = pickAboardOfficer(r, quest.speaker, dk);
+      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '' }, ch.fx || {});
+      this.applyEffects(fxWithSub);
+
+      /* Support multi-turn nextNodeId conversation chains inside Flagship Decks */
+      let chained = null;
+      if (ch.fx && ch.fx.nextNodeId) {
+        const rawNext = this.getStoryInteriorNodes().find(n => n.id === ch.fx.nextNodeId) ||
+                        ((SB.story && Array.isArray(SB.story.nodes)) ? SB.story.nodes.find(n => n.id === ch.fx.nextNodeId) : null);
+        if (rawNext) chained = this.normalizeStoryNode(rawNext);
+      }
+      this.flagship.activeNode = chained;
+      r.shipAlertReady = (this.countActiveDeckQuests() + this.countAvailableCrewChats()) > 0;
       this.flagship.selChoiceId = null;
       SB.renderConvoyHUD();
 
@@ -1587,7 +2404,7 @@
         }
         const upgradable = r.deck.map((cid, idx) => ({ cid, idx, c: SB.Data.getCard(cid, r) })).filter(x => !x.cid.endsWith('+') && x.c.type !== 'status');
         body = `${diffBox}<div class="pill-row">${upgradable.map(x =>
-          `<button data-action="pick-drydock-card" data-idx="${x.idx}" class="${x.idx === selIdx ? 'btn-gold' : ''}">${x.c.name} (${x.c.cost}⚡)</button>`
+          `<button data-action="pick-drydock-card" data-idx="${x.idx}" class="${x.idx === selIdx ? 'btn-gold' : ''}" data-tip-title="${escAttr(x.c.name)} → ${escAttr(x.c.name)}+" data-tip="${escAttr('Current: ' + x.c.desc + ' | Upgraded+: ' + SB.Data.getCard(x.cid + '+', r).desc)}">${x.c.name} (${x.c.cost}⚡)</button>`
         ).join('')}</div>`;
       }
 
@@ -1684,7 +2501,7 @@
         <div class="grid-2">
           ${mk.items.map((it, idx) => {
             const p = priceOf(it);
-            return `<button class="choice-btn ${mk.selIdx === idx ? 'selected' : ''}" data-action="pick-market-item" data-idx="${idx}" ${it.sold ? 'disabled' : ''}>
+            return `<button class="choice-btn ${mk.selIdx === idx ? 'selected' : ''}" data-action="pick-market-item" data-idx="${idx}" ${it.sold ? 'disabled' : ''}${keywordTipAttr(it.desc)}>
               <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
                 <strong style="font-size:12.5px;">${it.sold ? '✅ SOLD — ' : ''}${it.name}</strong>
                 <span class="pill warn">${p} CR</span>
@@ -1759,86 +2576,72 @@
 
       ctx.fillStyle = '#040917';
       ctx.fillRect(0, 0, w, h);
-      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, w * 0.6);
-      bgGrad.addColorStop(0, 'rgba(14, 42, 78, 0.42)');
-      bgGrad.addColorStop(1, 'rgba(3, 7, 18, 0.96)');
+      const bgGrad = ctx.createLinearGradient(0, 0, w, 0);
+      bgGrad.addColorStop(0, 'rgba(7, 16, 34, 0.95)');
+      bgGrad.addColorStop(0.5, 'rgba(14, 42, 78, 0.45)');
+      bgGrad.addColorStop(1, 'rgba(7, 16, 34, 0.95)');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.11)';
-      ctx.lineWidth = 1;
-      for (let gx = 0; gx < w; gx += 34) { ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
-      for (let gy = 0; gy < h; gy += 34) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
-
       const img = SB.getImg(r.sprite);
       const rig = SB.assets && SB.assets.rigs && SB.assets.rigs[r.sprite];
-      const maxShipW = Math.min(w * 0.78, 490);
-      const maxShipH = h - 20;
-      const iw = (img && (img.naturalWidth || img.width)) || 300;
-      const ih = (img && (img.naturalHeight || img.height)) || 170;
-      const fitS = Math.min(maxShipW / iw, maxShipH / ih);
-      const drawW = Math.max(180, iw * fitS);
-      const drawH = Math.max(88, ih * fitS);
-      const sx = (w - drawW) * 0.5;
-      const sy = (h - drawH) * 0.5;
-
-      containImg(ctx, img, w * 0.5, h * 0.5, maxShipW, maxShipH, {
+      containImg(ctx, img, w * 0.5, h * 0.5, Math.min(w * 0.84, 500), h - 4, {
         flipX: !!(rig && rig.flipX),
-        alpha: 0.92
+        alpha: 0.44
       });
 
       const decks = this.deckDefinitions();
-      const hitPts = [];
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      decks.forEach((d, i) => {
-        const px = sx + d.x * drawW, py = sy + d.y * drawH;
-        hitPts.push({ k: d.k, x: px, y: py });
-        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      const hitPts = decks.map((d, idx) => {
+        const px = Math.round(w * (0.14 + idx * 0.24));
+        const py = Math.round(h * 0.50);
+        const hasQ = !!this.getDeckQuest(d.k);
+        return { k: d.k, label: d.label, short: d.short, num: d.num, role: d.role, hasQ, x: px, y: py };
       });
-      ctx.stroke();
-      ctx.setLineDash([]);
       cv._deckHitPoints = hitPts;
 
-      const lp = this.flagship.liftPos, lt = this.flagship.liftTarget;
-      lp.x += (lt.x - lp.x) * 0.14;
-      lp.y += (lt.y - lp.y) * 0.14;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      hitPts.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); });
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-      decks.forEach((d, idx) => {
-        const { x: px, y: py } = hitPts[idx];
-        const active = d.k === this.flagship.deckKey;
-        const hasQ = !!this.getDeckQuest(d.k);
+      const curTarget = hitPts.find(p => p.k === this.flagship.deckKey) || hitPts[0];
+      const lp = this.flagship.liftPos;
+      if (lp.px === undefined) lp.px = curTarget.x;
+      lp.px += (curTarget.x - lp.px) * 0.22;
 
-        if (hasQ) {
-          const pulseR = 11 + ((t * 22) % 15);
-          const alpha = Math.max(0, 1 - ((pulseR - 11) / 15));
-          ctx.strokeStyle = `rgba(251, 191, 36, ${alpha.toFixed(2)})`;
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(px, py, pulseR, 0, Math.PI * 2); ctx.stroke();
+      hitPts.forEach((pt) => {
+        const active = pt.k === this.flagship.deckKey;
+        const pillW = Math.min(116, Math.max(74, w * 0.21));
+        const pillH = 26;
+        const bx = pt.x - pillW * 0.5, by = pt.y - pillH * 0.5;
+
+        if (pt.hasQ) {
+          const glow = 0.36 + Math.sin(t * 5.5) * 0.25;
+          ctx.strokeStyle = `rgba(251, 191, 36, ${glow.toFixed(2)})`;
+          ctx.lineWidth = 2.8;
+          drawRoundRect(ctx, bx - 2, by - 2, pillW + 4, pillH + 4, 8);
+          ctx.stroke();
         }
 
-        ctx.fillStyle = active ? 'rgba(251, 191, 36, 0.36)' : hasQ ? 'rgba(244, 63, 94, 0.34)' : 'rgba(9, 18, 36, 0.90)';
-        ctx.strokeStyle = active ? '#fbbf24' : hasQ ? '#fbbf24' : '#34d399';
-        ctx.lineWidth = active ? 2.6 : 1.8;
-        ctx.beginPath(); ctx.arc(px, py, active ? 11 : 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = active ? 'rgba(120, 74, 12, 0.92)' : pt.hasQ ? 'rgba(42, 25, 12, 0.90)' : 'rgba(8, 17, 34, 0.88)';
+        ctx.strokeStyle = active ? '#fbbf24' : pt.hasQ ? '#fbbf24' : 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = active ? 2.0 : 1.2;
+        drawRoundRect(ctx, bx, by, pillW, pillH, 7);
+        ctx.fill(); ctx.stroke();
 
-        const tag = `${d.num} ${d.short}${hasQ ? ' !' : ''}`;
-        ctx.font = '800 9.5px -apple-system, sans-serif';
-        const tw = ctx.measureText(tag).width + 10;
-        const labelX = Math.min(w - tw - 6, px + 13);
-        ctx.fillStyle = 'rgba(4, 10, 22, 0.88)';
-        drawRoundRect(ctx, labelX, py - 8, tw, 16, 5);
-        ctx.fill();
-        ctx.fillStyle = active ? '#fde68a' : hasQ ? '#fda4af' : '#bae6fd';
-        ctx.textAlign = 'left';
-        ctx.fillText(tag, labelX + 5, py + 3);
+        const tag = `${pt.num} ${pt.short}${pt.hasQ ? ' (!)' : ''}`;
+        ctx.font = '800 10px -apple-system, sans-serif';
+        ctx.fillStyle = active ? '#fef3c7' : pt.hasQ ? '#fde68a' : '#bae6fd';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, pt.x, pt.y + 0.5, pillW - 10);
       });
 
-      const liftX = sx + lp.x * drawW, liftY = sy + lp.y * drawH;
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(liftX, liftY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(lp.px, h - 4, 3, 0, Math.PI * 2); ctx.fill();
     },
 
     drawAwayRoomCanvas(t) {
@@ -2085,9 +2888,12 @@
       origHUD();
       const btn = document.querySelector('[data-action="open-flagship"]');
       if (btn && SB.run) {
-        const count = Missions.countActiveDeckQuests();
-        btn.textContent = count > 0 ? `🚨 FLAGSHIP DECKS (${count})` : '🚀 FLAGSHIP DECKS';
-        btn.classList.toggle('pulse-alert', count > 0);
+        const qCount = Missions.countActiveDeckQuests();
+        const cCount = Missions.countAvailableCrewChats();
+        const total = qCount + cCount;
+        btn.textContent = total > 0 ? `🚀 DECKS (${total})` : '🚀 DECKS';
+        btn.setAttribute('data-tip', `0-Fuel Turbolift: ${qCount} Deck Incident(s) & ${cCount} Personal Crew Conversation(s) waiting.`);
+        btn.classList.toggle('pulse-alert', qCount > 0);
       }
     };
   }
@@ -2154,6 +2960,7 @@
         SB.Audio.playSfx('airlock');
         Missions.flagship.deckKey = b.getAttribute('data-deck');
         Missions.flagship.selChoiceId = null;
+        Missions.flagship.activeNode = null;
         Missions.renderFlagshipModal();
       },
       'toggle-flagship-help': () => {
@@ -2168,6 +2975,9 @@
         SB.saveAll();
         Missions.renderFlagshipModal();
       },
+      'pick-chat-choice': (b) => { SB.Audio.playSfx('ui'); Missions.crewChat.selChoiceId = b.getAttribute('data-cid'); Missions.renderCrewConversationModal(); },
+      'confirm-chat-choice': () => Missions.confirmCrewChatChoice(),
+      'chat-back-to-decks': () => { SB.Audio.playSfx('ui'); Missions.renderFlagshipModal(); },
       'pick-deck-choice': (b) => { SB.Audio.playSfx('ui'); Missions.flagship.selChoiceId = b.getAttribute('data-cid'); Missions.renderFlagshipModal(); },
       'clear-deck-choice': () => { Missions.flagship.selChoiceId = null; Missions.renderFlagshipModal(); },
       'confirm-deck-choice': () => Missions.confirmFlagshipChoice(),

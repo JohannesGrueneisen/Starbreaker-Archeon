@@ -1,4 +1,4 @@
-/* STARBREAKER: VOID RUN — MODULE 2 (v3.2): 118+ UPGRADABLE CARDS, DORSAL/VENTRAL RIGS, SMART STORY CARD COMPILER & SCALED ENEMIES */
+/* STARBREAKER: ARCHEON — MODULE 2 (v3.3): 118+ UPGRADABLE CARDS, DORSAL/VENTRAL RIGS, SMART STORY CARD COMPILER & SCALED ENEMIES */
 (function() {
   'use strict';
 
@@ -39,7 +39,11 @@
     'Dorsal Mount': 'Fires from upper-superstructure dorsal turret batteries on your 3km Flagship.',
     'Ventral Mount': 'Fires from lower-belly ventral turret batteries beneath your 3km Flagship.',
     'Spinal Mount': 'Bolts a massive forward spinal lance directly onto your Flagship bow while present in your deck.',
-    'Torpedo Bay': 'Installs armored cold-launch torpedo shutters onto your Flagship hull while present in your deck.'
+    'Torpedo Bay': 'Installs armored cold-launch torpedo shutters onto your Flagship hull while present in your deck.',
+    'Dual-Arc': 'Fires synchronized volleys from BOTH upper Dorsal and lower Ventral turret mounts.',
+    'Hangar Bay': 'Slides open armored carrier blast doors to launch or command autonomous squadron craft.',
+    'Draw': 'Pulls additional cards from your Draw Pile into your active hand (reshuffling Discard if needed).',
+    'Hull': 'Structural hit points of a warship. If Flagship Hull reaches 0, the Tachyon Black-Box rewinds the loop.'
   };
 
   /* 2. PLAYABLE 3KM EXODUS FLAGSHIPS */
@@ -797,6 +801,54 @@
       evolved: { name: 'Jax: Zero-Loss Ordnance ★', fx: { dmg: 15, energy: 2, exhaust: true }, desc: '[Jax Loyal ★] Deal 15 AoE damage & gain +2⚡ Energy. Single-Use.' },
       corrupted: { name: 'Jax: Misfire Pod ⚠', fx: { dmg: 6, addDiscard: 'st_overheat' }, desc: '[Jax Fractured ⚠] Deal 6 AoE damage; adds 1 Overheat to Discard.' }
     },
+    crew_lyra_wing: {
+      id: 'crew_lyra_wing', crewId: 'lyra', name: 'Lyra: Recon Wing Sortie', ship: 'crew', type: 'system', rarity: 'crew',
+      cost: 1, target: 'enemy', art: 'card_crew_lyra_wing', mount: 'hangar_bay', sfx: 'hangar', vfx: 'hangar_launch',
+      fx: { launch: ['viper'], exposed: 1 }, desc: '[Lt. Lyra] Hangar Bay. Deploy 1 Viper Fighter and paint target with 1 Exposed.',
+      up: { fx: { launch: ['viper'], exposed: 2, shield: 3 }, desc: '[Lt. Lyra+] Deploy 1 Viper Fighter, apply 2 Exposed & gain +3 Shields.' },
+      evolved: { name: 'Lyra: Ace Interceptor Wing ★', fx: { launch: ['viper'], exposed: 2, triggerWing: 1 }, desc: '[Lyra Loyal ★] Deploy 1 Viper Fighter, apply 2 Exposed & trigger ALL active craft!' },
+      corrupted: { name: 'Lyra: Grounded Deck ⚠', fx: { exposed: 1, shield: 3 }, desc: '[Lyra Fractured ⚠] Flight deck stalled: Apply 1 Exposed and gain +3 Shields.' }
+    },
+    crew_lyra_evade: {
+      id: 'crew_lyra_evade', crewId: 'lyra', name: 'Lyra: Thruster Vector', ship: 'crew', type: 'system', rarity: 'crew',
+      cost: 1, target: 'self', art: 'card_crew_lyra_evade', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 5, evasion: 1, draw: 1, exhaust: true }, desc: '[Lt. Lyra] Gain +5 Shields, +1 Evasion & Draw 1 card. Single-Use.',
+      up: { fx: { shield: 8, evasion: 1, draw: 1, exhaust: true }, desc: '[Lt. Lyra+] Gain +8 Shields, +1 Evasion & Draw 1 card. Single-Use.' },
+      evolved: { name: 'Lyra: Phantom Slipstream ★', cost: 0, fx: { shield: 8, evasion: 1, draw: 2, exhaust: true }, desc: '[Lyra Loyal ★] 0⚡: Gain +8 Shields, +1 Evasion & Draw 2 cards! Single-Use.' },
+      corrupted: { name: 'Lyra: Erratic Burn ⚠', fx: { shield: 4, exhaust: true }, desc: '[Lyra Fractured ⚠] Uncoordinated burn: Gain +4 Shields. Single-Use.' }
+    },
+    crew_orin_harmonic: {
+      id: 'crew_orin_harmonic', crewId: 'orin', name: 'Orin: Choir Resonance', ship: 'crew', type: 'weapon', rarity: 'crew',
+      cost: 1, target: 'enemy', art: 'card_crew_orin_harmonic', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
+      fx: { dmg: 6, burn: 4 }, desc: '[Cantor Orin] Ventral Mount. Project harmonic beam for 6 damage and 4 Plasma Burn.',
+      up: { fx: { dmg: 8, burn: 6 }, desc: '[Cantor Orin+] Ventral Mount. Project harmonic beam for 8 damage and 6 Plasma Burn.' },
+      evolved: { name: 'Orin: Hymn of Solarius ★', target: 'all', fx: { dmg: 9, burn: 6 }, desc: '[Orin Loyal ★] Deal 9 damage and ignite 6 Plasma Burn across ALL enemies!' },
+      corrupted: { name: 'Orin: Dissonant Feedback ⚠', fx: { dmg: 6, addDiscard: 'st_overheat' }, desc: '[Orin Fractured ⚠] Deal 6 damage; adds 1 Reactor Overheat to Discard.' }
+    },
+    crew_orin_sanctuary: {
+      id: 'crew_orin_sanctuary', crewId: 'orin', name: 'Orin: Void Absolution', ship: 'crew', type: 'system', rarity: 'crew',
+      cost: 1, target: 'self', art: 'card_crew_orin_sanctuary', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 7, cleanse: true }, desc: '[Cantor Orin] Raise +7 Shields and purge all negative debuffs.',
+      up: { fx: { shield: 10, cleanse: true, draw: 1 }, desc: '[Cantor Orin+] Raise +10 Shields, purge debuffs & Draw 1 card.' },
+      evolved: { name: 'Orin: Reliquary Dome ★', fx: { shield: 11, cleanse: true, energy: 1, draw: 1 }, desc: '[Orin Loyal ★] +11 Shields, purge debuffs, gain +1⚡ Energy & Draw 1!' },
+      corrupted: { name: 'Orin: Crisis of Faith ⚠', fx: { shield: 4, selfHp: 2 }, desc: '[Orin Fractured ⚠] Gain +4 Shields, lose 2 Hull HP.' }
+    },
+    crew_rook_breach: {
+      id: 'crew_rook_breach', crewId: 'rook', name: 'Rook: Breaching Sabot', ship: 'crew', type: 'weapon', rarity: 'crew',
+      cost: 1, target: 'enemy', art: 'card_crew_rook_breach', mount: 'dorsal_turret', sfx: 'railgun', vfx: 'rail',
+      fx: { dmg: 9, crippleEngines: true }, desc: '[Sgt. Rook] Dorsal Mount. Deal 9 damage & directly cripple target Engines for Boarding!',
+      up: { fx: { dmg: 12, exposed: 1, crippleEngines: true }, desc: '[Sgt. Rook+] Deal 12 damage, 1 Exposed & directly cripple target Engines!' },
+      evolved: { name: 'Rook: Grapple & Gut ★', fx: { stripShield: true, dmg: 13, exposed: 1, crippleEngines: true }, desc: '[Rook Loyal ★] Shatter enemy Shields, deal 13 damage, 1 Exposed & cripple Engines!' },
+      corrupted: { name: 'Rook: Wild Broadside ⚠', fx: { dmg: 10, selfHp: 3 }, desc: '[Rook Fractured ⚠] Reckless fire: Deal 10 damage, Flagship loses 3 Hull HP.' }
+    },
+    crew_rook_salvage: {
+      id: 'crew_rook_salvage', crewId: 'rook', name: 'Rook: Scrap Bulkhead', ship: 'crew', type: 'system', rarity: 'crew',
+      cost: 1, target: 'self', art: 'card_crew_rook_salvage', mount: null, sfx: 'shieldUp', vfx: 'shield',
+      fx: { shield: 6, plating: 1, credits: 6, exhaust: true }, desc: '[Sgt. Rook] Gain +6 Shields, +1 Plating & salvage +6 Credits. Single-Use.',
+      up: { fx: { shield: 9, plating: 2, credits: 9, exhaust: true }, desc: '[Sgt. Rook+] Gain +9 Shields, +2 Plating & salvage +9 Credits. Single-Use.' },
+      evolved: { name: 'Rook: Ironclad Plunder ★', fx: { shield: 11, plating: 2, credits: 14, draw: 1, exhaust: true }, desc: '[Rook Loyal ★] +11 Shields, +2 Plating, +14 Credits & Draw 1! Single-Use.' },
+      corrupted: { name: 'Rook: Skimmed Stores ⚠', fx: { shield: 4, exhaust: true }, desc: '[Rook Fractured ⚠] Salvage pocketed: Gain +4 Shields. Single-Use.' }
+    },
 
     /* ================= CAPTURED ENEMY TROPHY WEAPONS (4 CARDS) ================= */
     cap_syndicate_rail: {
@@ -981,7 +1033,19 @@
     sig_jax_plate: 'crew_jax_weld',
     sig_jax_scrap: 'crew_jax_overclock',
     sig_jax_overclock: 'crew_jax_overclock',
-    sig_jax_torp: 'crew_jax_overclock'
+    sig_jax_torp: 'crew_jax_overclock',
+    sig_lyra_wing: 'crew_lyra_wing',
+    sig_lyra_viper: 'crew_lyra_wing',
+    sig_lyra_evade: 'crew_lyra_evade',
+    sig_lyra_vector: 'crew_lyra_evade',
+    sig_orin_harmonic: 'crew_orin_harmonic',
+    sig_orin_beam: 'crew_orin_harmonic',
+    sig_orin_sanctuary: 'crew_orin_sanctuary',
+    sig_orin_ward: 'crew_orin_sanctuary',
+    sig_rook_breach: 'crew_rook_breach',
+    sig_rook_sabot: 'crew_rook_breach',
+    sig_rook_salvage: 'crew_rook_salvage',
+    sig_rook_plate: 'crew_rook_salvage'
   };
 
   /* Pre-seed CARDS with sig_* clones so every built-in sig_* ID resolves with 100% accuracy */
@@ -996,60 +1060,99 @@
     }
   });
 
-  /* SMART TEXT-TO-FX COMPILER FOR CARDS AUTHORED IN NARRATIVE ARCHITECT (APP 1) */
+  /* MECHANICAL FX VALIDATOR & SMART TEXT-TO-FX COMPILER (ZERO-DEAD-CARD GUARANTEE) */
+  const MECHANICAL_FX_KEYS = [
+    'dmg','shield','heal','selfHp','energy','draw','exposed','jammed','burn',
+    'plating','power','evasion','thorns','wingFocus','maxBays','stance','stanceDance',
+    'turnDart','autoCraftTurn','launch','triggerWing','addHand','addDiscard',
+    'stripShield','cleanse','credits','nextShield','retainEnergy','crippleEngines',
+    'special','perCardPlayed','perCraftDmg','perCraftShield'
+  ];
+
+  function hasMechanicalFx(fx) {
+    if (!fx || typeof fx !== 'object') return false;
+    return MECHANICAL_FX_KEYS.some((k) => {
+      const v = fx[k];
+      if (v === undefined || v === null || v === false || v === 0) return false;
+      if (Array.isArray(v)) return v.length > 0;
+      return true;
+    });
+  }
+
+  function guaranteePlayableFx(fx, type, cost) {
+    const out = Object.assign({}, fx || {});
+    if (type === 'status' || hasMechanicalFx(out)) return out;
+    const c = Math.max(0, typeof cost === 'number' ? cost : 1);
+    if (type === 'weapon') {
+      out.dmg = 6 + c * 3;
+    } else {
+      out.shield = 5 + c * 3;
+      if (c === 0) out.draw = 1;
+    }
+    return out;
+  }
+
   function parseCardTextToFx(desc, baseFx = {}) {
-    const fx = Object.assign({}, baseFx);
+    const fx = {};
+    if (baseFx && typeof baseFx === 'object') {
+      Object.keys(baseFx).forEach((k) => {
+        if (baseFx[k] !== undefined && baseFx[k] !== null) fx[k] = baseFx[k];
+      });
+    }
     if (!desc || typeof desc !== 'string') return fx;
     const t = desc;
 
-    let m = t.match(/(?:fire|unleash|launch)\s+(\d+)\s+[^.]{0,28}?\s+for\s+(\d+)\s+damage/i) ||
-            t.match(/(\d+)\s+(?:waves|hits|bursts|sweeps|bolts|pulses)\s+of\s+(\d+)\s+damage/i);
+    let m = t.match(/(?:fire|unleash|launch)\s+(\d+)\s+[^.]{0,34}?\s+for\s+(\d+)\s+(?:[a-z-]+\s+)?(?:damage|dmg)/i) ||
+            t.match(/(\d+)\s+(?:waves|hits|bursts|sweeps|bolts|pulses|shots|volleys)\s+of\s+(\d+)\s+(?:[a-z-]+\s+)?(?:damage|dmg)/i);
     if (m) {
       if (fx.hits === undefined) fx.hits = +m[1];
       if (fx.dmg === undefined) fx.dmg = +m[2];
     }
-    m = t.match(/deal\s+(\d+)\s+(?:aoe\s+|heavy\s+)?damage(?:\s*[x×]\s*(\d+))?/i);
+    m = t.match(/(?:deal|for|inflict|strike\s+for|fire\s+for|hit\s+for)\s+(\d+)\s+(?:[a-z-]+\s+){0,2}(?:damage|dmg)(?:\s*[x×]\s*(\d+))?/i) ||
+        t.match(/(\d+)\s+(?:aoe|kinetic|plasma|rail|heavy|splash|hull)?\s*(?:damage|dmg)(?:\s*[x×]\s*(\d+))?/i);
     if (m) {
       if (fx.dmg === undefined) fx.dmg = +m[1];
       if (m[2] && fx.hits === undefined) fx.hits = +m[2];
     }
-    m = t.match(/\+?(\d+)\s+shields?/i);
+
+    m = t.match(/\+?(\d+)\s+(?:hex\s+)?(?:shields?|block|barrier)/i);
     if (m && fx.shield === undefined) fx.shield = +m[1];
 
-    m = t.match(/(?:repair|heal|restore)\s+\+?(\d+)\s+(?:flagship\s+)?hull/i);
+    m = t.match(/(?:repair|heal|restore)\s+\+?(\d+)\s*(?:flagship\s+)?(?:hull|hp)?/i);
     if (m && fx.heal === undefined) fx.heal = +m[1];
 
-    m = t.match(/(?:lose|takes?|suffer)\s+(\d+)\s+hull/i);
+    m = t.match(/(?:lose|takes?|suffer)\s+(\d+)\s+(?:flagship\s+)?hull/i);
     if (m && fx.selfHp === undefined) fx.selfHp = +m[1];
 
-    m = t.match(/(?:gain|surge|refund)\s+\+?(\d+)\s*(?:⚡|reactor\s+energy|energy)/i);
+    m = t.match(/(?:gain|surge|refund|restore)\s+\+?(\d+)\s*(?:⚡|reactor\s+energy|energy)/i) ||
+        t.match(/\+(\d+)\s*⚡/);
     if (m && fx.energy === undefined) fx.energy = +m[1];
 
-    m = t.match(/draw\s+(\d+)/i);
+    m = t.match(/draw\s+\+?(\d+)/i);
     if (m && fx.draw === undefined) fx.draw = +m[1];
 
-    m = t.match(/(\d+)\s+exposed/i);
+    m = t.match(/\+?(\d+)\s+exposed/i);
     if (m && fx.exposed === undefined) fx.exposed = +m[1];
 
-    m = t.match(/(\d+)\s+jammed/i);
+    m = t.match(/\+?(\d+)\s+jammed/i);
     if (m && fx.jammed === undefined) fx.jammed = +m[1];
 
-    m = t.match(/(\d+)\s+plasma\s+burn/i);
+    m = t.match(/\+?(\d+)\s+(?:plasma\s+)?burn/i);
     if (m && fx.burn === undefined) fx.burn = +m[1];
 
-    m = t.match(/\+(\d+)\s+plating/i);
+    m = t.match(/\+(\d+)\s+(?:plating|armor)/i);
     if (m && fx.plating === undefined) fx.plating = +m[1];
 
     m = t.match(/\+(\d+)\s+power/i);
     if (m && fx.power === undefined) fx.power = +m[1];
 
-    m = t.match(/\+(\d+)\s+evasion/i);
+    m = t.match(/\+(\d+)\s+(?:evasion|cloak)/i);
     if (m && fx.evasion === undefined) fx.evasion = +m[1];
 
     m = t.match(/\+(\d+)\s+wing\s+focus/i);
     if (m && fx.wingFocus === undefined) fx.wingFocus = +m[1];
 
-    m = t.match(/(?:plunder|siphon|gain)\s+\+?(\d+)\s+credits/i);
+    m = t.match(/(?:plunder|siphon|salvage|gain)\s+\+?(\d+)\s+(?:cr|credits)/i);
     if (m && fx.credits === undefined) fx.credits = +m[1];
 
     if (/(?:strip|shatter)\s+(?:all\s+)?(?:target\s+|enemy\s+)?shields/i.test(t) && fx.stripShield === undefined) {
@@ -1058,9 +1161,16 @@
     if (/cripple\s+(?:target\s+)?engines/i.test(t) && fx.crippleEngines === undefined) {
       fx.crippleEngines = true;
     }
-    if (/clear\s+debuffs|purge\s+all\s+negative/i.test(t) && fx.cleanse === undefined) {
+    if (/clear\s+debuffs|purge\s+(?:all\s+)?(?:negative\s+)?debuffs/i.test(t) && fx.cleanse === undefined) {
       fx.cleanse = true;
     }
+    if (/trigger\s+all\s+(?:active\s+|squadron\s+)?craft|command\s+(?:all\s+)?(?:orbiting\s+|squadron\s+)?(?:craft|squadron)/i.test(t) && fx.triggerWing === undefined) {
+      fx.triggerWing = 1;
+    }
+    if (/enter\s+solar\s+flare/i.test(t) && !fx.stance) fx.stance = 'solar';
+    else if (/enter\s+void\s+shell/i.test(t) && !fx.stance) fx.stance = 'void';
+    else if (/enter\s+apex\s+singularity/i.test(t) && !fx.stance) fx.stance = 'apex';
+
     if (!fx.launch) {
       const launches = [];
       if (/viper\s+fighter/i.test(t)) launches.push('viper');
@@ -1081,29 +1191,36 @@
     const crewId = raw.crewId ? cleanCid(raw.crewId) : (fallbackCrew ? cleanCid(fallbackCrew.id) : (aliasBase ? aliasBase.crewId : null));
 
     const baseDesc = raw.desc || raw.baseDesc || raw.normalDesc || (aliasBase && aliasBase.desc) || 'Tactical flagship protocol.';
-    const baseFx = parseCardTextToFx(baseDesc, raw.fx || (aliasBase ? aliasBase.fx : {}));
-    const hasAttack = baseFx.dmg !== undefined || baseFx.stripShield;
+    /* Merge aliasBase.fx underneath ONLY when raw.fx is empty or partial so `{}` NEVER wipes out real card effects! */
+    const rawHasFx = hasMechanicalFx(raw.fx);
+    const seedFx = rawHasFx
+      ? Object.assign({}, raw.fx)
+      : Object.assign({}, (aliasBase && aliasBase.fx) || {}, raw.fx || {});
 
-    let target = raw.target || (aliasBase && aliasBase.target) || (hasAttack || baseFx.exposed || baseFx.jammed || baseFx.burn ? 'enemy' : 'self');
+    const parsedFx = parseCardTextToFx(baseDesc, seedFx);
+    const cost = typeof raw.cost === 'number' ? raw.cost : (aliasBase ? aliasBase.cost : 1);
+    const hasAttack = parsedFx.dmg !== undefined || parsedFx.stripShield;
+    const type = raw.type || (aliasBase && aliasBase.type) || (hasAttack ? 'weapon' : 'system');
+    const baseFx = guaranteePlayableFx(parsedFx, type, cost);
+
+    let target = raw.target || (aliasBase && aliasBase.target) || ((baseFx.dmg !== undefined || baseFx.stripShield || baseFx.exposed || baseFx.jammed || baseFx.burn) ? 'enemy' : 'self');
     if (/all\s+enemies|\baoe\b/i.test(baseDesc)) target = 'all';
 
-    const type = raw.type || (aliasBase && aliasBase.type) || (hasAttack ? 'weapon' : 'system');
     let mount = raw.mount !== undefined ? raw.mount : (aliasBase ? aliasBase.mount : (type === 'weapon' ? 'dorsal_turret' : null));
     if (mount === 'none' || mount === '') mount = null;
 
-    const cost = typeof raw.cost === 'number' ? raw.cost : (aliasBase ? aliasBase.cost : 1);
     const dedicatedArt = normArtKey(raw.art || ('card_' + id));
-
-    const sfx = raw.sfx || (aliasBase && aliasBase.sfx) || (mount === 'torpedo_bay' ? 'torpedo' : mount === 'spinal_mount' ? 'railgun' : mount === 'hangar_bay' ? 'hangar' : hasAttack ? 'kinetic' : 'shieldUp');
-    const vfx = raw.vfx || (aliasBase && aliasBase.vfx) || (mount === 'torpedo_bay' ? 'torpedo' : mount === 'spinal_mount' ? 'rail' : mount === 'hangar_bay' ? 'hangar_launch' : hasAttack ? 'tracer' : 'shield');
+    const sfx = raw.sfx || (aliasBase && aliasBase.sfx) || (mount === 'torpedo_bay' ? 'torpedo' : mount === 'spinal_mount' ? 'railgun' : mount === 'hangar_bay' ? 'hangar' : (baseFx.dmg !== undefined) ? 'kinetic' : 'shieldUp');
+    const vfx = raw.vfx || (aliasBase && aliasBase.vfx) || (mount === 'torpedo_bay' ? 'torpedo' : mount === 'spinal_mount' ? 'rail' : mount === 'hangar_bay' ? 'hangar_launch' : (baseFx.dmg !== undefined) ? 'tracer' : 'shield');
 
     /* Upgrade (+) state */
     let up = raw.up ? Object.assign({}, raw.up) : (aliasBase && aliasBase.up ? JSON.parse(JSON.stringify(aliasBase.up)) : null);
-    if (raw.upDesc || (up && up.desc && !up.fx)) {
+    if (raw.upDesc || (up && up.desc && !hasMechanicalFx(up.fx))) {
       const uDesc = raw.upDesc || up.desc;
+      const uCost = (up && up.cost !== undefined) ? up.cost : (raw.upCost !== undefined ? raw.upCost : cost);
       up = {
         cost: (up && up.cost !== undefined) ? up.cost : (raw.upCost !== undefined ? raw.upCost : undefined),
-        fx: parseCardTextToFx(uDesc, (up && up.fx) || {}),
+        fx: guaranteePlayableFx(parseCardTextToFx(uDesc, Object.assign({}, baseFx, (up && up.fx) || {})), type, uCost),
         desc: uDesc
       };
     } else if (!up) {
@@ -1113,8 +1230,8 @@
       if (uFx.heal !== undefined) uFx.heal += 2;
       if (!uFx.dmg && !uFx.shield && !uFx.heal) uFx.draw = (uFx.draw || 0) + 1;
       up = { fx: uFx, desc: baseDesc + ' (Upgraded+)' };
-    } else if (up.fx) {
-      up.fx = parseCardTextToFx(up.desc || '', up.fx);
+    } else {
+      up.fx = guaranteePlayableFx(parseCardTextToFx(up.desc || '', Object.assign({}, baseFx, up.fx || {})), type, up.cost !== undefined ? up.cost : cost);
     }
 
     /* Loyalty Evolved (★) state */
@@ -1122,10 +1239,12 @@
     if (raw.evolvedDesc || raw.evolvedName || (evolved && evolved.desc)) {
       const eDesc = raw.evolvedDesc || (evolved && evolved.desc) || baseDesc;
       const eName = raw.evolvedName || (evolved && evolved.name) || ((raw.name || id) + ' ★');
+      const eCost = raw.evolvedCost !== undefined ? raw.evolvedCost : (evolved && evolved.cost !== undefined ? evolved.cost : undefined);
+      const eSeed = hasMechanicalFx(evolved && evolved.fx) ? evolved.fx : Object.assign({}, baseFx);
       evolved = {
         name: eName,
-        cost: raw.evolvedCost !== undefined ? raw.evolvedCost : (evolved && evolved.cost !== undefined ? evolved.cost : undefined),
-        fx: parseCardTextToFx(eDesc, (evolved && evolved.fx) || {}),
+        cost: eCost,
+        fx: guaranteePlayableFx(parseCardTextToFx(eDesc, eSeed), type, eCost !== undefined ? eCost : cost),
         desc: eDesc
       };
     } else if (crewId && !evolved) {
@@ -1141,18 +1260,24 @@
     if (raw.corruptedDesc || raw.corruptedName || (corrupted && corrupted.desc)) {
       const cDesc = raw.corruptedDesc || (corrupted && corrupted.desc) || baseDesc;
       const cName = raw.corruptedName || (corrupted && corrupted.name) || ((raw.name || id) + ' ⚠');
+      const cCost = raw.corruptedCost !== undefined ? raw.corruptedCost : (corrupted && corrupted.cost !== undefined ? corrupted.cost : undefined);
+      const cSeed = hasMechanicalFx(corrupted && corrupted.fx) ? corrupted.fx : {};
       corrupted = {
         name: cName,
-        cost: raw.corruptedCost !== undefined ? raw.corruptedCost : (corrupted && corrupted.cost !== undefined ? corrupted.cost : undefined),
-        fx: parseCardTextToFx(cDesc, (corrupted && corrupted.fx) || {}),
+        cost: cCost,
+        fx: guaranteePlayableFx(parseCardTextToFx(cDesc, cSeed), type, cCost !== undefined ? cCost : cost),
         desc: cDesc
       };
     } else if (crewId && !corrupted) {
-      const cFx = hasAttack ? { dmg: Math.max(4, (baseFx.dmg || 7) - 2), selfHp: 2 } : { shield: Math.max(3, (baseFx.shield || 6) - 3) };
+      const cFx = (baseFx.dmg !== undefined)
+        ? { dmg: Math.max(4, (baseFx.dmg || 7) - 2), selfHp: 2 }
+        : { shield: Math.max(3, (baseFx.shield || 6) - 3) };
       corrupted = {
         name: (raw.name || id) + ' ⚠',
         fx: cFx,
-        desc: hasAttack ? `[Fractured ⚠] Unstable fire: Deal ${cFx.dmg} damage, Flagship loses 2 Hull HP.` : `[Fractured ⚠] Watch protest: Gain only +${cFx.shield} Shields.`
+        desc: (baseFx.dmg !== undefined)
+          ? `[Fractured ⚠] Unstable fire: Deal ${cFx.dmg} damage, Flagship loses 2 Hull HP.`
+          : `[Fractured ⚠] Watch protest: Gain only +${cFx.shield} Shields.`
       };
     }
 
@@ -1178,7 +1303,6 @@
     };
   }
 
-  /* Synthesize a meaningful officer-matched card if an ID string appears in crew.cards without an explicit cardDef */
   function synthesizeCrewCardFromId(cid, officer, idx) {
     if (BUILTIN_SIG_MAP[cid] && CARDS[BUILTIN_SIG_MAP[cid]]) {
       const tpl = CARDS[BUILTIN_SIG_MAP[cid]];
@@ -1187,7 +1311,7 @@
     const cleanOffId = cleanCid(officer.id);
     const shortName = (officer.name || cleanOffId).split(' ').pop();
     const low = cid.toLowerCase();
-    const isDef = /weld|patch|brace|shield|triage|purge|scrub|ward|cloak|med|armor/.test(low) || (!/strike|salvo|scrap|torp|lance|rail|shot|lock|beam|fire/.test(low) && idx % 2 === 1);
+    const isDef = /weld|patch|brace|shield|triage|purge|scrub|ward|cloak|med|armor|evade|sanctuary/.test(low) || (!/strike|salvo|scrap|torp|lance|rail|shot|lock|beam|fire|breach|harmonic/.test(low) && idx % 2 === 1);
     const isTorp = /scrap|torp|missile|ordnance|bomb/.test(low);
     const isHack = /hack|spoof|override|virus|jam/.test(low);
     const labelWord = cid.replace(/^(?:sig|crew)_[a-z0-9]+_?/i, '').replace(/_/g, ' ').replace(/\b\w/g, ch => ch.toUpperCase()) || (isDef ? 'Tactical Support' : 'Precision Salvo');
@@ -1239,7 +1363,6 @@
     }, officer);
   }
 
-  /* RESOLVE CARD BY ID (SUPPORTS '+' UPGRADES, sig_* ALIASES, CREW ART FALLBACK & LOYALTY/FRACTURE STATES) */
   function resolveCardArtKey(base) {
     if (!base) return 'card_cannon';
     const primary = normArtKey(base.art || ('card_' + base.id));
@@ -1263,7 +1386,6 @@
     const baseId = isUp ? strId.slice(0, -1) : strId;
     let base = CARDS[baseId] || (BUILTIN_SIG_MAP[baseId] ? CARDS[BUILTIN_SIG_MAP[baseId]] : null);
 
-    /* Last-resort dynamic synthesis if a brand-new sig_/crew_ ID wasn't synced yet */
     if (!base && /^(?:sig|crew)_([a-z0-9]+)_/i.test(baseId)) {
       const m = baseId.match(/^(?:sig|crew)_([a-z0-9]+)_/i);
       const cid = cleanCid(m[1]);
@@ -1284,6 +1406,10 @@
       };
     }
 
+    /* Self-heal any uncompiled raw entry that may have been injected onto CARDS */
+    let resolvedBaseFx = hasMechanicalFx(base.fx) ? Object.assign({}, base.fx) : parseCardTextToFx(base.desc || '', {});
+    resolvedBaseFx = guaranteePlayableFx(resolvedBaseFx, base.type, base.cost);
+
     const out = {
       id: strId, baseId, upgraded: isUp,
       name: isUp ? base.name + '+' : base.name,
@@ -1292,7 +1418,7 @@
       art: resolveCardArtKey(base),
       mount: base.mount, sfx: base.sfx, vfx: base.vfx,
       crewId: base.crewId || null,
-      fx: Object.assign({}, base.fx),
+      fx: resolvedBaseFx,
       desc: base.desc,
       basePreview: { name: base.name, cost: base.cost, desc: base.desc },
       evolvedPreview: base.evolved ? { name: base.evolved.name, cost: base.evolved.cost !== undefined ? base.evolved.cost : base.cost, desc: base.evolved.desc } : null,
@@ -1301,7 +1427,8 @@
 
     if (isUp && base.up) {
       if (base.up.cost !== undefined) out.cost = base.up.cost;
-      if (base.up.fx) Object.assign(out.fx, base.up.fx);
+      const upFx = hasMechanicalFx(base.up.fx) ? base.up.fx : parseCardTextToFx(base.up.desc || '', out.fx);
+      Object.assign(out.fx, upFx);
       if (base.up.desc) out.desc = base.up.desc;
     }
 
@@ -1311,7 +1438,6 @@
       const officer = activeRun.crew.find(c => cleanCid(c.id) === cleanCid(base.crewId));
       if (officer) {
         state = officer.trust >= 80 ? 'evolved' : officer.trust <= 30 ? 'corrupted' : officer.cardState;
-        /* Match card portrait fallback expression to live officer trust state */
         if (typeof SB.hasCustomImg === 'function' && !SB.hasCustomImg(normArtKey(base.art || ('card_' + base.id)))) {
           const moodKey = SB.getCrewPortraitId ? SB.getCrewPortraitId(officer) : `crew_${cleanCid(officer.id)}_neutral`;
           if (SB.hasCustomImg(moodKey)) out.art = moodKey;
@@ -1322,14 +1448,19 @@
     if (state === 'evolved' && base.evolved) {
       out.name = isUp ? base.evolved.name + '+' : base.evolved.name;
       if (base.evolved.cost !== undefined) out.cost = base.evolved.cost;
-      Object.assign(out.fx, base.evolved.fx);
+      if (base.evolved.target) out.target = base.evolved.target;
+      const evFx = hasMechanicalFx(base.evolved.fx) ? base.evolved.fx : parseCardTextToFx(base.evolved.desc || '', out.fx);
+      Object.assign(out.fx, evFx);
       out.desc = base.evolved.desc;
     } else if (state === 'corrupted' && base.corrupted) {
       out.name = base.corrupted.name;
       if (base.corrupted.cost !== undefined) out.cost = base.corrupted.cost;
-      out.fx = Object.assign({}, base.corrupted.fx);
+      const crFx = hasMechanicalFx(base.corrupted.fx) ? base.corrupted.fx : parseCardTextToFx(base.corrupted.desc || '', {});
+      out.fx = guaranteePlayableFx(crFx, out.type, out.cost);
       out.desc = base.corrupted.desc;
     }
+
+    out.fx = guaranteePlayableFx(out.fx, out.type, out.cost);
     return out;
   }
 
@@ -1619,12 +1750,37 @@
   }
 
   /* KEYWORD PARSER & GLOSSARY RENDERERS */
-  function extractKeywords(text) {
-    if (!text) return [];
+  function extractKeywords(text, cardObj = null) {
     const found = [];
-    Object.keys(KEYWORDS).forEach((k) => {
-      if (text.toLowerCase().includes(k.toLowerCase())) found.push({ term: k, def: KEYWORDS[k] });
-    });
+    const seen = new Set();
+    const pushTerm = (term) => {
+      if (KEYWORDS[term] && !seen.has(term)) {
+        seen.add(term);
+        found.push({ term, def: KEYWORDS[term] });
+      }
+    };
+    if (cardObj && cardObj.mount) {
+      const mMap = {
+        dorsal_turret: 'Dorsal Mount',
+        ventral_turret: 'Ventral Mount',
+        dual_turret: 'Dual-Arc',
+        spinal_mount: 'Spinal Mount',
+        torpedo_bay: 'Torpedo Bay',
+        hangar_bay: 'Hangar Bay'
+      };
+      if (mMap[cardObj.mount]) pushTerm(mMap[cardObj.mount]);
+    }
+    if (text) {
+      const low = text.toLowerCase();
+      Object.keys(KEYWORDS).forEach((k) => {
+        const kl = k.toLowerCase();
+        const singular = kl.endsWith('s') ? kl.slice(0, -1) : kl;
+        if (low.includes(kl) || (singular.length >= 5 && low.includes(singular))) {
+          pushTerm(k);
+        }
+      });
+      if (/burn/i.test(text) && !seen.has('Plasma Burn')) pushTerm('Plasma Burn');
+    }
     return found;
   }
 
@@ -1685,7 +1841,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.2',
+    VERSION: '3.3',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
@@ -1695,6 +1851,8 @@
     ENEMIES,
     getCard,
     getShipRig,
+    hasMechanicalFx,
+    guaranteePlayableFx,
     parseCardTextToFx,
     compileStoryCardDef,
     pickEncounter,
