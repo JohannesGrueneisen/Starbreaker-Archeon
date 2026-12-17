@@ -472,16 +472,16 @@ input[type="text"], textarea {
   <div id="zone1-hud" class="top-hud">
     <div class="hud-row scroll-x">
       <div class="pill-row">
-        <span id="cb-hull" class="pill ok" data-tip-title="Flagship Hull" data-tip="Current Flagship Hull HP. Absorbed by Hex Shields first.">❤️ 80/80</span>
-        <span id="cb-cred" class="pill" data-tip-title="Credits" data-tip="Salvage currency for Black Market anchorages.">💳 100</span>
-        <span id="cb-convoy" class="pill warn" data-tip-title="Convoy Reserves" data-tip="Hyper-Fuel remaining and Cryo-Souls under escort.">⛽ 7 • 🧬 1200</span>
-        <span id="cb-sector" class="pill" data-tip-title="Combat Sector" data-tip="Current Act and Star-Web sector.">ACT 1</span>
+        <span id="cb-hull" class="pill ok" data-tip-title="Flagship Hull ❤️" data-tip="Your ship's health. Enemy hits drain Shields first, then Hull. At 0 the run ends and the Tachyon Black-Box rewinds time.">❤️ 80/80</span>
+        <span id="cb-cred" class="pill" data-tip-title="Credits 💳" data-tip="Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel. You earn more by winning this fight.">💳 100</span>
+        <span id="cb-convoy" class="pill warn" data-tip-title="Fuel ⛽ & Cryo-Souls 🧬" data-tip="Fuel: each jump on the star chart costs 1. Cryo-Souls: the sleeping civilians you are protecting — your score. Check the ? manual for details.">⛽ 7 • 🧬 1200</span>
+        <span id="cb-sector" class="pill" data-tip-title="Act" data-tip="Which of the 3 Acts you are in. Each Act ends with a 👑 Sector Warden boss.">ACT 1</span>
         <div id="cb-subsys-row" class="pill-row" style="margin-left:4px;"></div>
       </div>
       <div class="pill-row">
         <button data-action="peek-convoy" class="icon-btn" data-tip-title="Convoy Telemetry" data-tip="Check Fuel, Souls, and Purge Wave lead.">🗺️</button>
-        <button data-action="open-deck" id="cb-deck-btn" class="icon-btn" data-tip-title="Master Deck" data-tip="View all cards installed on your Flagship.">📦</button>
-        <button data-action="open-glossary" class="icon-btn" data-tip-title="Keyword Glossary & Archive" data-tip="View plain-English tactical keyword definitions & Black-Box logs.">?</button>
+        <button data-action="open-deck" id="cb-deck-btn" class="icon-btn" data-tip-title="Your Deck 📦" data-tip="Every card you own. New cards come from battle salvage, Black Markets, events and your officers.">📦</button>
+        <button data-action="open-glossary" class="icon-btn" data-tip-title="Manual & Archive ?" data-tip="Plain-English explanations of every resource, status effect and keyword, plus the story logs you've recovered.">?</button>
         <button data-action="toggle-music" id="btn-music-cb" class="icon-btn" data-tip-title="Toggle Audio" data-tip="Mute or unmute soundtrack & weapon foley.">🎵</button>
         <button data-action="open-settings" class="btn-cyan icon-btn" data-tip-title="Command Menu" data-tip="Save & Exit to Main Menu, HUD toggles & Audio settings.">☰</button>
       </div>
@@ -496,11 +496,11 @@ input[type="text"], textarea {
 
   <div id="zone3-controls">
     <div class="pill-row">
-      <span id="cb-energy" class="pill" style="border-color:var(--gold);color:var(--gold);font-size:12.5px;" data-tip-title="Reactor Energy (⚡)" data-tip="Refills at the start of every turn. Spent to fire weapons, raise shields, and launch craft.">⚡ 3/3</span>
+      <span id="cb-energy" class="pill" style="border-color:var(--gold);color:var(--gold);font-size:12.5px;" data-tip-title="Energy ⚡" data-tip="Pays for cards — the number in each card's corner is its cost. Refills to full at the start of every turn; anything you don't spend is lost.">⚡ 3/3</span>
       <button data-action="inspect-class-mech" id="cb-mech-pill" class="pill" data-tip-title="Flagship Systems & Squadron" data-tip="Click to inspect mounted hull hardware, active Horizon Stance, and orbiting Squadron bays.">🛡 0</button>
-      <button data-action="open-pile" data-pile="draw" id="cb-draw-btn" class="icon-btn" data-tip-title="Draw Pile" data-tip="Cards remaining to be drawn (shown sorted so draw order isn't spoiled).">📥 0</button>
-      <button data-action="open-pile" data-pile="discard" id="cb-disc-btn" class="icon-btn" data-tip-title="Discard Pile" data-tip="Played & discarded cards. Reshuffles into Draw Pile when empty.">♻️ 0</button>
-      <button data-action="open-pile" data-pile="exhaust" id="cb-burn-btn" class="icon-btn" data-tip-title="Burned / Single-Use Pile" data-tip="Single-Use cards exhausted for the remainder of this battle.">🔥 0</button>
+      <button data-action="open-pile" data-pile="draw" id="cb-draw-btn" class="icon-btn" data-tip-title="Draw Pile 📥" data-tip="Cards you haven't drawn yet this battle. You draw 5 each turn; when this runs out, your Discard pile is shuffled back in.">📥 0</button>
+      <button data-action="open-pile" data-pile="discard" id="cb-disc-btn" class="icon-btn" data-tip-title="Discard Pile ♻️" data-tip="Cards you played or didn't use this turn. They get shuffled back into the Draw pile when it runs out.">♻️ 0</button>
+      <button data-action="open-pile" data-pile="exhaust" id="cb-burn-btn" class="icon-btn" data-tip-title="Burned Pile 🔥" data-tip="Single-Use cards and vented Overheat cards. They're gone for the rest of this battle but come back next fight.">🔥 0</button>
     </div>
     <div class="pill-row">
       <button data-action="end-turn" id="cb-end-btn" class="btn-gold">END TURN</button>

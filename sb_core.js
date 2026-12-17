@@ -2825,34 +2825,42 @@
 
       const hullEl = document.getElementById('cv-hull');
       hullEl.textContent = `❤️ ${r.hull}/${r.maxHull}`;
-      hullEl.setAttribute('data-tip', `Flagship Hull: ${r.hull}/${r.maxHull} HP. Repair at Drydocks, Flagship Decks, or via Drift & Scavenge.`);
+      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Purge Wave and 0-fuel jumps damage it; at 0 the run ends and the Black-Box rewinds time. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with Drift & Scavenge (+5) and automatically after each boss (+25%).`);
 
       const fuelEl = document.getElementById('cv-fuel');
       fuelEl.textContent = `⛽ ${r.fuel}`;
       fuelEl.className = `pill ${r.fuel <= 0 ? 'danger pulse-alert' : r.fuel <= 2 ? 'warn' : 'ok'}`;
       fuelEl.setAttribute('data-tip', r.fuel > 0
-        ? `${r.fuel} Hyper-Fuel cells remaining (1 burned per Star-Web jump). Use ⏳ Drift (+2 ⛽) if running low.`
-        : `0 FUEL! Jumping now triggers an Emergency Reactor Burn (-16 Hull, -140 Souls, -14% Morale & +2 Overheat cards). Click ⏳ Drift (+2 ⛽) to harvest fuel!`);
+        ? `${r.fuel} Fuel left. Every jump to a new star costs 1. Running out is dangerous — use ⏳ Drift & Scavenge (+2 ⛽) or buy fuel at a 🛒 Black Market. Elites, bosses and boarding also give fuel.`
+        : `0 FUEL! Jumping now overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat junk cards next battle. Use ⏳ Drift & Scavenge (+2 ⛽) first!`);
 
-      document.getElementById('cv-souls').textContent = `🧬 ${r.souls}`;
+      const soulsEl = document.getElementById('cv-souls');
+      soulsEl.textContent = `🧬 ${r.souls}`;
+      soulsEl.setAttribute('data-tip', `${r.souls} civilians asleep in your cryo-vaults — the people this journey is for, and your score. The Purge Wave and 0-fuel jumps kill them; rescues on derelicts and in events add more. Your ending reports how many made it.`);
       const morEl = document.getElementById('cv-morale');
-      morEl.textContent = `⚖️ ${r.morale}%`;
-      const facTip = `Fleet Morale: ${r.morale}% • Faction Alliances (25+ aids you in Elite/Boss fights): Syndicate ${r.factions.syndicate || 0}, Void Choir ${r.factions.choir || 0}, Free Navy ${r.factions.navy || 0}.`;
-      morEl.setAttribute('data-tip', facTip);
+      const morState = r.morale >= 75 ? 'INSPIRED' : r.morale <= 30 ? 'SHAKEN' : 'STEADY';
+      morEl.textContent = `⚖️ ${r.morale}%${r.morale >= 75 ? ' ★' : r.morale <= 30 ? ' ⚠' : ''}`;
+      morEl.className = `pill ${r.morale >= 75 ? 'ok' : r.morale <= 30 ? 'danger' : ''}`;
+      morEl.setAttribute('data-tip-title', `Crew & Civilian Morale — ${morState}`);
+      morEl.setAttribute('data-tip', `How the crew and civilians are holding up (${r.morale}%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. Rises with mercy, shore leave at Drydocks and kind choices; falls when the Purge Wave hits, on 0-fuel jumps and after harsh decisions.<div class="tt-kw">Faction reputation (at 25+ a faction joins your Elite & Boss fights): Syndicate ${r.factions.syndicate || 0} • Void Choir ${r.factions.choir || 0} • Free Navy ${r.factions.navy || 0}</div>`);
 
-      document.getElementById('cv-cred').textContent = `💳 ${r.credits}`;
+      const credEl = document.getElementById('cv-cred');
+      credEl.textContent = `💳 ${r.credits}`;
+      credEl.setAttribute('data-tip', `Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel, or to remove cards you don't want. Earned from battles, boarding, salvage and events.`);
 
       const curNode = r.curNodeId && r.map ? r.map.nodes.find(n => n.id === r.curNodeId) : null;
       const depthPct = curNode ? Math.round(curNode.nx * 100) : 0;
-      document.getElementById('cv-sector').textContent = `🌌 ${r.act} • ${depthPct}%`;
+      const secEl = document.getElementById('cv-sector');
+      secEl.textContent = `🌌 ${r.act} • ${depthPct}%`;
+      secEl.setAttribute('data-tip', `Act ${r.act} of 3, ${depthPct}% of the way across this Act's star chart. Reach and defeat the 👑 Sector Warden at the far right to move on.`);
 
       const lead = this.getPurgeLeadPercent(r);
       const purgeEl = document.getElementById('cv-purge');
       purgeEl.textContent = lead <= 0 ? `🚨 OVERTAKEN` : `🚨 +${lead}%`;
       purgeEl.className = `pill ${lead <= 12 ? 'danger pulse-alert' : 'warn'}`;
       purgeEl.setAttribute('data-tip', lead <= 0
-        ? `OVERTAKEN BY ARCHEON PURGE WAVE! Jump forward out of the crimson shockfront immediately!`
-        : `Archeon Purge Wave is ${lead}% astern. Lateral detours or Drift & Scavenge let it close in!`);
+        ? `The Purge Wave has caught you! Every star inside the red front costs -14 Hull, -160 Cryo-Souls, -10% Morale and adds a Purge Hunter to the next fight. Jump forward now.`
+        : `The Purge Wave — radiation from the dying star — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and an extra hunter. Detours and Drift & Scavenge let it catch up.`);
 
       const cs = document.getElementById('convoy-crew-strip');
       cs.innerHTML = r.crew.map(c => {

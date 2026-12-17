@@ -353,7 +353,10 @@
           }
         }
 
-        const drawCount = 5 + (r.subsystems.includes('autoloader') ? 1 : 0);
+        /* v3.4 Morale: Inspired (75%+) draws +1 opening card; Shaken (30% or less) loses 1⚡ on turn 1 */
+        let drawCount = 5 + (r.subsystems.includes('autoloader') ? 1 : 0);
+        if (r.morale >= 75) { drawCount += 1; this.addPopup(190, 132, '★ CREW INSPIRED: +1 CARD', '#34d399'); }
+        else if (r.morale <= 30) { this.energy = Math.max(0, this.energy - 1); this.addPopup(190, 132, '⚠ CREW SHAKEN: -1⚡ THIS TURN', '#f43f5e'); }
         await this.drawCards(drawCount);
       } finally {
         this.busy = false;
@@ -861,12 +864,19 @@
         while (this.hand.length) this.discardPile.push(this.hand.pop());
         this.renderHand();
 
-        this.showPhaseBanner('🚨 HOSTILE FLEET PHASE', 'INCOMING CAPITAL FIRE', '#f43f5e');
-        await wait(240);
+        this.showPhaseBanner('🚨 HOSTILE FLEET PHASE', 'ENEMY SHIPS ACT ONE AT A TIME', '#f43f5e');
+        await wait(650);
 
         for (const enemy of this.enemies.slice()) {
           if (enemy.hp <= 0) continue;
           enemy.shield = 0;
+          /* v3.4: spotlight the acting ship and announce its move before it fires */
+          const upcoming = this.getEnemyCurrentMove(enemy);
+          enemy._acting = 1;
+          const dmgPreview = upcoming.dmg ? ` — ${this.calcEnemyHitDmg(enemy, upcoming.dmg)}${upcoming.hits > 1 ? ' × ' + upcoming.hits : ''} DMG` : '';
+          this.showPhaseBanner(`${enemy.name.toUpperCase()}`, `${upcoming.intent === 'spawn' ? 'LAUNCHING A DRONE' : String(upcoming.name || 'ACTING').toUpperCase()}${dmgPreview}`, '#f43f5e');
+          this.phaseBanner.life = 1.35;
+          await wait(520);
 
           if (enemy.burn > 0) {
             SB.Audio.playSfx('plasma', 0.38);
@@ -874,6 +884,8 @@
             enemy.burn = Math.max(0, enemy.burn - 1);
             enemy.hp = Math.max(0, enemy.hp - bDmg);
             this.addPopup(enemy._cx || 520, (enemy._cy || 180) - 26, `🔥 -${bDmg} BURN`, '#fb923c');
+            enemy.hitFlash = 1.0;
+            await wait(380);
             if (enemy.hp <= 0) {
               SB.Audio.playSfx('explode', 0.45);
               this.spawnShipExplosion(enemy._cx || 520, enemy._cy || 180, enemy.scale || 1);
@@ -883,6 +895,8 @@
 
           const mv = this.getEnemyCurrentMove(enemy);
           await this.executeEnemyMove(enemy, mv);
+          await wait(380);
+          enemy._acting = 0;
           if (SB.run.hull <= 0) {
             this.cleanupDeadEnemies();
             this.triggerDefeat();
@@ -956,16 +970,21 @@
 
       if (mv.shield) {
         SB.Audio.playSfx('shieldUp', 0.42);
-        enemy.shield += Math.round(mv.shield * (enemy.diffMult || 1));
+        const add = Math.round(mv.shield * (enemy.diffMult || 1));
+        enemy.shield += add;
         enemy.shieldAnim = 1.0;
+        this.addPopup(ex, ey - 34, `+${add} SHIELDS`, '#38bdf8');
+        await wait(320);
       }
       if (mv.allyShield) {
         SB.Audio.playSfx('shieldUp', 0.42);
-        this.enemies.forEach(a => { if (a.hp > 0) { a.shield += mv.allyShield; a.shieldAnim = 0.9; } });
+        this.enemies.forEach(a => { if (a.hp > 0) { a.shield += mv.allyShield; a.shieldAnim = 0.9; this.addPopup(a._cx || ex, (a._cy || ey) - 34, `+${mv.allyShield} SHIELDS`, '#38bdf8'); } });
+        await wait(320);
       }
       if (mv.power) {
         enemy.power += mv.power;
         this.addPopup(ex, ey - 40, `+${mv.power} POWER`, '#fbbf24');
+        await wait(300);
       }
       if (mv.spawn) {
         enemy.hangarTarget = 1.0;
@@ -994,14 +1013,14 @@
           if (mv.vfx === 'torpedo') await wait(215);
           const dmg = this.calcEnemyHitDmg(enemy, mv.dmg);
           this.applyDamageToPlayer(dmg, enemy, t0.x, t0.y);
-          await wait(hits > 1 ? 145 : 200);
+          await wait(hits > 1 ? 300 : 420);
         }
       }
 
       if (mv.exposed) { this.player.exposed += mv.exposed; this.addPopup(px, py - 34, `+${mv.exposed} EXPOSED`, '#f43f5e'); }
       if (mv.jammed) { this.player.jammed += mv.jammed; this.addPopup(px, py - 48, `+${mv.jammed} JAMMED`, '#a78bfa'); }
       if (mv.burn) { this.discardPile.push('st_overheat'); this.addPopup(px, py - 24, '+1 OVERHEAT CARD', '#fb923c'); }
-      await wait(130);
+      await wait(260);
     },
 
     applyDamageToPlayer(dmg, attacker, srcX = 520, srcY = 175) {
@@ -1474,6 +1493,10 @@
         const safeDesc = s.desc.split('"').join('&quot;');
         return `<span class="fx-ind" data-action="inspect-subsys" data-sub="${sid}" data-tip-title="${s.icon} ${s.name}" data-tip="${safeDesc}">${s.icon}</span>`;
       });
+      if (r.morale >= 75 || r.morale <= 30) {
+        const insp = r.morale >= 75;
+        pills.push(`<span class="fx-ind ${insp ? 'buff' : 'debuff'}" data-action="inspect-kw" data-kw="Morale" data-tip-title="${insp ? '★ Crew Inspired' : '⚠ Crew Shaken'} (Morale ${r.morale}%)" data-tip="${SB.Data.KEYWORDS['Morale']}">${insp ? '★' : '⚠'}⚖️</span>`);
+      }
       if (this.player.power) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Power" data-tip-title="⚔ Power +${this.player.power}" data-tip="${SB.Data.KEYWORDS['Power']}">⚔+${this.player.power}</span>`);
       if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Plating" data-tip-title="🛡 Plating +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Plating']}">🛡+${this.player.plating}</span>`);
       if (this.player.evasion) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Evasion" data-tip-title="👻 Evasion (${this.player.evasion})" data-tip="${SB.Data.KEYWORDS['Evasion']}">👻${this.player.evasion}</span>`);
@@ -2127,6 +2150,16 @@
           ctx.setLineDash([]);
         }
 
+        if (e._acting) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(244, 63, 94, ${0.55 + Math.sin(tSec * 10) * 0.3})`;
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([8, 5]);
+          ctx.beginPath();
+          ctx.ellipse(ex, e._opaqueCy, opaqueW * 0.62, opaqueH * 0.78, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         this.drawArticulatedShip(ctx, {
           spriteId: e.sprite, img: eImg, profile: eProf, box: eBox,
           isEnemy: true, isCarrier: e.isCarrier,
