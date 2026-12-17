@@ -190,9 +190,12 @@
     boardingChoice: 'trophy',
 
     /* START A TACTICAL 3KM CAPITAL-SHIP ENCOUNTER */
-    startEncounter(nodeType = 'combat', bgId = 'bg_act1', caughtByPurge = false, forcedEnemyIds = null) {
+    startEncounter(nodeType = 'combat', bgId = 'bg_act1', caughtByPurge = false, forcedEnemyIds = null, restore = null) {
       const r = SB.run;
       if (!r || !SB.Data || !SB.Data.READY) return;
+      /* v3.4: snapshot the run exactly as it was before this fight, so closing the app can restart it */
+      const startRunJson = restore ? null : this.snapshotRun(r);
+      if (r.pendingRoute) r.pendingRoute = null;
 
       if (SB.Data.syncStoryData) SB.Data.syncStoryData();
       if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
@@ -250,13 +253,15 @@
       this.discardPile = [];
       this.exhaustPile = [];
 
-      if (Array.isArray(forcedEnemyIds) && forcedEnemyIds.length) {
+      if (restore && Array.isArray(restore.enemies)) {
+        this.enemies = restore.enemies;
+      } else if (Array.isArray(forcedEnemyIds) && forcedEnemyIds.length) {
         const mult = (r.diff || 1.0) * (1 + Math.max(0, r.col) * 0.03);
         this.enemies = forcedEnemyIds.map((id, i) => SB.Data.instantiateEnemy(id, mult, i));
       } else {
         this.enemies = SB.Data.pickEncounter(r.act, Math.max(0, r.col), nodeType, r.diff || 1.0);
       }
-      if (caughtByPurge && this.enemies.length < 3) {
+      if (!restore && caughtByPurge && this.enemies.length < 3) {
         const hunterId = r.act >= 2 ? 'e1_picket' : 'dr_archon_node';
         this.enemies.push(SB.Data.instantiateEnemy(hunterId, (r.diff || 1.0) * 1.1, 9));
       }
@@ -266,7 +271,36 @@
         e.hangarTarget = 0;
         e.shieldHitAngle = Math.PI;
         e.shieldHitLife = 0;
+        e._acting = 0;
       });
+
+      if (!restore) {
+        r.battleSave = {
+          phase: 'fight',
+          params: { nodeType, bgId: safeBg, caughtByPurge: !!caughtByPurge },
+          start: { run: startRunJson, enemies: JSON.stringify(this.enemies) },
+          turnCk: null
+        };
+        SB.saveAll();
+      } else if (r.battleSave) {
+        if (restore.mode === 'restart') r.battleSave.turnCk = null;
+        SB.saveAll();
+      }
+
+      if (restore && restore.combat) {
+        this.applyCombatState(restore.combat);
+        SB.Audio.setMood(nodeType === 'boss' ? 'boss' : nodeType === 'elite' ? 'elite' : 'combat');
+        SB.showScreen('screen-combat');
+        document.getElementById('enemy-inspector').style.display = 'none';
+        document.getElementById('arena-tooltip').style.display = 'none';
+        this.bindArenaEvents();
+        if (!this.rafId) this.rafId = requestAnimationFrame((t) => this.renderLoop(t));
+        this.busy = false;
+        this.showPhaseBanner(`▶ BATTLE RESUMED // TURN ${this.turn}`, 'BACK WHERE YOU LEFT OFF', '#38bdf8');
+        this.updateHUD();
+        this.renderHand();
+        return;
+      }
 
       SB.Audio.setMood(nodeType === 'boss' ? 'boss' : nodeType === 'elite' ? 'elite' : 'combat');
       SB.showScreen('screen-combat');
@@ -296,6 +330,76 @@
       } else {
         this.runBattleOpening(caughtByPurge, injectedOverheats);
       }
+    },
+
+    /* ===== v3.4 BATTLE SAVE / RESUME (survives closing the app mid-fight) ===== */
+    snapshotRun(r) {
+      return JSON.stringify(Object.assign({}, r, { battleSave: null, pendingRoute: null }));
+    },
+
+    serializeCombat() {
+      const keys = ['turn', 'cardsPlayedTurn', 'energy', 'maxEnergy', 'maxBays', 'wingFocus', 'stance', 'firstStanceUsed',
+        'firstHullHitUsed', 'retainEnergy', 'nextTurnShield', 'player', 'enemies', 'squadron', 'hand', 'drawPile',
+        'discardPile', 'exhaustPile', 'mounts', 'planetId'];
+      const o = {};
+      keys.forEach(k => { o[k] = this[k]; });
+      return o;
+    },
+
+    applyCombatState(c) {
+      Object.keys(c || {}).forEach(k => { this[k] = c[k]; });
+      (this.enemies || []).forEach(e => { e._acting = 0; e.hitFlash = 0; });
+      if (this.player) { this.player.hitFlash = 0; this.player.recoil = 0; }
+    },
+
+    checkpointTurn() {
+      const r = SB.run;
+      if (!r || !this.active || !r.battleSave || r.battleSave.phase !== 'fight' || r.hull <= 0 || !this.enemies.length) return;
+      try {
+        r.battleSave.turnCk = { turn: this.turn, run: this.snapshotRun(r), combat: JSON.stringify(this.serializeCombat()) };
+        SB.saveAll();
+      } catch (err) { console.warn('[SB] battle checkpoint failed', err); }
+    },
+
+    /* Called when a saved run is resumed: offer to continue or restart an unfinished fight */
+    offerBattleResume() {
+      const r = SB.run;
+      const bs = r && r.battleSave;
+      if (!bs) return false;
+      if (bs.phase === 'salvage' && bs.salvage) {
+        this.nodeType = (bs.params && bs.params.nodeType) || 'combat';
+        this.bgId = (bs.params && bs.params.bgId) || ('bg_act' + r.act);
+        this.salvage = bs.salvage;
+        this.enemies = [];
+        this.active = false;
+        this.openSalvageModal();
+        return true;
+      }
+      if (bs.phase !== 'fight' || !bs.start) { r.battleSave = null; SB.saveAll(); return false; }
+      const label = bs.params.nodeType === 'boss' ? 'the Sector Warden fight' : bs.params.nodeType === 'elite' ? 'an Elite fight' : 'a battle';
+      const ck = bs.turnCk;
+      SB.openModal('⚔️ BATTLE IN PROGRESS', `
+        <p style="font-size:13px;line-height:1.55;color:#e2e8f0;">You left in the middle of ${label}. Pick up where you were, or start the fight over from the beginning — your hull, deck and credits go back to how they were before it began.</p>
+      `, `${ck ? `<button data-action="battle-restart" class="btn-red">↺ RESTART FIGHT</button>
+          <button data-action="battle-continue" class="btn-cyan">▶ CONTINUE FROM TURN ${ck.turn}</button>`
+        : `<span></span><button data-action="battle-restart" class="btn-cyan">↺ RESTART FIGHT</button>`}`, { lockClose: true });
+      return true;
+    },
+
+    resumeSavedBattle(mode) {
+      const r = SB.run;
+      const bs = r && r.battleSave;
+      if (!bs || bs.phase !== 'fight') return;
+      SB.closeModal();
+      const ck = mode === 'continue' ? bs.turnCk : null;
+      let restored;
+      try { restored = JSON.parse(ck ? ck.run : bs.start.run); } catch (err) { restored = null; }
+      if (restored) { restored.battleSave = bs; SB.run = restored; }
+      const restore = ck
+        ? { mode: 'continue', combat: JSON.parse(ck.combat) }
+        : { mode: 'restart', enemies: JSON.parse(bs.start.enemies) };
+      if (ck) restore.enemies = restore.combat.enemies;
+      this.startEncounter(bs.params.nodeType, bs.params.bgId, bs.params.caughtByPurge, null, restore);
     },
 
     showPhaseBanner(text, sub = '', color = '#38bdf8') {
@@ -362,6 +466,7 @@
         this.busy = false;
         this.updateHUD();
         this.renderHand();
+        this.checkpointTurn();
       }
 
       if (SB.Tutorial && typeof SB.Tutorial.maybeCoach === 'function') {
@@ -940,6 +1045,7 @@
           this.busy = false;
           this.updateHUD();
           this.renderHand();
+          this.checkpointTurn();
         }
       }
     },
@@ -1215,6 +1321,11 @@
         fuelClaimed: false,
         cards: SB.Data.draftRewardCards(r.shipId, 3),
         officerCard: (typeof SB.Data.draftOfficerCard === 'function') ? SB.Data.draftOfficerCard(r) : null,
+        newOfficerName: (() => {
+          const nc = r.newOfficerPick && r.crew.find(c => c.id === r.newOfficerPick);
+          r.newOfficerPick = null;
+          return nc ? (nc.shortName || nc.name) : null;
+        })(),
         cardClaimed: false,
         subsystems: (this.nodeType === 'elite' || this.nodeType === 'boss')
           ? SB.Data.draftSubsystems(r.subsystems, 2, this.nodeType === 'boss') : [],
@@ -1223,6 +1334,7 @@
         previewId: null
       };
       r.activeEncounter = null;
+      r.battleSave = { phase: 'salvage', params: { nodeType: this.nodeType, bgId: this.bgId }, salvage: this.salvage };
       SB.saveAll();
       this.showPhaseBanner('🏆 HOSTILE FLEET NEUTRALIZED', 'SALVAGE TELEMETRY LOCKED', '#34d399');
       setTimeout(() => this.openSalvageModal(), 520);
@@ -1283,7 +1395,7 @@
           ${s.creditsClaimed ? `<span class="pill ok">✅ +${s.credits} CR CLAIMED</span>` : `<button data-action="claim-credits" class="btn-emerald">💳 CLAIM +${s.credits} CREDITS</button>`}
           ${s.fuel > 0 ? (s.fuelClaimed ? `<span class="pill ok">✅ +${s.fuel} FUEL REFINED</span>` : `<button data-action="claim-fuel" class="btn-cyan">⛽ REFINE +${s.fuel} HYPER-FUEL</button>`) : ''}
         </div>
-        <strong style="font-size:11.5px;color:var(--cyan);">FLAGSHIP ARMAMENT DRAFT (TAP TO PREVIEW, THEN CONFIRM — PICK 1):</strong>${s.officerCard && !s.cardClaimed ? '<span style="font-size:10.5px;color:#6ee7b7;margin-left:6px;">👤 = a signature card from one of your officers</span>' : ''}
+        <strong style="font-size:11.5px;color:var(--cyan);">FLAGSHIP ARMAMENT DRAFT (TAP TO PREVIEW, THEN CONFIRM — PICK 1):</strong>${s.officerCard && !s.cardClaimed ? `<span style="font-size:10.5px;color:#6ee7b7;margin-left:6px;">${s.newOfficerName ? `👤 = welcome-aboard pick: a card from ${s.newOfficerName}` : '👤 = a signature card from one of your officers'}</span>` : ''}
         <div style="margin-top:6px;">${cardsHtml}</div>
         ${subHtml}
         ${previewHtml}
@@ -1298,6 +1410,7 @@
       this.active = false;
       SB.closeModal();
       if (!r) return;
+      r.battleSave = null;
 
       if (this.nodeType === 'boss') {
         if (r.act < 3) {

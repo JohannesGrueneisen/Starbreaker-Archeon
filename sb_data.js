@@ -69,7 +69,7 @@
     { title: '👥 Crew', items: {
       'Bridge Officers': 'You pick 3 of 5 officers at the start of a run, and can rescue more on derelicts. Each has two traits, a personal story, crew talks on the Flagship Decks and signature cards.',
       'Trust': 'Each officer\'s faith in you (0–100), changed by your choices. At 80+ their signature cards Evolve ★ into stronger versions; at 30 or less they Fracture ⚠ into unreliable ones. Some story events and endings need high trust.',
-      'Signature Cards 👤': 'Officers\' personal cards. They are not in your starting deck: after each battle the salvage offers one from an officer aboard (marked 👤), alongside the normal picks.',
+      'Signature Cards 👤': 'Officers\' personal cards. They are not in your starting deck: after each battle the salvage offers one from an officer aboard (marked 👤), alongside the normal picks. Newly recruited officers bring no cards on arrival — instead, the very next salvage is guaranteed to offer one of theirs.',
       'Traits': 'Each officer\'s specialities (Tactics, Ordnance, Cryo-Med, Empathy, Synth-Link, Astrogation, Engineering, Salvage, Ward-Craft). Away-mission orders marked with a trait need an officer who has it.',
       'Flagship Decks 🚀': 'Walk your own ship between jumps (free, no Fuel). Talk with officers, resolve shipboard incidents and uncover what is sealed in your keel.'
     } },
@@ -1896,6 +1896,16 @@
   function draftOfficerCard(run) {
     if (!run || !Array.isArray(run.crew)) return null;
     const owned = new Set((run.deck || []).map(id => String(id).replace(/\+$/, '')));
+    /* v3.4: a newly recruited officer is guaranteed to be the one offered in the next salvage */
+    if (run.newOfficerPick) {
+      const fresh = run.crew.find(c => c.id === run.newOfficerPick);
+      const freshPool = fresh ? (fresh.cards || []).map(raw => (typeof raw === 'object' && raw ? raw.id : String(raw || ''))).filter(id => id && !owned.has(id)) : [];
+      if (freshPool.length) {
+        const pick = freshPool[Math.floor(Math.random() * freshPool.length)];
+        getCard(pick, run);
+        return pick;
+      }
+    }
     const pool = [];
     run.crew.forEach(c => (c.cards || []).forEach(raw => {
       const id = typeof raw === 'object' && raw ? raw.id : String(raw || '');

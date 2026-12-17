@@ -9352,7 +9352,7 @@
             {
               "id": "recruit_specialist",
               "label": "[RECRUIT OFFICER] Evacuate survivor specialist to Flagship Bridge",
-              "preview": "Recruits Unassigned Officer (+2 Signature Cards!) + +1 ⛽ Fuel",
+              "preview": "Recruits an officer (their card is offered after your next battle) + +1 ⛽ Fuel",
               "fx": {
                 "recruitNextCrew": true,
                 "fuel": 1,
@@ -9611,7 +9611,7 @@
         {
           "id": "recruit_specialist",
           "label": "[RECRUIT OFFICER] Evacuate survivor specialist to Flagship Bridge",
-          "preview": "Recruits Unassigned Officer (+2 Signature Cards!) + +1 ⛽ Fuel",
+          "preview": "Recruits an officer (their card is offered after your next battle) + +1 ⛽ Fuel",
           "fx": {
             "recruitNextCrew": true,
             "fuel": 1,

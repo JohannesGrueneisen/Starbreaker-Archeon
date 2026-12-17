@@ -3273,6 +3273,7 @@
       }
 
       this.ui.selNodeId = null;
+      r.pendingRoute = { nodeId: node.id, caughtByPurge, wasVisited, isZeroFuel };
       this.saveAll();
 
       const m = this.nodeMeta(node.type);
@@ -3292,6 +3293,7 @@
     routeEncounter(node, caughtByPurge, wasVisited = false, wasZeroFuel = false) {
       const r = this.run;
       if (!r) return;
+      if (r.pendingRoute) { r.pendingRoute = null; this.saveAll(); }
 
       /* Sector Wardens can never be skipped as a "cleared" transit waypoint */
       if (node.type === 'boss') wasVisited = false;
@@ -3826,7 +3828,17 @@
     'resume-slot': (b) => {
       SB.state.activeSlot = +b.getAttribute('data-slot');
       SB.saveAll(); AudioEngine.playSfx('confirm'); SB.showScreen('screen-convoy');
+      const rr = SB.run;
+      /* v3.4: an unfinished fight (or one you closed the app during the jump into) is never skipped */
+      if (rr && rr.battleSave && SB.Combat && SB.Combat.offerBattleResume) { SB.Combat.offerBattleResume(); }
+      else if (rr && rr.pendingRoute) {
+        const pr = rr.pendingRoute; rr.pendingRoute = null; SB.saveAll();
+        const node = rr.map && rr.map.nodes.find(n => n.id === pr.nodeId);
+        if (node) SB.routeEncounter(node, !!pr.caughtByPurge, !!pr.wasVisited, !!pr.isZeroFuel);
+      }
     },
+    'battle-continue': () => { AudioEngine.playSfx('confirm'); SB.Combat.resumeSavedBattle('continue'); },
+    'battle-restart': () => { AudioEngine.playSfx('confirm'); SB.Combat.resumeSavedBattle('restart'); },
     'abandon-slot': (b) => {
       const idx = +b.getAttribute('data-slot');
       if (confirm('Abandon active convoy run in Slot ' + (idx + 1) + '? (Tachyon Black-Box logs are preserved)')) {
