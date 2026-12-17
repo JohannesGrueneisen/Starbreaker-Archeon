@@ -1188,7 +1188,12 @@
     if (!raw || typeof raw !== 'object' || !raw.id) return null;
     const id = String(raw.id).trim();
     const aliasBase = BUILTIN_SIG_MAP[id] ? CARDS[BUILTIN_SIG_MAP[id]] : CARDS[id];
-    const crewId = raw.crewId ? cleanCid(raw.crewId) : (fallbackCrew ? cleanCid(fallbackCrew.id) : (aliasBase ? aliasBase.crewId : null));
+    /* v3.4: crew_<officer>_* / sig_<officer>_* IDs always belong to that officer, even when the story JSON omits crewId */
+    const prefixMatch = id.match(/^(?:crew|sig)_([a-z0-9]+)_/i);
+    const crewId = raw.crewId ? cleanCid(raw.crewId)
+      : (fallbackCrew ? cleanCid(fallbackCrew.id)
+      : (aliasBase && aliasBase.crewId ? aliasBase.crewId
+      : (prefixMatch ? cleanCid(prefixMatch[1]) : null)));
 
     const baseDesc = raw.desc || raw.baseDesc || raw.normalDesc || (aliasBase && aliasBase.desc) || 'Tactical flagship protocol.';
     /* Merge aliasBase.fx underneath ONLY when raw.fx is empty or partial so `{}` NEVER wipes out real card effects! */
@@ -1731,7 +1736,8 @@
         });
       });
 
-      const idList = (Array.isArray(c.cards) ? c.cards : (c.signatureCards || [])).map(x => (typeof x === 'object' && x.id ? x.id : String(x)));
+      const toIds = (arr) => (Array.isArray(arr) ? arr : []).map(x => (typeof x === 'object' && x && x.id ? x.id : String(x || ''))).filter(Boolean);
+      const idList = Array.isArray(c.cards) ? toIds(c.cards) : toIds(c.signatureCards);
       idList.forEach((cid, idx) => {
         if (!cid) return;
         if (!CARDS[cid]) {
@@ -1739,6 +1745,10 @@
         } else if (!CARDS[cid].crewId) {
           CARDS[cid].crewId = cleanCid(c.id);
         }
+      });
+      /* v3.4: also claim alternate signatureCards / deck lists so they never leak into generic loot */
+      toIds(c.signatureCards).concat(toIds(c.deck)).forEach(cid => {
+        if (CARDS[cid] && !CARDS[cid].crewId) CARDS[cid].crewId = cleanCid(c.id);
       });
     });
 
@@ -1801,6 +1811,7 @@
     syncStoryData();
     const pool = Object.values(CARDS).filter(c =>
       c && !BUILTIN_SIG_MAP[c.id] &&
+      !c.crewId && !/^(?:crew|sig)_/i.test(c.id) &&   /* v3.4: officer cards are never generic loot */
       (c.ship === shipId || c.ship === 'neutral' || c.ship === 'any') &&
       c.rarity !== 'starter' && c.rarity !== 'special' && c.rarity !== 'crew' &&
       c.type !== 'status' && c.ship !== 'token'
@@ -1841,7 +1852,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.3',
+    VERSION: '3.4',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
