@@ -1096,7 +1096,18 @@
       if (req.minAct && r.act < req.minAct) return false;
       if (Array.isArray(req.flags) && req.flags.some(f => !r.flags[f])) return false;
       if (Array.isArray(req.notFlags) && req.notFlags.some(f => !!r.flags[f])) return false;
-      if (req.officerAlive && !r.crew.some(c => cleanCid(c.id) === cleanCid(req.officerAlive))) return false;
+      const aboardSet = new Set(r.crew.map(c => cleanCid(c.id)));
+      const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
+      if (asList(req.officerAlive).concat(asList(req.aboard)).some(id => !aboardSet.has(cleanCid(id)))) return false;
+      if (asList(req.notAboard).some(id => aboardSet.has(cleanCid(id)))) return false;
+      if (req.shipId && asList(req.shipId).indexOf(r.shipId) < 0) return false;
+      if (req.maxAct && r.act > req.maxAct) return false;
+      if (req.maxTrust) {
+        for (const [cid, val] of Object.entries(req.maxTrust)) {
+          const off = r.crew.find(c => cleanCid(c.id) === cleanCid(cid));
+          if (!off || off.trust > val) return false;
+        }
+      }
       if (req.hasCardMount) {
         const hasM = r.deck.some(cid => SB.Data.getCard(cid, r).mount === req.hasCardMount);
         if (!hasM) return false;
@@ -1163,18 +1174,18 @@
 
       const trustMap = fx.trust || fx.officerTrustDelta;
       if (trustMap && typeof trustMap === 'object') {
-        const appliedTrustIds = new Set();
+        /* v3.4: trust only ever lands on the officer it names. Officers who aren't aboard are skipped
+           (no more silent redirect to whoever is speaking). "_speaker" targets the scene's actual speaker. */
+        const resolved = {};
         Object.entries(trustMap).forEach(([rawId, delta]) => {
-          let cid = cleanCid(rawId);
-          let off = r.crew.find(c => cleanCid(c.id) === cid);
-          if (!off && fx._activeSpeakerId) {
-            const subCid = cleanCid(fx._activeSpeakerId);
-            if (!appliedTrustIds.has(subCid)) {
-              off = r.crew.find(c => cleanCid(c.id) === subCid);
-              if (off) cid = subCid;
-            }
-          }
-          if (off) appliedTrustIds.add(cid);
+          if (rawId === '_speaker' || rawId === 'speaker') return;
+          resolved[cleanCid(rawId)] = (resolved[cleanCid(rawId)] || 0) + (Number(delta) || 0);
+        });
+        const spkDelta = Number(trustMap._speaker || trustMap.speaker || 0);
+        const spkId = fx._activeSpeakerId ? cleanCid(fx._activeSpeakerId) : '';
+        if (spkDelta && spkId) resolved[spkId] = (resolved[spkId] || 0) + spkDelta;
+        Object.entries(resolved).forEach(([cid, delta]) => {
+          const off = r.crew.find(c => cleanCid(c.id) === cid);
           if (off && delta) {
             const prevState = off.cardState || 'normal';
             off.trust = Math.max(0, Math.min(100, off.trust + delta));
@@ -1341,6 +1352,24 @@
     /* =========================================================================
        A. BRANCHING SUBSPACE ANOMALIES (WITH PAUSE/PEEK PROTECTION)
        ========================================================================= */
+    /* v3.4 Who delivers this scene? speakerPool -> first officer aboard; fixed speaker -> must be aboard */
+    resolveNodeSpeaker(n) {
+      const r = SB.run;
+      if (!n || !r) return { id: '', eligible: true };
+      const aboard = r.crew.map(c => cleanCid(c.id));
+      if (Array.isArray(n.speakerPool) && n.speakerPool.length) {
+        const pick = n.speakerPool.map(cleanCid).find(id => aboard.includes(id));
+        return { id: pick || '', eligible: !!pick || !!n.speakerFallback };
+      }
+      const fixed = cleanCid(n.speaker || n.crewId || '');
+      if (!fixed) return { id: '', eligible: true };
+      return { id: aboard.includes(fixed) ? fixed : '', eligible: aboard.includes(fixed) || !!n.speakerFallback };
+    },
+
+    nodeAvailable(n) {
+      return !!n && this.meetsRequires(n.requires) && this.resolveNodeSpeaker(n).eligible;
+    },
+
     normalizeStoryNode(n) {
       const r = SB.run;
       const artRaw = (n.artPlates && n.artPlates.scene) || n.artId || n.bg || n.sceneArt || n.backdropId || ('bg_act' + (r ? r.act : 1));
@@ -1375,7 +1404,9 @@
         cinematicIntro: !!n.cinematicIntro,
         introSpec: n.introCutscene || n.cutsceneBeats || n.cutsceneId || null,
         title: (n.title || n.name || 'SUBSPACE TRANSMISSION').toUpperCase(),
-        speaker: cleanCid(n.speaker || n.crewId || ''),
+        speaker: this.resolveNodeSpeaker(n).id || cleanCid(n.speaker || n.crewId || ''),
+        speakerPool: Array.isArray(n.speakerPool) ? n.speakerPool.slice() : null,
+        speakerFallback: !!n.speakerFallback,
         text: n.text || n.body || n.desc || '',
         requires: n.requires || null,
         choices: choices.length ? choices : [{ id: 'ack', label: 'Log telemetry and resume convoy formation', preview: '+15 Credits', fx: { credits: 15 } }]
@@ -1387,7 +1418,7 @@
         ? SB.story.nodes.filter(n => n && (!n.type || n.type === 'anomaly' || n.type === 'faction_hail' || n.type === 'act_chapter'))
         : [];
       const sourceList = storyNodes.length ? storyNodes : FALLBACK_ANOMALIES;
-      return sourceList.map(n => this.normalizeStoryNode(n));
+      return sourceList.filter(n => this.resolveNodeSpeaker(n).eligible).map(n => this.normalizeStoryNode(n));
     },
 
     buildEventIntroBeats(ev, r) {
@@ -1416,13 +1447,26 @@
       return (SB.Cutscene && SB.Cutscene.hydrateBeats) ? SB.Cutscene.hydrateBeats(rawBeat, ctxData) : rawBeat;
     },
 
+    /* Crew-agnostic safety net when no story signal fits the current bridge crew */
+    quietSectorEvent() {
+      return this.normalizeStoryNode({
+        id: 'anom_quiet_sector', type: 'anomaly', sceneMode: 'space', artId: 'bg_act' + ((SB.run && SB.run.act) || 1),
+        title: 'QUIET SECTOR // DEAD AIR',
+        text: 'Long-range sensors sweep an empty reach. No beacons, no wrecks, no hunters — just the slow crimson glow of the Purge Wave on the aft scopes. For once, the convoy can breathe.',
+        choices: [
+          { id: 'sweep', label: 'Run a slow salvage sweep of the debris drift.', preview: '+30 Credits', fx: { credits: 30 } },
+          { id: 'rest', label: 'Stand down half the watch and let the crew sleep.', preview: '+8% Morale', fx: { morale: 8 } }
+        ]
+      });
+    },
+
     openAnomaly(mapNode) {
       const r = SB.run;
       if (!r) return;
       const allNodes = this.getStoryAnomalyNodes();
       const actMatches = allNodes.filter(n => (!n.act || +n.act === +r.act) && !r.flags['seen_' + n.id] && this.meetsRequires(n.requires));
       const anyUnseen = allNodes.filter(n => !r.flags['seen_' + n.id] && this.meetsRequires(n.requires));
-      const pool = actMatches.length ? actMatches : (anyUnseen.length ? anyUnseen : allNodes);
+      const pool = actMatches.length ? actMatches : (anyUnseen.length ? anyUnseen : (allNodes.length ? allNodes : [this.quietSectorEvent()]));
 
       const picked = Object.assign({}, pool[r.jumpsInAct % pool.length]);
       if (mapNode && mapNode.bgId && picked.sceneMode === 'space' && /^bg_act[123]$/.test(picked.artId) && !checkInterior(mapNode.bgId)) {
@@ -2373,7 +2417,7 @@
         if (!n || n.isFollowup || n.hidden || r.flags['done_' + n.id]) return false;
         if (n.minAct && r.act < n.minAct) return false;
         if (n.act && !n.minAct && r.act < n.act) return false;
-        if (!this.meetsRequires(n.requires)) return false;
+        if (!this.nodeAvailable(n)) return false;
         const artStr = String(n.artId || n.bg || '').toLowerCase();
         const mappedKey = n.deckKey || deckOrder.find(k => artStr.includes(k)) || (artStr.includes('eng') ? 'engineering' : null) || deckOrder[idx % deckOrder.length];
         return mappedKey === deckKey;

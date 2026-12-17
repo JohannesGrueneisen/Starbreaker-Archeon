@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.4 Claude (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.4 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2010,6 +2010,8 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
             <div class="sm:col-span-2"><label class="fld">Required Flags to Unlock (comma-sep)</label><input data-nd-fld="reqFlags" placeholder="e.g. kael_bonded_1, hold00_outer_cut" value="${esc(reqFlagsStr)}"></div>
+            <div class="sm:col-span-2"><label class="fld !text-violet-300">Speaker Pool (comma — first officer aboard speaks; blank = fixed speaker must be aboard)</label><input class="mono" data-nd-fld="speakerPool" placeholder="saba, nephalia, orin" value="${esc((n.speakerPool || []).join(', '))}"></div>
+            <div><label class="fld !text-violet-300">Also Requires Aboard</label><input class="mono" data-nd-fld="reqAboard" placeholder="kael" value="${esc(((n.requires || {}).aboard || []).join(', '))}"></div>
             <label class="flex items-center gap-2 bg-[#040915] border border-slate-700 rounded-lg px-3 py-2 cursor-pointer text-xs font-semibold text-purple-200">
               <input type="checkbox" data-nd-fld="isFollowup" ${n.isFollowup ? 'checked' : ''} class="w-4 h-4 accent-sky-400">
               <span>Turn 2+ Follow-up (<code class="mono text-[10px]">isFollowup</code>)</span>
@@ -2017,7 +2019,7 @@
           </div>
 
           <div>
-            <label class="fld">Dialogue / Narrative Prose (Supports {callsign}, {shipName}, {souls})</label>
+            <label class="fld">Dialogue / Narrative Prose (Supports {callsign}, {shipName}, {souls}, {speakerShort}, [[kael: only if Kael aboard]], [[!kael: only if not]])</label>
             <textarea rows="4" data-nd-fld="text" class="leading-relaxed">${esc(n.text)}</textarea>
           </div>
         </div>
@@ -2046,14 +2048,10 @@
                     <div><label class="fld">Choice Text</label><input data-nd-ch="${ci}" data-k="label" value="${esc(ch.label)}"></div>
                     <div><label class="fld">Outcome Preview Line</label><input data-nd-ch="${ci}" data-k="preview" value="${esc(ch.preview)}"></div>
                   </div>
+                  <div><label class="fld">Choice Shown Only If (requires JSON — aboard / notAboard / flags / minTrust …)</label><input class="mono !text-[11px]" data-nd-ch="${ci}" data-k="chReq" placeholder='{"aboard":["sable"]}' value="${esc(ch.requires ? JSON.stringify(ch.requires) : '')}"></div>
 
                   <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-                    <div><label class="fld">Trust Officer</label>
-                      <select data-nd-ch="${ci}" data-k="trustOfficer">
-                        ${s.crew.map(c => `<option value="${esc(c.id)}" ${c.id === tOfficer ? 'selected' : ''}>${esc(c.name.split(' ').pop())}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div><label class="fld">Trust Δ</label><input type="number" data-nd-ch="${ci}" data-k="trustDelta" value="${tDelta}"></div>
+                    <div class="col-span-2"><label class="fld">Trust Map (id:Δ, … • _speaker = who speaks)</label><input class="mono" data-nd-ch="${ci}" data-k="trustMap" placeholder="_speaker:10, saba:-8" value="${esc(Object.entries(fx.trust || {}).map(([k, v]) => `${k}:${v}`).join(', '))}"></div>
                     <div><label class="fld">Morale % Δ</label><input type="number" data-nd-ch="${ci}" data-k="morale" value="${fx.morale ?? ''}" placeholder="0"></div>
                     <div><label class="fld">Hull HP Δ</label><input type="number" data-nd-ch="${ci}" data-k="hull" value="${fx.hull ?? ''}" placeholder="0"></div>
                     <div><label class="fld">Max Hull Δ</label><input type="number" data-nd-ch="${ci}" data-k="maxHull" value="${fx.maxHull ?? ''}" placeholder="0"></div>
@@ -3053,6 +3051,19 @@
     });
     add(`Away Missions: Rooms Reachable, Routes Resolve, Every Hulk Extractable (${(s.awayMissions || []).length})`, away);
 
+    const aware = [];
+    const tagIds = (txt) => { const out = []; String(txt || '').replace(/\[\[!?([a-z0-9_,\s]+):/gi, (m, ids) => { ids.split(',').forEach(i => out.push(cleanCrewId(i.trim()))); return m; }); return out; };
+    s.nodes.forEach(n => {
+      (n.speakerPool || []).forEach(id => { if (!crewIds.has(id)) aware.push(`${n.id}: speakerPool names unknown officer "${id}".`); });
+      tagIds(n.text).concat(...(n.choices || []).map(c => tagIds(c.label).concat(tagIds(c.preview)))).forEach(id => { if (id && !crewIds.has(id)) aware.push(`${n.id}: [[${id}: …]] names unknown officer.`); });
+      (n.choices || []).forEach(c => { if (c.fx && c.fx.trust && c.fx.trust._speaker !== undefined && !n.speaker && !n.crewId && !(n.speakerPool || []).length) aware.push(`${n.id}/${c.id}: uses _speaker trust but the event has no speaker.`); });
+    });
+    s.cutscenes.forEach(cs => (cs.beats || []).forEach((b, i) => {
+      (b.speakerPool || []).forEach(id => { if (!crewIds.has(id)) aware.push(`${cs.id} beat ${i + 1}: speakerPool names unknown officer "${id}".`); });
+      tagIds(b.text).forEach(id => { if (id && !crewIds.has(id)) aware.push(`${cs.id} beat ${i + 1}: [[${id}: …]] names unknown officer.`); });
+    }));
+    add('Crew-Aware Text (speakerPool • [[officer: …]] • _speaker)', aware);
+
     add('Indoor Dyson Guard (0 Indoor Planets)',
       s.cutscenes.flatMap(cs => (cs.beats || []).filter(b => b.sceneMode !== 'space' && (b.planet || b.shipSprite)).map(() => `${cs.id} has a planet/ship in an indoor beat.`)));
     add(`Compiled App 2 Art Requests (${(s.artRequests || []).length} items)`, (s.artRequests || []).length >= 35 ? [] : ['Fewer than 35 art requests compiled.']);
@@ -3156,6 +3167,14 @@ SCHEMA (mirror the shapes already present in the story JSON):
   Room GRAPHS: routes point at room ids, so design forks (2-3 different exits from a room) and re-merging paths; every room must be reachable from entry and at least one route must reach complete:true. Mix a safe-but-costly order, a trait-gated order, and occasionally a hidden or combo-locked shortcut.
   Built-in trait combo ids (leader + support officer): ${TRAIT_COMBOS.map(c => `${c.id} (${c.traits.join('+')})`).join(', ')}.
 - awayCombos[] (officer-pair perks, all missions): { id, crewIds:[a,b], icon, name, desc (in-world reason they work well together), requires:{flags:[...]}, effects:{ squadDmgMult, creditMult, soulsMult, squadHealPerRoom, clearFuel, clearHull, trustBonus, revealMap, firstHitShield } }.
+
+CREW-AWARE WRITING (the player drafts only 3 of the officers each run — never assume anyone is aboard):
+- PERSONAL scenes (an officer's own arc) use a fixed "speaker" and only appear when that officer is aboard; add requires.aboard for any OTHER officer the scene depends on.
+- SHARED plot scenes use "speakerPool": ["saba","nephalia","orin"] — the first officer actually aboard delivers it. Write their lines with {speakerShort} (their short name) instead of a hard-coded name, and avoid gendered pronouns for the speaker.
+- Any sentence that mentions a specific officer goes inside a crew block: [[kael: Kael warns ...]][[!kael: Astrogation warns ...]] ("!" = shown only when NOT aboard; "kael,jax:" = both aboard). Works in node text, choice labels, previews and beat text.
+- Choice trust: name officers explicitly (absent ones are skipped automatically) and use "_speaker": n for whoever is speaking. Write previews like "+10 {speakerShort} Trust • -8 Saba Trust" — absent officers' trust fragments are stripped automatically.
+- Choices that only make sense with someone aboard get requires:{aboard:[id]}; give a notAboard alternative when the scene would otherwise lose its option.
+- Cutscene beats may use "speakerPool" instead of crewId; beats spoken by an officer who isn't aboard are skipped. Endings and act intros can add one conditional beat per officer (requires:{aboard:[id], minTrust:{id:65}}).
 
 QUALITY BAR — NON-NEGOTIABLE:
 - Every NEW officer ships a COMPLETE kit: 2 signature cardDefs (crewId set, ship:"crew", bespoke evolved & corrupted names/effects that express their arc); THREE bespoke cutscenes (crew_evolved, crew_corrupted, crew_recruited, crewId set, 2-3 beats each, speaking in their own voice and naming concrete people, places and memories from their bio — never generic lines like "my station unlocked reserve protocols"); a chained crew talk of at least 2 nodes (opener isFollowup:false, follow-ups isFollowup:true, linked by fx.nextNodeId, final choice setting flag "<id>_bonded_1"); optionally a deeper talk requiring that flag which grants ONE storyOnly personal card via addCard.
@@ -3691,9 +3710,17 @@ QUALITY BAR — NON-NEGOTIABLE:
       else if (k === 'speaker') { n.speaker = cleanCrewId(el.value); if (n.type === 'crew_chat') n.crewId = n.speaker; }
       else if (k === 'minAct') { n.minAct = Number(el.value) || 1; n.act = n.minAct; }
       else if (k === 'isFollowup') n.isFollowup = el.checked;
-      else if (k === 'reqFlags') {
-        const arr = el.value.split(',').map(x => x.trim()).filter(Boolean);
-        n.requires = arr.length ? { flags: arr } : undefined;
+      else if (k === 'reqFlags' || k === 'reqAboard') {
+        /* v3.4: merge into existing requires instead of wiping minLoop / aboard / etc. */
+        const arr = el.value.split(',').map(x => x.trim()).filter(Boolean).map(x => (k === 'reqAboard' ? cleanCrewId(x) : x));
+        const key = k === 'reqFlags' ? 'flags' : 'aboard';
+        const req = Object.assign({}, n.requires || {});
+        if (arr.length) req[key] = arr; else delete req[key];
+        if (Object.keys(req).length) n.requires = req; else delete n.requires;
+      }
+      else if (k === 'speakerPool') {
+        const arr = el.value.split(',').map(x => cleanCrewId(x.trim())).filter(Boolean);
+        if (arr.length) { n.speakerPool = arr; n.speaker = arr[0]; } else delete n.speakerPool;
       } else n[k] = el.value;
       saveStory(); renderWebTab();
     }
@@ -3704,12 +3731,18 @@ QUALITY BAR — NON-NEGOTIABLE:
       ch.fx = ch.fx || {};
       const k = el.dataset.k;
       if (k === 'label' || k === 'preview') ch[k] = el.value;
-      else if (k === 'trustOfficer' || k === 'trustDelta') {
-        const card = el.closest('[data-nd-ch]') ? el.parentElement.parentElement : document;
-        const offSel = card.querySelector('[data-k="trustOfficer"]');
-        const delIn = card.querySelector('[data-k="trustDelta"]');
-        const num = Number(delIn ? delIn.value : 0);
-        ch.fx.trust = num ? { [cleanCrewId(offSel ? offSel.value : 'kael')]: num } : undefined;
+      else if (k === 'trustMap') {
+        const t = {};
+        el.value.split(',').map(x => x.trim()).filter(Boolean).forEach(pair => {
+          const [id, v] = pair.split(':').map(x => x.trim());
+          const num = Number(v);
+          if (id && num) t[id === '_speaker' ? '_speaker' : cleanCrewId(id)] = num;
+        });
+        if (Object.keys(t).length) ch.fx.trust = t; else delete ch.fx.trust;
+      }
+      else if (k === 'chReq') {
+        try { const v = JSON.parse(el.value || '{}'); if (Object.keys(v).length) ch.requires = v; else delete ch.requires; }
+        catch (_) { toast('Choice requires must be JSON, e.g. {"aboard":["sable"]}'); }
       }
       else if (['morale','hull','maxHull','fuel','souls','credits'].includes(k)) {
         const num = Number(el.value);

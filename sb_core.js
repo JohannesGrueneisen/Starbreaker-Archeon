@@ -852,11 +852,50 @@
     rafId: null,
     onDone: null,
 
+    /* v3.4 Short display name: story crew.shortName, else first word after any rank/title */
+    shortNameOf(off) {
+      if (!off) return 'Officer';
+      if (off.shortName) return off.shortName;
+      const story = SB.story && Array.isArray(SB.story.crew) ? SB.story.crew.find(c => cleanCrewId(c.id) === cleanCrewId(off.id)) : null;
+      if (story && story.shortName) return story.shortName;
+      const words = String(off.name || off.id || '').split(/\s+/).filter(w => !/^(cmdr|dr|chief|lt|cantor|sgt|capt|cpt|adm|ens|sister|brother)\.?$/i.test(w));
+      return words[0] || off.name || 'Officer';
+    },
+
+    /* v3.4 Crew-aware text: [[kael: shown if Kael aboard]] [[!kael: shown if Kael NOT aboard]] [[kael,jax: both aboard]];
+       also removes "+N <Name> Trust" preview fragments for officers who are not aboard. */
+    renderAboardText(str, runRef) {
+      const r = runRef || SB.run;
+      if (!str || !r || !Array.isArray(r.crew)) return str;
+      const aboard = new Set(r.crew.map(c => cleanCrewId(c.id)));
+      let out = String(str).replace(/\[\[(!?)([a-z0-9_,\s]+):\s?([\s\S]*?)\]\]/gi, (m, neg, ids, body) => {
+        const list = ids.split(',').map(x => cleanCrewId(x.trim())).filter(Boolean);
+        const ok = neg ? list.every(id => !aboard.has(id)) : list.every(id => aboard.has(id));
+        return ok ? body : '';
+      });
+      const absent = (SB.story && Array.isArray(SB.story.crew) ? SB.story.crew : []).filter(c => !aboard.has(cleanCrewId(c.id)));
+      if (absent.length && /Trust/.test(out)) {
+        absent.forEach(c => {
+          const tokens = new Set([c.name, this.shortNameOf(c)].concat(String(c.name || '').split(/\s+/).filter(w => w.length > 2 && !/\.$/.test(w))));
+          tokens.forEach(t => {
+            if (!t) return;
+            const safe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            out = out.replace(new RegExp(`\\s*•?\\s*[+\\-−]\\s?\\d+\\s+(?:[A-Z][a-z]*\\.\\s+)?${safe}\\s+Trust\\b(\\s*\\([^)]*\\))?`, 'g'), '');
+          });
+        });
+        out = out.replace(/^\s*•\s*/, '').replace(/\s*•\s*$/, '').replace(/(\s*•\s*){2,}/g, ' • ');
+      }
+      return out.replace(/\s{2,}/g, ' ').trim();
+    },
+
     interpolate(str, ctxData = {}) {
       if (!str) return '';
       const r = SB.run;
+      str = this.renderAboardText(str, ctxData.run || r);
       const slot = SB.state.slots[SB.state.activeSlot];
       const map = {
+        speaker: ctxData.officerName || (ctxData.officer && ctxData.officer.name) || 'the duty officer',
+        speakerShort: ctxData.officer ? this.shortNameOf(ctxData.officer) : (ctxData.officerName || 'the duty officer'),
         shipName: ctxData.shipName || (r && r.shipName) || 'Exodus Flagship',
         callsign: ctxData.callsign || (slot && slot.callsign) || 'COMMANDER',
         souls: String(ctxData.souls !== undefined ? ctxData.souls : (r ? r.souls : 1200)),
@@ -875,8 +914,32 @@
       const r = SB.run;
       /* v3.4 CONDITIONAL BEATS: drop any beat whose beat.requires isn't met by the live run */
       const runRef = ctxData.run || r;
-      let gated = rawBeats.filter(b => b && (b._hydrated || !b.requires || this.matchesCutsceneReq(b.requires, runRef)));
-      if (!gated.length) gated = rawBeats.filter(b => b && !b.requires);
+      const aboardIds = runRef && Array.isArray(runRef.crew) ? runRef.crew.map(c => cleanCrewId(c.id)) : null;
+      const storyCrew = (SB.story && Array.isArray(SB.story.crew)) ? SB.story.crew : [];
+      const gated = [];
+      rawBeats.forEach((b0) => {
+        if (!b0) return;
+        if (b0._hydrated) { gated.push(b0); return; }
+        if (b0.requires && !this.matchesCutsceneReq(b0.requires, runRef)) return;
+        let b = b0;
+        /* speakerPool: first listed officer who is actually aboard delivers the line */
+        if (Array.isArray(b.speakerPool) && aboardIds) {
+          const pick = b.speakerPool.map(cleanCrewId).find(id => aboardIds.includes(id));
+          if (!pick) return;
+          const off = runRef.crew.find(c => cleanCrewId(c.id) === pick);
+          b = Object.assign({}, b, { crewId: pick, speaker: b.speaker && !/\{speaker/.test(b.speaker) ? b.speaker : (off.name || pick).toUpperCase() });
+        } else if (aboardIds && b.crewId && !['active', 'any'].includes(b.crewId) && !b.allowAbsent) {
+          /* A named officer who isn't aboard can't speak (comms/villain lines with another speaker name are kept) */
+          const cid = cleanCrewId(b.crewId);
+          if (!aboardIds.includes(cid)) {
+            const sc = storyCrew.find(c => cleanCrewId(c.id) === cid);
+            const spk = String(b.speaker || '').toUpperCase();
+            const names = sc ? [sc.name, this.shortNameOf(sc)].concat(String(sc.name).split(/\s+/)).filter(w => w && w.length > 2).map(w => w.toUpperCase()) : [cid.toUpperCase()];
+            if (!spk || names.some(n => spk.includes(n))) return;
+          }
+        }
+        gated.push(b);
+      });
       return gated.map((b) => {
         if (b._hydrated) return b;
         const bg = normalizeAssetKey(b.bg || b.artId || b.backdrop || 'cutscene_exodus');
