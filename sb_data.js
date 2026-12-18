@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.8.0 (game build 3.8.0, 2026-12-17)
+   v3.8.0: Trust manual/keyword entries rewritten for earned loyalty.
    v3.7.0: Trust manual/keyword entries explain bonds and the one-talk-at-a-time rule.
    v3.5.0: new recruits guarantee a welcome-aboard salvage pick (no instant cards); manual entry updated.
    v3.4:   searchable GLOSSARY manual, Morale/Trust keywords, 10-card starters, art variants, officer salvage picks. */
@@ -53,7 +54,7 @@
     'Carry-Over Energy': 'Unspent ⚡ Energy is kept for your next turn instead of being lost.',
     'Delayed Shields': 'Shields that arrive at the start of your NEXT turn, so they protect you through the following enemy attack.',
     'Morale': 'How the crew and civilians are holding up (0–100%). 75%+ Inspired: draw +1 card at the start of every battle. 30% or less Shaken: start every battle with 1 less ⚡ Energy.',
-    'Trust': 'Each officer\'s faith in you (0–100). At 80+ their signature cards Evolve ★; at 30 or less they Fracture ⚠. Trust is capped by your Bond until you complete their personal conversations (72 → 79 → no limit).'
+    'Trust': 'Each officer\'s faith in you (0–100). It grows only as far as your shared history allows. ★ Evolve takes many shared moments, usually by Act III; at 30 or less cards Fracture ⚠.'
   };
 
   /* v3.4 FULL PLAYER MANUAL — every resource, system and keyword, grouped for the ? glossary */
@@ -71,7 +72,7 @@
     } },
     { title: '👥 Crew', items: {
       'Bridge Officers': 'You pick 3 of 5 officers at the start of a run, and can rescue more on derelicts. Each has two traits, a personal story, crew talks on the Flagship Decks and signature cards.',
-      'Trust': 'Each officer\'s faith in you (0–100), changed by your choices. At 80+ their signature cards Evolve ★ into stronger versions; at 30 or less they Fracture ⚠ into unreliable ones. Trust is limited by your Bond: before your first heart-to-heart it can\'t pass 72, after it 79, and only their Act II heart-to-heart removes the limit — so ★ takes most of two Acts. Only one officer opens up for a new talk between jumps (scenes with two officers are extra).',
+      'Trust': 'Each officer\'s faith in you (0–100), shaped by your choices — choices never tell you how someone will take them. Trust only grows as far as your shared history allows: every finished conversation, deck incident, personal event or hard call you go through with an officer is a shared moment. Evolving ★ takes many of them and usually happens in Act III; at most one officer can bloom early, in Act II, and every officer already ★ makes the next one take longer. Officers come to you when they want to talk, and not often. At 30 or less their cards Fracture ⚠.',
       'Signature Cards 👤': 'Officers\' personal cards. They are not in your starting deck: after each battle the salvage offers one from an officer aboard (marked 👤), alongside the normal picks. Newly recruited officers bring no cards on arrival — instead, the very next salvage is guaranteed to offer one of theirs.',
       'Traits': 'Each officer\'s specialities (Tactics, Ordnance, Cryo-Med, Empathy, Synth-Link, Astrogation, Engineering, Salvage, Ward-Craft). Away-mission orders marked with a trait need an officer who has it.',
       'Flagship Decks 🚀': 'Walk your own ship between jumps (free, no Fuel). Talk with officers, resolve shipboard incidents and uncover what is sealed in your keel.'
@@ -1965,7 +1966,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.7.0',
+    VERSION: '3.8.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

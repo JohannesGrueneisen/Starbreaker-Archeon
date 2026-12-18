@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.8.0 (game build 3.8.0, 2026-12-17)
+   v3.8.0: officers approach you (~30% per jump, none on turn 0, 2-jump rest); one deck incident at a time from jump 2; finished scenes record shared moments; choices hide trust/rep/cards/unlocks; results read as reactions; mood words replace trust meters.
    v3.7.0: one officer opens up per star (re-rolls each jump, rest after a talk; group scenes exempt); trust gains respect bond ceilings.
    v3.5.0: recruiting an officer no longer adds cards; flags a welcome-aboard salvage pick instead.
    v3.4:   forked away missions with support officers & combo perks, crew-aware events, speaker pools. */
@@ -98,8 +99,10 @@
     if (!officer) return '<span class="pill">COMMS</span>';
     if (officer.trust >= 80 || officer.cardState === 'evolved') return '<span class="pill ok">★ LOYAL (CARDS EVOLVED)</span>';
     if (officer.trust <= 30 || officer.cardState === 'corrupted') return '<span class="pill danger">⚠ DEFIANT (CARDS FRACTURED)</span>';
-    const toEvolve = Math.max(1, 80 - officer.trust);
-    return `<span class="pill">TRUST ${officer.trust}/100 (+${toEvolve} TO ★ EVOLVE)</span>`;
+    /* v3.8: a feeling, not a meter */
+    const hint = SB.bondHint ? SB.bondHint(officer) : '';
+    const mood = officer.trust >= 70 ? 'WARM' : officer.trust >= 55 ? 'STEADY' : officer.trust >= 40 ? 'GUARDED' : 'COLD';
+    return `<span class="pill" data-tip-title="${escAttr(officer.name)}" data-tip="${escAttr(hint)}">${mood}</span>`;
   }
 
   /* =========================================================================
@@ -876,7 +879,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.7.0',
+    VERSION: '3.8.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1187,16 +1190,23 @@
         const spkDelta = Number(trustMap._speaker || trustMap.speaker || 0);
         const spkId = fx._activeSpeakerId ? cleanCid(fx._activeSpeakerId) : '';
         if (spkDelta && spkId) resolved[spkId] = (resolved[spkId] || 0) + spkDelta;
+        /* v3.8: a finished scene (not a mid-conversation step) is a SHARED MOMENT for every officer it touched */
+        if (fx._sceneId && !fx.nextNodeId) {
+          Object.entries(resolved).forEach(([cid, delta]) => { if (delta) SB.addBond(cid, fx._sceneId, r); });
+        }
         Object.entries(resolved).forEach(([cid, delta]) => {
           const off = r.crew.find(c => cleanCid(c.id) === cid);
           if (off && delta) {
             const prevState = off.cardState || 'normal';
-            /* v3.7: gains pass through the bond ceiling (flags this same choice sets count toward the bond) */
-            const fxFlags = Array.isArray(fx.setFlags) ? Object.fromEntries(fx.setFlags.map(f => [f, true])) : (fx.setFlags || null);
-            const landed = SB.applyTrustDelta(off, delta, r, fxFlags);
+            const landed = SB.applyTrustDelta(off, delta, r);
             off.cardState = off.trust >= 80 ? 'evolved' : off.trust <= 30 ? 'corrupted' : 'normal';
-            const capped = delta > 0 && landed < delta;
-            summary.push(`${off.name} Trust ${landed > 0 ? '+' : ''}${landed}${capped ? ` (capped at ${off.trust} — deepen your bond to go higher)` : ''}${off.cardState === 'evolved' ? ' (★ EVOLVED!)' : off.cardState === 'corrupted' ? ' (⚠ FRACTURED!)' : ''}`);
+            /* v3.8: no numbers — the player reads people, not meters */
+            const nm = off.shortName || String(off.name || '').split(' ').pop();
+            const feel = delta >= 10 ? (landed > 0 ? `${nm} looks at you differently now.` : `${nm} appreciated that more than they'll say.`)
+              : delta > 0 ? (landed > 0 ? `${nm} will remember that.` : `${nm} appreciated that.`)
+              : delta <= -10 ? `Something broke between you and ${nm}.`
+              : `${nm} won't forget that.`;
+            summary.push(off.cardState === 'evolved' && prevState !== 'evolved' ? `★ ${off.name}: LOYALTY EVOLVED` : off.cardState === 'corrupted' && prevState !== 'corrupted' ? `⚠ ${off.name}: TRUST FRACTURED` : feel);
 
             if (prevState !== 'evolved' && off.cardState === 'evolved' && SB.Cutscene && SB.Cutscene.resolveTrigger) {
               const res = SB.Cutscene.resolveTrigger('crew_evolved', { crewId: cid, officer: off, officerName: off.name, officerRole: off.role, run: r });
@@ -1513,7 +1523,7 @@
               <strong style="color:var(--gold);font-size:12.5px;">${officer.name} (${officer.role})</strong>
               ${moodBadgeFor(officer)}
             </div>
-            <div style="color:var(--muted);margin-top:2px;">Decisions shift Officer Trust (80+ evolves cards ★, &le;30 fractures cards ⚠) and Sector Faction alliances.</div>
+            <div style="color:var(--muted);margin-top:2px;">Your crew is watching what you decide.</div>
           </div>
         </div>` : '';
 
@@ -1529,12 +1539,12 @@
         ${offHtml}
         <p style="font-size:12.5px;line-height:1.52;color:#e2e8f0;margin-bottom:12px;">${interp(ev.text)}</p>
         ${listToShow.map(ch => `
-          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-event-choice" data-cid="${ch.id}"${keywordTipAttr(ch.preview)}>
+          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-event-choice" data-cid="${ch.id}"${keywordTipAttr(SB.cleanPreview(ch.preview))}>
             <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${interp(ch.label)}</strong>
-            <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
+            <span style="font-size:11px;color:var(--cyan);">${interp(SB.cleanPreview(ch.preview))}</span>
           </button>
         `).join('')}
-        ${sel ? `<div class="kw-box" style="border-left-color:var(--gold);"><strong>LOCKED PREVIEW:</strong> ${interp(sel.preview)}</div>${SB.Data.renderKeywordBox(sel.preview)}` : `<div class="kw-box">Tap an option above to preview its Convoy, Officer Trust, and Deck consequences before transmitting.</div>`}
+        ${sel ? `<div class="kw-box" style="border-left-color:var(--gold);"><strong>YOUR CALL:</strong> ${interp(SB.cleanPreview(sel.preview)) || 'No visible cost. Whatever follows, you will find out.'}</div>${SB.Data.renderKeywordBox(SB.cleanPreview(sel.preview))}` : `<div class="kw-box">Choose carefully. You can see what it costs the convoy, not how your crew will take it.</div>`}
       `, `
         <button data-action="replay-event-cinema">🎬 CINEMATIC VIEW</button>
         <div class="pill-row">
@@ -1556,7 +1566,7 @@
       SB.Audio.playSfx('confirm');
       r.flags['seen_' + ev.id] = true;
       const speakerOff = pickAboardOfficer(r, ev.speaker, '');
-      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '' }, ch.fx || {});
+      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: ev.id }, ch.fx || {});
       const logSummary = this.applyEffects(fxWithSub);
 
       const afterCinema = () => {
@@ -1976,7 +1986,7 @@
         const isSel = sel && sel.id === act.id;
         return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${enabled ? '' : 'disabled'}>
           <strong style="color:${isSel ? 'var(--gold)' : enabled ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} <span style="font-size:10.5px;color:${acc.by === 'support' || act.requiresCombo ? '#6ee7b7' : 'inherit'};">${tag}</span></strong>
-          <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${act.preview}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}</span>
+          <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${SB.cleanPreview(act.preview)}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}</span>
         </button>`;
       }).join('');
 
@@ -2081,7 +2091,7 @@
         r.flags['away_done_' + aw.mission.id] = true;
         const trust = { [aw.leaderId]: 6 + pfx.trustBonus };
         if (support) trust[cleanCid(support.id)] = 4 + pfx.trustBonus;
-        const clearFx = { trust };
+        const clearFx = { trust, _sceneId: 'away_' + (aw.missionId || aw.id || aw.title || 'mission') };
         if (pfx.clearFuel) clearFx.fuel = pfx.clearFuel;
         if (pfx.clearHull) clearFx.hull = pfx.clearHull;
         const trustGain = this.applyEffects(clearFx);
@@ -2218,21 +2228,24 @@
       return out;
     },
 
-    /* v3.7: at most ONE officer has a new personal talk waiting at each star. The pick re-rolls every jump
-       (60% chance, always at the very start of a run), and after you finish a talk the crew gives you
-       one quiet jump before anyone else opens up. */
+    /* v3.8: officers come to YOU, rarely. Nobody asks for a word before the first jump. After each jump there is
+       a ~30% chance that ONE officer with something on their mind asks to talk; the request lasts until the next
+       jump. After a talk the crew gives you two quiet jumps. Scenes with two officers are separate and extra. */
     chatSlotCrew() {
       const r = SB.run;
       if (!r || !Array.isArray(r.crew)) return null;
-      const key = `${r.act || 1}:${r.jumpsInAct || 0}`;
+      const jt = r.jumpsTotal || 0;
+      const key = `j${jt}`;
       if (!r.chatSlot || r.chatSlot.key !== key) {
         const prev = r.chatSlot || null;
         let pick = null;
-        if (prev && (r.chatRest || 0) > 0) {
+        if (jt === 0) {
+          /* turn 0: everyone is at their station */
+        } else if ((r.chatRest || 0) > 0) {
           r.chatRest -= 1;
         } else {
           const elig = r.crew.map(c => cleanCid(c.id)).filter(cid => this.rawCrewChats(cid).solo.length);
-          if (elig.length && (!prev || Math.random() < 0.6)) {
+          if (elig.length && Math.random() < 0.3) {
             const fresh = elig.filter(cid => cid !== (prev && prev.last));
             const from = fresh.length ? fresh : elig;
             pick = from[Math.floor(Math.random() * from.length)];
@@ -2240,6 +2253,10 @@
         }
         r.chatSlot = { key, crewId: pick, last: pick || (prev && prev.last) || null };
         SB.saveAll();
+        if (pick && SB.toast) {
+          const off = r.crew.find(c => cleanCid(c.id) === pick);
+          if (off) setTimeout(() => SB.toast(`💬 <strong>${off.name}</strong> would like a word, Commander. <span style="opacity:.7">(tap 💬 on their crew badge)</span>`, 5200), 900);
+        }
       }
       return r.chatSlot.crewId;
     },
@@ -2285,8 +2302,8 @@
           label: fractured
             ? `"I hear your concerns, ${officer.name.split(' ').pop()}. Give me a chance to earn back that trust."`
             : `"Take ten minutes off the console and share a ration cup with me."`,
-          preview: `+4 ${officer.name} Trust • +2% Morale (Once per Act)`,
-          fx: { trust: { [cid]: 4 }, morale: 2, setFlags: { [`checkin_act${r.act}_${cid}`]: true } }
+          preview: `+2% Morale (Once per Act)`,
+          fx: { morale: 2, setFlags: { [`checkin_act${r.act}_${cid}`]: true } }
         });
       }
       choices.push({
@@ -2372,9 +2389,9 @@
         </div>
 
         ${availChoices.map(ch => `
-          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-chat-choice" data-cid="${ch.id}"${keywordTipAttr(ch.preview)}>
+          <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-chat-choice" data-cid="${ch.id}"${keywordTipAttr(SB.cleanPreview(ch.preview))}>
             <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${interp(ch.label)}</strong>
-            <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
+            ${SB.cleanPreview(ch.preview) ? `<span style="font-size:11px;color:var(--cyan);">${interp(SB.cleanPreview(ch.preview))}</span>` : ''}
           </button>
         `).join('')}
       `, `
@@ -2407,10 +2424,11 @@
         /* v3.7: finishing the opening line of a solo talk uses up this star's slot and rests the crew for a jump */
         if (!cc.node.isFollowup && !this.isGroupChat(cc.node) && r.chatSlot && r.chatSlot.crewId === cc.crewId) {
           r.chatSlot.crewId = null;
-          r.chatRest = 1;
+          r.chatRest = 2;
         }
       }
-      const gained = this.applyEffects(ch.fx || {});
+      const sceneRoot = String(cc.node.id || '').replace(/([0-9])[a-z]$/, '$1');
+      const gained = this.applyEffects(Object.assign({ _sceneId: cc.node.isAmbient ? null : sceneRoot }, ch.fx || {}));
       const nextId = ch.fx && ch.fx.nextNodeId;
 
       const afterCinema = () => {
@@ -2468,8 +2486,10 @@
       const deckOrder = ['bridge', 'cryo', 'engineering', 'hold00'];
       const list = this.getStoryInteriorNodes();
 
+      const pendingId = this.deckIncidentId();
       const match = list.find((n, idx) => {
         if (!n || n.isFollowup || n.hidden || r.flags['done_' + n.id]) return false;
+        if (n.id !== pendingId) return false;
         if (n.minAct && r.act < n.minAct) return false;
         if (n.act && !n.minAct && r.act < n.act) return false;
         if (!this.nodeAvailable(n)) return false;
@@ -2478,6 +2498,38 @@
         return mappedKey === deckKey;
       });
       return match ? this.normalizeStoryNode(match) : null;
+    },
+
+    /* v3.8: at most ONE deck incident is waiting at a time. None before your second jump; after each jump with no
+       incident pending there's a 45% chance one surfaces; resolving one gives the decks a quiet jump. */
+    deckIncidentId() {
+      const r = SB.run;
+      if (!r) return null;
+      const list = this.getStoryInteriorNodes();
+      const eligible = (n, idx) => {
+        if (!n || n.isFollowup || n.hidden || r.flags['done_' + n.id]) return false;
+        if (n.minAct && r.act < n.minAct) return false;
+        if (n.act && !n.minAct && r.act < n.act) return false;
+        return this.nodeAvailable(n);
+      };
+      if (r.deckPending) {
+        const n = list.find(x => x && x.id === r.deckPending);
+        if (n && eligible(n)) return r.deckPending;
+        r.deckPending = null;
+      }
+      const jt = r.jumpsTotal || 0;
+      if (r.deckRollKey === jt) return null;
+      r.deckRollKey = jt;
+      if (jt < 2) return null;
+      if ((r.deckRest || 0) > 0) { r.deckRest -= 1; SB.saveAll(); return null; }
+      const pool = list.filter(eligible);
+      if (pool.length && Math.random() < 0.45) {
+        r.deckPending = pool[Math.floor(Math.random() * pool.length)].id;
+        SB.saveAll();
+        return r.deckPending;
+      }
+      SB.saveAll();
+      return null;
     },
 
     countActiveDeckQuests() {
@@ -2545,9 +2597,9 @@
           </div>
           <div style="position:relative;">
             ${availChoices.map(ch => `
-              <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-deck-choice" data-cid="${ch.id}"${keywordTipAttr(ch.preview)}>
+              <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-deck-choice" data-cid="${ch.id}"${keywordTipAttr(SB.cleanPreview(ch.preview))}>
                 <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12px;">▸ ${interp(ch.label)}</strong>
-                <span style="font-size:11px;color:var(--cyan);">${interp(ch.preview)}</span>
+                ${SB.cleanPreview(ch.preview) ? `<span style="font-size:11px;color:var(--cyan);">${interp(SB.cleanPreview(ch.preview))}</span>` : ''}
               </button>
             `).join('')}
           </div>
@@ -2627,8 +2679,10 @@
       r.flags['done_' + quest.id] = true;
 
       const speakerOff = pickAboardOfficer(r, quest.speaker, dk);
-      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '' }, ch.fx || {});
+      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: String(quest.id).replace(/_[a-d]$/, '') }, ch.fx || {});
       this.applyEffects(fxWithSub);
+      /* v3.8: deck incidents come one at a time — this one is resolved, the decks go quiet for a jump */
+      if (r.deckPending === quest.id || !ch.fx || !ch.fx.nextNodeId) { r.deckPending = null; r.deckRest = 1; }
 
       /* Support multi-turn nextNodeId conversation chains inside Flagship Decks */
       let chained = null;

@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.8.0 (game build 3.8.0, 2026-12-17)
+   v3.8.0: earned loyalty — shared-moment bond track (trust ceiling 62+3/moment; ★ needs 8 moments in Act II for one early bloomer, else 5+ in Act III, +1 per officer already ★), qualitative bond hints, hidden-consequence preview filter, jump counter, migration.
    v3.7.0: bond pacing — trust ceilings by bond stage (72/79/100), one-time pacing fix for older runs, bond hints in crew tooltips.
    v3.6.1: painted cutscene backdrops no longer get planet / flagship sprites stacked on top.
    v3.6.0: star-chart zoom (Fit / 1x / 1.35x) + minimap, per-act synthesized star-map ambience (toggle), Combat Speed setting.
@@ -1363,7 +1364,7 @@
         title: '4/5 • WHAT IS "🚀 FLAGSHIP DECKS"? (INTERNAL SIDE QUESTS)',
         art: 'deck_bridge',
         body: `Your flagship is a 3km city in space. Clicking <strong>🚀 FLAGSHIP DECKS</strong> rides the turbolift inside your hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Sealed Hold 00</em>) for <strong>0 Fuel</strong>:<br><br>
-          • Raising a Bridge Officer's Trust to <strong>80+ permanently evolves (★)</strong> their signature cards — but trust only climbs that high once you've built a real bond through their personal 💬 conversations (one officer opens up at a time, across Acts I and II); dropping Trust to <strong>30 or below fractures (⚠)</strong> them! Tap any officer on the Bridge Bar to inspect their illustrated cards.<br>
+          • Officers <strong>evolve (★)</strong> their signature cards only after you've lived through a lot together: shared conversations, deck incidents and hard calls, usually by Act III (at most one officer can bloom early, in Act II). Officers come to <em>you</em> when they want to talk; dropping Trust to <strong>30 or below fractures (⚠)</strong> them! Tap any officer on the Bridge Bar to inspect their illustrated cards.<br>
           • Unsealing <strong>Hold 00</strong> unlocks the secret Dyson Core True Ending.`
       },
       {
@@ -1412,7 +1413,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.7.0',
+    BUILD: '3.8.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -2771,9 +2772,16 @@
       if (!r || !r.map || !Array.isArray(r.map.nodes)) return;
       /* v3.5: track which stars' fights were actually won. Legacy saves: everything visited except where you stand. */
       if (!Array.isArray(r.cleared)) r.cleared = (r.visited || []).filter(id => id !== r.curNodeId);
-      /* v3.7: one-time pacing fix for runs started before bond limits — officers who shot past their bond come back to it */
-      if (!r.bondPacing && Array.isArray(r.crew)) {
-        r.bondPacing = 1;
+      /* v3.8: one-time fix for runs started before the bond track — rebuild shared moments from finished talks,
+         then bring anyone past their limit back down to it */
+      if ((r.bondPacing || 0) < 2 && Array.isArray(r.crew)) {
+        r.bondPacing = 2;
+        if (typeof r.jumpsTotal !== 'number') r.jumpsTotal = (r.jumpsInAct || 0) + ((r.act || 1) - 1) * 12;
+        r.bonds = r.bonds || {};
+        Object.keys(r.flags || {}).forEach(f => {
+          const m = /^chat_done_chat_([a-z]+)_\d+$/.exec(f);
+          if (m) this.addBond(m[1], f, r);
+        });
         r.crew.forEach(c => {
           const cap = this.trustCeiling(c, r);
           if (typeof c.trust === 'number' && c.trust > cap) {
@@ -3021,8 +3029,7 @@
         const col = c.trust >= 78 ? '#34d399' : c.trust <= 35 ? '#f43f5e' : '#38bdf8';
         const stateTag = c.trust >= 80 ? '★' : c.trust <= 30 ? '⚠' : '';
         const hasChat = !!(this.Missions && typeof this.Missions.hasAvailableCrewChat === 'function' && this.Missions.hasAvailableCrewChat(cid));
-        const capNow = this.trustCeiling(c, r);
-        const lockedTxt = capNow < 80 && c.trust >= capNow ? `🔒 locked at ${capNow} until your next heart-to-heart` : (80 - c.trust) + ' to ★ Evolve';
+        const lockedTxt = this.evolveAllowed(c, r) ? '★ within reach' : '★ not yet';
         const tipTxt = `${c.role} • Trust ${c.trust}/100 (${c.trust >= 80 ? '★ Cards Evolved' : c.trust <= 30 ? '⚠ Cards Fractured' : lockedTxt}) • ${this.bondHint(c, r)} • Traits: ${(c.traits || []).join(', ')}. Click chip for Cards • Click 💬 to talk privately.`.split('"').join('&quot;');
 
         return `<div class="crew-chip" data-action="inspect-crew" data-crew="${cid}" data-tip-title="${c.name}" data-tip="${tipTxt}">
@@ -3412,6 +3419,7 @@
       const hullWeld = Math.min(r.maxHull - r.hull, 5);
       r.hull += hullWeld;
       r.jumpsInAct += 1;
+      r.jumpsTotal = (r.jumpsTotal || 0) + 1;
       r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + 0.122 / ((r.map && r.map.len) || 1);
       r.purgeCol = Math.round(r.purgeWave * 9);
 
@@ -3497,6 +3505,7 @@
       r.col = node.col;
       if (!wasVisited) r.visited.push(node.id);
       r.jumpsInAct += 1;
+      r.jumpsTotal = (r.jumpsTotal || 0) + 1;
 
       r.purgeWave = firstJump ? -0.02 : ((typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + (isZeroFuel ? 0.155 : 0.118) / ((r.map && r.map.len) || 1));
       r.purgeCol = Math.round(r.purgeWave * 9);
@@ -3558,43 +3567,93 @@
       }
     },
 
-    /* ===== v3.7 BOND PACING — loyalty is earned through each officer's personal conversation chain =====
-       Trust can only rise as high as the bond allows:
-         no heart-to-heart yet   → 72 (79 from Act II)
-         Bond 1 (Act I talk)     → 79 (100 from Act III — covers officers without a written Act II talk)
-         Bond 2 (Act II talk)    → 100, so ★ Evolve is possible from Act II onward.
+    /* ===== v3.8 BOND TRACK — loyalty is a narrative minigame you earn over the whole run =====
+       Every officer has a count of SHARED MOMENTS (r.bonds[id]): each personal talk, each scene with
+       two officers (both count), each personal event or deck scene where they are the one involved.
+       Trust can only rise to 62 + 3 per shared moment (max 79) until ★ is allowed:
+         • Act III, after 5+ shared moments                       → no limit, ★ possible
+         • Act II, after 8+ shared moments, if nobody else has ★ yet (one early bloomer per run)
+         • in Act III: 5+, plus 1 more for every other officer already ★ (focus one and the others slow down)
        Existing trust is never lowered by the ceiling; it only stops further gains. */
-    bondStage(off, r = this.run, extraFlags = null) {
+    bondCount(off, r = this.run) {
       if (!off || !r) return 0;
-      const cid = cleanCrewId(off.id);
-      const f = Object.assign({}, r.flags || {}, extraFlags || {});
-      return f[cid + '_bonded_3'] ? 3 : f[cid + '_bonded_2'] ? 2 : f[cid + '_bonded_1'] ? 1 : 0;
+      return ((r.bonds || {})[cleanCrewId(off.id)]) || 0;
     },
-    trustCeiling(off, r = this.run, extraFlags = null) {
+    bondNeed(off, r = this.run) {
+      const act = r.act || 1, cid = cleanCrewId(off.id);
+      const early = r.earlyEvolver && r.earlyEvolver !== cid;
+      const othersEvolved = (r.crew || []).filter(c => cleanCrewId(c.id) !== cid && c.cardState === 'evolved').length;
+      if (act >= 3) return 5 + othersEvolved;
+      if (act === 2) return (early || othersEvolved) ? Infinity : 8;
+      return Infinity;
+    },
+    evolveAllowed(off, r = this.run) {
+      if (!off || !r) return true;
+      return this.bondCount(off, r) >= this.bondNeed(off, r);
+    },
+    trustCeiling(off, r = this.run) {
       if (!off || !r) return 100;
-      const st = this.bondStage(off, r, extraFlags), act = r.act || 1;
-      if (st >= 2) return 100;
-      if (st === 1) return act >= 3 ? 100 : 79;
-      return act >= 2 ? 79 : 72;
+      if (this.evolveAllowed(off, r)) return 100;
+      return Math.min(79, 62 + 3 * this.bondCount(off, r));
+    },
+    /* Records a shared moment (once per scene id). Returns true when it counted. */
+    addBond(cid, sceneId, r = this.run) {
+      if (!r || !cid) return false;
+      cid = cleanCrewId(cid);
+      if (!(r.crew || []).some(c => cleanCrewId(c.id) === cid)) return false;
+      r.bonds = r.bonds || {};
+      r.bondSeen = r.bondSeen || {};
+      const key = cid + '|' + (sceneId || ('m' + Date.now()));
+      if (r.bondSeen[key]) return false;
+      r.bondSeen[key] = 1;
+      r.bonds[cid] = (r.bonds[cid] || 0) + 1;
+      return true;
     },
     /* Applies a trust change through the bond ceiling. Returns the delta that actually landed. */
-    applyTrustDelta(off, delta, r = this.run, extraFlags = null) {
+    applyTrustDelta(off, delta, r = this.run) {
       if (!off || !delta) return 0;
       const before = off.trust;
       if (delta > 0) {
-        const cap = Math.max(this.trustCeiling(off, r, extraFlags), before);
+        const cap = Math.max(this.trustCeiling(off, r), before);
         off.trust = Math.min(100, cap, before + delta);
       } else {
         off.trust = Math.max(0, before + delta);
       }
+      if (off.trust >= 80 && before < 80 && (r.act || 1) < 3 && !r.earlyEvolver) r.earlyEvolver = cleanCrewId(off.id);
       return off.trust - before;
     },
+    /* Qualitative only — the player feels the relationship instead of reading a meter */
     bondHint(off, r = this.run) {
       if (!off || !r) return '';
-      const st = this.bondStage(off, r), cap = this.trustCeiling(off, r);
-      if (cap >= 100) return `Bond ${Math.min(st, 3)} — no trust limit`;
-      const next = st === 0 ? 'have a first heart-to-heart (💬)' : 'have their Act II heart-to-heart (💬)';
-      return `Bond ${st} — trust capped at ${cap}. To go higher, ${next}.`;
+      if (off.cardState === 'evolved') return 'Bonded for life.';
+      const n = this.bondCount(off, r);
+      const know = n <= 1 ? 'You barely know them yet.' : n <= 3 ? 'They are starting to open up to you.' : n <= 5 ? 'There is real history between you now.' : 'You have been through a lot together.';
+      if (this.evolveAllowed(off, r)) return know + ' Ready to follow you anywhere, if you keep earning it.';
+      if (off.trust < this.trustCeiling(off, r)) return know;
+      if ((r.act || 1) < 2) return know + ' Some loyalties take time.';
+      if (r.earlyEvolver && r.earlyEvolver !== cleanCrewId(off.id) && (r.act || 1) === 2) return know + ' Your attention has been with someone else.';
+      return know + ' Trust like this only grows through what you go through together.';
+    },
+    /* v3.8: choices show what you can SEE (fuel, hull, souls, credits, morale, a fight) — never how an officer
+       will feel, which faction will remember, what card you'll earn, or what story it unlocks */
+    hideTrustPreview(preview) { return this.cleanPreview(preview); },
+    cleanPreview(preview) {
+      if (!preview) return '';
+      const hidden = /trust|\brep\b|reputation|standing|archive|\blog\b|unlock|ending|continue|→|^gain\s|\bflag\b|evolve|fracture|bond/i;
+      return String(preview).split('•').map(x => x.trim()).filter(x => x && !hidden.test(x)).join(' • ');
+    },
+    toast(html, ms = 4200) {
+      let el = document.getElementById('sb-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'sb-toast';
+        el.style.cssText = 'position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:9000;max-width:min(92vw,520px);padding:9px 14px;border-radius:10px;background:rgba(6,13,26,0.95);border:1px solid rgba(251,191,36,0.6);color:#fef3c7;font-size:12.5px;box-shadow:0 8px 26px rgba(0,0,0,0.6);transition:opacity .35s;pointer-events:none;';
+        document.body.appendChild(el);
+      }
+      el.innerHTML = html;
+      el.style.opacity = '1';
+      clearTimeout(this._toastT);
+      this._toastT = setTimeout(() => { el.style.opacity = '0'; }, ms);
     },
 
     /* v3.5: a combat star you are parked on whose fight was never won (e.g. app closed mid-fight on an older build) */

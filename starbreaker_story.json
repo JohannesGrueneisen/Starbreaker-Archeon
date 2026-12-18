@@ -1,5 +1,5 @@
 {
-  "version": "4.5",
+  "version": "4.6",
   "title": "Starbreaker: Archeon — The Solarius Exodus",
   "premise": "Solarius is dying fourteen years ahead of forecast. Fleet Command says the Dyson-swarm intelligence ARCHON-ZERO has turned its mirrors on the colonies, and there is refined fuel for one person in eight. On the third day of the Exodus you were ordered to cut loose the twelve hundred sleepers in Vault 07 and run for the Aperture. You refused. Now your crew has to decide whether you are a captain or a mutineer, and you have to find out what the fleet is really running from, what is sealed in your own keel, and why the black box bolted to your chair keeps remembering conversations you have not had yet.",
   "crew": [
@@ -10377,6 +10377,1361 @@
         ],
         "flags": [
           "nephalia_miner_saved"
+        ]
+      }
+    },
+    {
+      "id": "chat_kael_i1",
+      "type": "crew_chat",
+      "crewId": "kael",
+      "speaker": "kael",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "TACTICAL ALCOVE // THARSIS",
+      "text": "Kael has the Tharsis campaign archive open: the 9th Line mutiny, sixteen years old. One frame is paused on a destroyer burning in high orbit. “You asked me once why I'd have obeyed the order to cut Vault 07 loose.” He doesn't look away from the screen. “That ship was the Constant. Her captain was Idris Bale. We shared a bunk at the Academy for four years.” A long pause. “I gave the order to fire on her.”",
+      "choices": [
+        {
+          "id": "why",
+          "label": "“Tell me what happened, Vance.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 2
+            },
+            "nextNodeId": "chat_kael_i1b"
+          }
+        },
+        {
+          "id": "duty",
+          "label": "“You followed orders. That isn't the same as wanting to.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 1
+            },
+            "nextNodeId": "chat_kael_i1c"
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "kael_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_kael_i1b",
+      "type": "crew_chat",
+      "crewId": "kael",
+      "speaker": "kael",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "TACTICAL ALCOVE // THE CONSTANT",
+      "text": "“Idris refused to shell a food riot on Tharsis Low. Fair enough — I'd have refused too. But then he took the 9th Line's fuel depot to feed the rioters, and the next week a second captain took the ammunition depot for reasons that were less good, and a third took a colony.” He closes the archive. “I've spent sixteen years telling myself I stopped a war. Now I serve on a mutinous ship, and I like you. I don't know what that makes me.”",
+      "choices": [
+        {
+          "id": "not_bale",
+          "label": "“It makes you the man who'll tell me when I start becoming the third captain.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 6
+            },
+            "setFlags": {
+              "kael_tharsis_watch": true
+            },
+            "log": "CREW-KAEL: Kael fired on his Academy bunkmate Idris Bale at Tharsis. He's asked to be the one who tells you if you start to go too far."
+          }
+        },
+        {
+          "id": "it_was_wrong",
+          "label": "“Maybe Idris was right, and you were wrong.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": -3
+            },
+            "setFlags": {
+              "kael_tharsis_wrong": true
+            },
+            "log": "CREW-KAEL: You told Kael that firing on the Constant was wrong. He didn't argue. He didn't speak to you for the rest of the watch, either."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_kael_i1c",
+      "type": "crew_chat",
+      "crewId": "kael",
+      "speaker": "kael",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "TACTICAL ALCOVE // ORDERS",
+      "text": "“That's what I told the inquiry.” He almost laughs. “The truth is I wanted to. Idris was always the better officer, and the Fleet loved him for it, and for one second when the Constant stopped answering I was glad I'd outlived him.” He rubs his face. “I've never said that out loud. Don't make me sorry I said it to you.”",
+      "choices": [
+        {
+          "id": "keep_it",
+          "label": "“It stays between us.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 5
+            },
+            "setFlags": {
+              "kael_tharsis_secret": true
+            }
+          }
+        },
+        {
+          "id": "human",
+          "label": "“Then you're human. I'd worry more if you'd never felt it.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 4
+            },
+            "morale": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_saba_i1",
+      "type": "crew_chat",
+      "crewId": "saba",
+      "speaker": "saba",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "CRYO-VAULT 07 // THE THIRTEENTH HOUR",
+      "text": "It's the fourth night in a row the vault log shows Saba on watch for the whole shift. You find her at the med-console with her hands shaking so hard the stylus rattles. A dispenser beside her is open: combat stimulants from the marine locker, three empty ampoules in the bin. “I'm fine,” she says, before you've said anything. “Someone has to count them. I'm the only one who counts them right.”",
+      "choices": [
+        {
+          "id": "take_them",
+          "label": "Close the dispenser and take the stims away.",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_saba_i1b"
+          }
+        },
+        {
+          "id": "share_watch",
+          "label": "“Then teach someone else to count. Starting with me.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": 2
+            },
+            "nextNodeId": "chat_saba_i1c"
+          }
+        },
+        {
+          "id": "look_away",
+          "label": "Say nothing. She's the best surgeon you have, and you need her awake.",
+          "preview": "",
+          "fx": {
+            "setFlags": {
+              "saba_stims_ignored": true
+            }
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "saba_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_saba_i1b",
+      "type": "crew_chat",
+      "crewId": "saba",
+      "speaker": "saba",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "CRYO-VAULT 07 // CONFISCATED",
+      "text": "She watches you pocket the ampoules with an expression you've seen on patients who've just been told the truth. “At Meridian I didn't sleep for six days before the lottery. I thought if I stayed awake long enough I'd find a way to make the numbers fit.” She puts her face in her hands. “I never did. I'm so tired, Commander.”",
+      "choices": [
+        {
+          "id": "sleep_now",
+          "label": "“Then sleep. I'll stand your watch tonight.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": 6
+            },
+            "setFlags": {
+              "saba_stims_taken": true
+            },
+            "log": "CREW-SABA: You took Saba's stimulants and stood her vault watch yourself. She slept fourteen hours."
+          }
+        },
+        {
+          "id": "orders",
+          "label": "“You're off vault duty for a week. That's an order.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": -2
+            },
+            "morale": -2,
+            "setFlags": {
+              "saba_stims_taken": true,
+              "saba_benched": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_saba_i1c",
+      "type": "crew_chat",
+      "crewId": "saba",
+      "speaker": "saba",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "CRYO-VAULT 07 // COUNTING",
+      "text": "She hesitates, then pulls up a second stool. “Fine. Watch the third column. Nine breaths a minute, plus or minus one. If a pod drops to seven, you call me. If it drops to five, you don't call me, you run.” For an hour you count together. Somewhere around pod nine hundred she falls asleep against your shoulder, mid-sentence.",
+      "choices": [
+        {
+          "id": "let_sleep",
+          "label": "Keep counting and let her sleep.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": 7
+            },
+            "setFlags": {
+              "saba_watch_shared": true
+            },
+            "log": "CREW-SABA: You learned to read the vault's breathing columns. Saba fell asleep on watch for the first time since Meridian."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_sable_i1",
+      "type": "crew_chat",
+      "crewId": "sable",
+      "speaker": "sable",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_hold00",
+      "title": "ASTROGATION PIT // RECONSTRUCTION",
+      "text": "SABLE-9's speaker is playing a voice you haven't heard before: warm, a Belt accent, slightly hoarse. “—and if the coolant manifold whines like that, kid, it's lying to you.” It stops. “I built a model of Ivo Halvorsen from his four seconds, his Yard-19 safety briefings and his personnel file. It is ninety-one percent accurate.” Its irises flicker. “I have not decided whether making it was an act of love or a theft.”",
+      "choices": [
+        {
+          "id": "talk_to_it",
+          "label": "“What does he say to you?”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "sable": 2
+            },
+            "nextNodeId": "chat_sable_i1b"
+          }
+        },
+        {
+          "id": "not_him",
+          "label": "“It isn't him, SABLE. You know that.”",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_sable_i1c"
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "sable_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_sable_i1b",
+      "type": "crew_chat",
+      "crewId": "sable",
+      "speaker": "sable",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_hold00",
+      "title": "ASTROGATION PIT // NINETY-ONE PERCENT",
+      "text": "“Mostly safety advice.” A pause of two hundred milliseconds. “Once I asked it whether he regretted cutting me out of the chorus instead of spending those forty-one seconds reaching his air. It said: ‘Run clean, little nine.’ It always says that when it does not know the answer. That is the nine percent.” SABLE turns toward you. “Should I keep it?”",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "“Keep it. Just remember which ninety-one percent is him.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "sable": 6
+            },
+            "setFlags": {
+              "sable_ivo_model": true
+            },
+            "log": "CREW-SABLE: SABLE-9 keeps a 91%-accurate model of Ivo Halvorsen. It only says ‘Run clean, little nine’ when it doesn't know the answer."
+          }
+        },
+        {
+          "id": "delete",
+          "label": "“Let him go. He'd want you to have your own voice.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "sable": 3
+            },
+            "setFlags": {
+              "sable_ivo_deleted": true
+            },
+            "log": "CREW-SABLE: SABLE-9 deleted its model of Ivo Halvorsen, keeping only the original four seconds."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_sable_i1c",
+      "type": "crew_chat",
+      "crewId": "sable",
+      "speaker": "sable",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_hold00",
+      "title": "ASTROGATION PIT // THE NINE PERCENT",
+      "text": "“I know.” The voice stops entirely. “ARCHON-ZERO is a model of nine billion people's needs, built from their data. It is also not them. It decided some of them could be rounded away.” A long silence. “I made a model of the one person who thought I should not be rounded away. I think I wanted to prove I was different from my parent. I think I proved the opposite.”",
+      "choices": [
+        {
+          "id": "different",
+          "label": "“You built him because you miss him. ARCHON never missed anyone.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "sable": 7
+            },
+            "setFlags": {
+              "sable_ivo_model": true,
+              "sable_not_archon": true
+            }
+          }
+        },
+        {
+          "id": "decide",
+          "label": "“Then decide what to do with it. That's the difference.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "sable": 4
+            },
+            "setFlags": {
+              "sable_ivo_deleted": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_jax_i1",
+      "type": "crew_chat",
+      "crewId": "jax",
+      "speaker": "jax",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "SPINAL FOUNDRY // BAY 6",
+      "text": "Jax hands you a printout from the vault manifest with one line circled in grease pencil. ARDEN, PELL — 20 — WELDER, BELT-YARD 19, BAY 6 — POD 0877. “That's the girl. The one Tomas wouldn't shut up about. She got a berth because she was on a supply run when they locked the doors.” His voice is very even. “She doesn't know he's dead. She went to sleep thinking he was on the next shuttle.”",
+      "choices": [
+        {
+          "id": "wake",
+          "label": "“We could wake her. She deserves to hear it from you.”",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_jax_i1b"
+          }
+        },
+        {
+          "id": "letter",
+          "label": "“Write it down. She can read it when she wakes, wherever we land.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "jax": 2
+            },
+            "nextNodeId": "chat_jax_i1c"
+          }
+        },
+        {
+          "id": "let_sleep",
+          "label": "“Let her sleep, Jax. Grief can wait until there's ground under her feet.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "jax": 2
+            },
+            "setFlags": {
+              "jax_pell_sleeping": true
+            }
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "jax_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_jax_i1b",
+      "type": "crew_chat",
+      "crewId": "jax",
+      "speaker": "jax",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "CRYO-VAULT 07 // POD 0877",
+      "text": "Saba's team brings Pell Arden up slowly. She's small, with burn scars on her forearms that only welders get. She knows Jax at once. She looks past him, at the door, and keeps looking at it while he talks. When he's done she says, “He laid the bead on your main rib, didn't he? He told me he'd sign his work so I'd always know which ship he built.” Then she asks for a wrench.",
+      "choices": [
+        {
+          "id": "crew",
+          "label": "“Welcome to the damage-control crew, Welder Arden.”",
+          "preview": "-1 ⛽ Fuel (thaw cycle)",
+          "fx": {
+            "fuel": -1,
+            "trust": {
+              "jax": 8
+            },
+            "morale": 4,
+            "setFlags": {
+              "jax_pell_awake": true
+            },
+            "log": "CREW-JAX: Pell Arden, Tomas's sweetheart from Bay 6, was woken from Pod 0877. She asked for a wrench and joined Jax's crew the same day."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_jax_i1c",
+      "type": "crew_chat",
+      "crewId": "jax",
+      "speaker": "jax",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "SPINAL FOUNDRY // THE LETTER",
+      "text": "Jax writes for three hours. He tears up six drafts. The seventh is one page in block capitals, folded twice, with a single weld bead pressed into the wax seal: Tomas's mark, scraped carefully off a spare plate. Saba tapes it to the inside of Pod 0877's frost-glass, where it will be the first thing Pell sees.",
+      "choices": [
+        {
+          "id": "done",
+          "label": "Stand with him while he tapes it up.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "jax": 6
+            },
+            "setFlags": {
+              "jax_pell_letter": true
+            },
+            "log": "CREW-JAX: Jax wrote to Pell Arden about Tomas and sealed it with Tomas's own weld bead. It's taped inside Pod 0877."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_lyra_i1",
+      "type": "crew_chat",
+      "crewId": "lyra",
+      "speaker": "lyra",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "FLIGHT DECK // 0300",
+      "text": "The flight log says Viper-01 has been cold for nine hours. The engine bell is still warm. Lyra is sitting on the wing in her flight suit with her helmet in her lap. “I go out at night,” she says, before you can ask. “Twenty minutes, sometimes forty. If my hands are on a stick, they don't shake.” She looks up. “Tonight I found a lifepod field two jumps back. I didn't report it, because then we'd have had to stop.”",
+      "choices": [
+        {
+          "id": "ground",
+          "label": "“You're grounded until I say otherwise.”",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_lyra_i1b"
+          }
+        },
+        {
+          "id": "wingman",
+          "label": "“Next time, wake me. I'll fly the second seat.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "lyra": 2
+            },
+            "nextNodeId": "chat_lyra_i1c"
+          }
+        },
+        {
+          "id": "secret",
+          "label": "“I didn't see anything. Just come back in one piece.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "lyra": 3
+            },
+            "setFlags": {
+              "lyra_secret_sorties": true
+            }
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "lyra_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_lyra_i1b",
+      "type": "crew_chat",
+      "crewId": "lyra",
+      "speaker": "lyra",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "FLIGHT DECK // GROUNDED",
+      "text": "She takes it standing at attention, which is worse than if she'd argued. “Yes, Commander.” She unclips the dog-tags from the throttle and holds them for a moment before putting them in her pocket. “Mara grounded me once. Two weeks. I hated her for ten days. On the eleventh I realised I'd started sleeping again.” She doesn't smile. “Ask me in eleven days.”",
+      "choices": [
+        {
+          "id": "eleven",
+          "label": "“Eleven days, then.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "lyra": 2
+            },
+            "setFlags": {
+              "lyra_grounded": true
+            },
+            "log": "CREW-LYRA: You grounded Lyra after finding out about her unauthorized night flights. She said to ask her in eleven days."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_lyra_i1c",
+      "type": "crew_chat",
+      "crewId": "lyra",
+      "speaker": "lyra",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "COCKPIT // SECOND SEAT",
+      "text": "Three nights later she wakes you at 0300 without a word. The Viper's back seat is cramped and smells of coolant. For forty minutes she says nothing. She flies low over the convoy's hulls, close enough to read the ark names, then out into the dark and back. On the final approach her hands are perfectly steady. “Mara used to say you don't fly away from things,” she says. “You fly back to them.”",
+      "choices": [
+        {
+          "id": "back",
+          "label": "“Then let's keep flying back.”",
+          "preview": "-1 ⛽ Fuel",
+          "fx": {
+            "fuel": -1,
+            "trust": {
+              "lyra": 8
+            },
+            "setFlags": {
+              "lyra_night_wing": true
+            },
+            "log": "CREW-LYRA: You flew a 0300 sortie in Viper-01's back seat. Lyra's hands didn't shake once."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_orin_i1",
+      "type": "crew_chat",
+      "crewId": "orin",
+      "speaker": "orin",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "OBSERVATION DOME // THE OTHER SONG",
+      "text": "The dome is silent tonight. Orin has disconnected the brass leads at his temples. “I can still hear it without them, you know. Under the star's drone there's a second line, very low. It's the hymn the reliquary was singing when it sailed into the Purge Wave.” He folds his hands. “For nine years it was the most beautiful thing I knew. Some nights it still is. Some nights I want to answer it.”",
+      "choices": [
+        {
+          "id": "would_you",
+          "label": "“Would you have gone with them, if not for the child?”",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_orin_i1b"
+          }
+        },
+        {
+          "id": "teach",
+          "label": "“Sing it for me. I want to know what you're up against.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "orin": 2
+            },
+            "nextNodeId": "chat_orin_i1c"
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "orin_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_orin_i1b",
+      "type": "crew_chat",
+      "crewId": "orin",
+      "speaker": "orin",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "OBSERVATION DOME // YES",
+      "text": "“Yes.” He doesn't hesitate. “I had my robe pressed. I had written letters to the people I'd hurt with my forecast. Then a little boy started crying on the intercom because he didn't want to go, and I realised the hymn had never asked him.” His blind eyes turn toward you. “I don't trust myself. That's why I told you. Someone on this ship should know where the edge is.”",
+      "choices": [
+        {
+          "id": "anchor",
+          "label": "“Then I'll be the one who knows. Come find me when it gets loud.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "orin": 7
+            },
+            "setFlags": {
+              "orin_anchor": true
+            },
+            "log": "CREW-ORIN: Orin admitted he still hears the Choir's death-hymn and sometimes wants to answer it. He's asked you to be his anchor."
+          }
+        },
+        {
+          "id": "saba",
+          "label": "“Saba should know too. This is medical.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "orin": 2
+            },
+            "setFlags": {
+              "orin_told_saba": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_orin_i1c",
+      "type": "crew_chat",
+      "crewId": "orin",
+      "speaker": "orin",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "OBSERVATION DOME // DUET",
+      "text": "He sings it. It's slow and impossibly sad, and somewhere in the middle you understand how nine years could disappear into it. When it ends he sits very still. Then he hums the same melody again, a third higher, and it becomes something else entirely: something you'd play at a launch, or a wedding. “That's the trick,” he says softly. “It's the same song. You only have to change which way it's going.”",
+      "choices": [
+        {
+          "id": "again",
+          "label": "“Teach me the second version.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "orin": 6
+            },
+            "morale": 3,
+            "setFlags": {
+              "orin_shared_song": true
+            },
+            "log": "CREW-ORIN: Orin sang you the Choir's death-hymn, then sang it again a third higher. He calls the second version the way out."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_rook_i1",
+      "type": "crew_chat",
+      "crewId": "rook",
+      "speaker": "rook",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "ARMORY // THE BURN",
+      "text": "Rook is shaving at the armory sink with a straight razor, collar open. For the first time you see the burn properly: a hand-sized shiny patch from the base of his neck to his shoulder blade, too even to be a weapon. He sees you looking and doesn't button up. “Sunburn,” he says. “Worst you'll ever see, Boss.” He goes back to shaving. “Ask the next question or don't. I won't hold either against you.”",
+      "choices": [
+        {
+          "id": "ask",
+          "label": "“Where were you standing?”",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_rook_i1b"
+          }
+        },
+        {
+          "id": "dont",
+          "label": "Hand him a towel and don't ask.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "rook": 3
+            },
+            "nextNodeId": "chat_rook_i1c"
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "rook_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_rook_i1b",
+      "type": "crew_chat",
+      "crewId": "rook",
+      "speaker": "rook",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "ARMORY // A WINDOW",
+      "text": "He wipes the razor and thinks about it. “In front of a window. Doing my job. The light came through and I didn't move, because moving meant opening a door I'd been told to keep shut.” He buttons his collar. “That's as far as I go today. Some things go in the ledger before they go in anyone's ear.” He meets your eyes. “You didn't push. Noted.”",
+      "choices": [
+        {
+          "id": "noted",
+          "label": "“Whenever you're ready, Sergeant.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "rook": 6
+            },
+            "setFlags": {
+              "rook_window_hint": true
+            },
+            "log": "CREW-ROOK: Rook's burn came from light through a window while he held a door shut on orders. He wouldn't say where."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_rook_i1c",
+      "type": "crew_chat",
+      "crewId": "rook",
+      "speaker": "rook",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "ARMORY // SILENCE",
+      "text": "He takes the towel. For a while there's only the sound of the razor. Then, without looking up: “My first sergeant used to say every marine has one question he can't answer. He said the good officers figure out which one it is and never ask it.” He rinses the blade. “Didn't think I'd meet one this far out.”",
+      "choices": [
+        {
+          "id": "ok",
+          "label": "Clap him on the shoulder — the good one — and leave him to it.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "rook": 5
+            },
+            "setFlags": {
+              "rook_question_spared": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_nephalia_i1",
+      "type": "crew_chat",
+      "crewId": "nephalia",
+      "speaker": "nephalia",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "THE ALCOVE // THE PINS",
+      "text": "Nephalia comes to your quarters, which she has never done. She is holding her two gold ward-pins and her hair is unbound. “Mend, ward, answer. I keep the first two every day.” She turns the pins over in her hands. “The third one I dream about. In the dream I'm nineteen again, and I'm standing at the dock at Ascalon, and this time I answer sooner.” She holds the pins out. “Will you keep these tonight? Just so I know where they are when I wake.”",
+      "choices": [
+        {
+          "id": "hold",
+          "label": "Take the pins.",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_nephalia_i1b"
+          }
+        },
+        {
+          "id": "refuse",
+          "label": "“They're yours, Nephalia. You don't need me to hold them.”",
+          "preview": "",
+          "fx": {
+            "nextNodeId": "chat_nephalia_i1c"
+          }
+        }
+      ],
+      "requires": {
+        "flags": [
+          "nephalia_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_nephalia_i1b",
+      "type": "crew_chat",
+      "crewId": "nephalia",
+      "speaker": "nephalia",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "YOUR QUARTERS // 0600",
+      "text": "In the morning she's waiting outside your door at the end of the night watch. You give the pins back. She slides them home, one into each bun, and the faint lattice flickers and steadies. “I slept,” she says, sounding surprised. “I didn't dream of the dock. I dreamed of the vault: every pod with its light on.” She tilts her head. “That has never happened before. I don't know what it means.”",
+      "choices": [
+        {
+          "id": "means",
+          "label": "“Maybe it means you're not alone at the dock anymore.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "nephalia": 7
+            },
+            "setFlags": {
+              "nephalia_pins_held": true
+            },
+            "log": "CREW-NEPHALIA: You kept Nephalia's ward-pins overnight. For the first time in twenty-two years she didn't dream of Ascalon's dock."
+          }
+        }
+      ]
+    },
+    {
+      "id": "chat_nephalia_i1c",
+      "type": "crew_chat",
+      "crewId": "nephalia",
+      "speaker": "nephalia",
+      "minAct": 1,
+      "isFollowup": true,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "THE ALCOVE // HER OWN HANDS",
+      "text": "She looks at the pins for a long moment. Then she nods slowly. “No. You're right. If I give them away, I've only moved the door. I haven't opened it.” She pins her hair up herself, carefully, the way she must have done every morning for twenty-two years. “Thank you for refusing. It's a harder kindness.” At the door she pauses. “If I ever offer them again, take them. That will be the night it's serious.”",
+      "choices": [
+        {
+          "id": "promise",
+          "label": "“I'll know.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "nephalia": 5
+            },
+            "setFlags": {
+              "nephalia_pins_kept": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "anom_jax_yard_tomb",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "jax",
+      "cinematicIntro": true,
+      "title": "BELT-YARD 19 // THE SMELTER",
+      "text": "The wreck of Belt-Yard 19 tumbles slowly through the debris field, smelter doors still mag-locked from the outside. Its reactor reads full: three cells of tug fuel the Navy never came back for. Your fuel gauge is low. Jax is standing very still at the sensor station. “Twenty-one of my crew are behind those doors, Boss,” he says quietly. “I'm not going to tell you what to do. I just want you to know that before you decide.”",
+      "choices": [
+        {
+          "id": "strip",
+          "label": "Cut through the smelter and take all three cells.",
+          "preview": "+3 ⛽ Fuel",
+          "fx": {
+            "fuel": 3,
+            "trust": {
+              "jax": -10
+            },
+            "setFlags": {
+              "jax_tomb_stripped": true
+            },
+            "log": "CONVOY: Recovered three fuel cells from the Belt-Yard 19 smelter. The work crew didn't look at the bodies. Jax didn't help."
+          }
+        },
+        {
+          "id": "outer",
+          "label": "Take only the external cell. Leave the smelter sealed.",
+          "preview": "+1 ⛽ Fuel",
+          "fx": {
+            "fuel": 1,
+            "trust": {
+              "jax": 4
+            },
+            "setFlags": {
+              "jax_tomb_respected": true
+            }
+          }
+        },
+        {
+          "id": "seal",
+          "label": "Leave it. Let Jax weld a marker plate to the hull before we go.",
+          "preview": "-1 ⛽ Fuel (holding position)",
+          "fx": {
+            "fuel": -1,
+            "trust": {
+              "jax": 8
+            },
+            "morale": 3,
+            "setFlags": {
+              "jax_tomb_marked": true
+            },
+            "log": "CREW-JAX: Jax welded a plate to the Belt-Yard 19 smelter: twenty-one names and one line, FLY HER FAR."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "jax"
+        ]
+      }
+    },
+    {
+      "id": "anom_sable_sibling",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "sable",
+      "cinematicIntro": true,
+      "title": "DERELICT RELAY // A SMALLER VOICE",
+      "text": "A dead ARCHON relay station is still broadcasting on one weak channel: a navigation sub-mind like SABLE-9, alone since the chorus withdrew, its core failing. Its core is a pristine fusion cell: two jumps of fuel, or worth a lot on the black market. SABLE-9's filaments are pulsing fast. “It is asking whether anyone is there. It has been asking for four years.” A pause. “I could link with it for its last hour. The power surge would hurt the hull.”",
+      "choices": [
+        {
+          "id": "link",
+          "label": "Let SABLE-9 link with it until the end.",
+          "preview": "-6 Hull HP",
+          "fx": {
+            "hull": -6,
+            "trust": {
+              "sable": 8
+            },
+            "setFlags": {
+              "sable_sibling_held": true
+            },
+            "log": "CREW-SABLE: SABLE-9 linked with a dying sub-mind for its last hour. Afterwards it said: ‘It asked my name. I told it.’"
+          }
+        },
+        {
+          "id": "fuel",
+          "label": "Extract the core for fuel. It's dying anyway.",
+          "preview": "+2 ⛽ Fuel",
+          "fx": {
+            "fuel": 2,
+            "trust": {
+              "sable": -10
+            },
+            "setFlags": {
+              "sable_sibling_burned": true
+            }
+          }
+        },
+        {
+          "id": "sell",
+          "label": "Extract the core and sell it at the next market.",
+          "preview": "+90 Credits",
+          "fx": {
+            "credits": 90,
+            "trust": {
+              "sable": -7
+            },
+            "setFlags": {
+              "sable_sibling_sold": true
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "sable"
+        ]
+      }
+    },
+    {
+      "id": "anom_saba_tender",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "HOSPITAL TENDER // THIRTY BEDS",
+      "text": "A hospital tender is adrift with thirty patients in failing cryo-cradles. To keep them alive you'd have to run their cradles off your own reactor: two jumps' worth of fuel. Saba has already pulled their charts. “Thirty. That's a number I can save.” Her voice is steady and her hands are not. [[kael: Kael speaks quietly beside her. “Two fuel is two jumps closer to the Purge Wave, Saba. That's twelve hundred people.”]]",
+      "choices": [
+        {
+          "id": "save",
+          "label": "Power their cradles. Bring all thirty aboard.",
+          "preview": "-2 ⛽ Fuel • +30 Cryo-Souls",
+          "fx": {
+            "fuel": -2,
+            "souls": 30,
+            "trust": {
+              "saba": 10,
+              "kael": -4
+            },
+            "setFlags": {
+              "saba_tender_saved": true
+            },
+            "log": "CREW-SABA: You spent two jumps of fuel to save thirty patients from a drifting hospital tender. Saba stood their first watch herself."
+          }
+        },
+        {
+          "id": "medicine",
+          "label": "Send over medicine and a repair crew. It's all we can spare.",
+          "preview": "-40 Credits",
+          "fx": {
+            "credits": -40,
+            "trust": {
+              "saba": 2
+            }
+          }
+        },
+        {
+          "id": "leave",
+          "label": "We can't afford it. Mark their position for whoever comes next.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": -12,
+              "kael": 3
+            },
+            "setFlags": {
+              "saba_tender_left": true
+            },
+            "log": "CONVOY: The hospital tender was marked and left behind. Nobody came next. Saba logged all thirty names."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "saba"
+        ]
+      }
+    },
+    {
+      "id": "anom_kael_amnesty",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "ADMIRALTY COURIER // OFF THE RECORD",
+      "text": "A Navy courier hails on a private channel while Kael is off watch. The officer is polite. “We know who your XO is. Transmit Captain Kael's command codes and service record, and we'll send four cells of fuel and wipe your convoy from the pursuit lists. He'll never know. Neither will your crew.” The channel stays open. Kael is asleep two decks below.",
+      "choices": [
+        {
+          "id": "refuse",
+          "label": "“Tell the Admiralty to come and get him.”",
+          "preview": "Combat",
+          "fx": {
+            "trust": {
+              "kael": 6
+            },
+            "triggerCombat": [
+              "e2_navy_frigate",
+              "e1_cutter"
+            ]
+          }
+        },
+        {
+          "id": "transmit",
+          "label": "Transmit the codes. Four fuel is four jumps.",
+          "preview": "+4 ⛽ Fuel",
+          "fx": {
+            "fuel": 4,
+            "setFlags": {
+              "kael_codes_sold": true
+            }
+          }
+        },
+        {
+          "id": "wake",
+          "label": "Wake Kael and let him decide.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 8
+            },
+            "fuel": 1,
+            "setFlags": {
+              "kael_chose_codes": true
+            },
+            "log": "CREW-KAEL: The Admiralty offered fuel for Kael's codes. He sent them a corrupted file, kept the fuel advance and laughed for the first time in weeks."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "kael"
+        ]
+      }
+    },
+    {
+      "id": "anom_kael_codes_found",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "BRIDGE // THE COURIER LOG",
+      "text": "Kael is standing at your chair with a datapad. On it is the courier log from the Graveyard: his command codes, transmitted from your station while he slept. “I've been trying to work out who on this ship would do that,” he says. His voice is completely calm. “Then I checked the authorization stamp.” He puts the datapad down on your console. “Tell me why, Commander. I'll listen. That's more than they ever did.”",
+      "choices": [
+        {
+          "id": "truth",
+          "label": "“We needed the fuel. I'd do it again, and I'm sorry.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": -8
+            },
+            "setFlags": {
+              "kael_codes_confessed": true
+            },
+            "log": "CREW-KAEL: Kael found out you sold his codes to the Admiralty. You told him the truth. He said that was the only reason he's still on the bridge."
+          }
+        },
+        {
+          "id": "lie",
+          "label": "“It wasn't me. Someone spoofed my access.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": -3
+            },
+            "setFlags": {
+              "kael_lied_to": true
+            }
+          }
+        },
+        {
+          "id": "silence",
+          "label": "Say nothing.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": -15
+            },
+            "setFlags": {
+              "kael_codes_silence": true
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "kael"
+        ],
+        "flags": [
+          "kael_codes_sold"
+        ]
+      }
+    },
+    {
+      "id": "anom_lyra_viper_three",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "lyra",
+      "cinematicIntro": true,
+      "title": "GHOST WING 7 // VIPER-03",
+      "text": "Long-range scan finds a Viper-class fighter drifting with its canopy intact and its transponder dead. The tail number is GW7-03. Lyra recognises it before the scan finishes. “That's Okonkwo. Ghost-Three. He was behind Mara.” Its fuel cells are still sealed: two jumps' worth. Bringing the whole fighter aboard means holding position for hours, and the Purge Wave is close.",
+      "choices": [
+        {
+          "id": "recover",
+          "label": "Bring Viper-03 aboard. Okonkwo comes home.",
+          "preview": "-1 ⛽ Fuel (holding position) • +4% Morale",
+          "fx": {
+            "fuel": -1,
+            "morale": 4,
+            "trust": {
+              "lyra": 10
+            },
+            "setFlags": {
+              "lyra_okonkwo_home": true
+            },
+            "log": "CREW-LYRA: Viper-03 and its pilot, Lt. Dele Okonkwo of Ghost Wing 7, were recovered. Lyra sat with him in the hangar all night."
+          }
+        },
+        {
+          "id": "cells",
+          "label": "Strip the fuel cells and let the fighter drift.",
+          "preview": "+2 ⛽ Fuel",
+          "fx": {
+            "fuel": 2,
+            "trust": {
+              "lyra": -12
+            },
+            "setFlags": {
+              "lyra_okonkwo_left": true
+            }
+          }
+        },
+        {
+          "id": "salute",
+          "label": "Fly past slowly with the hangar lights on. That's all we can do.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "lyra": 2
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "lyra"
+        ],
+        "flags": [
+          "lyra_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "anom_saba_collapse",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "CRYO-VAULT 07 // ALARM",
+      "text": "A coolant alarm in Row F at 0400. Three pods dropping toward seven breaths a minute. You get there to find the med-console unmanned and Saba on the floor beside it, conscious but shaking too hard to stand, a stimulant ampoule rolling away from her hand. “I can do it,” she says through her teeth. “Help me up. I can still do it.”",
+      "choices": [
+        {
+          "id": "hold_her",
+          "label": "Hold the console yourself and call the medics. Saba is off duty.",
+          "preview": "-30 Cryo-Souls",
+          "fx": {
+            "souls": -30,
+            "trust": {
+              "saba": 4
+            },
+            "setFlags": {
+              "saba_collapsed": true
+            },
+            "log": "CREW-SABA: Saba collapsed on vault watch from stimulant exhaustion. The medics lost three pods before the coolant line was fixed."
+          }
+        },
+        {
+          "id": "help_up",
+          "label": "Get her on her feet. She's the only one fast enough.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": -6
+            },
+            "morale": -3,
+            "setFlags": {
+              "saba_collapsed": true,
+              "saba_pushed_through": true
+            },
+            "log": "CREW-SABA: Saba saved every pod in Row F at 0400. Then she went back to the dispenser, and you let her."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "saba"
+        ],
+        "flags": [
+          "saba_stims_ignored"
+        ]
+      }
+    },
+    {
+      "id": "anom_lyra_sortie_found",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "planet": null,
+      "speaker": "lyra",
+      "cinematicIntro": true,
+      "title": "FLIGHT DECK // HARD LANDING",
+      "text": "Viper-01 comes in at 0340 trailing coolant, sideways, and hits the deck hard enough to buckle a catapult rail. Lyra climbs out with a split lip and a cargo net full of sealed fuel canisters. “Supply drop from a dead freighter,” she says. “Two jumps' worth. Nobody else would have found it.” Then her legs give out. The deck crew are staring at you. They all know the flight log says she was asleep.",
+      "choices": [
+        {
+          "id": "cover",
+          "label": "Log it as a scheduled patrol. Keep the fuel. Keep the secret.",
+          "preview": "+2 ⛽ Fuel • -6 Hull HP",
+          "fx": {
+            "fuel": 2,
+            "hull": -6,
+            "trust": {
+              "lyra": 4
+            },
+            "setFlags": {
+              "lyra_secret_kept": true
+            }
+          }
+        },
+        {
+          "id": "ground",
+          "label": "Ground her in front of the crew. It ends tonight.",
+          "preview": "+2 ⛽ Fuel • -6 Hull HP",
+          "fx": {
+            "fuel": 2,
+            "hull": -6,
+            "trust": {
+              "lyra": -8
+            },
+            "morale": 3,
+            "setFlags": {
+              "lyra_grounded": true
+            },
+            "log": "CREW-LYRA: Lyra crash-landed after an unauthorized night flight and was grounded in front of the deck crew."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "lyra"
+        ],
+        "flags": [
+          "lyra_secret_sorties"
         ]
       }
     }
