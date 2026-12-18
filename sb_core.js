@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.8.1 (game build 3.8.1, 2026-12-18)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.8.2 (game build 3.8.2, 2026-12-18)
+   v3.8.2: separate Star-Map Ambience volume slider (own audio bus); Music / Foley / Ambience volumes saved between sessions.
    v3.8.1: star-map ambience much quieter; high-pitched pings, beeps and radio crackle replaced with rare low, soft accents.
    v3.8.0: earned loyalty — shared-moment bond track (trust ceiling 62+3/moment; ★ needs 8 moments in Act II for one early bloomer, else 5+ in Act III, +1 per officer already ★), qualitative bond hints, hidden-consequence preview filter, jump counter, migration.
    v3.7.0: bond pacing — trust ceilings by bond stage (72/79/100), one-time pacing fix for older runs, bond hints in crew tooltips.
@@ -674,7 +675,7 @@
   /* 4.5-MINUTE (112-BAR, 8-MOVEMENT) ADAPTIVE MUSIC & MULTI-STAGE HYPERDRIVE FOLEY */
   const AudioEngine = {
     ctx: null, master: null, musicBus: null, sfxBus: null, verb: null,
-    noiseBuf: null, muted: false, musicVol: 0.42, sfxVol: 0.68,
+    noiseBuf: null, muted: false, musicVol: 0.42, sfxVol: 0.68, ambVol: 0.5,
     mood: 'menu', step: 0, timer: null, nextNoteTime: 0,
     progs: {
       menu: [[50,53,57,64],[46,50,53,60],[43,46,50,57],[45,49,52,57]],
@@ -711,6 +712,10 @@
       this.sfxBus = this.ctx.createGain(); this.sfxBus.gain.value = this.sfxVol;
       this.sfxBus.connect(this.master); this.sfxBus.connect(this.verb);
 
+      /* v3.8.2: star-map ambience has its own bus and slider (no longer rides the Foley volume) */
+      this.ambBus = this.ctx.createGain(); this.ambBus.gain.value = this.ambVol;
+      this.ambBus.connect(this.master);
+
       const nLen = this.ctx.sampleRate * 2;
       this.noiseBuf = this.ctx.createBuffer(1, nLen, this.ctx.sampleRate);
       const nd = this.noiseBuf.getChannelData(0);
@@ -721,7 +726,7 @@
       if (this.pendingAmb !== undefined) { const a = this.pendingAmb; this.pendingAmb = undefined; this.setAmbience(a); }
     },
 
-    /* ===== v3.6 STAR-MAP AMBIENCE — a synthesized bed per act (plays on the star chart only, under the Foley slider) =====
+    /* ===== v3.6 STAR-MAP AMBIENCE — a synthesized bed per act (plays on the star chart only, under the Ambience slider) =====
        Act I  Shattered Rim: low hull rumble with rare, distant hull creaks.
        Act II Nebula Graveyard: sweeping ion wind, ghostly detuned choir pad, slow low swells.
        Act III Dyson Corona: deep solar hum with tremolo, faint shimmer, soft solar gusts. */
@@ -740,7 +745,7 @@
       if (!act) return;
       const g = ctx.createGain();
       g.gain.value = 0.0001;
-      g.connect(this.sfxBus);
+      g.connect(this.ambBus || this.sfxBus);
       g.gain.setTargetAtTime(0.55, now, 1.4); /* v3.8.1: quieter bed */
       const srcs = [];
       const lfo = (target, rate, depth) => {
@@ -1408,7 +1413,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.8.1',
+    BUILD: '3.8.2',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -1463,6 +1468,7 @@
         showPlayerBar: this.state.showPlayerBar,
         combatSpeed: this.state.combatSpeed,
         ambience: this.state.ambience,
+        vol: { music: AudioEngine.musicVol, sfx: AudioEngine.sfxVol, amb: AudioEngine.ambVol },
         mapZoom: this.state.mapZoom,
         seenTips: this.state.seenTips,
         archive: this.state.archive,
@@ -1505,6 +1511,9 @@
         if (s.showPlayerBar !== undefined) this.state.showPlayerBar = s.showPlayerBar;
         if (s.combatSpeed) this.state.combatSpeed = s.combatSpeed;
         if (s.ambience !== undefined) this.state.ambience = s.ambience;
+        if (s.vol && typeof s.vol === 'object') {
+          ['music', 'sfx', 'amb'].forEach(k => { if (typeof s.vol[k] === 'number') AudioEngine[k + 'Vol'] = Math.max(0, Math.min(1, s.vol[k])); });
+        }
         if (s.mapZoom) this.state.mapZoom = s.mapZoom;
         this.state.seenTips = s.seenTips || {};
         this.state.archive = Object.assign(this.state.archive, s.archive || {});
@@ -3867,10 +3876,11 @@
             <strong style="font-size:12px;color:var(--cyan);">AUDIO MIXER &amp; COMBAT HUD PREFERENCES</strong>
             <div style="margin-top:10px;font-size:12px;">Music Volume: <input type="range" id="rng-music" min="0" max="100" value="${Math.round(AudioEngine.musicVol * 100)}"></div>
             <div style="margin-top:8px;font-size:12px;">Weapon &amp; Hyperdrive Foley: <input type="range" id="rng-sfx" min="0" max="100" value="${Math.round(AudioEngine.sfxVol * 100)}"></div>
+            <div style="margin-top:8px;font-size:12px;" data-tip-title="Star-Map Ambience" data-tip="Volume of the quiet background soundscape on the star chart. Drag to 0 to silence it.">🌌 Star-Map Ambience: <input type="range" id="rng-amb" min="0" max="100" value="${Math.round(AudioEngine.ambVol * 100)}"></div>
             <div class="pill-row" style="margin-top:10px;">
               <button data-action="toggle-player-bar" class="${barOn ? 'btn-emerald' : ''}">${barOn ? '❤️ SHIP HULL BAR: ON' : '❤️ SHIP HULL BAR: OFF'}</button>
               <button data-action="toggle-tips">${this.state.tipsEnabled !== false ? '🔔 TIPS: ON' : '🔕 TIPS: OFF'}</button>
-              <button data-action="toggle-ambience" class="${this.state.ambience !== false ? 'btn-emerald' : ''}" data-tip-title="Star-Map Ambience" data-tip="A quiet background soundscape on the star chart that changes with each Act. Uses the Foley volume slider.">🌌 AMBIENCE: ${this.state.ambience !== false ? 'ON' : 'OFF'}</button>
+              <button data-action="toggle-ambience" class="${this.state.ambience !== false ? 'btn-emerald' : ''}" data-tip-title="Star-Map Ambience" data-tip="A quiet background soundscape on the star chart that changes with each Act. Set its volume with the Star-Map Ambience slider.">🌌 AMBIENCE: ${this.state.ambience !== false ? 'ON' : 'OFF'}</button>
               <button data-action="cycle-combat-speed" class="${(this.state.combatSpeed || 'normal') !== 'normal' ? 'btn-emerald' : ''}" data-tip-title="Combat Speed" data-tip="How fast enemy turns and attack animations play. Normal shows every move clearly; Fast and Very Fast shorten the pauses.">⏩ COMBAT SPEED: ${({ normal: 'NORMAL', fast: 'FAST', vfast: 'VERY FAST' })[this.state.combatSpeed || 'normal']}</button>
               <button data-action="test-sfx" data-sfx="warp">🔊 TEST WARP</button>
             </div>
@@ -3891,9 +3901,15 @@
         </div>
       `);
 
-      const rm = document.getElementById('rng-music'), rs = document.getElementById('rng-sfx');
+      const rm = document.getElementById('rng-music'), rs = document.getElementById('rng-sfx'), ra = document.getElementById('rng-amb');
+      /* v3.8.2: all three volumes are remembered between sessions */
       if (rm) rm.oninput = (e) => { AudioEngine.musicVol = e.target.value / 100; if (AudioEngine.musicBus) AudioEngine.musicBus.gain.value = AudioEngine.musicVol; };
       if (rs) rs.oninput = (e) => { AudioEngine.sfxVol = e.target.value / 100; if (AudioEngine.sfxBus) AudioEngine.sfxBus.gain.value = AudioEngine.sfxVol; };
+      if (ra) ra.oninput = (e) => {
+        AudioEngine.ambVol = e.target.value / 100;
+        if (AudioEngine.ambBus) AudioEngine.ambBus.gain.value = AudioEngine.ambVol;
+      };
+      [rm, rs, ra].forEach(el => { if (el) el.onchange = () => this.saveAll(); });
 
       const fs = document.getElementById('file-story-json'), fa = document.getElementById('file-assets-json');
       if (fs) fs.onchange = async (e) => {
