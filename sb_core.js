@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.8.0 (game build 3.8.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.8.1 (game build 3.8.1, 2026-12-18)
+   v3.8.1: star-map ambience much quieter; high-pitched pings, beeps and radio crackle replaced with rare low, soft accents.
    v3.8.0: earned loyalty — shared-moment bond track (trust ceiling 62+3/moment; ★ needs 8 moments in Act II for one early bloomer, else 5+ in Act III, +1 per officer already ★), qualitative bond hints, hidden-consequence preview filter, jump counter, migration.
    v3.7.0: bond pacing — trust ceilings by bond stage (72/79/100), one-time pacing fix for older runs, bond hints in crew tooltips.
    v3.6.1: painted cutscene backdrops no longer get planet / flagship sprites stacked on top.
@@ -721,9 +722,9 @@
     },
 
     /* ===== v3.6 STAR-MAP AMBIENCE — a synthesized bed per act (plays on the star chart only, under the Foley slider) =====
-       Act I  Shattered Rim: low hull rumble, distant debris pings, broken radio crackle.
-       Act II Nebula Graveyard: sweeping ion wind, ghostly detuned choir pad, slow whale-like glides.
-       Act III Dyson Corona: deep solar hum with tremolo, bright plasma shimmer, corona crackle bursts. */
+       Act I  Shattered Rim: low hull rumble with rare, distant hull creaks.
+       Act II Nebula Graveyard: sweeping ion wind, ghostly detuned choir pad, slow low swells.
+       Act III Dyson Corona: deep solar hum with tremolo, faint shimmer, soft solar gusts. */
     amb: null, pendingAmb: undefined,
     setAmbience(act) {
       if (SB.state && SB.state.ambience === false) act = null;
@@ -740,7 +741,7 @@
       const g = ctx.createGain();
       g.gain.value = 0.0001;
       g.connect(this.sfxBus);
-      g.gain.setTargetAtTime(1, now, 1.4);
+      g.gain.setTargetAtTime(0.55, now, 1.4); /* v3.8.1: quieter bed */
       const srcs = [];
       const lfo = (target, rate, depth) => {
         const l = ctx.createOscillator(), d = ctx.createGain();
@@ -762,7 +763,7 @@
       };
       if (act === 1) {
         noise('lowpass', 110, 0.7, 0.11, 0.07, 40);
-        noise('bandpass', 1900, 4, 0.006, 0.31, 700);
+        /* (v3.8.1: removed the high 1.9 kHz hiss band) */
         tone(41.2, 'sine', 0.035, 0.11, 0.015);
       } else if (act === 2) {
         noise('bandpass', 520, 1.6, 0.05, 0.045, 330);
@@ -772,7 +773,7 @@
       } else {
         tone(55, 'sine', 0.045, 3.1, 0.016);
         tone(82.4, 'sine', 0.02, 2.3, 0.01);
-        noise('highpass', 5200, 0.8, 0.012, 0.2, 1500);
+        noise('bandpass', 2200, 0.7, 0.004, 0.15, 500);
         noise('lowpass', 180, 0.6, 0.05, 0.05, 60);
       }
       this.amb = { act, gain: g, srcs, nextAccent: now + 2.5 };
@@ -781,39 +782,33 @@
       if (!this.amb || !this.ctx) return;
       const now = this.ctx.currentTime;
       if (now < this.amb.nextAccent) return;
-      this.amb.nextAccent = now + 4.5 + Math.random() * 7.5;
+      /* v3.8.1: accents are rare and soft — no high-pitched tones or beeps */
+      this.amb.nextAccent = now + 10 + Math.random() * 12;
       const ctx = this.ctx, act = this.amb.act, out = this.amb.gain;
       const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(out); }
+      if (pan) { pan.pan.value = Math.random() * 1.2 - 0.6; pan.connect(out); }
       const dest = pan || out;
+      const softNoise = (type, freq, q, peak, attack, decay) => {
+        const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+        n.buffer = this.noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+        v.gain.setValueAtTime(0.0001, now);
+        v.gain.linearRampToValueAtTime(peak, now + attack);
+        v.gain.exponentialRampToValueAtTime(0.0001, now + attack + decay);
+        n.connect(f); f.connect(v); v.connect(dest);
+        n.start(now, Math.random()); n.stop(now + attack + decay + 0.1);
+      };
       if (act === 1) {
-        /* metallic debris ping */
-        const o = ctx.createOscillator(), v = ctx.createGain();
-        o.type = 'triangle'; o.frequency.value = 900 + Math.random() * 1400;
-        v.gain.setValueAtTime(0.05, now); v.gain.exponentialRampToValueAtTime(0.0005, now + 1.6);
-        o.connect(v); v.connect(dest); v.connect(this.verb); o.start(now); o.stop(now + 1.7);
+        /* distant hull creak: a low, muffled groan of stressed plating */
+        softNoise('lowpass', 160 + Math.random() * 120, 3, 0.022, 0.6, 1.8);
       } else if (act === 2) {
-        /* slow ghostly glide */
-        const o = ctx.createOscillator(), v = ctx.createGain(), f0 = 180 + Math.random() * 160;
-        o.type = 'sine'; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * (Math.random() < 0.5 ? 0.6 : 1.5), now + 3.2);
-        v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(0.03, now + 1.2); v.gain.exponentialRampToValueAtTime(0.0005, now + 3.4);
-        o.connect(v); v.connect(dest); v.connect(this.verb); o.start(now); o.stop(now + 3.5);
+        /* a slow, low ghostly swell */
+        const o = ctx.createOscillator(), v = ctx.createGain(), f0 = 110 + Math.random() * 60;
+        o.type = 'sine'; o.frequency.setValueAtTime(f0, now); o.frequency.linearRampToValueAtTime(f0 * 0.85, now + 4);
+        v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(0.008, now + 1.8); v.gain.exponentialRampToValueAtTime(0.0001, now + 4.2);
+        o.connect(v); v.connect(dest); o.start(now); o.stop(now + 4.3);
       } else {
-        /* corona crackle burst */
-        const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
-        n.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 2400 + Math.random() * 2400; f.Q.value = 2.5;
-        v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(0.05, now + 0.05); v.gain.exponentialRampToValueAtTime(0.0005, now + 0.9);
-        n.connect(f); f.connect(v); v.connect(dest); n.start(now, Math.random()); n.stop(now + 1);
-      }
-      if (act === 1 && Math.random() < 0.35) {
-        /* broken radio crackle */
-        const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
-        n.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 6;
-        const t0 = now + 0.4;
-        v.gain.setValueAtTime(0.0001, t0);
-        for (let i = 0; i < 6; i++) v.gain.setValueAtTime(Math.random() < 0.5 ? 0.03 : 0.0001, t0 + i * 0.07);
-        v.gain.setValueAtTime(0.0001, t0 + 0.45);
-        n.connect(f); f.connect(v); v.connect(dest); n.start(t0, Math.random()); n.stop(t0 + 0.5);
+        /* a soft solar gust instead of crackle */
+        softNoise('bandpass', 600 + Math.random() * 300, 0.8, 0.014, 0.9, 2.2);
       }
     },
     m2f(m) { return 440 * Math.pow(2, (m - 69) / 12); },
@@ -1413,7 +1408,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.8.0',
+    BUILD: '3.8.1',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
