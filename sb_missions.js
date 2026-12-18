@@ -1,4 +1,7 @@
-/* STARBREAKER: ARCHEON — MODULE 4 (v3.3): SOULFUL MULTI-TURN CREW CONVERSATIONS, ZERO-SCROLL STORY-FIRST DECKS, AWAY BIOSCAN & DRYDOCK */
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+   v3.7.0: one officer opens up per star (re-rolls each jump, rest after a talk; group scenes exempt); trust gains respect bond ceilings.
+   v3.5.0: recruiting an officer no longer adds cards; flags a welcome-aboard salvage pick instead.
+   v3.4:   forked away missions with support officers & combo perks, crew-aware events, speaker pools. */
 (function() {
   'use strict';
 
@@ -829,7 +832,7 @@
           id: 'rm_booth', name: 'Room 3/3 • Chief Engineer\'s Booth', artId: 'room_vault', hazard: 'Failing O2 Scrubbers',
           text: 'Inside the booth, a stranded specialist guards an intact deuterium rack and experimental weapon components.',
           actions: [
-            { id: 'recruit_specialist', label: '[RECRUIT OFFICER] Evacuate survivor specialist to Flagship Bridge', preview: 'Recruits Unassigned Officer (+2 Deck Cards!) + +1 ⛽ Fuel', fx: { recruitNextCrew: true, fuel: 1, complete: true } },
+            { id: 'recruit_specialist', label: '[RECRUIT OFFICER] Evacuate survivor specialist to Flagship Bridge', preview: 'Recruits an officer (their card is offered after your next battle) + +1 ⛽ Fuel', fx: { recruitNextCrew: true, fuel: 1, complete: true } },
             { id: 'strip_foundry', label: 'Extract experimental Subsystem & deuterium cells', preview: '+2 ⛽ Fuel, +45 Credits & Random Flagship Subsystem', fx: { fuel: 2, credits: 45, grantSubsys: true, complete: true } }
           ]
         }
@@ -873,7 +876,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.3',
+    VERSION: '3.7.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1188,9 +1191,12 @@
           const off = r.crew.find(c => cleanCid(c.id) === cid);
           if (off && delta) {
             const prevState = off.cardState || 'normal';
-            off.trust = Math.max(0, Math.min(100, off.trust + delta));
+            /* v3.7: gains pass through the bond ceiling (flags this same choice sets count toward the bond) */
+            const fxFlags = Array.isArray(fx.setFlags) ? Object.fromEntries(fx.setFlags.map(f => [f, true])) : (fx.setFlags || null);
+            const landed = SB.applyTrustDelta(off, delta, r, fxFlags);
             off.cardState = off.trust >= 80 ? 'evolved' : off.trust <= 30 ? 'corrupted' : 'normal';
-            summary.push(`${off.name} Trust ${delta > 0 ? '+' : ''}${delta}${off.cardState === 'evolved' ? ' (★ EVOLVED!)' : off.cardState === 'corrupted' ? ' (⚠ FRACTURED!)' : ''}`);
+            const capped = delta > 0 && landed < delta;
+            summary.push(`${off.name} Trust ${landed > 0 ? '+' : ''}${landed}${capped ? ` (capped at ${off.trust} — deepen your bond to go higher)` : ''}${off.cardState === 'evolved' ? ' (★ EVOLVED!)' : off.cardState === 'corrupted' ? ' (⚠ FRACTURED!)' : ''}`);
 
             if (prevState !== 'evolved' && off.cardState === 'evolved' && SB.Cutscene && SB.Cutscene.resolveTrigger) {
               const res = SB.Cutscene.resolveTrigger('crew_evolved', { crewId: cid, officer: off, officerName: off.name, officerRole: off.role, run: r });
@@ -1306,9 +1312,9 @@
           r.crew.push(newOfficer);
           if (SB.Data && typeof SB.Data.syncStoryData === 'function') SB.Data.syncStoryData();
           if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
-          newOfficer.cards.forEach(cardId => { if (cardId) r.deck.push(cardId); });
-          if (SB.Combat && SB.Combat.refreshDeckMounts) SB.Combat.refreshDeckMounts();
-          summary.push(`Recruited ${newOfficer.name} (+${newOfficer.cards.length} Signature Deck Cards!)`);
+          /* v3.4: new officers no longer dump cards into the deck — one of theirs is offered in the next battle's salvage */
+          r.newOfficerPick = cid;
+          summary.push(`Recruited ${newOfficer.name} — one of their signature cards will be offered after your next battle`);
 
           if (SB.Cutscene && SB.Cutscene.resolveTrigger) {
             const res = SB.Cutscene.resolveTrigger('crew_recruited', {
@@ -1409,6 +1415,8 @@
         speakerFallback: !!n.speakerFallback,
         text: n.text || n.body || n.desc || '',
         requires: n.requires || null,
+        isFollowup: !!n.isFollowup,
+        participants: Array.isArray(n.participants) ? n.participants.slice() : null,
         choices: choices.length ? choices : [{ id: 'ack', label: 'Log telemetry and resume convoy formation', preview: '+15 Credits', fx: { credits: 15 } }]
       };
     },
@@ -2171,36 +2179,78 @@
           choices: [
             {
               id: 'bond_seal', label: `"You have my word, ${short}. We cross that gate as one crew."`,
-              preview: `+10 ${officer.name} Trust • +5% Fleet Morale`,
-              fx: { trust: { [cid]: 10 }, morale: 5, setFlags: { [`${cid}_bonded_1`]: true } }
+              preview: `+6 ${officer.name} Trust • +5% Fleet Morale`,
+              fx: { trust: { [cid]: 6 }, morale: 5, setFlags: { [`${cid}_bonded_1`]: true } }
             },
             {
               id: 'tune_gear', label: `Work together to fine-tune ${short}'s ${tr} station`,
-              preview: `+8 ${officer.name} Trust • Repair +8 Hull HP`,
-              fx: { trust: { [cid]: 8 }, hull: 8, setFlags: { [`${cid}_bonded_1`]: true } }
+              preview: `+5 ${officer.name} Trust • Repair +8 Hull HP`,
+              fx: { trust: { [cid]: 5 }, hull: 8, setFlags: { [`${cid}_bonded_1`]: true } }
             }
           ]
         }
       ];
     },
 
+    /* v3.7: scenes with two or more officers (cross_* ids, or a participants list) don't use the one-at-a-time slot */
+    isGroupChat(n) {
+      return !!n && (/^cross_/.test(n.id || '') || (Array.isArray(n.participants) && n.participants.length > 1));
+    },
+
+    /* Every unlocked, unread top-level conversation for one officer, split into solo talks and group scenes */
+    rawCrewChats(crewId) {
+      const r = SB.run;
+      const out = { solo: [], group: [] };
+      if (!r) return out;
+      const cid = cleanCid(crewId);
+      const officer = (r.crew || []).find(c => cleanCid(c.id) === cid);
+      if (!officer) return out;
+      let pool = this.getAllCrewChatNodes().filter(n => cleanCid(n.crewId || n.speaker) === cid);
+      if (!pool.length) pool = this.buildDynamicCrewChat(officer);
+      pool.forEach(n => {
+        if (n.isFollowup || n.hidden) return;
+        if (r.flags['chat_done_' + n.id]) return;
+        if (n.minAct && r.act < n.minAct) return;
+        if (n.act && !n.minAct && r.act < n.act) return;
+        if (!this.meetsRequires(n.requires)) return;
+        (this.isGroupChat(n) ? out.group : out.solo).push(n);
+      });
+      return out;
+    },
+
+    /* v3.7: at most ONE officer has a new personal talk waiting at each star. The pick re-rolls every jump
+       (60% chance, always at the very start of a run), and after you finish a talk the crew gives you
+       one quiet jump before anyone else opens up. */
+    chatSlotCrew() {
+      const r = SB.run;
+      if (!r || !Array.isArray(r.crew)) return null;
+      const key = `${r.act || 1}:${r.jumpsInAct || 0}`;
+      if (!r.chatSlot || r.chatSlot.key !== key) {
+        const prev = r.chatSlot || null;
+        let pick = null;
+        if (prev && (r.chatRest || 0) > 0) {
+          r.chatRest -= 1;
+        } else {
+          const elig = r.crew.map(c => cleanCid(c.id)).filter(cid => this.rawCrewChats(cid).solo.length);
+          if (elig.length && (!prev || Math.random() < 0.6)) {
+            const fresh = elig.filter(cid => cid !== (prev && prev.last));
+            const from = fresh.length ? fresh : elig;
+            pick = from[Math.floor(Math.random() * from.length)];
+          }
+        }
+        r.chatSlot = { key, crewId: pick, last: pick || (prev && prev.last) || null };
+        SB.saveAll();
+      }
+      return r.chatSlot.crewId;
+    },
+
     getNextCrewChatFor(crewId) {
       const r = SB.run;
       if (!r) return null;
       const cid = cleanCid(crewId);
-      const officer = (r.crew || []).find(c => cleanCid(c.id) === cid);
-      if (!officer) return null;
-
-      let pool = this.getAllCrewChatNodes().filter(n => cleanCid(n.crewId || n.speaker) === cid);
-      if (!pool.length) pool = this.buildDynamicCrewChat(officer);
-
-      const avail = pool.find(n => {
-        if (n.isFollowup || n.hidden) return false;
-        if (r.flags['chat_done_' + n.id]) return false;
-        if (n.minAct && r.act < n.minAct) return false;
-        if (n.act && !n.minAct && r.act < n.act) return false;
-        return this.meetsRequires(n.requires);
-      });
+      const { solo, group } = this.rawCrewChats(cid);
+      let avail = group[0] || null;
+      if (!avail && solo.length && this.chatSlotCrew() === cid) avail = solo[0];
       if (!avail) return null;
       const norm = this.normalizeStoryNode(avail);
       norm.crewId = cid;
@@ -2354,6 +2404,11 @@
       SB.Audio.playSfx('confirm');
       if (!cc.node.isAmbient) {
         r.flags['chat_done_' + cc.node.id] = true;
+        /* v3.7: finishing the opening line of a solo talk uses up this star's slot and rests the crew for a jump */
+        if (!cc.node.isFollowup && !this.isGroupChat(cc.node) && r.chatSlot && r.chatSlot.crewId === cc.crewId) {
+          r.chatSlot.crewId = null;
+          r.chatRest = 1;
+        }
       }
       const gained = this.applyEffects(ch.fx || {});
       const nextId = ch.fx && ch.fx.nextNodeId;

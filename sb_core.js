@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.6.0 (game build 3.6.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+   v3.7.0: bond pacing — trust ceilings by bond stage (72/79/100), one-time pacing fix for older runs, bond hints in crew tooltips.
+   v3.6.1: painted cutscene backdrops no longer get planet / flagship sprites stacked on top.
    v3.6.0: star-chart zoom (Fit / 1x / 1.35x) + minimap, per-act synthesized star-map ambience (toggle), Combat Speed setting.
    v3.5.1: every card uses its own card_<id> art when present (falls back to shared category art).
    v3.5.0: longer act maps (1.6x) with drag/wheel panning + auto-scroll, purge pacing scaled to map length,
@@ -1066,13 +1068,16 @@
           ? SB.getCrewPortraitId(officer || { id: cid, trust: 60 }, expr)
           : normalizeAssetKey(b.portrait || 'crew_kael_neutral');
 
+        /* v3.6.1: painted cutscene backdrops (cutscene_* / bg_cutscene_*) already contain their own ships, suns and
+           megastructures — never stack the small planet / flagship sprites on top of them */
+        const paintedScene = /^(?:bg_)?cutscene_/.test(bg);
         let planet = null;
-        if (!interior && b.planet && b.planet !== 'none') {
+        if (!interior && !paintedScene && b.planet && b.planet !== 'none') {
           planet = normalizeAssetKey(b.planet);
         }
 
         let shipSprite = null;
-        if (!interior && b.shipSprite && b.shipSprite !== 'none') {
+        if (!interior && !paintedScene && b.shipSprite && b.shipSprite !== 'none') {
           if (b.shipSprite === 'player' || b.shipSprite === 'ship_player' || b.shipSprite === '{shipSprite}') {
             shipSprite = ctxData.shipSprite || (r && r.sprite) || 'ship_vanguard';
           } else if (b.shipSprite === 'boss' || b.shipSprite === '{bossSprite}') {
@@ -1358,7 +1363,7 @@
         title: '4/5 • WHAT IS "🚀 FLAGSHIP DECKS"? (INTERNAL SIDE QUESTS)',
         art: 'deck_bridge',
         body: `Your flagship is a 3km city in space. Clicking <strong>🚀 FLAGSHIP DECKS</strong> rides the turbolift inside your hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Sealed Hold 00</em>) for <strong>0 Fuel</strong>:<br><br>
-          • Raising a Bridge Officer's Trust to <strong>80+ permanently evolves (★)</strong> their signature cards; dropping Trust to <strong>30 or below fractures (⚠)</strong> them! Tap any officer on the Bridge Bar to inspect their illustrated cards.<br>
+          • Raising a Bridge Officer's Trust to <strong>80+ permanently evolves (★)</strong> their signature cards — but trust only climbs that high once you've built a real bond through their personal 💬 conversations (one officer opens up at a time, across Acts I and II); dropping Trust to <strong>30 or below fractures (⚠)</strong> them! Tap any officer on the Bridge Bar to inspect their illustrated cards.<br>
           • Unsealing <strong>Hold 00</strong> unlocks the secret Dyson Core True Ending.`
       },
       {
@@ -1407,7 +1412,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.6.0',
+    BUILD: '3.7.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -2766,6 +2771,17 @@
       if (!r || !r.map || !Array.isArray(r.map.nodes)) return;
       /* v3.5: track which stars' fights were actually won. Legacy saves: everything visited except where you stand. */
       if (!Array.isArray(r.cleared)) r.cleared = (r.visited || []).filter(id => id !== r.curNodeId);
+      /* v3.7: one-time pacing fix for runs started before bond limits — officers who shot past their bond come back to it */
+      if (!r.bondPacing && Array.isArray(r.crew)) {
+        r.bondPacing = 1;
+        r.crew.forEach(c => {
+          const cap = this.trustCeiling(c, r);
+          if (typeof c.trust === 'number' && c.trust > cap) {
+            c.trust = cap;
+            c.cardState = c.trust >= 80 ? 'evolved' : c.trust <= 30 ? 'corrupted' : 'normal';
+          }
+        });
+      }
       const act = r.act || r.map.act || 1;
       const prefix = `a${act}_`;
       const legacy = r.map.nodes.some(n => !String(n.id).startsWith(prefix));
@@ -3005,7 +3021,9 @@
         const col = c.trust >= 78 ? '#34d399' : c.trust <= 35 ? '#f43f5e' : '#38bdf8';
         const stateTag = c.trust >= 80 ? '★' : c.trust <= 30 ? '⚠' : '';
         const hasChat = !!(this.Missions && typeof this.Missions.hasAvailableCrewChat === 'function' && this.Missions.hasAvailableCrewChat(cid));
-        const tipTxt = `${c.role} • Trust ${c.trust}/100 (${c.trust >= 80 ? '★ Cards Evolved' : c.trust <= 30 ? '⚠ Cards Fractured' : (80 - c.trust) + ' to ★ Evolve'}) • Traits: ${(c.traits || []).join(', ')}. Click chip for Cards • Click 💬 to talk privately.`.split('"').join('&quot;');
+        const capNow = this.trustCeiling(c, r);
+        const lockedTxt = capNow < 80 && c.trust >= capNow ? `🔒 locked at ${capNow} until your next heart-to-heart` : (80 - c.trust) + ' to ★ Evolve';
+        const tipTxt = `${c.role} • Trust ${c.trust}/100 (${c.trust >= 80 ? '★ Cards Evolved' : c.trust <= 30 ? '⚠ Cards Fractured' : lockedTxt}) • ${this.bondHint(c, r)} • Traits: ${(c.traits || []).join(', ')}. Click chip for Cards • Click 💬 to talk privately.`.split('"').join('&quot;');
 
         return `<div class="crew-chip" data-action="inspect-crew" data-crew="${cid}" data-tip-title="${c.name}" data-tip="${tipTxt}">
           <img src="${img.src}" alt="${c.name}">
@@ -3538,6 +3556,45 @@
       } else if (this.Missions && typeof this.Missions.openNode === 'function') {
         this.Missions.openNode(node, caughtByPurge);
       }
+    },
+
+    /* ===== v3.7 BOND PACING — loyalty is earned through each officer's personal conversation chain =====
+       Trust can only rise as high as the bond allows:
+         no heart-to-heart yet   → 72 (79 from Act II)
+         Bond 1 (Act I talk)     → 79 (100 from Act III — covers officers without a written Act II talk)
+         Bond 2 (Act II talk)    → 100, so ★ Evolve is possible from Act II onward.
+       Existing trust is never lowered by the ceiling; it only stops further gains. */
+    bondStage(off, r = this.run, extraFlags = null) {
+      if (!off || !r) return 0;
+      const cid = cleanCrewId(off.id);
+      const f = Object.assign({}, r.flags || {}, extraFlags || {});
+      return f[cid + '_bonded_3'] ? 3 : f[cid + '_bonded_2'] ? 2 : f[cid + '_bonded_1'] ? 1 : 0;
+    },
+    trustCeiling(off, r = this.run, extraFlags = null) {
+      if (!off || !r) return 100;
+      const st = this.bondStage(off, r, extraFlags), act = r.act || 1;
+      if (st >= 2) return 100;
+      if (st === 1) return act >= 3 ? 100 : 79;
+      return act >= 2 ? 79 : 72;
+    },
+    /* Applies a trust change through the bond ceiling. Returns the delta that actually landed. */
+    applyTrustDelta(off, delta, r = this.run, extraFlags = null) {
+      if (!off || !delta) return 0;
+      const before = off.trust;
+      if (delta > 0) {
+        const cap = Math.max(this.trustCeiling(off, r, extraFlags), before);
+        off.trust = Math.min(100, cap, before + delta);
+      } else {
+        off.trust = Math.max(0, before + delta);
+      }
+      return off.trust - before;
+    },
+    bondHint(off, r = this.run) {
+      if (!off || !r) return '';
+      const st = this.bondStage(off, r), cap = this.trustCeiling(off, r);
+      if (cap >= 100) return `Bond ${Math.min(st, 3)} — no trust limit`;
+      const next = st === 0 ? 'have a first heart-to-heart (💬)' : 'have their Act II heart-to-heart (💬)';
+      return `Bond ${st} — trust capped at ${cap}. To go higher, ${next}.`;
     },
 
     /* v3.5: a combat star you are parked on whose fight was never won (e.g. app closed mid-fight on an older build) */

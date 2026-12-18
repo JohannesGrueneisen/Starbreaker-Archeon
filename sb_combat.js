@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.6.0 (game build 3.6.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+   v3.7.0: battle trust changes respect bond ceilings.
    v3.6.0: Combat Speed setting scales every combat pause and banner (Normal / Fast / Very Fast).
    v3.5.0: battle save (start snapshot + per-turn checkpoint) with Continue/Restart, salvage survives reload, cleared-star tracking.
    v3.4:   weapons-zone jamming, Morale effect, paced one-ship-at-a-time enemy phase, variant rigs. */
@@ -145,7 +146,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.5.0',
+    VERSION: '3.7.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -1284,7 +1285,7 @@
       const c = r.crew.find(x => cleanCid(x.id) === cid);
       if (!c) return null;
       const prev = c.cardState || 'normal';
-      c.trust = Math.max(0, Math.min(100, c.trust + delta));
+      SB.applyTrustDelta(c, delta, r);
       c.cardState = c.trust >= 80 ? 'evolved' : c.trust <= 30 ? 'corrupted' : 'normal';
       if (prev !== 'evolved' && c.cardState === 'evolved') return { hook: 'crew_evolved', officer: c };
       if (prev !== 'corrupted' && c.cardState === 'corrupted') return { hook: 'crew_corrupted', officer: c };

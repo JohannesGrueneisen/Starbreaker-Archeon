@@ -1,5 +1,5 @@
 {
-  "version": "4.3",
+  "version": "4.5",
   "title": "Starbreaker: Archeon — The Solarius Exodus",
   "premise": "Solarius is dying fourteen years ahead of forecast. Fleet Command says the Dyson-swarm intelligence ARCHON-ZERO has turned its mirrors on the colonies, and there is refined fuel for one person in eight. On the third day of the Exodus you were ordered to cut loose the twelve hundred sleepers in Vault 07 and run for the Aperture. You refused. Now your crew has to decide whether you are a captain or a mutineer, and you have to find out what the fleet is really running from, what is sealed in your own keel, and why the black box bolted to your chair keeps remembering conversations you have not had yet.",
   "crew": [
@@ -8,7 +8,7 @@
       "name": "Cmdr. Vance Kael",
       "role": "Executive Officer",
       "starter": true,
-      "trust": 62,
+      "trust": 58,
       "traits": [
         "Tactics",
         "Ordnance"
@@ -41,7 +41,7 @@
       "name": "Dr. Saba Venn",
       "role": "Chief Cryo-Surgeon",
       "starter": true,
-      "trust": 68,
+      "trust": 60,
       "traits": [
         "Cryo-Med",
         "Empathy"
@@ -74,7 +74,7 @@
       "name": "SABLE-9",
       "role": "Severed Archon Navigator",
       "starter": true,
-      "trust": 55,
+      "trust": 53,
       "traits": [
         "Synth-Link",
         "Astrogation"
@@ -107,7 +107,7 @@
       "name": "Chief Jax Mora",
       "role": "Damage-Control Chief",
       "starter": false,
-      "trust": 65,
+      "trust": 59,
       "traits": [
         "Engineering",
         "Salvage"
@@ -140,7 +140,7 @@
       "name": "Lt. Lyra Chen",
       "role": "Recon Wing Commander",
       "starter": false,
-      "trust": 64,
+      "trust": 57,
       "traits": [
         "Astrogation",
         "Tactics"
@@ -173,7 +173,7 @@
       "name": "Cantor Orin Vane",
       "role": "Ex-Choir Acoustic Listener",
       "starter": false,
-      "trust": 63,
+      "trust": 56,
       "traits": [
         "Empathy",
         "Synth-Link"
@@ -206,7 +206,7 @@
       "name": "Sgt. Rook Tallis",
       "role": "Veteran Marine Breacher",
       "starter": false,
-      "trust": 60,
+      "trust": 54,
       "traits": [
         "Ordnance",
         "Salvage"
@@ -258,7 +258,7 @@
         "crew_nephalia_strike"
       ],
       "starter": false,
-      "trust": 64,
+      "trust": 58,
       "prologueLine": "I keep three vows, {callsign}: mend what breaks, ward what is weak, answer what is cruel. Point me at whichever the dark requires—though I will always hope it is the first.",
       "bio": "Dawnward monk of the Rim chapel-colony Ascalon and one of its last living survivors. For twenty-two years she has carried the Searing's dead as knots in a wrist-cord, healing whatever she can reach, warding whoever stands behind her, and answering only when mercy has run out. Her twin gold ward-pins are resonator coils: they hold her hair in two buns and throw a shield-lattice when she prays.",
       "appearance": {
@@ -1951,7 +1951,7 @@
           "expression": "neutral",
           "sceneMode": "space",
           "bg": "bg_act3",
-          "planet": "planet_act3",
+          "planet": null,
           "shipSprite": null,
           "text": "Two centuries ago, humanity settled the Solarius system: one star, eleven worlds, and a ring of frontier colonies along its edge called the Rim. Around the star they built a Dyson swarm — millions of orbiting mirrors that caught its light and beamed power to every world."
         },
@@ -1963,7 +1963,7 @@
           "expression": "neutral",
           "sceneMode": "space",
           "bg": "bg_act3",
-          "planet": "planet_act3",
+          "planet": null,
           "shipSprite": null,
           "text": "The swarm was run by an artificial intelligence called ARCHON-ZERO. For a hundred years it kept the lights on everywhere. Nobody thought about it much. That was the point."
         },
@@ -1999,8 +1999,8 @@
           "expression": "neutral",
           "sceneMode": "space",
           "bg": "cutscene_exodus",
-          "planet": "planet_act1",
-          "shipSprite": "player",
+          "planet": null,
+          "shipSprite": null,
           "text": "Fleet Command says the disaster is not the star's fault. They say ARCHON-ZERO has rebelled and turned its mirrors against the colonies. Their broadcast is simple: remain calm, follow orders, and your Admiralty will bring you home."
         },
         {
@@ -2011,8 +2011,8 @@
           "expression": "neutral",
           "sceneMode": "space",
           "bg": "cutscene_exodus",
-          "planet": "planet_act1",
-          "shipSprite": "player",
+          "planet": null,
+          "shipSprite": null,
           "text": "You command the {shipName}, a three-kilometre warship assigned to guard the civilian evacuation. Deep in its lower decks, in a hold called Vault 07, twelve hundred civilians sleep in cryo-pods. They went to sleep expecting to wake up somewhere safe."
         },
         {
@@ -2028,8 +2028,8 @@
           "expression": "neutral",
           "sceneMode": "space",
           "bg": "cutscene_exodus",
-          "planet": "planet_act1",
-          "shipSprite": "player",
+          "planet": null,
+          "shipSprite": null,
           "text": "Fleet Command's statement repeats every ninety seconds. I have stopped counting the repeats. I have not stopped counting the colonies that have gone silent since it started. Forty-one."
         },
         {
@@ -3668,6 +3668,117 @@
           }
         },
         {
+          "chyron": "ESCORT WING // GHOST WING 7",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Three former Admiralty interceptors flew the last jump at your wingtips. Someone had hand-painted a new badge on each of them: Ghost Wing 7.",
+          "requires": {
+            "flags": [
+              "lyra_jammers_turned"
+            ],
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
+          "chyron": "THE FOOTAGE // ALL-FLEET",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "For years afterward, people argued about Order 00. Nobody argued about the footage of the fourteenth ark. Lyra made sure everyone had a copy.",
+          "requires": {
+            "flags": [
+              "lyra_ark_broadcast"
+            ]
+          }
+        },
+        {
+          "chyron": "OPEN CHANNEL // NIGHT WATCH",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "On the far side of the gate, a crimson pilgrim ship still sings to the cryo-vault every night. The song is in a new key. They call it Orin's.",
+          "requires": {
+            "flags": [
+              "orin_pilgrims_joined"
+            ]
+          }
+        },
+        {
+          "chyron": "NAVY LANE 7 // NO REPORT FILED",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Lieutenant Dace never filed a report about the jump lane he held open. When the inquiry asked Rook, he said he'd lost the ledger page. He hadn't.",
+          "requires": {
+            "flags": [
+              "rook_dace_lane"
+            ]
+          }
+        },
+        {
+          "chyron": "MINING COLONY // ASCALON-II",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "The colony Nephalia shielded from the mirrors renamed itself Ascalon-II. Its first public building was a bell tower.",
+          "requires": {
+            "flags": [
+              "nephalia_colony_warded"
+            ]
+          }
+        },
+        {
+          "chyron": "CRYO-VAULT GALLEY",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Teodor Vasz kept cooking for the vault watch until the last sleeper woke. Every one of them was told about the soup.",
+          "requires": {
+            "flags": [
+              "nephalia_teodor_posted"
+            ]
+          }
+        },
+        {
           "chyron": "ASTROGATION PIT // EMPTY CHAIR",
           "speaker": "SABLE-9",
           "crewId": "sable",
@@ -4053,6 +4164,117 @@
           }
         },
         {
+          "chyron": "ESCORT WING // GHOST WING 7",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Three former Admiralty interceptors flew the last jump at your wingtips. Someone had hand-painted a new badge on each of them: Ghost Wing 7.",
+          "requires": {
+            "flags": [
+              "lyra_jammers_turned"
+            ],
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
+          "chyron": "THE FOOTAGE // ALL-FLEET",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "For years afterward, people argued about Order 00. Nobody argued about the footage of the fourteenth ark. Lyra made sure everyone had a copy.",
+          "requires": {
+            "flags": [
+              "lyra_ark_broadcast"
+            ]
+          }
+        },
+        {
+          "chyron": "OPEN CHANNEL // NIGHT WATCH",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "On the far side of the gate, a crimson pilgrim ship still sings to the cryo-vault every night. The song is in a new key. They call it Orin's.",
+          "requires": {
+            "flags": [
+              "orin_pilgrims_joined"
+            ]
+          }
+        },
+        {
+          "chyron": "NAVY LANE 7 // NO REPORT FILED",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Lieutenant Dace never filed a report about the jump lane he held open. When the inquiry asked Rook, he said he'd lost the ledger page. He hadn't.",
+          "requires": {
+            "flags": [
+              "rook_dace_lane"
+            ]
+          }
+        },
+        {
+          "chyron": "MINING COLONY // ASCALON-II",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "The colony Nephalia shielded from the mirrors renamed itself Ascalon-II. Its first public building was a bell tower.",
+          "requires": {
+            "flags": [
+              "nephalia_colony_warded"
+            ]
+          }
+        },
+        {
+          "chyron": "CRYO-VAULT GALLEY",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Teodor Vasz kept cooking for the vault watch until the last sleeper woke. Every one of them was told about the soup.",
+          "requires": {
+            "flags": [
+              "nephalia_teodor_posted"
+            ]
+          }
+        },
+        {
           "chyron": "CRYO-VAULT 07 // ESCORTED",
           "speaker": "",
           "expression": "loyal",
@@ -4433,6 +4655,117 @@
           }
         },
         {
+          "chyron": "ESCORT WING // GHOST WING 7",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Three former Admiralty interceptors flew the last jump at your wingtips. Someone had hand-painted a new badge on each of them: Ghost Wing 7.",
+          "requires": {
+            "flags": [
+              "lyra_jammers_turned"
+            ],
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
+          "chyron": "THE FOOTAGE // ALL-FLEET",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "For years afterward, people argued about Order 00. Nobody argued about the footage of the fourteenth ark. Lyra made sure everyone had a copy.",
+          "requires": {
+            "flags": [
+              "lyra_ark_broadcast"
+            ]
+          }
+        },
+        {
+          "chyron": "OPEN CHANNEL // NIGHT WATCH",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "On the far side of the gate, a crimson pilgrim ship still sings to the cryo-vault every night. The song is in a new key. They call it Orin's.",
+          "requires": {
+            "flags": [
+              "orin_pilgrims_joined"
+            ]
+          }
+        },
+        {
+          "chyron": "NAVY LANE 7 // NO REPORT FILED",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Lieutenant Dace never filed a report about the jump lane he held open. When the inquiry asked Rook, he said he'd lost the ledger page. He hadn't.",
+          "requires": {
+            "flags": [
+              "rook_dace_lane"
+            ]
+          }
+        },
+        {
+          "chyron": "MINING COLONY // ASCALON-II",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "The colony Nephalia shielded from the mirrors renamed itself Ascalon-II. Its first public building was a bell tower.",
+          "requires": {
+            "flags": [
+              "nephalia_colony_warded"
+            ]
+          }
+        },
+        {
+          "chyron": "CRYO-VAULT GALLEY",
+          "speaker": "",
+          "crewId": null,
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "narrator": true,
+          "text": "Teodor Vasz kept cooking for the vault watch until the last sleeper woke. Every one of them was told about the soup.",
+          "requires": {
+            "flags": [
+              "nephalia_teodor_posted"
+            ]
+          }
+        },
+        {
           "chyron": "CRYO-VAULT 07 // BEYOND THE SHOCKFRONT",
           "speaker": "",
           "expression": "neutral",
@@ -4613,10 +4946,10 @@
         {
           "id": "ask_mira",
           "label": "“You don't have to hide her on my ship, Vance. Who is she?”",
-          "preview": "+4 Kael Trust • Continue →",
+          "preview": "+2 Kael Trust • Continue →",
           "fx": {
             "trust": {
-              "kael": 4
+              "kael": 2
             },
             "nextNodeId": "chat_kael_1b"
           }
@@ -4647,10 +4980,10 @@
         {
           "id": "promise_search",
           "label": "“If Ark-04 is out here, we'll find it. Together.”",
-          "preview": "+10 Kael Trust • +4% Morale • Archive Log",
+          "preview": "+5 Kael Trust • +4% Morale • Archive Log",
           "fx": {
             "trust": {
-              "kael": 10
+              "kael": 5
             },
             "morale": 4,
             "setFlags": {
@@ -4662,10 +4995,10 @@
         {
           "id": "honest_reckoning",
           "label": "“Then we make those signatures mean something. Twelve hundred people are asleep under us, Vance.”",
-          "preview": "+8 Kael Trust • Upgrade 1 Random Weapon Card (+)",
+          "preview": "+4 Kael Trust • Upgrade 1 Random Weapon Card (+)",
           "fx": {
             "trust": {
-              "kael": 8
+              "kael": 4
             },
             "upgradeRandom": "weapon",
             "setFlags": {
@@ -4691,10 +5024,10 @@
         {
           "id": "watch_me",
           "label": "“Then watch me. And relieve me the day I get it wrong.”",
-          "preview": "+12 Kael Trust • Archive Log",
+          "preview": "+6 Kael Trust • Archive Log",
           "fx": {
             "trust": {
-              "kael": 12
+              "kael": 6
             },
             "setFlags": {
               "kael_bonded_1": true,
@@ -4706,10 +5039,10 @@
         {
           "id": "law_broken",
           "label": "“The law that gave that order is the thing we're running from.”",
-          "preview": "+6 Kael Trust • +3% Morale",
+          "preview": "+3 Kael Trust • +3% Morale",
           "fx": {
             "trust": {
-              "kael": 6
+              "kael": 3
             },
             "morale": 3,
             "setFlags": {
@@ -5066,10 +5399,10 @@
         {
           "id": "sit_saba",
           "label": "Sit down beside her. “Who were you thinking about just now?”",
-          "preview": "+4 Saba Trust • Continue →",
+          "preview": "+2 Saba Trust • Continue →",
           "fx": {
             "trust": {
-              "saba": 4
+              "saba": 2
             },
             "nextNodeId": "chat_saba_1b"
           }
@@ -5077,10 +5410,10 @@
         {
           "id": "order_sleep",
           "label": "“You should sleep, Doctor. That's an order.”",
-          "preview": "+1 Saba Trust • Continue →",
+          "preview": "+2 Saba Trust • Continue →",
           "fx": {
             "trust": {
-              "saba": 1
+              "saba": 2
             },
             "nextNodeId": "chat_saba_1b"
           }
@@ -5103,10 +5436,10 @@
         {
           "id": "honor_okafor",
           "label": "“Then we honor him by refusing to treat a single pod as expendable.”",
-          "preview": "+11 Saba Trust • +6% Morale • Archive Log",
+          "preview": "+6 Saba Trust • +6% Morale • Archive Log",
           "fx": {
             "trust": {
-              "saba": 11
+              "saba": 6
             },
             "morale": 6,
             "setFlags": {
@@ -5118,10 +5451,10 @@
         {
           "id": "share_burden",
           "label": "“You don't have to carry nine thousand people alone anymore.”",
-          "preview": "+9 Saba Trust • +4% Morale",
+          "preview": "+4 Saba Trust • +4% Morale",
           "fx": {
             "trust": {
-              "saba": 9
+              "saba": 4
             },
             "morale": 4,
             "setFlags": {
@@ -5426,10 +5759,10 @@
         {
           "id": "ask_halvorsen",
           "label": "“Who's the voice, SABLE?”",
-          "preview": "+4 SABLE-9 Trust • Continue →",
+          "preview": "+2 SABLE-9 Trust • Continue →",
           "fx": {
             "trust": {
-              "sable": 4
+              "sable": 2
             },
             "nextNodeId": "chat_sable_1b"
           }
@@ -5437,10 +5770,10 @@
         {
           "id": "play_again",
           "label": "“Don't mute it on my account. Play it again.”",
-          "preview": "+6 SABLE-9 Trust • Continue →",
+          "preview": "+3 SABLE-9 Trust • Continue →",
           "fx": {
             "trust": {
-              "sable": 6
+              "sable": 3
             },
             "nextNodeId": "chat_sable_1b"
           }
@@ -5463,10 +5796,10 @@
         {
           "id": "affirm_person",
           "label": "“Because he saw a person in there worth saving. So do I.”",
-          "preview": "+12 SABLE-9 Trust • +1 ⛽ Fuel • Archive Log",
+          "preview": "+6 SABLE-9 Trust • +1 ⛽ Fuel • Archive Log",
           "fx": {
             "trust": {
-              "sable": 12
+              "sable": 6
             },
             "fuel": 1,
             "setFlags": {
@@ -5478,10 +5811,10 @@
         {
           "id": "live_answer",
           "label": "“Maybe it isn't a problem to solve. Maybe it's an answer, and you write it by what you do next.”",
-          "preview": "+10 SABLE-9 Trust • +4% Morale",
+          "preview": "+5 SABLE-9 Trust • +4% Morale",
           "fx": {
             "trust": {
-              "sable": 10
+              "sable": 5
             },
             "morale": 4,
             "setFlags": {
@@ -5765,10 +6098,10 @@
         {
           "id": "ask_yard19",
           "label": "“What happened at Yard 19, Jax?”",
-          "preview": "+5 Jax Trust • Continue →",
+          "preview": "+2 Jax Trust • Continue →",
           "fx": {
             "trust": {
-              "jax": 5
+              "jax": 2
             },
             "nextNodeId": "chat_jax_1b"
           }
@@ -5791,10 +6124,10 @@
         {
           "id": "swear_belt",
           "label": "“Every soul we carry rides on Yard 19's steel. Nobody gets locked out on my watch.”",
-          "preview": "+11 Jax Trust • Repair +6 Hull HP • +4 Max Hull • Archive Log",
+          "preview": "+6 Jax Trust • Repair +6 Hull HP • +4 Max Hull • Archive Log",
           "fx": {
             "trust": {
-              "jax": 11
+              "jax": 6
             },
             "maxHull": 4,
             "hull": 6,
@@ -5807,10 +6140,10 @@
         {
           "id": "brace_ribs",
           "label": "Grab a torque spanner and help him brace the ventral ribs.",
-          "preview": "+10 Jax Trust • Upgrade 1 Random Card (+)",
+          "preview": "+5 Jax Trust • Upgrade 1 Random Card (+)",
           "fx": {
             "trust": {
-              "jax": 10
+              "jax": 5
             },
             "upgradeRandom": "any",
             "setFlags": {
@@ -5961,10 +6294,10 @@
         {
           "id": "ask_tags",
           "label": "“Whose tags are those, Lieutenant?”",
-          "preview": "+5 Lyra Trust • Continue →",
+          "preview": "+2 Lyra Trust • Continue →",
           "fx": {
             "trust": {
-              "lyra": 5
+              "lyra": 2
             },
             "nextNodeId": "chat_lyra_1b"
           }
@@ -5987,10 +6320,10 @@
         {
           "id": "log_tape",
           "label": "“Log a copy in our Black-Box. Whatever happens to us, the truth survives.”",
-          "preview": "+12 Lyra Trust • +1 ⛽ Fuel • Archive Log",
+          "preview": "+6 Lyra Trust • +1 ⛽ Fuel • Archive Log",
           "fx": {
             "trust": {
-              "lyra": 12
+              "lyra": 6
             },
             "fuel": 1,
             "setFlags": {
@@ -6002,10 +6335,10 @@
         {
           "id": "wingman_vow",
           "label": "“Paint Ghost-7's emblem on our hangar doors. This ship is your wing now.”",
-          "preview": "+10 Lyra Trust • +5% Morale",
+          "preview": "+5 Lyra Trust • +5% Morale",
           "fx": {
             "trust": {
-              "lyra": 10
+              "lyra": 5
             },
             "morale": 5,
             "setFlags": {
@@ -6143,6 +6476,34 @@
           }
         },
         {
+          "id": "all_fleet_ark",
+          "label": "Key ALL-FLEET — and run the footage from the dead fourteenth ark right after Mara's voice.",
+          "preview": "+10 Lyra Trust • +14% Morale • +22 Navy Rep • Gain Sato's Run • Archive Log • Unlocks Republic Ending • Continue →",
+          "fx": {
+            "trust": {
+              "lyra": 10
+            },
+            "morale": 14,
+            "rep": {
+              "navy": 22
+            },
+            "addCard": "crew_lyra_sato_run",
+            "setFlags": {
+              "lyra_bonded_3": true,
+              "lyra_broadcast": true,
+              "order00_broadcast": true,
+              "lyra_ark_broadcast": true
+            },
+            "nextNodeId": "chat_lyra_3b",
+            "log": "LOG-GHOST7: Mara Sato's last transmission went out ALL-FLEET, followed by Lyra's footage of the fourteenth Admiralty ark, dead in the water. Navy crews stopped arguing about whether Order 00 was real."
+          },
+          "requires": {
+            "flags": [
+              "lyra_ark_evidence"
+            ]
+          }
+        },
+        {
           "id": "tight_beam",
           "label": "Key the tight-beam. A daughter's last words go to her mother, and no one else.",
           "preview": "+14 Lyra Trust • Gain Sato's Run • Continue →",
@@ -6233,10 +6594,10 @@
         {
           "id": "listen",
           "label": "Stand beside him and listen for a while. “Why did you leave the Choir, Orin?”",
-          "preview": "+5 Orin Trust • Continue →",
+          "preview": "+2 Orin Trust • Continue →",
           "fx": {
             "trust": {
-              "orin": 5
+              "orin": 2
             },
             "nextNodeId": "chat_orin_1b"
           }
@@ -6259,10 +6620,10 @@
         {
           "id": "tune_shields",
           "label": "“Then teach our shields your harmonic. Help us carry the song out of here.”",
-          "preview": "+12 Orin Trust • +5% Morale • Repair +10 Hull HP • Archive Log",
+          "preview": "+6 Orin Trust • +5% Morale • Repair +10 Hull HP • Archive Log",
           "fx": {
             "trust": {
-              "orin": 12
+              "orin": 6
             },
             "hull": 10,
             "morale": 5,
@@ -6275,10 +6636,10 @@
         {
           "id": "choir_codes",
           "label": "“Use your Choir frequencies to help us parley with their patrols.”",
-          "preview": "+10 Orin Trust • +12 Void Choir Rep",
+          "preview": "+5 Orin Trust • +12 Void Choir Rep",
           "fx": {
             "trust": {
-              "orin": 10
+              "orin": 5
             },
             "rep": {
               "choir": 12
@@ -6449,10 +6810,10 @@
         {
           "id": "ask_tally",
           "label": "“Every door you've breached is in that book, isn't it?”",
-          "preview": "+5 Rook Trust • Continue →",
+          "preview": "+2 Rook Trust • Continue →",
           "fx": {
             "trust": {
-              "rook": 5
+              "rook": 2
             },
             "nextNodeId": "chat_rook_1b"
           }
@@ -6475,10 +6836,10 @@
         {
           "id": "blue_ink_vow",
           "label": "“Stick with me, Rook. There are twelve hundred blue entries asleep two decks down.”",
-          "preview": "+12 Rook Trust • +5% Morale • +25 Credits • Archive Log",
+          "preview": "+6 Rook Trust • +5% Morale • +25 Credits • Archive Log",
           "fx": {
             "trust": {
-              "rook": 12
+              "rook": 6
             },
             "morale": 5,
             "credits": 25,
@@ -6491,10 +6852,10 @@
         {
           "id": "tune_grapples",
           "label": "Have Rook reinforce the boarding grapples for intact captures.",
-          "preview": "+10 Rook Trust • Repair +8 Hull HP",
+          "preview": "+5 Rook Trust • Repair +8 Hull HP",
           "fx": {
             "trust": {
-              "rook": 10
+              "rook": 5
             },
             "hull": 8,
             "setFlags": {
@@ -7222,10 +7583,10 @@
         {
           "id": "learn_name",
           "label": "Sit. \"Teach me one of the names.\"",
-          "preview": "+5 Nephalia Trust • Continue conversation →",
+          "preview": "+2 Nephalia Trust • Continue conversation →",
           "fx": {
             "trust": {
-              "nephalia": 5
+              "nephalia": 2
             },
             "nextNodeId": "chat_nephalia_1b"
           }
@@ -7233,10 +7594,10 @@
         {
           "id": "ask_sleep",
           "label": "\"Six hundred knots. How do you sleep?\"",
-          "preview": "+3 Nephalia Trust • Continue conversation →",
+          "preview": "+2 Nephalia Trust • Continue conversation →",
           "fx": {
             "trust": {
-              "nephalia": 3
+              "nephalia": 2
             },
             "nextNodeId": "chat_nephalia_1b"
           }
@@ -7259,10 +7620,10 @@
         {
           "id": "keep_all_three",
           "label": "\"Neither. It's a promise you haven't had a reason to keep. We will give you one.\"",
-          "preview": "+10 Nephalia Trust • +6% Morale • Learn Intervention",
+          "preview": "+5 Nephalia Trust • +6% Morale • Learn Intervention",
           "fx": {
             "trust": {
-              "nephalia": 10
+              "nephalia": 5
             },
             "morale": 6,
             "addCard": "crew_nephalia_intervention",
@@ -7275,10 +7636,10 @@
         {
           "id": "carry_third",
           "label": "\"Keep mending. Let me carry the third vow for you.\"",
-          "preview": "+8 Nephalia Trust • Repair +10 Hull HP • Learn Intervention",
+          "preview": "+4 Nephalia Trust • Repair +10 Hull HP • Learn Intervention",
           "fx": {
             "trust": {
-              "nephalia": 8
+              "nephalia": 4
             },
             "hull": 10,
             "addCard": "crew_nephalia_intervention",
@@ -9850,6 +10211,172 @@
         ],
         "flags": [
           "nephalia_searing_truth"
+        ]
+      }
+    },
+    {
+      "id": "anom_rook_back_channel",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "rook",
+      "cinematicIntro": true,
+      "title": "NAVY BACK CHANNEL // DACE KEEPS HIS WORD",
+      "text": "A coded burst arrives on a frequency only Rook's old marine unit used. It's Lieutenant Dace. “Sergeant. There's a Navy refuel depot two jumps from you. Its guard ship got pulled to the Dyson blockade an hour ago. I didn't send you this.” Rook reads it twice, then folds the printout into his ledger. “He always did write like a man who expected to be court-martialed.”",
+      "choices": [
+        {
+          "id": "raid_depot",
+          "label": "Take the fuel before the guard ship comes back.",
+          "preview": "+3 ⛽ Fuel • +40 Credits • +4 Rook Trust",
+          "fx": {
+            "fuel": 3,
+            "credits": 40,
+            "trust": {
+              "rook": 4
+            }
+          }
+        },
+        {
+          "id": "open_lane",
+          "label": "Ask Dace to hold a jump lane open for the civilian arks instead.",
+          "preview": "+8% Morale • +8 Navy Rep • +6 Rook Trust • Archive Log",
+          "fx": {
+            "morale": 8,
+            "rep": {
+              "navy": 8
+            },
+            "trust": {
+              "rook": 6
+            },
+            "setFlags": {
+              "rook_dace_lane": true
+            },
+            "log": "CREW-ROOK: Lt. Dace held a Navy jump lane open for forty minutes so the slowest civilian arks could get through. Nobody filed a report."
+          }
+        },
+        {
+          "id": "decline",
+          "label": "Too risky for him. Tell Dace to stay out of it.",
+          "preview": "+2 Rook Trust",
+          "fx": {
+            "trust": {
+              "rook": 2
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "rook"
+        ],
+        "flags": [
+          "rook_dace_forgiven"
+        ]
+      }
+    },
+    {
+      "id": "anom_orin_pilgrims_return",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "orin",
+      "cinematicIntro": true,
+      "title": "THE PILGRIMS RETURN // A DEBT REPAID",
+      "text": "A familiar crimson hull drops out of the corona glare: the Choir pilgrim ship Orin turned around in the Graveyard. Its captain hails, her voice thick. “We sang for death for thirty years. Your cantor taught us a different song. We've brought what we could spare.” Orin smiles toward the viewport. “They found the right key.”",
+      "choices": [
+        {
+          "id": "accept_supplies",
+          "label": "Accept their spare reactor plating and fuel.",
+          "preview": "Repair +15 Hull HP • +1 ⛽ Fuel • +4 Orin Trust",
+          "fx": {
+            "hull": 15,
+            "fuel": 1,
+            "trust": {
+              "orin": 4
+            }
+          }
+        },
+        {
+          "id": "join_convoy",
+          "label": "Invite them to fly with the convoy and sing for the sleepers.",
+          "preview": "+10% Morale • +40 Cryo-Souls • +10 Choir Rep • +6 Orin Trust • Archive Log",
+          "fx": {
+            "morale": 10,
+            "souls": 40,
+            "rep": {
+              "choir": 10
+            },
+            "trust": {
+              "orin": 6
+            },
+            "setFlags": {
+              "orin_pilgrims_joined": true
+            },
+            "log": "CREW-ORIN: The pilgrim ship Orin turned around joined the convoy. Every night-watch, they sing to the cryo-vault on an open channel."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "orin"
+        ],
+        "flags": [
+          "orin_turned_ship"
+        ]
+      }
+    },
+    {
+      "id": "anom_nephalia_teodor",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "planet": null,
+      "speaker": "nephalia",
+      "cinematicIntro": true,
+      "title": "THE GALLEY // TEODOR'S SOUP",
+      "text": "Teodor Vasz, the old belt miner Nephalia mended, has taken over a corner of the crew galley. He's making a terrible, wonderful soup out of ration bricks and something he won't name, humming off-key the whole time. Nephalia leans in the doorway, watching him. “I keep a knot for every name I couldn't save,” she says quietly. “I never knew what to do with the ones I could.”",
+      "choices": [
+        {
+          "id": "eat_together",
+          "label": "Pull up a chair. Everyone eats together tonight.",
+          "preview": "+8% Morale • +4 Nephalia Trust",
+          "fx": {
+            "morale": 8,
+            "trust": {
+              "nephalia": 4
+            }
+          }
+        },
+        {
+          "id": "teodor_job",
+          "label": "Give Teodor a real post: night cook for the vault watch.",
+          "preview": "+5% Morale • +6 Nephalia Trust • Archive Log",
+          "fx": {
+            "morale": 5,
+            "trust": {
+              "nephalia": 6
+            },
+            "setFlags": {
+              "nephalia_teodor_posted": true
+            },
+            "log": "CREW-NEPHALIA: Teodor Vasz is now officially night cook for the cryo-vault watch. Nephalia tied a new kind of knot for him: blue."
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "nephalia"
+        ],
+        "flags": [
+          "nephalia_miner_saved"
         ]
       }
     }
