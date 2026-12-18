@@ -1,9 +1,12 @@
 <!DOCTYPE html>
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.6.0 (game build 3.6.0, 2026-12-17)
+     v3.6.0: Cutscene Director narrator toggle (beat.narrator) with narration preview.
+     v3.4:   Omni-AI co-author, 17-row audit, beat conditions, away-mission & event editors. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.4 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.6.0 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -1681,6 +1684,8 @@
         b.shipSprite = b.shipSprite ? String(b.shipSprite).trim() : null;
       }
       b.expression = ['neutral', 'loyal', 'defiant', 'auto'].includes(b.expression) ? b.expression : 'neutral';
+      /* v3.5: narrator beats (no portrait, italic text in App 3) */
+      if (b.narrator) b.narrator = true; else delete b.narrator;
       return b;
     };
 
@@ -2287,7 +2292,7 @@
           <div class="flex flex-wrap gap-1.5">
             ${(cs.beats || []).map((bt, bi) => `
               <button data-act="sel-beat" data-idx="${bi}" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${bi === State.selBeatIdx ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-300'}">
-                Beat ${bi + 1} ${bt.sceneMode === 'space' ? '🌌' : '🏢'}${bt.requires ? ' 🎯' : ''}
+                Beat ${bi + 1} ${bt.narrator ? '📜' : ''}${bt.sceneMode === 'space' ? '🌌' : '🏢'}${bt.requires ? ' 🎯' : ''}
               </button>`).join('')}
             <button data-act="add-cs-beat" class="px-2.5 py-1 rounded-lg bg-sky-700 text-xs font-bold text-white">+ Beat</button>
             ${(cs.beats || []).length > 1 ? `<button data-act="del-cs-beat" class="px-2.5 py-1 rounded-lg bg-rose-950 border border-rose-400/40 text-xs font-bold text-rose-200">- Beat</button>` : ''}
@@ -2361,17 +2366,22 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div class="flex flex-wrap items-center gap-2 p-2 rounded-xl ${b.narrator ? 'bg-amber-950/30 border border-amber-400/60' : 'bg-[#060d1d] border border-slate-800'}">
+            <button data-act="toggle-beat-narrator" class="px-2.5 py-1 rounded-lg text-xs font-bold border ${b.narrator ? 'bg-amber-500/25 border-amber-300 text-amber-100' : 'bg-slate-900 border-slate-600 text-slate-300'}">${b.narrator ? '📜 NARRATOR: ON' : '📜 NARRATOR: OFF'}</button>
+            <span class="text-[10.5px] text-slate-400">${b.narrator ? 'This beat is narration: no portrait or speaker name, shown in italics in the game. Speaker, portrait and expression are ignored.' : 'Turn on for scene-setting narration with no character speaking (like the prologue opening).'}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 ${b.narrator ? 'opacity-40' : ''}">
             <div><label class="fld">Top Chyron</label><input data-bt-fld="chyron" value="${esc(b.chyron || '')}"></div>
-            <div><label class="fld">Speaker Header</label><input data-bt-fld="speaker" value="${esc(b.speaker || '')}"></div>
+            <div><label class="fld">Speaker Header</label><input data-bt-fld="speaker" value="${esc(b.speaker || '')}" ${b.narrator ? 'disabled' : ''}></div>
             <div><label class="fld">Portrait Officer</label>
-              <select data-bt-fld="crewId">
+              <select data-bt-fld="crewId" ${b.narrator ? 'disabled' : ''}>
                 <option value="active" ${b.crewId === 'active' ? 'selected' : ''}>active (Context Officer)</option>
                 ${s.crew.map(c => `<option value="${esc(c.id)}" ${b.crewId === c.id ? 'selected' : ''}>${esc(c.name)} (${esc(c.id)})</option>`).join('')}
               </select>
             </div>
             <div><label class="fld">Expression</label>
-              <select data-bt-fld="expression">
+              <select data-bt-fld="expression" ${b.narrator ? 'disabled' : ''}>
                 ${['neutral','loyal','defiant','auto'].map(ex => `<option value="${ex}" ${b.expression === ex ? 'selected' : ''}>${ex}</option>`).join('')}
               </select>
             </div>
@@ -2457,6 +2467,17 @@
     ctx.font = '800 10px Inter, sans-serif';
     ctx.fillText(`${b.chyron || 'TELEMETRY'}  •  [${b.sceneMode.toUpperCase()} / ${b.bg}]`, 12, 17);
 
+    const sub = full.slice(0, State.csTypePos);
+    if (b.narrator) {
+      /* v3.5: narrator preview — no portrait, centred italic text, as App 3 shows it */
+      ctx.fillStyle = 'rgba(251,191,36,0.7)'; ctx.font = '800 9.5px Inter, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(`— NARRATION —  [${b.badge || 'LIVE'}]`, w / 2, h - 46);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'italic 11.5px Inter, sans-serif';
+      ctx.fillText(sub.slice(0, 100), w / 2, h - 28);
+      if (sub.length > 100) ctx.fillText(sub.slice(100, 200), w / 2, h - 12);
+      ctx.textAlign = 'left';
+      return;
+    }
     const bCol = b.expression === 'loyal' ? '#34d399' : b.expression === 'defiant' ? '#f43f5e' : '#fbbf24';
     ctx.fillStyle = '#16243e'; ctx.fillRect(12, h - 57, 46, 46);
     ctx.strokeStyle = bCol; ctx.lineWidth = 2; ctx.strokeRect(12, h - 57, 46, 46);
@@ -2465,7 +2486,6 @@
     ctx.fillText(`${b.speaker || 'COMMS'}  (crew_${b.crewId || 'active'}_${b.expression})  [${b.badge || 'LIVE'}]`, 68, h - 43);
 
     ctx.fillStyle = '#f1f5f9'; ctx.font = '11.5px Inter, sans-serif';
-    const sub = full.slice(0, State.csTypePos);
     ctx.fillText(sub.slice(0, 92), 68, h - 25);
     if (sub.length > 92) ctx.fillText(sub.slice(92, 184), 68, h - 10);
   }
@@ -3158,7 +3178,7 @@ SCHEMA (mirror the shapes already present in the story JSON):
 - crew[]: { id (bare lowercase, e.g. "mira" — NEVER "crew_mira"), name, role, starter:false, trust:55-70, traits:[2 of ${ALL_TRAITS.join(', ')}], bio, prologueLine, evolveText, corruptText, recruitText, appearance:{gender, ethnicity, age, skinTone, faceShape, hair, eyes, attire}, cards:["crew_<id>_<slug>", "crew_<id>_<slug>"] }.
 - cardDefs[]: { id, name, ship:"crew" for officer cards else vanguard|spectre|sovereign|aeon|neutral, crewId:<officer id> on EVERY crew_<id>_* card, type:weapon|system|module, rarity, cost 0-3, target:enemy|all|self, mount:dorsal_turret|ventral_turret|dual_turret|spinal_mount|torpedo_bay|hangar_bay|null, artAction (vivid visual scene for the illustrator), desc, fx, up:{cost,fx,desc}, and for officer cards evolved:{name,cost,fx,desc} + corrupted:{name,cost,fx,desc}, storyOnly:true for any card only granted by a story choice }.
   fx keys: dmg, hits, shield, heal, energy, draw, exposed, jammed, burn, plating, power, evasion, stripShield, crippleEngines, cleanse, credits, selfHp, exhaust, launch:["viper"|"aegis"|"bomber"], triggerWing, stance:"solar"|"void". fx must NEVER be empty.
-- cutscenes[]: { id, trigger: prologue|act_2_intro|act_3_intro|boss_intro|crew_evolved|crew_corrupted|crew_recruited|ending|custom, crewId (officer id for crew_* triggers), title, requires (whole-cutscene gate, endings), beats:[{ chyron, speaker, crewId, expression: neutral|loyal|defiant|auto, badge, sceneMode: interior|space, bg, planet, shipSprite, text, requires }] }.
+- cutscenes[]: { id, trigger: prologue|act_2_intro|act_3_intro|boss_intro|crew_evolved|crew_corrupted|crew_recruited|ending|custom, crewId (officer id for crew_* triggers), title, requires (whole-cutscene gate, endings), beats:[{ chyron, speaker, crewId, expression: neutral|loyal|defiant|auto, badge, sceneMode: interior|space, bg, planet, shipSprite, text, requires, narrator (true = scene narration with no speaker/portrait) }] }.
   Indoor bgs (deck_bridge, deck_cryo, deck_engineering, deck_hold00, room_*) MUST use sceneMode:"interior", planet:null, shipSprite:null. Space bgs: bg_act1/2/3, cutscene_exodus, cutscene_dyson.
   CONDITIONAL BEATS: any beat may carry "requires": { aboard:["id"], notAboard:["id"], minTrust:{"id":80}, maxTrust:{"id":30}, flags:["flag"], notFlags:["flag"], minLoop:2, minAct:2, shipId:["sovereign"] }. Use these to inject personal moments for specific officers into endings, act intros and boss intros without breaking the scene for crews where they aren't aboard.
 - nodes[] crew talks: { id, type:"crew_chat", crewId, speaker:crewId, minAct, isFollowup (false for the opener, true for every chained follow-up), requires, sceneMode:"interior", artId: a deck_* plate, title, text, choices:[{ id, label, preview, requires, fx:{ trust:{<id>:n}, morale, hull, credits, souls, addCard, upgradeRandom, setFlags:{}, nextNodeId, outcomeCutscene:[beats] } }] }.
@@ -3667,6 +3687,11 @@ QUALITY BAR — NON-NEGOTIABLE:
     else if (act === 'save-ai-key') {
       SafeStore.set('sb_gemini_key', document.getElementById('ai-key-input').value.trim());
       toast('Saved optional Gemini API key locally.');
+    }
+    else if (act === 'toggle-beat-narrator') {
+      const cs = s.cutscenes.find(x => x.id === State.selCsId);
+      const b = cs && cs.beats[State.selBeatIdx];
+      if (b) { if (b.narrator) delete b.narrator; else b.narrator = true; State.csTypePos = 999; saveStory(); renderCutscenesTab(); }
     }
     else if (act === 'clear-beat-req') {
       const cs = s.cutscenes.find(x => x.id === State.selCsId);

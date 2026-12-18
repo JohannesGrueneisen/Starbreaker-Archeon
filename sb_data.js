@@ -1,6 +1,4 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.5.0 (game build 3.5.0, 2026-12-17)
-   v3.5.0: new recruits guarantee a welcome-aboard salvage pick (no instant cards); manual entry updated.
-   v3.4:   searchable GLOSSARY manual, Morale/Trust keywords, 10-card starters, art variants, officer salvage picks. */
+/* STARBREAKER: ARCHEON — MODULE 2 (v3.3): 118+ UPGRADABLE CARDS, DORSAL/VENTRAL RIGS, SMART STORY CARD COMPILER & SCALED ENEMIES */
 (function() {
   'use strict';
 
@@ -45,73 +43,8 @@
     'Dual-Arc': 'Fires synchronized volleys from BOTH upper Dorsal and lower Ventral turret mounts.',
     'Hangar Bay': 'Slides open armored carrier blast doors to launch or command autonomous squadron craft.',
     'Draw': 'Pulls additional cards from your Draw Pile into your active hand (reshuffling Discard if needed).',
-    'Hull': 'Structural hit points of a warship. If Flagship Hull reaches 0, the Tachyon Black-Box rewinds the loop.',
-    'Energy': 'Reactor Energy (⚡) pays for cards. Refills to full (normally 3) at the start of every turn; unspent Energy is lost unless a card says otherwise.',
-    'Overheat': 'Junk status card that clogs your hand. Spend 1⚡ to vent it (removes it for this battle). Added by 0-fuel jumps, some enemy attacks and risky cards.',
-    'Thorns': 'Counter-damage: every time an enemy hits you, it takes this much damage back.',
-    'Carry-Over Energy': 'Unspent ⚡ Energy is kept for your next turn instead of being lost.',
-    'Delayed Shields': 'Shields that arrive at the start of your NEXT turn, so they protect you through the following enemy attack.',
-    'Morale': 'How the crew and civilians are holding up (0–100%). 75%+ Inspired: draw +1 card at the start of every battle. 30% or less Shaken: start every battle with 1 less ⚡ Energy.',
-    'Trust': 'Each officer\'s faith in you (0–100). At 80+ their signature cards Evolve ★ into stronger versions; at 30 or less they Fracture ⚠ into unreliable ones.'
+    'Hull': 'Structural hit points of a warship. If Flagship Hull reaches 0, the Tachyon Black-Box rewinds the loop.'
   };
-
-  /* v3.4 FULL PLAYER MANUAL — every resource, system and keyword, grouped for the ? glossary */
-  const GLOSSARY = [
-    { title: '🚀 Convoy & Resources (top bar on the Star Chart)', items: {
-      'Hull ❤️': 'Your flagship\'s health. Enemies, the Purge Wave and 0-fuel jumps damage it. If it reaches 0 the run ends (see Tachyon Loops). Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Drift & Scavenge (+5) and automatically (+25%) after each boss.',
-      'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Drift & Scavenge (+2).',
-      'Cryo-Souls 🧬': 'The sleeping civilians you are carrying — the people this whole journey is for. The Purge Wave and 0-fuel jumps kill them; rescues add more. Your ending tells you how many made it, so treat it as your score.',
-      'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Purge Wave hits, on 0-fuel jumps and after harsh decisions.',
-      'Credits 💳': 'Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel, or to remove cards you don\'t want. Earned from battles, boarding, salvage and events.',
-      'Sector 🌌': 'Which Act you are in (1–3) and how far across that Act\'s star chart you have travelled. Beat the 👑 Sector Warden at the far end to move to the next Act.',
-      'Purge Wave 🚨': 'The wall of radiation sweeping out from the dying star. It moves forward every jump (faster on 0-fuel jumps). The number shows your lead. If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale, and a Purge Hunter joins the next fight. Detours and Drift & Scavenge let it catch up.',
-      'Drift & Scavenge ⏳': 'Hold position for one cycle instead of jumping: +2 Fuel and +5 Hull, but the Purge Wave gains on you.',
-      'Faction Reputation': 'Your standing with the Rim Syndicate, the Void Choir and the Free Navy. At 25+ a faction sends a ship to strike every enemy (12 damage) and shield you (+10) at the start of Elite and Boss battles. Showing mercy when boarding raises it; scuttling ships lowers it.'
-    } },
-    { title: '👥 Crew', items: {
-      'Bridge Officers': 'You pick 3 of 5 officers at the start of a run, and can rescue more on derelicts. Each has two traits, a personal story, crew talks on the Flagship Decks and signature cards.',
-      'Trust': 'Each officer\'s faith in you (0–100), changed by your choices. At 80+ their signature cards Evolve ★ into stronger versions; at 30 or less they Fracture ⚠ into unreliable ones. Some story events and endings need high trust.',
-      'Signature Cards 👤': 'Officers\' personal cards. They are not in your starting deck: after each battle the salvage offers one from an officer aboard (marked 👤), alongside the normal picks. Newly recruited officers bring no cards on arrival — instead, the very next salvage is guaranteed to offer one of theirs.',
-      'Traits': 'Each officer\'s specialities (Tactics, Ordnance, Cryo-Med, Empathy, Synth-Link, Astrogation, Engineering, Salvage, Ward-Craft). Away-mission orders marked with a trait need an officer who has it.',
-      'Flagship Decks 🚀': 'Walk your own ship between jumps (free, no Fuel). Talk with officers, resolve shipboard incidents and uncover what is sealed in your keel.'
-    } },
-    { title: '⚔️ Combat Basics', items: {
-      'Energy ⚡': 'Pays for cards. Refills to full (normally 3) at the start of each of your turns. Unspent Energy is lost unless a card says it carries over.',
-      'Hand, Draw, Discard & Burned piles': 'You draw 5 cards each turn. Played and unplayed cards go to the Discard pile; when the Draw pile runs out the Discard is shuffled back in. Single-Use cards go to the Burned pile for the rest of the battle.',
-      'Playing a card': 'Drag a weapon card up onto an enemy to fire it; drag any other card above the dotted line to use it. Greyed-out cards show why they cannot be played (not enough ⚡, or a condition is missing).',
-      'Enemy Intent': 'The badge above each enemy shows what it will do on its next turn (⚔ attack and damage, 🛡 shields, 🚀 launch a drone). Plan your shields around it.',
-      'Target Zones': 'When aiming, each warship has three reticles. WEAPONS (front): 85% damage + Jams the ship (-25% on its next attack). CORE (middle): full damage. ENGINES (rear): 85% damage, and enough engine damage Cripples the ship so you can board it.',
-      'Boarding 🪝': 'A Crippled enemy can be boarded instead of destroyed: seize its trophy weapon card (+1 Fuel), spare its crew for faction reputation and trust, or strip it for credits, fuel and a Tachyon log.',
-      'Squadron Craft': 'Carrier fighters (Viper, Aegis, Bomber) orbit your ship and act automatically at the end of every turn. Launching past your bay limit fires the oldest craft twice before replacing it.',
-      'Subsystems': 'Permanent ship upgrades (icons in the combat bar) won from Elites, bosses and markets. Tap an icon to read what it does.',
-      'Salvage': 'After every win: claim credits, sometimes fuel, and pick ONE card (or an officer card 👤). Elites and bosses also offer a subsystem.',
-      'Stances (Aeon-X)': 'The Aeon-X switches between Solar Flare (2x weapon damage, take 1.5x damage), Void Shell (+50% shields, +2⚡ when you leave it) and Apex Singularity (3x damage for one turn).'
-    } },
-    { title: '✨ Status Effects & Card Keywords', items: KEYWORDS },
-    { title: '🗺️ Star Chart Beacons', items: {
-      '⚔️ Patrol': 'A standard fight.',
-      '💀 Elite': 'A harder fight with better salvage: extra fuel and a subsystem pick.',
-      '🛸 Derelict': 'An away mission: send an officer (and an optional support officer) through a boarded wreck room by room.',
-      '🔧 Drydock': 'A free stop. Choose one service: repair 32% Hull, upgrade one card (+), or take +2 Fuel and shore leave (+8% Morale and trust with the crew).',
-      '🛒 Black Market': 'Buy cards, subsystems and fuel; remove cards you don\'t want.',
-      '❓ Signal': 'A story event: a distress call, a discovery or a hard choice.',
-      '👑 Sector Warden': 'The boss at the end of each Act. Beating it repairs 25% hull, gives +2 fuel and opens the next Act.',
-      'Lanes & Jumps': 'You can only jump along lit lanes to connected stars. Already-cleared stars can be crossed safely unless the Purge Wave has reached them.'
-    } },
-    { title: '🛸 Away Missions', items: {
-      'Squad Integrity': 'Your boarding team\'s health. Risky orders cost Integrity; at 0 the team is evacuated (-7 Hull, -8% Morale, trust loss) but keeps what it found.',
-      'Leader & Support Officer': 'The leader\'s traits unlock trait-marked orders. A support officer adds their traits as 🤝 Assists and can trigger Combo Perks.',
-      'Combo Perks': 'Bonuses for sending the right pair: matching traits (e.g. Tactics + Ordnance = Breach & Clear) or specific officers who have bonded in their crew talks.',
-      'Forked Routes': 'Many wrecks branch. Hidden routes appear with the Hull Schematics perk or the right combo; the room map shows unexplored rooms as ?.',
-      'Emergency Extraction': 'Leave at any time and keep everything recovered so far.'
-    } },
-    { title: '🔁 Story & Tachyon Loops', items: {
-      'Tachyon Black-Box': 'The sealed device on your command chair. When your flagship is destroyed it sends what you learned back in time: you start a new run (a new Loop) but keep your recovered logs.',
-      'Tachyon Logs': 'Story evidence recovered from wrecks, boarding and choices. Logs carry over between loops and are listed at the top of this archive.',
-      'Loops': 'Some choices only appear on a second or later loop, once you remember what happened before.',
-      'Endings': 'Where you end up depends on what you uncovered, who you trusted and what you chose to broadcast. Officers aboard with high or low trust get their own final words.'
-    } }
-  ];
 
   /* 2. PLAYABLE 3KM EXODUS FLAGSHIPS */
   const SHIPS = [
@@ -120,28 +53,28 @@
       hp: 84, fuel: 7, subsys: 'autoloader', maxBays: 2,
       tag: '3.1km Heavy Spinal & Dorsal/Ventral Broadside Dreadnought',
       desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Excels at Plating fortification and kinetic Shield-Ram slams.',
-      starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun']
+      starter: ['v_autocannon','v_autocannon','v_ventral_flak','v_ventral_flak','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun','v_shield_ram']
     },
     {
       id: 'spectre', name: 'Spectre-7 Stealth Cruiser', sprite: 'ship_spectre',
       hp: 68, fuel: 8, subsys: 'cloak_coil', maxBays: 2,
       tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser',
       desc: 'Agile black-ops cruiser pairing dorsal pulse lasers with ventral plasma needles, 0-cost Micro-Dart swarms, and Evasion ambush multipliers.',
-      starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_cloak','s_needle']
+      starter: ['s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_needle','s_needle','s_belly_laser','s_dart_pod']
     },
     {
       id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign',
       hp: 78, fuel: 7, subsys: 'flight_uplink', maxBays: 4,
       tag: '3.6km Twin-Prong Deep-Space Squadron Mothership',
       desc: 'Deep-space carrier with hydraulically sliding blast-door hangars, dorsal/ventral CIWS turrets, Viper Fighters, Aegis Drones & Ion Heavy Bombers.',
-      starter: ['c_point','c_point','c_point','c_point','c_point','c_barrier','c_barrier','c_barrier','c_barrier','c_viper']
+      starter: ['c_point','c_point','c_ventral_ciws','c_barrier','c_barrier','c_barrier','c_barrier','c_viper','c_viper','c_scramble']
     },
     {
       id: 'aeon', name: 'Aeon-X Singularity Vessel', sprite: 'ship_aeon',
       hp: 72, fuel: 7, subsys: 'tachyon_prism', maxBays: 2,
       tag: '2.8km Experimental Horizon-Stance Capital Craft',
       desc: 'Cycles dorsal solar emitters and ventral void projectors between Solar Flare (2x weapon output), Void Shell (+50% Shields & +2⚡ exit burst), and 3x Apex Singularity.',
-      starter: ['a_bolt','a_bolt','a_bolt','a_bolt','a_bolt','a_ward','a_ward','a_ward','a_ward','a_solar']
+      starter: ['a_bolt','a_bolt','a_ventral_shear','a_ventral_shear','a_ward','a_ward','a_ward','a_solar','a_void','a_flip']
     }
   ];
 
@@ -1874,49 +1807,10 @@
   }
 
   function renderGlossaryHtml() {
-    const sections = GLOSSARY.map((sec, si) => `
-      <details class="sb-gloss-sec" ${si === 0 ? 'open' : ''} style="margin-top:8px;">
-        <summary style="cursor:pointer;font-weight:800;font-size:12.5px;color:var(--gold);padding:4px 0;">${sec.title} <span style="color:var(--muted);font-weight:600;">(${Object.keys(sec.items).length})</span></summary>
-        ${Object.entries(sec.items).map(([k, v]) => `<div class="kw-box sb-gloss-item" data-gloss="${(k + ' ' + v).toLowerCase().split('"').join('')}"><strong style="color:var(--cyan);">${k}</strong> — ${v}</div>`).join('')}
-      </details>`).join('');
-    const filterJs = "var q=this.value.toLowerCase().trim();var box=this.closest('.sb-gloss');box.querySelectorAll('.sb-gloss-item').forEach(function(el){el.style.display=!q||el.getAttribute('data-gloss').indexOf(q)>=0?'':'none';});box.querySelectorAll('.sb-gloss-sec').forEach(function(s){if(q)s.open=true;});";
-    return `<div class="sb-gloss" style="margin-top:14px;">
-      <strong style="color:var(--gold);font-size:12px;">📖 PLAYER MANUAL — EVERY RESOURCE, SYSTEM &amp; KEYWORD</strong>
-      <input type="text" placeholder="Search: morale, fuel, exposed, boarding…" oninput="${filterJs}" style="margin-top:6px;user-select:text;-webkit-user-select:text;">
-      ${sections}
-    </div>`;
-  }
-
-  /* v3.4 Simple starts: every ship begins with 5 basic attacks, 4 basic shields and 1 signature card.
-     Former starter cards that no longer begin in a deck become normal (common) rewards you can win. */
-  (function demoteRetiredStarters() {
-    const inStarter = new Set(SHIPS.flatMap(s => s.starter));
-    Object.values(CARDS).forEach(c => { if (c && c.rarity === 'starter' && !inStarter.has(c.id) && c.ship !== 'token') c.rarity = 'common'; });
-  })();
-
-  /* One card from an officer currently aboard that isn't in the deck yet (officers' cards are earned, not given) */
-  function draftOfficerCard(run) {
-    if (!run || !Array.isArray(run.crew)) return null;
-    const owned = new Set((run.deck || []).map(id => String(id).replace(/\+$/, '')));
-    /* v3.4: a newly recruited officer is guaranteed to be the one offered in the next salvage */
-    if (run.newOfficerPick) {
-      const fresh = run.crew.find(c => c.id === run.newOfficerPick);
-      const freshPool = fresh ? (fresh.cards || []).map(raw => (typeof raw === 'object' && raw ? raw.id : String(raw || ''))).filter(id => id && !owned.has(id)) : [];
-      if (freshPool.length) {
-        const pick = freshPool[Math.floor(Math.random() * freshPool.length)];
-        getCard(pick, run);
-        return pick;
-      }
-    }
-    const pool = [];
-    run.crew.forEach(c => (c.cards || []).forEach(raw => {
-      const id = typeof raw === 'object' && raw ? raw.id : String(raw || '');
-      if (id && !owned.has(id)) pool.push(id);
-    }));
-    if (!pool.length) return null;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    getCard(pick, run);
-    return pick;
+    const items = Object.keys(KEYWORDS).map(k =>
+      `<div class="kw-box"><strong style="color:var(--cyan);">${k}</strong> — ${KEYWORDS[k]}</div>`
+    ).join('');
+    return `<div style="margin-top:14px;"><strong style="color:var(--gold);font-size:12px;">TACTICAL COMBAT &amp; HARDPOINT GLOSSARY</strong>${items}</div>`;
   }
 
   function draftRewardCards(shipId, count = 3) {
@@ -1964,7 +1858,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.5.0',
+    VERSION: '3.4',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
@@ -1985,7 +1879,6 @@
     renderKeywordBox,
     renderGlossaryHtml,
     draftRewardCards,
-    draftOfficerCard,
     draftSubsystems
   };
 

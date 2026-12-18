@@ -1,11 +1,14 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.5.0 (game build 3.5.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.6.0 (game build 3.6.0, 2026-12-17)
+   v3.6.0: Combat Speed setting scales every combat pause and banner (Normal / Fast / Very Fast).
    v3.5.0: battle save (start snapshot + per-turn checkpoint) with Continue/Restart, salvage survives reload, cleared-star tracking.
    v3.4:   weapons-zone jamming, Morale effect, paced one-ship-at-a-time enemy phase, variant rigs. */
 (function() {
   'use strict';
 
   const SB = window.SB = window.SB || {};
-  const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+  /* v3.6: ☰ System → Combat Speed scales every combat pause (Normal 1x, Fast 0.55x, Very Fast 0.3x) */
+  const speedFactor = () => ({ fast: 0.55, vfast: 0.3 })[(SB.state && SB.state.combatSpeed) || 'normal'] || 1;
+  const wait = (ms) => new Promise((res) => setTimeout(res, ms * speedFactor()));
 
   /* Offscreen hull alpha-mask profiler: measures opaque bounds & auto-snaps hardpoints onto solid hull pixels */
   const maskCanvas = document.createElement('canvas');
@@ -2405,7 +2408,7 @@
       /* 7. Non-Blocking Animated Tactical Turn/Phase Sweep Banner */
       if (this.phaseBanner && this.phaseBanner.life > 0.01) {
         const pb = this.phaseBanner;
-        pb.life = Math.max(0, pb.life - 0.016);
+        pb.life = Math.max(0, pb.life - 0.016 / speedFactor());
         const alpha = Math.min(1, pb.life * 2.2);
         const bw = Math.min(w - 40, 390), bh = 38;
         const bx = (w - bw) * 0.5, by = 12 + (1 - alpha) * -8;

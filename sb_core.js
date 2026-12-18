@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.5.0 (game build 3.5.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.6.0 (game build 3.6.0, 2026-12-17)
+   v3.6.0: star-chart zoom (Fit / 1x / 1.35x) + minimap, per-act synthesized star-map ambience (toggle), Combat Speed setting.
+   v3.5.1: every card uses its own card_<id> art when present (falls back to shared category art).
    v3.5.0: longer act maps (1.6x) with drag/wheel panning + auto-scroll, purge pacing scaled to map length,
            cleared-fight tracking + "Unfinished fight" re-engage, battle-resume prompt on load, mid-jump recovery.
    v3.4:   act-unique star webs, crew-aware cutscenes, narrator beats, art variants, plain-language HUD tips. */
@@ -712,6 +714,104 @@
 
       this.nextNoteTime = this.ctx.currentTime + 0.06;
       this.timer = setInterval(() => this.scheduleMusic(), 85);
+      if (this.pendingAmb !== undefined) { const a = this.pendingAmb; this.pendingAmb = undefined; this.setAmbience(a); }
+    },
+
+    /* ===== v3.6 STAR-MAP AMBIENCE — a synthesized bed per act (plays on the star chart only, under the Foley slider) =====
+       Act I  Shattered Rim: low hull rumble, distant debris pings, broken radio crackle.
+       Act II Nebula Graveyard: sweeping ion wind, ghostly detuned choir pad, slow whale-like glides.
+       Act III Dyson Corona: deep solar hum with tremolo, bright plasma shimmer, corona crackle bursts. */
+    amb: null, pendingAmb: undefined,
+    setAmbience(act) {
+      if (SB.state && SB.state.ambience === false) act = null;
+      if (!this.ctx) { this.pendingAmb = act; return; }
+      if (this.amb && this.amb.act === act) return;
+      const ctx = this.ctx, now = ctx.currentTime;
+      if (this.amb) {
+        const old = this.amb;
+        old.gain.gain.setTargetAtTime(0, now, 0.5);
+        setTimeout(() => { old.srcs.forEach(s => { try { s.stop(); } catch (_) {} }); try { old.gain.disconnect(); } catch (_) {} }, 3200);
+      }
+      this.amb = null;
+      if (!act) return;
+      const g = ctx.createGain();
+      g.gain.value = 0.0001;
+      g.connect(this.sfxBus);
+      g.gain.setTargetAtTime(1, now, 1.4);
+      const srcs = [];
+      const lfo = (target, rate, depth) => {
+        const l = ctx.createOscillator(), d = ctx.createGain();
+        l.frequency.value = rate; d.gain.value = depth;
+        l.connect(d); d.connect(target); l.start(); srcs.push(l);
+      };
+      const noise = (type, freq, q, vol, lfoRate = 0, lfoDepth = 0) => {
+        const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+        n.buffer = this.noiseBuf; n.loop = true;
+        f.type = type; f.frequency.value = freq; f.Q.value = q; v.gain.value = vol;
+        n.connect(f); f.connect(v); v.connect(g); n.start(); srcs.push(n);
+        if (lfoRate) lfo(f.frequency, lfoRate, lfoDepth);
+      };
+      const tone = (freq, type, vol, tremRate = 0, tremDepth = 0, detune = 0) => {
+        const o = ctx.createOscillator(), v = ctx.createGain();
+        o.type = type; o.frequency.value = freq; o.detune.value = detune; v.gain.value = vol;
+        o.connect(v); v.connect(g); o.start(); srcs.push(o);
+        if (tremRate) lfo(v.gain, tremRate, tremDepth);
+      };
+      if (act === 1) {
+        noise('lowpass', 110, 0.7, 0.11, 0.07, 40);
+        noise('bandpass', 1900, 4, 0.006, 0.31, 700);
+        tone(41.2, 'sine', 0.035, 0.11, 0.015);
+      } else if (act === 2) {
+        noise('bandpass', 520, 1.6, 0.05, 0.045, 330);
+        tone(this.m2f(57), 'sine', 0.011, 0.09, 0.007, -9);
+        tone(this.m2f(64), 'sine', 0.009, 0.13, 0.006, 8);
+        tone(this.m2f(69), 'triangle', 0.005, 0.07, 0.004, -5);
+      } else {
+        tone(55, 'sine', 0.045, 3.1, 0.016);
+        tone(82.4, 'sine', 0.02, 2.3, 0.01);
+        noise('highpass', 5200, 0.8, 0.012, 0.2, 1500);
+        noise('lowpass', 180, 0.6, 0.05, 0.05, 60);
+      }
+      this.amb = { act, gain: g, srcs, nextAccent: now + 2.5 };
+    },
+    tickAmbience() {
+      if (!this.amb || !this.ctx) return;
+      const now = this.ctx.currentTime;
+      if (now < this.amb.nextAccent) return;
+      this.amb.nextAccent = now + 4.5 + Math.random() * 7.5;
+      const ctx = this.ctx, act = this.amb.act, out = this.amb.gain;
+      const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+      if (pan) { pan.pan.value = Math.random() * 1.6 - 0.8; pan.connect(out); }
+      const dest = pan || out;
+      if (act === 1) {
+        /* metallic debris ping */
+        const o = ctx.createOscillator(), v = ctx.createGain();
+        o.type = 'triangle'; o.frequency.value = 900 + Math.random() * 1400;
+        v.gain.setValueAtTime(0.05, now); v.gain.exponentialRampToValueAtTime(0.0005, now + 1.6);
+        o.connect(v); v.connect(dest); v.connect(this.verb); o.start(now); o.stop(now + 1.7);
+      } else if (act === 2) {
+        /* slow ghostly glide */
+        const o = ctx.createOscillator(), v = ctx.createGain(), f0 = 180 + Math.random() * 160;
+        o.type = 'sine'; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f0 * (Math.random() < 0.5 ? 0.6 : 1.5), now + 3.2);
+        v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(0.03, now + 1.2); v.gain.exponentialRampToValueAtTime(0.0005, now + 3.4);
+        o.connect(v); v.connect(dest); v.connect(this.verb); o.start(now); o.stop(now + 3.5);
+      } else {
+        /* corona crackle burst */
+        const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+        n.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 2400 + Math.random() * 2400; f.Q.value = 2.5;
+        v.gain.setValueAtTime(0.0001, now); v.gain.linearRampToValueAtTime(0.05, now + 0.05); v.gain.exponentialRampToValueAtTime(0.0005, now + 0.9);
+        n.connect(f); f.connect(v); v.connect(dest); n.start(now, Math.random()); n.stop(now + 1);
+      }
+      if (act === 1 && Math.random() < 0.35) {
+        /* broken radio crackle */
+        const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), v = ctx.createGain();
+        n.buffer = this.noiseBuf; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 6;
+        const t0 = now + 0.4;
+        v.gain.setValueAtTime(0.0001, t0);
+        for (let i = 0; i < 6; i++) v.gain.setValueAtTime(Math.random() < 0.5 ? 0.03 : 0.0001, t0 + i * 0.07);
+        v.gain.setValueAtTime(0.0001, t0 + 0.45);
+        n.connect(f); f.connect(v); v.connect(dest); n.start(t0, Math.random()); n.stop(t0 + 0.5);
+      }
     },
     m2f(m) { return 440 * Math.pow(2, (m - 69) / 12); },
     setMood(m) { if (this.progs[m]) this.mood = m; },
@@ -722,6 +822,7 @@
     },
     scheduleMusic() {
       if (!this.ctx || this.muted) return;
+      this.tickAmbience();
       const bpm = this.mood === 'menu' ? 68 : this.mood === 'convoy' ? 76 : this.mood === 'combat' ? 94 : this.mood === 'elite' ? 108 : 118;
       const stepDur = (60 / bpm) / 2;
       while (this.nextNoteTime < this.ctx.currentTime + 0.22) {
@@ -1306,7 +1407,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.5.0',
+    BUILD: '3.6.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -1359,6 +1460,9 @@
         activeSlot: this.state.activeSlot,
         tipsEnabled: this.state.tipsEnabled,
         showPlayerBar: this.state.showPlayerBar,
+        combatSpeed: this.state.combatSpeed,
+        ambience: this.state.ambience,
+        mapZoom: this.state.mapZoom,
         seenTips: this.state.seenTips,
         archive: this.state.archive,
         slots: this.state.slots
@@ -1398,6 +1502,9 @@
         this.state.activeSlot = s.activeSlot || 0;
         if (s.tipsEnabled !== undefined) this.state.tipsEnabled = s.tipsEnabled;
         if (s.showPlayerBar !== undefined) this.state.showPlayerBar = s.showPlayerBar;
+        if (s.combatSpeed) this.state.combatSpeed = s.combatSpeed;
+        if (s.ambience !== undefined) this.state.ambience = s.ambience;
+        if (s.mapZoom) this.state.mapZoom = s.mapZoom;
         this.state.seenTips = s.seenTips || {};
         this.state.archive = Object.assign(this.state.archive, s.archive || {});
         s.slots.forEach(slot => {
@@ -1523,6 +1630,13 @@
       Object.values(cards).forEach((card) => {
         if (!card || !card.id) return;
         if (card.crewId) card.crewId = cleanCrewId(card.crewId);
+        /* v3.5: every ship/neutral card prefers its own unique art (card_<id> from App 2) over the shared category art */
+        if (!card.crewId && !/^(?:crew|sig)_/i.test(card.id)) {
+          if (!card._sharedArt) card._sharedArt = card.art;
+          const ownArt = normalizeAssetKey('card_' + card.id);
+          card.art = this.assets.customImages[ownArt] ? ownArt : card._sharedArt;
+          return;
+        }
         if (card.crewId || /^(?:crew|sig)_/i.test(card.id)) {
           const dedicatedArt = normalizeAssetKey('card_' + card.id);
           const canonId = (this.Data.BUILTIN_SIG_MAP && this.Data.BUILTIN_SIG_MAP[card.id]) || null;
@@ -1912,6 +2026,7 @@
       ['screen-title', 'screen-select', 'screen-convoy', 'screen-combat'].forEach(s => {
         document.getElementById(s).classList.toggle('hidden', s !== id);
       });
+      AudioEngine.setAmbience(id === 'screen-convoy' && this.run ? (this.run.act || 1) : null);
       if (id === 'screen-title') { AudioEngine.setMood('menu'); this.renderTitle(); }
       else if (id === 'screen-select') { AudioEngine.setMood('menu'); this.renderShipSelect(); }
       else if (id === 'screen-convoy') {
@@ -2914,6 +3029,60 @@
       return cur ? cur.edges : [];
     },
 
+    /* v3.6: minimap of the whole act — viewport box, purge wave, ship and boss; tap to jump there */
+    drawMiniMap(r, tSec) {
+      const mm = document.getElementById('map-minimap');
+      const wrap = document.getElementById('convoy-map-wrap');
+      if (!mm || !wrap || !r || !r.map) return;
+      const scrolls = wrap.scrollWidth > wrap.clientWidth + 4 || wrap.scrollHeight > wrap.clientHeight + 4;
+      mm.style.display = scrolls ? 'block' : 'none';
+      if (!scrolls) return;
+      const ctx = mm.getContext('2d');
+      const W = mm.width, H = mm.height, px = 6, py = 5;
+      const P = (nx, ny) => ({ x: px + nx * (W - px * 2), y: py + ny * (H - py * 2) });
+      ctx.clearRect(0, 0, W, H);
+      const byId = {};
+      r.map.nodes.forEach(n => { byId[n.id] = n; });
+      ctx.strokeStyle = 'rgba(100,116,139,0.35)'; ctx.lineWidth = 0.8;
+      r.map.nodes.forEach(n => (n.edges || []).forEach(eid => {
+        if (n.id > eid || !byId[eid]) return;
+        const a = P(n.nx, n.ny), b = P(byId[eid].nx, byId[eid].ny);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }));
+      if (typeof r.purgeWave === 'number' && r.purgeWave > -0.1) {
+        const fx = P(Math.max(0, r.purgeWave), 0).x;
+        ctx.fillStyle = 'rgba(244,63,94,0.22)'; ctx.fillRect(0, 0, fx, H);
+        ctx.strokeStyle = 'rgba(244,63,94,0.85)'; ctx.beginPath(); ctx.moveTo(fx, 0); ctx.lineTo(fx, H); ctx.stroke();
+      }
+      const typeCol = { combat: '#94a3b8', elite: '#f43f5e', boss: '#fbbf24', derelict: '#a78bfa', drydock: '#34d399', market: '#facc15', anomaly: '#38bdf8' };
+      const visited = new Set(r.visited || []);
+      r.map.nodes.forEach(n => {
+        const p = P(n.nx, n.ny);
+        ctx.fillStyle = visited.has(n.id) ? 'rgba(71,85,105,0.8)' : (typeCol[n.type] || '#94a3b8');
+        ctx.beginPath(); ctx.arc(p.x, p.y, n.type === 'boss' ? 3.4 : 2.1, 0, Math.PI * 2); ctx.fill();
+      });
+      const cur = r.curNodeId && byId[r.curNodeId];
+      if (cur) {
+        const p = P(cur.nx, cur.ny);
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 4 + Math.sin(tSec * 5) * 1.2, 0, Math.PI * 2); ctx.stroke();
+      }
+      /* viewport rectangle */
+      const vx = wrap.scrollLeft / wrap.scrollWidth, vw = wrap.clientWidth / wrap.scrollWidth;
+      const vy = wrap.scrollTop / wrap.scrollHeight, vh = Math.min(1, wrap.clientHeight / wrap.scrollHeight);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 1.2;
+      ctx.strokeRect(vx * W + 0.5, vy * H + 0.5, Math.max(6, vw * W - 1), Math.max(6, vh * H - 1));
+    },
+
+    scrollMapToShip() {
+      const wrap = document.getElementById('convoy-map-wrap');
+      const cv = document.getElementById('convoy-canvas');
+      const r = this.run;
+      if (!wrap || !cv || !r) return;
+      const p = r.curNodeId && cv._posMap && cv._posMap[r.curNodeId];
+      wrap.scrollTo({ left: p ? Math.max(0, p.x - wrap.clientWidth * 0.4) : 0, top: p ? Math.max(0, p.y - wrap.clientHeight * 0.5) : 0, behavior: 'smooth' });
+    },
+
     nodeMeta(type) {
       const table = {
         combat: { icon: '⚔️', name: 'Hostile Sector Patrol', desc: 'Tactical 3km capital-ship duel. Salvage Credits, Fuel cells, and Ship Weapon Cards.' },
@@ -3020,8 +3189,13 @@
       const wrap = document.getElementById('convoy-map-wrap');
       /* v3.5: long charts render wider than the screen (drag or scroll sideways); old maps keep their size */
       const mapLen = r.map.len || 1;
-      const h = Math.max(380, wrap.clientHeight);
-      const w = Math.round(Math.max(780, wrap.clientWidth) * mapLen);
+      /* v3.6: zoom levels — FIT (whole act on screen), 1× (default), 1.35× (closer, scrolls both ways) */
+      const zoom = this.state.mapZoom || '1';
+      const zMul = zoom === 'fit' ? 1 / mapLen : zoom === '1.35' ? 1.35 : 1;
+      const h = Math.round(Math.max(380, wrap.clientHeight) * (zoom === '1.35' ? 1.35 : 1));
+      const w = Math.round(Math.max(780, wrap.clientWidth) * mapLen * zMul);
+      const zl = document.getElementById('map-zoom-label');
+      if (zl) zl.textContent = zoom === 'fit' ? 'FIT' : zoom === '1.35' ? '1.35×' : '1×';
       if (cv.width !== w || cv.height !== h) {
         cv.width = w; cv.height = h;
         cv.style.width = w + 'px'; cv.style.height = h + 'px';
@@ -3195,6 +3369,7 @@
         }
       });
       cv._posMap = posMap;
+      this.drawMiniMap(r, tSec);
       /* v3.5: keep the flagship in view on long charts (re-centres after each jump, not while you pan) */
       const scrollKey = `${r.act}|${r.curNodeId || 'start'}|${w}`;
       if (this.ui._mapScrollKey !== scrollKey && wrap.clientWidth > 0) {
@@ -3584,6 +3759,8 @@
             <div class="pill-row" style="margin-top:10px;">
               <button data-action="toggle-player-bar" class="${barOn ? 'btn-emerald' : ''}">${barOn ? '❤️ SHIP HULL BAR: ON' : '❤️ SHIP HULL BAR: OFF'}</button>
               <button data-action="toggle-tips">${this.state.tipsEnabled !== false ? '🔔 TIPS: ON' : '🔕 TIPS: OFF'}</button>
+              <button data-action="toggle-ambience" class="${this.state.ambience !== false ? 'btn-emerald' : ''}" data-tip-title="Star-Map Ambience" data-tip="A quiet background soundscape on the star chart that changes with each Act. Uses the Foley volume slider.">🌌 AMBIENCE: ${this.state.ambience !== false ? 'ON' : 'OFF'}</button>
+              <button data-action="cycle-combat-speed" class="${(this.state.combatSpeed || 'normal') !== 'normal' ? 'btn-emerald' : ''}" data-tip-title="Combat Speed" data-tip="How fast enemy turns and attack animations play. Normal shows every move clearly; Fast and Very Fast shorten the pauses.">⏩ COMBAT SPEED: ${({ normal: 'NORMAL', fast: 'FAST', vfast: 'VERY FAST' })[this.state.combatSpeed || 'normal']}</button>
               <button data-action="test-sfx" data-sfx="warp">🔊 TEST WARP</button>
             </div>
           </div>
@@ -3752,6 +3929,13 @@
           if (drag && drag.moved) this.ui._mapDragged = Date.now();
           drag = null; convoyCv.style.cursor = '';
         });
+        const mmEl = document.getElementById('map-minimap');
+        if (mmEl) mmEl.addEventListener('click', (e) => {
+          const rc = mmEl.getBoundingClientRect();
+          const fx = (e.clientX - rc.left) / rc.width, fy = (e.clientY - rc.top) / rc.height;
+          wrapEl.scrollTo({ left: fx * wrapEl.scrollWidth - wrapEl.clientWidth / 2, top: fy * wrapEl.scrollHeight - wrapEl.clientHeight / 2, behavior: 'smooth' });
+          e.stopPropagation();
+        });
         wrapEl.addEventListener('wheel', (e) => {
           if (wrapEl.scrollWidth > wrapEl.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX) && !e.ctrlKey) {
             wrapEl.scrollLeft += e.deltaY; e.preventDefault();
@@ -3807,6 +3991,34 @@
       if (typeof customFn === 'function') customFn();
     },
     'open-settings': () => { AudioEngine.playSfx('ui'); SB.openSettingsModal(); },
+    'map-zoom': (b) => {
+      const dir = b.getAttribute('data-zoom');
+      AudioEngine.playSfx('ui');
+      if (dir === 'ship') { SB.scrollMapToShip(); return; }
+      const order = ['fit', '1', '1.35'];
+      const i = order.indexOf(SB.state.mapZoom || '1');
+      SB.state.mapZoom = order[Math.max(0, Math.min(order.length - 1, i + (dir === 'in' ? 1 : -1)))];
+      SB.saveAll();
+      SB.ui._mapScrollKey = null;
+      SB.drawConvoyMap();
+      requestAnimationFrame(() => SB.scrollMapToShip());
+    },
+    'toggle-ambience': () => {
+      SB.state.ambience = SB.state.ambience === false;
+      SB.saveAll();
+      AudioEngine.unlock();
+      AudioEngine.setAmbience(null);
+      if (SB.state.ambience !== false && !document.getElementById('screen-convoy').classList.contains('hidden') && SB.run) AudioEngine.setAmbience(SB.run.act || 1);
+      AudioEngine.playSfx('ui');
+      SB.openSettingsModal();
+    },
+    'cycle-combat-speed': () => {
+      const order = ['normal', 'fast', 'vfast'];
+      SB.state.combatSpeed = order[(order.indexOf(SB.state.combatSpeed || 'normal') + 1) % order.length];
+      SB.saveAll();
+      AudioEngine.playSfx('ui');
+      SB.openSettingsModal();
+    },
     'toggle-player-bar': () => {
       SB.state.showPlayerBar = SB.state.showPlayerBar === false;
       SB.saveAll();

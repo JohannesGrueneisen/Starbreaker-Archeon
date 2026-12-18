@@ -1,5 +1,5 @@
 {
-  "version": "4.2",
+  "version": "4.3",
   "title": "Starbreaker: Archeon — The Solarius Exodus",
   "premise": "Solarius is dying fourteen years ahead of forecast. Fleet Command says the Dyson-swarm intelligence ARCHON-ZERO has turned its mirrors on the colonies, and there is refined fuel for one person in eight. On the third day of the Exodus you were ordered to cut loose the twelve hundred sleepers in Vault 07 and run for the Aperture. You refused. Now your crew has to decide whether you are a captain or a mutineer, and you have to find out what the fleet is really running from, what is sealed in your own keel, and why the black box bolted to your chair keeps remembering conversations you have not had yet.",
   "crew": [
@@ -1811,6 +1811,128 @@
           "shield": 3
         },
         "desc": "Hangar Bay. Deploy 1 Viper, apply 3 Exposed, +3 Shields & Draw 1."
+      },
+      "storyOnly": true
+    },
+    {
+      "id": "dauntless_escort",
+      "name": "Dauntless Escort",
+      "ship": "neutral",
+      "crewId": null,
+      "type": "system",
+      "rarity": "rare",
+      "cost": 2,
+      "target": "self",
+      "mount": "hangar_bay",
+      "art": "card_dauntless_escort",
+      "artAction": "former Admiralty stealth interceptors repainted with a hand-drawn Ghost Wing 7 badge forming up beside a carrier",
+      "fx": {
+        "launch": [
+          "aegis",
+          "viper"
+        ],
+        "shield": 6
+      },
+      "desc": "Hangar Bay. Deploy 1 Aegis Drone & 1 Viper Fighter and gain +6 Shields. The jammer wing flies with you now.",
+      "up": {
+        "cost": 2,
+        "fx": {
+          "launch": [
+            "aegis",
+            "viper"
+          ],
+          "shield": 9
+        },
+        "desc": "Hangar Bay. Deploy 1 Aegis Drone & 1 Viper Fighter and gain +9 Shields."
+      },
+      "storyOnly": true
+    },
+    {
+      "id": "pilgrims_hymn",
+      "name": "Pilgrim's Hymn",
+      "ship": "neutral",
+      "crewId": null,
+      "type": "system",
+      "rarity": "rare",
+      "cost": 1,
+      "target": "self",
+      "mount": null,
+      "art": "card_pilgrims_hymn",
+      "artAction": "a crimson Choir pilgrim ship turning away from a red purge-wave front, violet sound rings spreading from its hull",
+      "fx": {
+        "shield": 8,
+        "cleanse": true,
+        "morale": 5
+      },
+      "desc": "Gain +8 Shields, clear debuffs & +5% Morale. Sung by a Choir ship that turned around.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "shield": 11,
+          "cleanse": true,
+          "morale": 6
+        },
+        "desc": "Gain +11 Shields, clear debuffs & +6% Morale."
+      },
+      "storyOnly": true
+    },
+    {
+      "id": "lieutenants_codes",
+      "name": "Lieutenant's Codes",
+      "ship": "neutral",
+      "crewId": null,
+      "type": "system",
+      "rarity": "rare",
+      "cost": 1,
+      "target": "enemy",
+      "mount": null,
+      "art": "card_lieutenants_codes",
+      "artAction": "a gloved hand passing a glowing Navy code chip across a docking collar between two armored marines",
+      "fx": {
+        "jammed": 2,
+        "exposed": 1,
+        "draw": 1
+      },
+      "desc": "Apply 2 Jammed & 1 Exposed, Draw 1. Navy fleet codes, handed over by the man Rook once locked in a head.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "jammed": 3,
+          "exposed": 2,
+          "draw": 1
+        },
+        "desc": "Apply 3 Jammed & 2 Exposed, Draw 1."
+      },
+      "storyOnly": true
+    },
+    {
+      "id": "ascalon_bell",
+      "name": "Ascalon Bell",
+      "ship": "neutral",
+      "crewId": null,
+      "type": "system",
+      "rarity": "rare",
+      "cost": 2,
+      "target": "self",
+      "mount": null,
+      "art": "card_ascalon_bell",
+      "artAction": "a cracked bronze chapel bell hanging in a starship cargo bay, a ring of gold shield light spreading from it",
+      "fx": {
+        "heal": 8,
+        "shield": 8,
+        "plating": 1,
+        "exhaust": true
+      },
+      "desc": "Repair +8 Hull HP, gain +8 Shields & +1 Plating. Single-Use. It rang once for every family that got out.",
+      "up": {
+        "cost": 2,
+        "fx": {
+          "heal": 11,
+          "shield": 10,
+          "plating": 2,
+          "exhaust": true
+        },
+        "desc": "Repair +11 Hull HP, gain +10 Shields & +2 Plating. Single-Use."
       },
       "storyOnly": true
     }
@@ -9206,6 +9328,530 @@
         "orin",
         "nephalia"
       ]
+    },
+    {
+      "id": "anom_lyra_fourteenth_ark",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "lyra",
+      "cinematicIntro": true,
+      "title": "THE FOURTEENTH ARK // DEAD IN THE WATER",
+      "text": "A luxury ark drifts across your path with its running lights dark. The Admiralty registry tag is one Lyra knows by heart: it was the last of the fourteen ships Ghost Wing filmed escaping. Life support failed months ago. Lyra's voice is very flat on the channel. “They left a billion people to die so they could live. And they didn't even make it.”",
+      "choices": [
+        {
+          "id": "film_it",
+          "label": "Let Lyra film every deck. This is evidence.",
+          "preview": "+8 Lyra Trust • Archive Log",
+          "fx": {
+            "trust": {
+              "lyra": 8
+            },
+            "setFlags": {
+              "lyra_ark_evidence": true
+            },
+            "log": "CREW-LYRA: Lyra filmed the fourteenth Admiralty ark, dead from life-support failure. Proof the private arks were real, and that they failed."
+          }
+        },
+        {
+          "id": "search_pods",
+          "label": "Search the cryo-bays. Someone may still be alive.",
+          "preview": "+6 Lyra Trust • +40 Cryo-Souls • -1 ⛽ Fuel",
+          "fx": {
+            "trust": {
+              "lyra": 6
+            },
+            "souls": 40,
+            "fuel": -1
+          }
+        },
+        {
+          "id": "strip_fuel",
+          "label": "Drain its fuel tanks. The dead don't need them.",
+          "preview": "-6 Lyra Trust • +2 ⛽ Fuel",
+          "fx": {
+            "trust": {
+              "lyra": -6
+            },
+            "fuel": 2
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "lyra"
+        ],
+        "flags": [
+          "lyra_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "anom_lyra_jammer_wing",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "lyra",
+      "cinematicIntro": true,
+      "title": "THE JAMMER WING // SIX YEARS LATE",
+      "text": "Three stealth interceptors drop out of the corona glare and match your speed. Lyra goes very still: they carry the same jammer pods as the ships that killed Mara Sato and Ghost Wing 7. Their leader hails. “Unregistered carrier. Stand down and surrender your flight logs.” Lyra's thumb rests on the launch key. “Your call, Commander. But I've been waiting six years for this one.”",
+      "choices": [
+        {
+          "id": "play_tape",
+          "label": "Play them Mara's last ninety seconds.",
+          "preview": "+10 Lyra Trust • +8% Morale • +10 Navy Rep • Gain Dauntless Escort",
+          "fx": {
+            "trust": {
+              "lyra": 10
+            },
+            "morale": 8,
+            "rep": {
+              "navy": 10
+            },
+            "addCard": "dauntless_escort",
+            "setFlags": {
+              "lyra_jammers_turned": true
+            },
+            "log": "CREW-LYRA: The jammer wing heard Mara Sato's last transmission and stood down. Their leader asked to fly escort."
+          },
+          "requires": {
+            "flags": [
+              "lyra_tape_restored"
+            ]
+          }
+        },
+        {
+          "id": "break_right",
+          "label": "Launch Lyra. Engage the jammer wing.",
+          "preview": "+8 Lyra Trust • Combat",
+          "fx": {
+            "trust": {
+              "lyra": 8
+            },
+            "setFlags": {
+              "lyra_jammers_fought": true
+            },
+            "triggerCombat": [
+              "e1_jammer",
+              "e2_navy_frigate"
+            ]
+          }
+        },
+        {
+          "id": "go_dark",
+          "label": "Go dark and slip away. We can't afford the fight.",
+          "preview": "-6 Lyra Trust • -1 ⛽ Fuel",
+          "fx": {
+            "trust": {
+              "lyra": -6
+            },
+            "fuel": -1
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "lyra"
+        ],
+        "flags": [
+          "lyra_bonded_2"
+        ]
+      }
+    },
+    {
+      "id": "anom_orin_helios",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "orin",
+      "cinematicIntro": true,
+      "title": "HELIOS ARRAY // WHERE IT STARTED",
+      "text": "The ruins of Helios Array drift past: a solar observatory, half melted, its great listening dish still turning on emergency power. Orin stands up before anyone tells him what is on the scope. “I know that sound,” he says. “That's my dish. That's where I first heard the star begin to die.” He turns his blind eyes toward the viewport. “May I listen to it one more time?”",
+      "choices": [
+        {
+          "id": "let_listen",
+          "label": "Hold position. Take all the time you need, Orin.",
+          "preview": "+10 Orin Trust • +6% Morale • -1 ⛽ Fuel",
+          "fx": {
+            "trust": {
+              "orin": 10
+            },
+            "morale": 6,
+            "fuel": -1,
+            "setFlags": {
+              "orin_heard_helios": true
+            },
+            "log": "CREW-ORIN: Orin listened to the star through his old Helios Array dish. He said it sounds worse than his forecast, and also less alone."
+          }
+        },
+        {
+          "id": "pull_data",
+          "label": "Download the array's raw recordings on the way past.",
+          "preview": "+5 Orin Trust • Archive Log",
+          "fx": {
+            "trust": {
+              "orin": 5
+            },
+            "setFlags": {
+              "orin_raw_data": true
+            },
+            "log": "CREW-ORIN: Recovered Helios Array's raw solar recordings, the unrounded data under Orin's original forecast."
+          }
+        },
+        {
+          "id": "no_time",
+          "label": "We can't stop. The Purge Wave is behind us.",
+          "preview": "-6 Orin Trust",
+          "fx": {
+            "trust": {
+              "orin": -6
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "orin"
+        ]
+      }
+    },
+    {
+      "id": "anom_orin_pilgrims",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "orin",
+      "cinematicIntro": true,
+      "title": "PILGRIM SHIP // STEERING INTO THE WAVE",
+      "text": "A Void Choir pilgrim ship is flying straight back toward the Purge Wave with its shields down, singing on every channel. Under the hymn, faint on a cabin intercom, a child is crying. Orin's hands are shaking on the rail. “That's how I left. Exactly like that.” He takes a breath. “They won't listen to a warship. They might listen to me.”",
+      "choices": [
+        {
+          "id": "orin_sings",
+          "label": "Open a channel. Let Orin talk to them.",
+          "preview": "+10 Orin Trust • +80 Cryo-Souls • +8 Choir Rep • Gain Pilgrim's Hymn",
+          "fx": {
+            "trust": {
+              "orin": 10
+            },
+            "souls": 80,
+            "rep": {
+              "choir": 8
+            },
+            "addCard": "pilgrims_hymn",
+            "setFlags": {
+              "orin_turned_ship": true
+            },
+            "log": "CREW-ORIN: Orin sang the pilgrim ship's own hymn back to it in a different key. It turned around. Eighty pilgrims joined the convoy."
+          }
+        },
+        {
+          "id": "force_evac",
+          "label": "Disable their engines and take them aboard by force.",
+          "preview": "+4 Orin Trust • +60 Cryo-Souls • -10 Choir Rep • Combat",
+          "fx": {
+            "trust": {
+              "orin": 4
+            },
+            "souls": 60,
+            "rep": {
+              "choir": -10
+            },
+            "triggerCombat": [
+              "dr_choir_wisp",
+              "e2_weaver"
+            ]
+          }
+        },
+        {
+          "id": "let_go",
+          "label": "It's their choice. Let them go.",
+          "preview": "-12 Orin Trust • -6% Morale",
+          "fx": {
+            "trust": {
+              "orin": -12
+            },
+            "morale": -6
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "orin"
+        ],
+        "flags": [
+          "orin_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "anom_rook_prison_barge",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "rook",
+      "cinematicIntro": true,
+      "title": "PRISON BARGE // RED INK",
+      "text": "A Navy prison barge hangs abandoned in a debris field, its crew gone but its cells still powered and locked. Rook has the brass ledger open before the scan even finishes. He runs a thick finger down a column of red entries and stops. “Entries eighty to ninety-four. I sealed those cells myself.” He closes the book. “There are still people in there, Boss.”",
+      "choices": [
+        {
+          "id": "open_doors",
+          "label": "Open every cell and bring them aboard.",
+          "preview": "+10 Rook Trust • +40 Cryo-Souls • -8 Navy Rep",
+          "fx": {
+            "trust": {
+              "rook": 10
+            },
+            "souls": 40,
+            "rep": {
+              "navy": -8
+            },
+            "setFlags": {
+              "rook_barge_opened": true
+            },
+            "log": "CREW-ROOK: Rook opened fifteen cells he sealed years ago. He wrote each name into the ledger in blue ink."
+          }
+        },
+        {
+          "id": "take_codes",
+          "label": "Pull the barge's Navy access codes and leave.",
+          "preview": "-4 Rook Trust • +40 Credits",
+          "fx": {
+            "trust": {
+              "rook": -4
+            },
+            "credits": 40
+          }
+        },
+        {
+          "id": "move_on",
+          "label": "Too risky. It could be a trap.",
+          "preview": "-10 Rook Trust",
+          "fx": {
+            "trust": {
+              "rook": -10
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "rook"
+        ],
+        "flags": [
+          "rook_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "anom_rook_lieutenant",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "rook",
+      "cinematicIntro": true,
+      "title": "NAVY CUTTER // AN OLD FACE",
+      "text": "A Navy cutter hunting deserters blocks the next jump lane. Its captain hails by name. “Sergeant Tallis. You locked me in a head-compartment on the Demeter and walked off with my marines.” Rook gives a short laugh. “Lieutenant Dace. You got promoted.” “I got thirty years to think about it,” says Dace. “Come aboard alone, Sergeant. Let's talk.”",
+      "choices": [
+        {
+          "id": "rook_talks",
+          "label": "Let Rook go over and talk.",
+          "preview": "+8 Rook Trust • +6 Navy Rep • Gain Lieutenant's Codes",
+          "fx": {
+            "trust": {
+              "rook": 8
+            },
+            "rep": {
+              "navy": 6
+            },
+            "addCard": "lieutenants_codes",
+            "setFlags": {
+              "rook_dace_forgiven": true
+            },
+            "log": "CREW-ROOK: Lt. Dace admitted the Demeter was the day he stopped believing his orders. He handed Rook the Navy's current fleet codes."
+          }
+        },
+        {
+          "id": "fight_through",
+          "label": "Nobody goes over there. Fight through the blockade.",
+          "preview": "+4 Rook Trust • Combat",
+          "fx": {
+            "trust": {
+              "rook": 4
+            },
+            "triggerCombat": [
+              "e2_navy_frigate",
+              "e1_cutter"
+            ]
+          }
+        },
+        {
+          "id": "burn_around",
+          "label": "Plot a long way around them.",
+          "preview": "-4 Rook Trust • -1 ⛽ Fuel",
+          "fx": {
+            "trust": {
+              "rook": -4
+            },
+            "fuel": -1
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "rook"
+        ],
+        "flags": [
+          "rook_bonded_2"
+        ]
+      }
+    },
+    {
+      "id": "anom_nephalia_last_miner",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "nephalia",
+      "cinematicIntro": true,
+      "title": "A LONE LIFEPOD // ONE NAME",
+      "text": "A battered mining lifepod tumbles past, its beacon almost dead. Inside is one old man, oxygen nearly gone, too weak to answer the hail. Nephalia is already pinning up her hair. “I can mend him, or I can sit with him. One of those takes an hour. Either way,” she says gently, “nobody should die out here without someone knowing their name.”",
+      "choices": [
+        {
+          "id": "mend_him",
+          "label": "Bring him aboard. Nephalia, mend him.",
+          "preview": "+8 Nephalia Trust • +6% Morale • +1 Cryo-Soul",
+          "fx": {
+            "trust": {
+              "nephalia": 8
+            },
+            "morale": 6,
+            "souls": 1,
+            "setFlags": {
+              "nephalia_miner_saved": true
+            },
+            "log": "CREW-NEPHALIA: Nephalia mended an old belt miner named Teodor Vasz. He insists on helping in the galley."
+          }
+        },
+        {
+          "id": "sit_vigil",
+          "label": "Let her sit with him until the end.",
+          "preview": "+10 Nephalia Trust • +4% Morale • -1 ⛽ Fuel",
+          "fx": {
+            "trust": {
+              "nephalia": 10
+            },
+            "morale": 4,
+            "fuel": -1,
+            "log": "CREW-NEPHALIA: Nephalia kept vigil for a dying miner and tied his knot into her cord: Teodor Vasz, who hummed off-key."
+          }
+        },
+        {
+          "id": "keep_moving",
+          "label": "We can't stop for one person.",
+          "preview": "-8 Nephalia Trust",
+          "fx": {
+            "trust": {
+              "nephalia": -8
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "nephalia"
+        ],
+        "flags": [
+          "nephalia_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "anom_nephalia_mirrors",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "nephalia",
+      "cinematicIntro": true,
+      "title": "THE SEARING MIRRORS // STILL BURNING",
+      "text": "Deep-scan finds the orbital mirror array that burned Ascalon, still powered and slowly turning toward a mining colony below. Nephalia's knot-cord is wrapped so tight around her wrist that her knuckles are white. “Twenty-two years. They are aiming it again.” Her ward-pins begin to glow. “Commander. Please.”",
+      "choices": [
+        {
+          "id": "ward_colony",
+          "label": "Nephalia shields the colony while we evacuate it.",
+          "preview": "+12 Nephalia Trust • +100 Cryo-Souls • -10 Hull HP • Gain Ascalon Bell",
+          "fx": {
+            "trust": {
+              "nephalia": 12
+            },
+            "souls": 100,
+            "hull": -10,
+            "addCard": "ascalon_bell",
+            "setFlags": {
+              "nephalia_colony_warded": true
+            },
+            "log": "CREW-NEPHALIA: Nephalia held a ward over a mining colony while the convoy took everyone aboard. This time the bell rang for the living."
+          }
+        },
+        {
+          "id": "shatter_mirrors",
+          "label": "Destroy the mirror array.",
+          "preview": "+10 Nephalia Trust • Combat",
+          "fx": {
+            "trust": {
+              "nephalia": 10
+            },
+            "setFlags": {
+              "nephalia_mirrors_broken": true
+            },
+            "triggerCombat": [
+              "e3_aegis_bastion",
+              "dr_archon_node"
+            ]
+          }
+        },
+        {
+          "id": "turn_away",
+          "label": "We can't save everyone. Keep going.",
+          "preview": "-15 Nephalia Trust • -8% Morale",
+          "fx": {
+            "trust": {
+              "nephalia": -15
+            },
+            "morale": -8
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "nephalia"
+        ],
+        "flags": [
+          "nephalia_searing_truth"
+        ]
+      }
     }
   ],
   "awayMissions": [

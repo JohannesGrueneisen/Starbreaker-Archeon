@@ -1,9 +1,12 @@
 <!DOCTYPE html>
+<!-- STARBREAKER: ARCHEON — App 2 Art Foundry & Hardpoint Rigger — v3.5.0 (game build 3.5.0, 2026-12-17)
+     v3.5.0: 106 unique card-art slots (card_<id>) in 5 per-ship tabs; optional, only AI art is exported.
+     v3.4:   built-in crew DNA seed, art variants, placeholder report. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>STARBREAKER // ART FOUNDRY & HARDPOINT RIGGER v3.4 Claude (App 2 of 3)</title>
+<title>STARBREAKER // ART FOUNDRY & HARDPOINT RIGGER v3.5.0 (App 2 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -87,7 +90,7 @@
     <div class="w-2.5 h-8 rounded-full bg-gradient-to-b from-sky-400 via-amber-400 to-emerald-400"></div>
     <div>
       <div class="text-sm sm:text-base font-black tracking-wider text-slate-50">
-        STARBREAKER <span class="text-sky-400">//</span> <span class="text-amber-400">ART FOUNDRY &amp; HARDPOINT RIGGER v3.4</span>
+        STARBREAKER <span class="text-sky-400">//</span> <span class="text-amber-400">ART FOUNDRY &amp; HARDPOINT RIGGER v3.5.0</span>
       </div>
       <div class="text-[10px] font-bold tracking-widest text-sky-300/85 uppercase">
         App 2 of 3 • Story-Locked Crew DNA &amp; Cards • ▲ Dorsal / ▼ Ventral Rigger • #00FF44 Solid-Belly Cutouts
@@ -1286,6 +1289,7 @@
     }
 
     await ensureVariantSlots();
+    await ensureCoreCardSlots();
     Studio.storySource = `${story.title || sourceLabel} (${Object.keys(CREW_DNA).length} Crew)`;
     document.getElementById('story-badge').textContent = `📜 ${Studio.storySource}`;
     populateRigShipSelect();
@@ -1512,8 +1516,15 @@
     { id: 'planets', label: '🪐 Parallax Planets' },
     { id: 'backdrops', label: '🌌 Space & Cutscenes' },
     { id: 'interiors', label: '🏢 Indoor Decks & Rooms' },
-    { id: 'variants', label: '🎲 Art Variants (Random Per Encounter)' }
+    { id: 'variants', label: '🎲 Art Variants (Random Per Encounter)' },
+    { id: 'cardart_vanguard', label: '🖼️ Unique Card Art: Vanguard' },
+    { id: 'cardart_spectre', label: '🖼️ Unique Card Art: Spectre-7' },
+    { id: 'cardart_sovereign', label: '🖼️ Unique Card Art: Sovereign' },
+    { id: 'cardart_aeon', label: '🖼️ Unique Card Art: Aeon-X Singularity' },
+    { id: 'cardart_neutral', label: '🖼️ Unique Card Art: Neutral / Market' }
   ];
+  /* v3.5: optional categories — only generated (AI) art is exported, and ⚡ Generate Missing on "All" skips them */
+  const isOptionalCat = (cat) => cat === 'variants' || /^cardart_/.test(cat || '');
 
   /* =========================================================================
      v3.4 MULTI-VARIANT ART POOLS — <id>__v2 / <id>__v3 for every regular enemy hull & derelict room.
@@ -1552,6 +1563,55 @@
         if (b.cat === 'ships' && Studio.rigs[b.id] && !Studio.rigs[vid]) {
           Studio.rigs[vid] = JSON.parse(JSON.stringify(Studio.rigs[b.id]));
         }
+      }
+    }
+  }
+
+  /* =========================================================================
+     v3.5 UNIQUE CARD ART — every ship / neutral card gets its own slot `card_<cardId>`.
+     App 3 v3.5 uses card_<cardId> when it exists and falls back to the shared category art otherwise,
+     so you can fill these in gradually (one ship tab at a time) without breaking anything.
+     Rows: [id, name, ship, type, mount, sharedFallbackArt, desc] — generated from sb_data.js v3.5.0.
+     ========================================================================= */
+  const CORE_CARD_ART = [["v_autocannon", "30mm Dorsal PDC", "vanguard", "weapon", "dorsal_turret", "card_cannon", "Dorsal Mount. Fire dorsal rotary burst for 6 damage."], ["v_ventral_flak", "Ventral Belly Cannon", "vanguard", "weapon", "ventral_turret", "card_cannon", "Ventral Mount. Fire lower-belly cannon for 5 damage and +2 Shields."], ["v_deflector", "Deflector Grid", "vanguard", "system", "", "card_shield", "Raise +5 Shields."], ["v_railgun", "Heavy Gauss Railgun", "vanguard", "weapon", "dorsal_turret", "card_railgun", "Dorsal Mount. Deal 12 damage and apply 2 Exposed."], ["v_shield_ram", "Aegis Kinetic Slam", "vanguard", "weapon", "ventral_turret", "card_armor", "Ventral Mount. Gain +3 Shields, then deal damage equal to your total Shields."], ["v_twin_flak", "Twin Flak Battery", "vanguard", "weapon", "dorsal_turret", "card_cannon", "Dorsal Mount. Fire 2 rapid flak bursts for 4 damage each."], ["v_crossfire", "Dorsal-Ventral Crossfire", "vanguard", "weapon", "dual_turret", "card_railgun", "Fire BOTH Dorsal & Ventral batteries for 5 damage x 2 and apply 1 Exposed."], ["v_keel_mortar", "Keel Siege Howitzer", "vanguard", "weapon", "ventral_turret", "card_cannon", "Ventral Mount. Deal 15 heavy shell damage and apply 2 Jammed."], ["v_capacitor_bank", "Armored Capacitor Bank", "vanguard", "system", "", "card_shield", "Gain +7 Shields and Draw 1 card."], ["v_reactive_slam", "Bulkhead Bracing", "vanguard", "system", "", "card_armor", "Gain +6 Shields and +1 Plating."], ["v_salvo_loader", "Torpedo Magazine Pod", "vanguard", "weapon", "torpedo_bay", "card_missile", "Torpedo Bay. Launch armored warhead for 10 damage and Draw 1 card."], ["v_ablative", "Ablative Bulkheads", "vanguard", "module", "", "card_armor", "Gain +3 Plating and +4 Shields. Single-Use."], ["v_vent_coolant", "Emergency Coolant Vent", "vanguard", "system", "", "card_reactor", "Lose 3 Hull HP. Gain +2⚡ Energy and Draw 2 cards. Single-Use."], ["v_siege_lance", "Siege Spinal Lance", "vanguard", "weapon", "spinal_mount", "card_railgun", "Spinal Mount. Deal 24 damage. Power affects this weapon 3x!"], ["v_broadside", "Rolling Broadside", "vanguard", "weapon", "ventral_turret", "card_cannon", "Ventral Mount. Deal 7 damage to ALL enemies and gain +4 Shields."], ["v_overdrive", "Weapons Overdrive", "vanguard", "module", "", "card_reactor", "Gain +2 Power for the rest of combat. Single-Use."], ["v_fortify", "Overcharge Citadel", "vanguard", "system", "", "card_shield", "Double your current Shields! Single-Use."], ["v_piercer", "Sabot Bunker-Buster", "vanguard", "weapon", "dorsal_turret", "card_railgun", "Dorsal Mount. Shatter ALL target Shields, then deal 9 damage and 1 Exposed."], ["v_munitions", "Armored Magazine", "vanguard", "weapon", "ventral_turret", "card_armor", "Ventral Mount. Deal 8 damage. Gain +6 Shields at the start of next turn."], ["v_counter_battery", "Counter-Battery Core", "vanguard", "module", "dorsal_turret", "card_armor", "Gain +3 Plating and deal 4 counter-damage whenever hit. Single-Use."], ["v_omega_salvo", "Omega Torpedo Salvo", "vanguard", "weapon", "torpedo_bay", "card_missile", "Torpedo Bay. Fire 3 waves of 6 damage at ALL enemies. Adds 1 Overheat to Discard."], ["s_pulse", "Dorsal Pulse Laser", "spectre", "weapon", "dorsal_turret", "card_stealth", "Dorsal Mount. Fire 2 precision laser pulses for 3 damage each."], ["s_belly_laser", "Ventral Sabotage Beam", "spectre", "weapon", "ventral_turret", "card_plasma", "Ventral Mount. Slice lower hull for 5 damage and apply 1 Jammed."], ["s_cloak", "Optical Phase Cloak", "spectre", "system", "", "card_stealth", "Gain +5 Shields and +1 Evasion."], ["s_needle", "Plasma Needle", "spectre", "weapon", "ventral_turret", "card_plasma", "Ventral Mount. Deal 4 damage and ignite 4 Plasma Burn."], ["s_dart_pod", "Micro-Dart Pod", "spectre", "system", "torpedo_bay", "card_missile", "Torpedo Bay. Load two 0-cost Micro-Darts into your hand."], ["s_shadow_torp", "Cold-Launch Seekers", "spectre", "weapon", "torpedo_bay", "card_missile", "Torpedo Bay. Cold-launch stealth warhead for 8 damage and 3 Plasma Burn."], ["s_phase_strike", "Phase-Shift Slash", "spectre", "weapon", "dual_turret", "card_stealth", "Fire Dorsal & Ventral emitters for 7 damage and gain +1 Evasion."], ["s_cooling_shroud", "Baffled Heat-Sink", "spectre", "system", "", "card_stealth", "0⚡ Silent Running: Gain +4 Shields and Draw 1 card."], ["s_emp_needle", "Drive-Crippler Spike", "spectre", "weapon", "ventral_turret", "card_railgun", "Ventral Mount. Deal 8 damage, 1 Exposed & directly cripple target Engines!"], ["s_phantom_coil", "Mirage Emitter Core", "spectre", "module", "", "card_stealth", "Gain +2 Plating, +1 Evasion, and +1 Power. Single-Use."], ["s_ambush", "Decloak Ambush", "spectre", "weapon", "dorsal_turret", "card_stealth", "Dorsal Mount. Deal 5 damage. Deals DOUBLE damage while you have Evasion!"], ["s_catalyst", "Thermal Catalyst", "spectre", "system", "", "card_plasma", "Double the target's Plasma Burn! Single-Use."], ["s_barrel_roll", "Zero-G Thruster Roll", "spectre", "system", "", "card_stealth", "Gain +7 Shields and Draw 2 cards."], ["s_ecm_virus", "Black-Ice ECM Virus", "spectre", "system", "", "card_stealth", "Apply 2 Jammed and 2 Exposed to ALL enemies. Single-Use."], ["s_finisher", "Vector Execution", "spectre", "weapon", "dorsal_turret", "card_railgun", "Dorsal Mount. Deal 5 damage + 3 bonus damage per card played this turn."], ["s_ghost_shroud", "Phantom Shroud", "spectre", "system", "", "card_stealth", "Gain +2 Evasion and +8 Shields. Single-Use."], ["s_toxic_torp", "Thermite Cloud Torpedo", "spectre", "weapon", "torpedo_bay", "card_plasma", "Torpedo Bay. Deal 3 damage and ignite 5 Plasma Burn on ALL enemies."], ["s_hotwire", "Hotwire Bypass", "spectre", "system", "", "card_reactor", "Gain +1⚡ Energy and Draw 1 card. Single-Use."], ["s_siphon_lance", "Thermal Siphon Lance", "spectre", "weapon", "spinal_mount", "card_plasma", "Spinal Mount. Deal 9 damage. If target has Plasma Burn, gain +1⚡ & Draw 1."], ["s_auto_darts", "Autoload Dart Rack", "spectre", "module", "torpedo_bay", "card_missile", "Torpedo Bay. Start of each turn: add a 0-cost Micro-Dart to hand. Single-Use."], ["s_phantom_flurry", "Shadow Barrage", "spectre", "weapon", "dual_turret", "card_stealth", "Unleash 4 rapid dorsal/ventral sweeps of 4 damage across ALL enemies."], ["c_point", "Dorsal Point-Laser", "sovereign", "weapon", "dorsal_turret", "card_cannon", "Dorsal Mount. Fire upper carrier defense turret for 5 damage."], ["c_ventral_ciws", "Ventral Flak Screen", "sovereign", "weapon", "ventral_turret", "card_cannon", "Ventral Mount. Fire lower mandrel CIWS for 4 damage and +3 Shields."], ["c_barrier", "Hangar Force-Curtain", "sovereign", "system", "", "card_shield", "Project +5 Shields across launch mandibles."], ["c_viper", "Launch Viper Wing", "sovereign", "system", "hangar_bay", "card_carrier", "Open Hangar Bay & deploy 1 Viper Fighter (4 dmg/turn)."], ["c_scramble", "Scramble Squadron", "sovereign", "system", "hangar_bay", "card_carrier", "Command ALL orbiting craft to fire/shield immediately! Draw 1 card."], ["c_flight_director", "Ventral Target Painter", "sovereign", "weapon", "ventral_turret", "card_carrier", "Ventral Mount. Deal 5 damage, apply 1 Exposed & command Squadron to fire!"], ["c_torp_escort", "Mandible Torpedo Pod", "sovereign", "weapon", "torpedo_bay", "card_missile", "Torpedo Bay. Fire 8 torpedo damage and launch 1 Viper Fighter."], ["c_combat_air_patrol", "CAP Flak Matrix", "sovereign", "system", "hangar_bay", "card_shield", "Establish Combat Air Patrol: Gain +6 Shields and +2 Plating."], ["c_bomber_wing", "Heavy Strike Sortie", "sovereign", "system", "hangar_bay", "card_bomber", "Deploy 1 Ion Heavy Bomber, then trigger ALL active craft! Single-Use."], ["c_repair_tender", "Hull-Weld Tender Drone", "sovereign", "system", "hangar_bay", "card_reactor", "Launch 1 Aegis Drone and repair +4 Flagship Hull HP. Single-Use."], ["c_aegis", "Deploy Aegis Drone", "sovereign", "system", "hangar_bay", "card_shield", "Deploy 1 Aegis Drone (4 Shields/turn) and gain +3 Shields."], ["c_ion_bomber", "Launch Ion Bomber", "sovereign", "system", "hangar_bay", "card_bomber", "Open Heavy Hangar & deploy 1 Ion Heavy Bomber (6 AoE dmg/turn)."], ["c_uplink", "Squadron Tactical AI", "sovereign", "module", "", "card_carrier", "Gain +2 Wing Focus (+2 output to all Vipers, Aegis & Ion Bombers). Single-Use."], ["c_expanded_hangar", "Magnetic Catapult Deck", "sovereign", "module", "hangar_bay", "card_carrier", "Gain +2 Max Squadron Bays and deploy 1 Viper Fighter. Single-Use."], ["c_alpha_strike", "Carrier Alpha Strike", "sovereign", "weapon", "dorsal_turret", "card_bomber", "Dorsal Mount. Deal 7 damage + 5 per active craft, then trigger ALL squadron craft!"], ["c_escort_screen", "Escort Perimeter", "sovereign", "system", "", "card_shield", "Gain +4 Shields + 4 Shields per active craft. Draw 1 card."], ["c_dual_launch", "Twin-Bay Sortie", "sovereign", "system", "hangar_bay", "card_carrier", "Slide open both hangars: deploy 1 Viper Fighter & 1 Aegis Drone. Single-Use."], ["c_bombing_run", "Torpedo Bombing Run", "sovereign", "weapon", "torpedo_bay", "card_bomber", "Torpedo Bay. Deal 8 AoE damage. If an Ion Bomber is active, apply 2 Exposed & 1 Jammed."], ["c_emergency_dock", "Combat Recovery Dock", "sovereign", "system", "hangar_bay", "card_reactor", "Recall oldest active craft into hangar to gain +2⚡ Energy & +7 Shields."], ["c_drone_foundry", "Automated Flight Foundry", "sovereign", "module", "hangar_bay", "card_carrier", "Start of each turn: automatically assemble & launch a random squadron craft. Single-Use."], ["c_ark_spinal", "Mandible Convergence Beam", "sovereign", "weapon", "spinal_mount", "card_railgun", "Spinal Mount. Fire 12 damage across ALL enemies & launch 1 Ion Heavy Bomber!"], ["a_bolt", "Dorsal Graviton Shear", "aeon", "weapon", "dorsal_turret", "card_void", "Dorsal Mount. Fire upper graviton projector for 6 damage."], ["a_ventral_shear", "Ventral Horizon Ray", "aeon", "weapon", "ventral_turret", "card_solar", "Ventral Mount. Fire lower horizon emitter for 5 damage and +2 Shields."], ["a_ward", "Event-Horizon Ward", "aeon", "system", "", "card_void", "Raise +5 Shields (+50% while in Void Shell)."], ["a_solar", "Solar Ignition", "aeon", "weapon", "dorsal_turret", "card_solar", "Dorsal Mount. Deal 6 damage and enter Solar Flare (2x weapon damage)."], ["a_void", "Void Folding", "aeon", "system", "", "card_void", "Gain +6 Shields and enter Void Shell (+2⚡ Energy on exit)."], ["a_flip", "Polarity Inversion", "aeon", "weapon", "ventral_turret", "card_solar", "Ventral Mount. Deal 8 damage. Flip Stance between Void Shell and Solar Flare!"], ["a_event_lance", "Twin-Arc Photonic Sweep", "aeon", "weapon", "dual_turret", "card_solar", "Fire Dorsal & Ventral beams for 4 damage x 2 and apply 1 Exposed."], ["a_singularity_well", "Gravity-Well Torpedo", "aeon", "weapon", "torpedo_bay", "card_void", "Torpedo Bay. Deal 9 damage, apply 2 Exposed, and enter Void Shell."], ["a_solar_corona", "Corona Radiance", "aeon", "system", "", "card_solar", "Gain +6 Shields, +1 Power, and enter Solar Flare."], ["a_void_siphon_card", "Entropy Belly Beam", "aeon", "weapon", "ventral_turret", "card_void", "Ventral Mount. Deal 7 damage, 4 Plasma Burn, and Draw 1 card."], ["a_prism_array", "Tachyon Relay Array", "aeon", "module", "", "card_reactor", "Gain +2 Plating, +1 Power, and Draw 1 card. Single-Use."], ["a_calm_collapse", "Equilibrium Collapse", "aeon", "system", "", "card_void", "Gain +8 Shields, exit current Stance, and Draw 2 cards."], ["a_solar_lance", "Helios Spinal Lance", "aeon", "weapon", "spinal_mount", "card_solar", "Spinal Mount. Deal 14 damage. Costs 1 less ⚡ while in Solar Flare."], ["a_gravity_torp", "Singularity Torpedo", "aeon", "weapon", "torpedo_bay", "card_void", "Torpedo Bay. Deal 8 AoE damage. If in Void Shell, apply 2 Jammed to ALL."], ["a_resonance", "Harmonic Horizon Core", "aeon", "module", "", "card_reactor", "Whenever you change or exit Stance, gain +4 Shields & Draw 1 card. Single-Use."], ["a_tachyon_step", "Tachyon Phase-Step", "aeon", "system", "", "card_void", "Exit your active Stance to Draw 2 cards (requires active Stance)."], ["a_supernova", "Supernova Discharge", "aeon", "weapon", "spinal_mount", "card_solar", "Spinal Mount. Deal 16 damage to ALL enemies, then enter Void Shell. Single-Use."], ["a_apex", "Apex Singularity", "aeon", "system", "", "card_solar", "Enter Apex Singularity (3x weapon dmg!), gain +2⚡ & Draw 1. Single-Use."], ["a_chrono_ward", "Chrono-Stasis Capacitor", "aeon", "system", "", "card_reactor", "Gain +8 Shields. Unused ⚡ Energy carries over to your next turn."], ["a_phase_dagger", "Quantum Echo Bolt", "aeon", "weapon", "ventral_turret", "card_void", "Ventral Mount. Deal 4 damage. Returns from Discard to Hand on Stance change!"], ["a_rift_barrage", "Rift Cascade", "aeon", "weapon", "dorsal_turret", "card_solar", "Dorsal Mount. Fire 3 graviton bolts for 5 damage each and gain +1 Power."], ["cap_syndicate_rail", "Captured Corsair Rail-Pod", "neutral", "weapon", "dorsal_turret", "card_railgun", "[Boarding Trophy] Dorsal Mount. Deal 12 damage and plunder +8 Credits. Single-Use."], ["cap_choir_lance", "Choir Singularity Beam", "neutral", "weapon", "spinal_mount", "card_void", "[Boarding Trophy] Spinal Mount. Deal 11 AoE damage & 4 Plasma Burn."], ["cap_navy_torp", "Admiralty Siege Torpedo", "neutral", "weapon", "torpedo_bay", "card_missile", "[Boarding Trophy] Torpedo Bay. Strip target Shields, deal 15 dmg & 2 Exposed."], ["cap_archon_drone", "Hijacked Archon Bay", "neutral", "system", "hangar_bay", "card_bomber", "[Boarding Trophy] Deploy 1 Ion Heavy Bomber & 1 Viper Fighter! Single-Use."], ["n_nanite_patch", "Hull Nanite Sealant", "neutral", "system", "", "card_reactor", "Repair +6 Flagship Hull HP. Single-Use."], ["n_emp_torpedo", "Broad-Spectrum EMP", "neutral", "weapon", "torpedo_bay", "card_bomber", "Torpedo Bay. Shatter ALL enemy Shields, deal 4 AoE dmg & 2 Jammed. Single-Use."], ["n_flux_cell", "Tachyon Flux Cell", "neutral", "system", "", "card_reactor", "Surge +2⚡ Reactor Energy immediately. Single-Use."], ["n_sensor_lock", "Deep-Scan Telemetry", "neutral", "system", "", "card_stealth", "Apply 2 Exposed to target and Draw 2 cards. Single-Use."], ["n_cleanse", "Firewall Purge", "neutral", "system", "", "card_shield", "Gain +8 Shields and purge all negative debuffs on your ship."], ["n_antimatter_lance", "Antimatter Spinal Slug", "neutral", "weapon", "spinal_mount", "card_railgun", "Spinal Mount. Fire hyper-velocity antimatter slug for 22 damage. Single-Use."], ["n_point_defense", "Automated Dorsal CIWS", "neutral", "weapon", "dorsal_turret", "card_cannon", "Dorsal Mount. Sweep ALL enemies for 5 damage and raise +5 Shields."], ["n_salvage_grapple", "Engine-Breaker Grapple", "neutral", "weapon", "torpedo_bay", "card_missile", "Torpedo Bay. Deal 9 damage & directly damage target Engines for Boarding Capture!"], ["n_ventral_turret", "Ventral Autogun Pod", "neutral", "weapon", "ventral_turret", "card_cannon", "Ventral Mount. Fire belly turret for 7 damage and apply 1 Jammed."], ["n_dorsal_rail", "Dorsal Mass-Driver", "neutral", "weapon", "dorsal_turret", "card_railgun", "Dorsal Mount. Fire mass-driver slug for 9 damage and apply 1 Exposed."], ["n_cross_battery", "Synchronized Bracket Fire", "neutral", "weapon", "dual_turret", "card_railgun", "Bracket target with Dorsal & Ventral batteries for 8 damage x 2 and 1 Exposed."], ["n_fuel_siphon", "Salvage Leech Torpedo", "neutral", "weapon", "torpedo_bay", "card_missile", "Torpedo Bay. Deal 10 damage and siphon +10 Credits. Single-Use."], ["n_emergency_bulkhead", "Blast-Door Lockdown", "neutral", "system", "", "card_armor", "Gain +9 Shields now and +4 Shields at the start of next turn."], ["n_overclock_bus", "Reactor Bus Shunt", "neutral", "system", "", "card_reactor", "0⚡: Gain +1⚡ Energy & Draw 2 cards. Adds 1 Overheat to Discard. Single-Use."], ["n_chaff_cloud", "Countermeasure Chaff Pod", "neutral", "system", "", "card_stealth", "Pop radar chaff: Gain +5 Shields and +1 Evasion. Single-Use."], ["n_flak_curtain", "Ventral Shrapnel Curtain", "neutral", "weapon", "ventral_turret", "card_cannon", "Ventral Mount. Blanket ALL enemies for 6 damage and apply 1 Jammed."], ["n_target_painter", "Telemetry Spotlight", "neutral", "weapon", "ventral_turret", "card_stealth", "0⚡ Ventral Mount: Paint target for 3 damage and apply 2 Exposed."], ["n_auxiliary_drone", " Tow-Grid Escort Skiff", "neutral", "system", "hangar_bay", "card_carrier", "Deploy 1 autonomous Viper Fighter and gain +4 Shields. Single-Use."]];
+  const SHIP_LOOK = {
+    vanguard: 'the Vanguard-Class 3.1km gunmetal-titanium human dreadnought with stepped armored bow and blue fusion drives',
+    spectre: 'the Spectre-7 2.4km faceted obsidian-slate stealth blade cruiser with violet baffled thrusters',
+    sovereign: 'the Sovereign-Class 3.6km twin-prong Ark Carrier with a glowing cyan hangar trench between armored mandibles',
+    aeon: 'the Aeon-X 2.8km obsidian-titanium singularity warship with twin tuning-fork bow blades around a golden-violet graviton ring',
+    neutral: 'a battle-worn human capital warship of the Solarius Exodus fleet'
+  };
+  const MOUNT_LOOK = {
+    dorsal_turret: 'fired from an UPPER dorsal turret on top of the hull',
+    ventral_turret: 'fired from a LOWER ventral battery on the belly of the hull',
+    spinal: 'fired along the forward spinal axis',
+    torpedo_bay: 'launched from armored torpedo-bay shutters',
+    hangar_bay: 'launched from the illuminated hangar bay'
+  };
+  function coreCardPrompt(row) {
+    const [id, name, ship, type, mount, base, desc] = row;
+    const effect = String(desc || '').replace(/\[[^\]]*\]/g, '').replace(/[+\-]?\d+(?:\.\d+)?\s*(?:x\s*\d+)?/g, '').replace(/⚡/g, ' energy ').replace(/\s+/g, ' ').trim();
+    const role = type === 'weapon' ? 'a weapon firing' : type === 'craft' ? 'small craft launching' : type === 'system' ? 'a ship system / defensive effect activating' : 'a tactical effect';
+    return `16:10 hard-sci-fi card illustration, a single dramatic moment titled "${name}": ${role} on ${SHIP_LOOK[ship] || SHIP_LOOK.neutral}${MOUNT_LOOK[mount] ? ', ' + MOUNT_LOOK[mount] : ''}. Show what this card does: ${effect}. Unique composition, camera angle and colour accent so it is clearly different from the other cards of this ship, cinematic lighting, deep space or ship interior as fits, no text, no lettering, no UI.`;
+  }
+  async function ensureCoreCardSlots() {
+    for (const row of CORE_CARD_ART) {
+      const [cid, name, ship] = row;
+      const sid = 'card_' + cid;
+      let slot = Studio.manifest.find(m => m.id === sid);
+      if (slot && !/^cardart_/.test(slot.cat)) continue; /* a dedicated story/expansion slot already exists */
+      if (!slot) {
+        slot = { id: sid, cat: 'cardart_' + ship, cutout: false, w: 320, h: 200, name: `Card: ${name}`, prompt: coreCardPrompt(row), sharedArt: row[5] };
+        Studio.manifest.push(slot);
+      } else if (!Studio.vault[sid]?.customPrompt) {
+        Object.assign(slot, { cat: 'cardart_' + ship, name: `Card: ${name}`, prompt: coreCardPrompt(row), sharedArt: row[5] });
+      }
+      if (!Studio.vault[sid]) {
+        /* placeholder = the shared art it currently uses in-game (not exported until you generate real art) */
+        const shared = Studio.vault[row[5]];
+        const fb = shared?.dataUrl || makeProceduralFallback(Object.assign({}, slot, { id: sid + '_fb' }));
+        Studio.vault[sid] = { dataUrl: fb, rawDataUrl: fb, isAi: false };
+        Studio.imgs[sid] = await loadImg(fb);
       }
     }
   }
@@ -2270,7 +2330,7 @@
       const rec = Studio.vault[item.id];
       if (!rec?.dataUrl) continue;
       /* v3.4: only export variants that have real AI art — App 3 would otherwise roll a placeholder hull */
-      if (item.cat === 'variants' && !rec.isAi) continue;
+      if (isOptionalCat(item.cat) && !rec.isAi) continue;
       /* Keep PNG transparency intact for cutouts; optionally optimize opaque plates as WebP */
       assets[key] = (!item.cutout && useWebp) ? await convertDataUrlToWebp(rec.dataUrl) : rec.dataUrl;
       aiFlags[key] = !!rec.isAi;
@@ -2387,7 +2447,9 @@
     const customCards = Studio.manifest.filter(m => m.cat === 'cards');
     const dorsalShips = Object.values(Studio.rigs).filter(r => (r.turrets || []).some(t => t.mount === 'dorsal_turret') && (r.turrets || []).some(t => t.mount === 'ventral_turret')).length;
 
-    const stillFallback = Studio.manifest.filter(m => m.cat !== 'variants' && !Studio.vault[m.id]?.isAi);
+    const stillFallback = Studio.manifest.filter(m => !isOptionalCat(m.cat) && !Studio.vault[m.id]?.isAi);
+    const uniqueCardSlots = Studio.manifest.filter(m => /^cardart_/.test(m.cat));
+    const uniqueCardsDone = uniqueCardSlots.filter(m => Studio.vault[m.id]?.isAi).length;
     const variantSlots = Studio.manifest.filter(m => m.cat === 'variants');
     const variantsDone = variantSlots.filter(m => Studio.vault[m.id]?.isAi).length;
     const fbByCat = {};
@@ -2398,6 +2460,7 @@
       <div class="mb-2.5 p-3 rounded-lg bg-[#050b18] border ${stillFallback.length ? 'border-amber-400/40' : 'border-emerald-400/40'} text-xs">
         <strong class="${stillFallback.length ? 'text-amber-300' : 'text-emerald-300'}">${stillFallback.length ? `🖼️ ${stillFallback.length} slot(s) still on procedural fallback art` : '🖼️ Every required slot has AI art — nothing left to generate'}</strong>
         <div class="text-[11px] text-violet-200 mt-1">🎲 Optional art variants: <strong>${variantsDone} / ${variantSlots.length}</strong> generated (only generated variants are exported; open the 🎲 Art Variants tab and press ⚡ Generate Missing to add more).</div>
+        <div class="text-[11px] text-emerald-200 mt-1">🖼️ Unique card art: <strong>${uniqueCardsDone} / ${uniqueCardSlots.length}</strong> generated. Cards without it keep sharing their category art in-game. Open a 🖼️ Unique Card Art tab and press ⚡ Generate Missing to fill one ship at a time.</div>
         ${stillFallback.length ? `<div class="text-[10.5px] text-slate-400 mt-1">Tip: import your existing <code class="mono">starbreaker_assets.json</code> first so finished art is kept, then use ⚡ Generate Missing to fill only these.</div>
         <div class="mt-1.5 space-y-0.5 mono text-[10.5px] text-slate-300">${Object.entries(fbByCat).map(([c, ids]) => `<div><span class="text-sky-300">${esc(c)}</span> (${ids.length}): ${ids.slice(0, 14).map(esc).join(', ')}${ids.length > 14 ? ' …' : ''}</div>`).join('')}</div>` : ''}
       </div>
@@ -2478,11 +2541,11 @@
         SafeStore.set('sb_foundry_apikey', document.getElementById('api-key-input').value.trim());
         toast('Saved Gemini API Key in browser storage.');
       } else if (act === 'gen-missing') {
-        const missing = getFilteredItems().filter(m => !Studio.vault[m.id]?.isAi && (Studio.catFilter === 'variants' || m.cat !== 'variants'));
+        const missing = getFilteredItems().filter(m => !Studio.vault[m.id]?.isAi && (Studio.catFilter !== 'all' || !isOptionalCat(m.cat)));
         if (!missing.length) return toast('All assets in current view already have AI art!');
         runGenerationQueue(missing);
       } else if (act === 'gen-filtered') {
-        runGenerationQueue(getFilteredItems().filter(m => Studio.catFilter === 'variants' || m.cat !== 'variants'));
+        runGenerationQueue(getFilteredItems().filter(m => Studio.catFilter !== 'all' || !isOptionalCat(m.cat)));
       } else if (act === 'stop-queue') {
         Studio.stopRequested = true;
       } else if (act === 'quick-gen') {

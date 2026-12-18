@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.5.0 (game build 3.5.0, 2026-12-17)
+<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.6.0 (game build 3.6.0, 2026-12-17)
+     v3.6.0: star-chart zoom control + minimap overlay.
+     v3.5.1: build label.
      v3.5.0: star chart canvas scrolls horizontally on long maps.
      v3.4:   plain-language combat HUD tooltips. -->
 <html lang="en">
@@ -176,10 +178,17 @@ button:disabled { opacity: 0.42; pointer-events: none; }
 .trust-bar { width: 52px; height: 4px; background: rgba(15,23,42,0.95); border-radius: 3px; overflow: hidden; margin-top: 3px; }
 .trust-fill { height: 100%; background: var(--emerald); transition: width 0.25s; }
 
+#convoy-map-shell { flex: 1 1 auto; position: relative; min-height: 0; display: flex; }
 #convoy-map-wrap {
-  flex: 1 1 auto; position: relative; min-height: 0; overflow: auto;
+  flex: 1 1 auto; position: relative; min-height: 0; min-width: 0; overflow: auto;
   touch-action: pan-x pan-y; background: #030711;
 }
+.map-overlay { position: absolute; z-index: 5; }
+#map-zoom-ctl { top: 8px; right: 10px; display: flex; align-items: center; gap: 4px; background: rgba(3,7,17,0.82); border: 1px solid rgba(56,189,248,0.35); border-radius: 8px; padding: 3px 5px; }
+#map-zoom-ctl button { padding: 2px 8px; font-size: 13px; min-width: 28px; }
+#map-zoom-label { font-size: 11px; color: #7dd3fc; min-width: 34px; text-align: center; font-weight: 700; }
+#map-minimap { bottom: 10px; right: 12px; border: 1px solid rgba(56,189,248,0.45); border-radius: 6px; background: rgba(3,7,17,0.85); cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.5); }
+@media (max-width: 640px) { #map-minimap { width: 150px; height: 52px; } }
 #convoy-canvas { display: block; min-width: 760px; cursor: pointer; }
 .preview-dock {
   flex: 0 0 auto; background: var(--panel); border-top: 1px solid var(--border);
@@ -373,7 +382,7 @@ input[type="text"], textarea {
       <div class="hero-banner">
         <div>
           <div class="title-h1">STARBREAKER: <span>ARCHEON</span></div>
-          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.5.0</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.6.0</span></div>
         </div>
         <div class="pill-row">
           <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Purge Wave.">🎓 GUIDE</button>
@@ -456,8 +465,17 @@ input[type="text"], textarea {
 
   <div id="convoy-crew-strip" class="crew-strip scroll-x"></div>
 
-  <div id="convoy-map-wrap">
-    <canvas id="convoy-canvas"></canvas>
+  <div id="convoy-map-shell">
+    <div id="convoy-map-wrap">
+      <canvas id="convoy-canvas"></canvas>
+    </div>
+    <div id="map-zoom-ctl" class="map-overlay">
+      <button data-action="map-zoom" data-zoom="out" data-tip-title="Zoom Out" data-tip="Show more of the star chart at once. The widest setting fits the whole act on screen.">－</button>
+      <span id="map-zoom-label">1×</span>
+      <button data-action="map-zoom" data-zoom="in" data-tip-title="Zoom In" data-tip="Spread the stars out for a closer look. Drag or scroll to move around.">＋</button>
+      <button data-action="map-zoom" data-zoom="ship" data-tip-title="Find My Ship" data-tip="Scroll the chart back to your flagship.">🎯</button>
+    </div>
+    <canvas id="map-minimap" class="map-overlay" width="210" height="72" data-tip-title="Star-Chart Minimap" data-tip="The whole act at a glance. The white box is what's on screen; tap anywhere here to jump there. Red = the Purge Wave, cyan = your ship, gold = the boss."></canvas>
   </div>
 
   <div class="preview-dock">

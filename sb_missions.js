@@ -1,6 +1,4 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.5.0 (game build 3.5.0, 2026-12-17)
-   v3.5.0: recruiting an officer no longer adds cards; flags a welcome-aboard salvage pick instead.
-   v3.4:   forked away missions with support officers & combo perks, crew-aware events, speaker pools. */
+/* STARBREAKER: ARCHEON — MODULE 4 (v3.3): SOULFUL MULTI-TURN CREW CONVERSATIONS, ZERO-SCROLL STORY-FIRST DECKS, AWAY BIOSCAN & DRYDOCK */
 (function() {
   'use strict';
 
@@ -831,7 +829,7 @@
           id: 'rm_booth', name: 'Room 3/3 • Chief Engineer\'s Booth', artId: 'room_vault', hazard: 'Failing O2 Scrubbers',
           text: 'Inside the booth, a stranded specialist guards an intact deuterium rack and experimental weapon components.',
           actions: [
-            { id: 'recruit_specialist', label: '[RECRUIT OFFICER] Evacuate survivor specialist to Flagship Bridge', preview: 'Recruits an officer (their card is offered after your next battle) + +1 ⛽ Fuel', fx: { recruitNextCrew: true, fuel: 1, complete: true } },
+            { id: 'recruit_specialist', label: '[RECRUIT OFFICER] Evacuate survivor specialist to Flagship Bridge', preview: 'Recruits Unassigned Officer (+2 Deck Cards!) + +1 ⛽ Fuel', fx: { recruitNextCrew: true, fuel: 1, complete: true } },
             { id: 'strip_foundry', label: 'Extract experimental Subsystem & deuterium cells', preview: '+2 ⛽ Fuel, +45 Credits & Random Flagship Subsystem', fx: { fuel: 2, credits: 45, grantSubsys: true, complete: true } }
           ]
         }
@@ -875,7 +873,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.5.0',
+    VERSION: '3.3',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1308,9 +1306,9 @@
           r.crew.push(newOfficer);
           if (SB.Data && typeof SB.Data.syncStoryData === 'function') SB.Data.syncStoryData();
           if (typeof SB.syncCrewCardsAndArt === 'function') SB.syncCrewCardsAndArt();
-          /* v3.4: new officers no longer dump cards into the deck — one of theirs is offered in the next battle's salvage */
-          r.newOfficerPick = cid;
-          summary.push(`Recruited ${newOfficer.name} — one of their signature cards will be offered after your next battle`);
+          newOfficer.cards.forEach(cardId => { if (cardId) r.deck.push(cardId); });
+          if (SB.Combat && SB.Combat.refreshDeckMounts) SB.Combat.refreshDeckMounts();
+          summary.push(`Recruited ${newOfficer.name} (+${newOfficer.cards.length} Signature Deck Cards!)`);
 
           if (SB.Cutscene && SB.Cutscene.resolveTrigger) {
             const res = SB.Cutscene.resolveTrigger('crew_recruited', {
