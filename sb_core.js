@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.1 (game build 3.10.1, 2026-12-19)
+   v3.10.1: ✎ CALLSIGN opens an in-game editor with suggestions (browser pop-ups were blocked on some devices); new default callsigns LANTERN / SHEPHERD / LODESTAR, old placeholders replaced in existing saves.
    v3.10.0: ⏳ Tachyon Box (Echoes earned per run → 10 permanent unlocks); Purge Wave rebalanced so it can be outrun (one-step grace after a catch, preview line fixed); hyperlanes ✦ and Long Jump ⏭ on the star chart; tap any star to scout it; crew voices 🗣 (choice.voice, requires.trait, {by_Trait}); [[?flag: …]] lines; enemy scaling in SB.BALANCE (tuned by autoplay: ~5% first-try clears); crew short names kept.
    v3.9.0: Black-Box memory — SB.hasLog (log ids or phrases, survives loops), 📼 memoryTag on log-unlocked choices, anyFlags/logs/notLogs in cutscene requirements, archive explains logs.
    v3.8.4: Drift button on the left of the star-chart dock, Jump on the right.
@@ -1434,7 +1435,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.10.0',
+    BUILD: '3.10.1',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -1474,10 +1475,50 @@
       seenTips: {},
       archive: { loops: 1, unlockedLogs: ['LOG-00: Tachyon Black-Box online. Telemetry persists across hull losses.'], bestAct: 1 },
       slots: [
-        { callsign: 'CMDR. VALEN', wins: 0, runs: 0, run: null },
-        { callsign: 'PILOT ZERO', wins: 0, runs: 0, run: null },
-        { callsign: 'VANGUARD-3', wins: 0, runs: 0, run: null }
+        { callsign: 'LANTERN', wins: 0, runs: 0, run: null },
+        { callsign: 'SHEPHERD', wins: 0, runs: 0, run: null },
+        { callsign: 'LODESTAR', wins: 0, runs: 0, run: null }
       ]
+    },
+
+    /* v3.10.1: callsigns that fit a flagship running the Exodus (no crew names, no story names) */
+    CALLSIGN_IDEAS: ['LANTERN', 'SHEPHERD', 'LODESTAR', 'LAST LIGHT', 'EMBERWAKE', 'ARK WARDEN', 'RIM RUNNER', 'SOLACE',
+      'CINDER', 'HALCYON', 'NIGHTJAR', 'OUTRIDER', 'GATEKEEPER', 'PALE STAR', 'COLDWATER', 'DUSKWALKER',
+      'NORTHWIND', 'VIGILANT', 'FARSIGHT', 'STARWARD', 'TOWLINE', 'BELLWARD', 'KEEPSAKE', 'SEVENTH VAULT',
+      'WAYFARER', 'EVENTIDE', 'CORONA', 'HOLDFAST'],
+    OLD_DEFAULT_CALLSIGNS: ['CMDR. VALEN', 'PILOT ZERO', 'VANGUARD-3'],
+
+    openCallsignEditor(idx) {
+      const slot = this.state.slots[idx];
+      if (!slot) return;
+      const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+      const ideas = this.CALLSIGN_IDEAS.slice().sort(() => Math.random() - 0.5).slice(0, 8);
+      this.openModal(`✎ SLOT ${idx + 1} // PILOT CALLSIGN`, `
+        <p style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">Your crew will call you this on the bridge and in the logs. Up to 18 characters.</p>
+        <input id="callsign-input" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false"
+          value="${esc(slot.callsign)}"
+          style="width:100%;box-sizing:border-box;font-size:20px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:10px 12px;border-radius:8px;border:1px solid var(--gold);background:#0b1220;color:var(--gold);">
+        <div style="font-size:11.5px;color:var(--muted);margin:12px 0 6px;">Or pick one:</div>
+        <div class="pill-row" style="flex-wrap:wrap;gap:6px;">
+          ${ideas.map(n => `<button data-action="callsign-idea" data-name="${esc(n)}" style="font-size:12px;padding:4px 10px;">${esc(n)}</button>`).join('')}
+          <button data-action="callsign-reroll" data-slot="${idx}" style="font-size:12px;padding:4px 10px;" title="More ideas">🎲</button>
+        </div>
+      `, `<button data-action="close-modal">CANCEL</button><button data-action="callsign-save" data-slot="${idx}" class="btn-gold">✓ SAVE CALLSIGN</button>`);
+      const inp = document.getElementById('callsign-input');
+      if (inp) {
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); this.saveCallsign(idx); }
+          e.stopPropagation();
+        });
+        setTimeout(() => { try { inp.focus(); inp.select(); } catch (_) {} }, 60);
+      }
+    },
+    saveCallsign(idx) {
+      const inp = document.getElementById('callsign-input');
+      const name = inp ? inp.value.replace(/\s+/g, ' ').trim().slice(0, 18).toUpperCase() : '';
+      if (!name) { if (inp) inp.style.borderColor = '#f87171'; AudioEngine.playSfx('error'); return; }
+      this.state.slots[idx].callsign = name;
+      this.saveAll(); AudioEngine.playSfx('confirm'); this.closeModal(); this.renderTitle();
     },
 
     registerActions(map) { Object.assign(this.actions, map); },
@@ -1557,6 +1598,11 @@
             }
             if (slot.run.map) this.ensureStarWebCoords(slot.run.map, slot.run);
           }
+        });
+        /* v3.10.1: swap the old placeholder callsigns for the new defaults (custom names are kept) */
+        const fresh = ['LANTERN', 'SHEPHERD', 'LODESTAR'];
+        s.slots.forEach((slot, i) => {
+          if (slot && (!slot.callsign || this.OLD_DEFAULT_CALLSIGNS.indexOf(String(slot.callsign).toUpperCase()) >= 0)) slot.callsign = fresh[i] || 'LANTERN';
         });
         this.state.slots = s.slots;
       }
@@ -4580,11 +4626,21 @@
     },
     'toggle-music': () => AudioEngine.toggleMute(),
     'test-sfx': (b) => AudioEngine.playSfx(b.getAttribute('data-sfx') || 'railgun'),
-    'rename-slot': (b) => {
-      const idx = +b.getAttribute('data-slot');
-      const name = prompt('Enter Pilot Callsign:', SB.state.slots[idx].callsign);
-      if (name && name.trim()) { SB.state.slots[idx].callsign = name.trim().slice(0, 18).toUpperCase(); SB.saveAll(); SB.renderTitle(); }
+    /* v3.10.1: in-game editor (browser prompt() pop-ups are blocked in home-screen apps and some browsers) */
+    'rename-slot': (b) => { AudioEngine.playSfx('ui'); SB.openCallsignEditor(+b.getAttribute('data-slot')); },
+    'callsign-idea': (b) => {
+      const inp = document.getElementById('callsign-input');
+      if (inp) { inp.value = b.getAttribute('data-name') || ''; inp.style.borderColor = ''; inp.focus(); }
+      AudioEngine.playSfx('ui');
     },
+    'callsign-reroll': (b) => {
+      const inp = document.getElementById('callsign-input');
+      const typed = inp ? inp.value : null;
+      SB.openCallsignEditor(+b.getAttribute('data-slot'));
+      const inp2 = document.getElementById('callsign-input');
+      if (inp2 && typed != null) inp2.value = typed;
+    },
+    'callsign-save': (b) => SB.saveCallsign(+b.getAttribute('data-slot')),
     'new-slot': (b) => {
       SB.state.activeSlot = +b.getAttribute('data-slot');
       SB.rollCrewDraft(true);
