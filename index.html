@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.9.0 (game build 3.9.0, 2026-12-19)
+<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.10.0 (game build 3.10.0, 2026-12-19)
+     v3.10.0: ⏳ Tachyon Box button on the title; larger combat HUD pills; build label + cache-busters.
      v3.9.0: build label + cache-busters.
      v3.8.4: star-chart dock grid — Drift on the left, Jump on the right (stays split on narrow screens).
      v3.8.3: scripts load with ?v=<build> so browsers can't run stale cached game code.
@@ -137,14 +138,18 @@ button:disabled { opacity: 0.42; pointer-events: none; }
 
 /* COMPACT ICON BADGES FOR COMBAT SUBSYSTEMS & EFFECTS */
 .fx-ind {
-  display: inline-flex; align-items: center; gap: 3px;
-  padding: 2px 7px; border-radius: 7px; font-size: 11px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 8px; font-size: 13.5px; font-weight: 800; min-height: 26px;
   background: rgba(13, 25, 48, 0.92); border: 1px solid rgba(56, 189, 248, 0.35);
   color: #e2e8f0; cursor: help; white-space: nowrap;
 }
 .fx-ind:hover { border-color: var(--gold); transform: translateY(-1px); }
 .fx-ind.buff { border-color: rgba(52, 211, 153, 0.65); color: #a7f3d0; }
 .fx-ind.debuff { border-color: rgba(244, 63, 94, 0.72); color: #fecdd3; background: rgba(58, 12, 26, 0.85); }
+/* v3.10: bigger at-a-glance combat readouts */
+#cb-hull, #cb-mech-pill, #cb-energy { font-size: 14.5px !important; font-weight: 900; padding: 4px 11px; min-height: 30px; }
+#cb-hull { letter-spacing: 0.02em; }
+@media (max-width: 640px) { #cb-hull, #cb-mech-pill, #cb-energy { font-size: 13px !important; padding: 3px 8px; } .fx-ind { font-size: 12.5px; } }
 
 .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 10px; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 10px; }
@@ -407,7 +412,7 @@ input[type="text"], textarea {
       <div class="hero-banner">
         <div>
           <div class="title-h1">STARBREAKER: <span>ARCHEON</span></div>
-          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.9.0</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.10.0</span></div>
         </div>
         <div class="pill-row">
           <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Purge Wave.">🎓 GUIDE</button>
@@ -432,6 +437,7 @@ input[type="text"], textarea {
         <div class="pill-row">
           <button data-action="replay-prologue" style="font-size:11px;padding:4px 9px;">🎬 PROLOGUE</button>
           <span id="archive-badge" class="pill ok" data-tip-title="Tachyon Loop Archive" data-tip="Story logs recovered across runs persist permanently even when a flagship is lost.">🔁 LOOP 1 • 0 LOGS</span>
+          <button id="tachyon-badge" data-action="open-tachyon" class="btn-gold" style="font-size:12px;padding:4px 10px;" data-tip-title="⏳ Tachyon Box" data-tip="Permanent upgrades bought with Tachyon Echoes, earned every time a run ends. They apply to every new expedition.">⏳ TACHYON BOX</button>
         </div>
       </div>
       <div id="slots-grid" class="grid-3"></div>
@@ -579,11 +585,11 @@ window.addEventListener('unhandledrejection', function(e) {
   if (b) { b.style.display = 'block'; b.textContent = 'Async Notice: ' + (e.reason && e.reason.message ? e.reason.message : e.reason); }
 });
 </script>
-<script>window.SB_EXPECTED_BUILD = '3.9.0'; /* bump with every release: forces fresh scripts */</script>
-<script src="sb_core.js?v=3.9.0"></script>
-<script src="sb_data.js?v=3.9.0"></script>
-<script src="sb_combat.js?v=3.9.0"></script>
-<script src="sb_missions.js?v=3.9.0"></script>
+<script>window.SB_EXPECTED_BUILD = '3.10.0'; /* bump with every release: forces fresh scripts */</script>
+<script src="sb_core.js?v=3.10.0"></script>
+<script src="sb_data.js?v=3.10.0"></script>
+<script src="sb_combat.js?v=3.10.0"></script>
+<script src="sb_missions.js?v=3.10.0"></script>
 <script>
 window.addEventListener('DOMContentLoaded', function() {
   if (window.SB && typeof SB.boot === 'function') SB.boot();

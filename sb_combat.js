@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.7.0 (game build 3.7.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+   v3.10.0: big readable hull/shield bars with numbers and status chips; Evasion no longer banks across turns; enemy damage uses per-act scaling; elite/boss tallies for Echoes; Nanite Weave + Salvage Uplink unlocks; bonded officers shield you at the final boss; Echoes shown on defeat.
+   v3.8.3: boarding choices no longer print officer trust numbers.
    v3.7.0: battle trust changes respect bond ceilings.
    v3.6.0: Combat Speed setting scales every combat pause and banner (Normal / Fast / Very Fast).
    v3.5.0: battle save (start snapshot + per-turn checkpoint) with Continue/Restart, salvage survives reload, cleared-star tracking.
@@ -8,7 +10,7 @@
 
   const SB = window.SB = window.SB || {};
   /* v3.6: ☰ System → Combat Speed scales every combat pause (Normal 1x, Fast 0.55x, Very Fast 0.3x) */
-  const speedFactor = () => ({ fast: 0.55, vfast: 0.3 })[(SB.state && SB.state.combatSpeed) || 'normal'] || 1;
+  const speedFactor = () => { const k = (SB.state && SB.state.combatSpeed) || 'normal'; return k === 'instant' ? 0.0001 : (({ fast: 0.55, vfast: 0.3 })[k] || 1); }; /* 'instant' = automated playtests only */
   const wait = (ms) => new Promise((res) => setTimeout(res, ms * speedFactor()));
 
   /* Offscreen hull alpha-mask profiler: measures opaque bounds & auto-snaps hardpoints onto solid hull pixels */
@@ -134,6 +136,68 @@
     ctx.closePath();
   }
 
+  /* v3.10: one readable unit readout for player and enemies — big hull bar with the number inside, a separate
+     shield bar, a clear name, and status chips. Returns the total height drawn. */
+  function drawUnitHud(ctx, o) {
+    const { cx, top, width, arenaW, hp, maxHp, shield = 0, name, nameColor = '#f1f5f9', chips = [], hpColor, compact = false } = o;
+    const bw = width, bx = clampX(cx, bw, arenaW, 8) - bw / 2;
+    let y = top;
+    /* name */
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = `800 ${compact ? 11 : 12.5}px -apple-system, sans-serif`;
+    ctx.fillStyle = 'rgba(2,6,16,0.85)';
+    const nmW = Math.min(arenaW * 0.46, ctx.measureText(name).width);
+    const nmX = clampX(bx + bw / 2, nmW, arenaW, 8);
+    ctx.fillText(name, nmX + 1, y + 12, arenaW * 0.46);
+    ctx.fillStyle = nameColor;
+    ctx.fillText(name, nmX, y + 11, arenaW * 0.46);
+    y += compact ? 15 : 17;
+    /* shield bar (only when shielded) */
+    if (shield > 0) {
+      const sh = compact ? 7 : 9;
+      const frac = Math.max(0.08, Math.min(1, shield / Math.max(20, maxHp * 0.5)));
+      ctx.fillStyle = 'rgba(8,20,40,0.92)'; drawRoundRect(ctx, bx, y, bw, sh, sh / 2); ctx.fill();
+      ctx.fillStyle = '#38bdf8'; drawRoundRect(ctx, bx, y, Math.max(sh, bw * frac), sh, sh / 2); ctx.fill();
+      ctx.font = `900 ${compact ? 9 : 10.5}px -apple-system, sans-serif`;
+      ctx.fillStyle = '#e0f2fe'; ctx.textAlign = 'left';
+      ctx.fillText(`🛡 ${shield}`, bx + bw + 5, y + sh - 0.5);
+      ctx.textAlign = 'center';
+      y += sh + 3;
+    }
+    /* hull bar with the number inside */
+    const hh = compact ? 11 : 15;
+    const frac = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+    ctx.fillStyle = 'rgba(8,14,28,0.94)'; drawRoundRect(ctx, bx, y, bw, hh, 4); ctx.fill();
+    ctx.fillStyle = hpColor || (frac > 0.5 ? '#10b981' : frac > 0.25 ? '#f59e0b' : '#f43f5e');
+    if (frac > 0) { drawRoundRect(ctx, bx, y, Math.max(6, bw * frac), hh, 4); ctx.fill(); }
+    ctx.strokeStyle = shield > 0 ? '#38bdf8' : 'rgba(148,163,184,0.55)'; ctx.lineWidth = shield > 0 ? 1.8 : 1;
+    drawRoundRect(ctx, bx, y, bw, hh, 4); ctx.stroke();
+    ctx.font = `900 ${compact ? 9.5 : 11.5}px -apple-system, sans-serif`;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(`${Math.max(0, hp)} / ${maxHp}`, bx + bw / 2, y + hh - (compact ? 2 : 3.5));
+    y += hh + 4;
+    /* status chips */
+    if (chips.length) {
+      ctx.font = `800 ${compact ? 10 : 11.5}px -apple-system, sans-serif`;
+      const ch = compact ? 16 : 19, gap = 4;
+      const widths = chips.map(c => ctx.measureText(c.t).width + 12);
+      let total = widths.reduce((a, b) => a + b, 0) + gap * (chips.length - 1);
+      let x = clampX(bx + bw / 2, total, arenaW, 6) - total / 2;
+      chips.forEach((c, i) => {
+        ctx.fillStyle = c.bad ? 'rgba(58,12,26,0.94)' : 'rgba(10,24,46,0.94)';
+        ctx.strokeStyle = c.color || (c.bad ? '#f43f5e' : '#34d399'); ctx.lineWidth = 1.2;
+        drawRoundRect(ctx, x, y, widths[i], ch, ch / 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.bad ? '#fecdd3' : '#e2e8f0';
+        ctx.fillText(c.t, x + widths[i] / 2, y + ch - (compact ? 4 : 5));
+        x += widths[i] + gap;
+      });
+      y += ch + 2;
+    }
+    ctx.restore();
+    return y - top;
+  }
+
   function clampX(centerX, elemW, arenaW, pad = 10) {
     const half = elemW * 0.5;
     if (elemW + pad * 2 >= arenaW) return arenaW * 0.5;
@@ -146,7 +210,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.7.0',
+    VERSION: '3.10.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -236,7 +300,7 @@
       this.player = {
         shield: 0, shieldAnim: 0, shieldHitAngle: 0, shieldHitLife: 0,
         power: r.subsystems.includes('magnetic_rails') ? 1 : 0,
-        plating: r.subsystems.includes('reactive_hull') ? 2 : 0,
+        plating: (r.subsystems.includes('reactive_hull') ? 2 : 0) + (r.subsystems.includes('autoloader') ? 2 : 0),
         evasion: r.subsystems.includes('cloak_coil') ? 1 : 0,
         exposed: 0, jammed: 0, burn: 0,
         thorns: 0, stanceDance: 0, turnDart: 0, autoCraftTurn: 0,
@@ -262,14 +326,15 @@
       if (restore && Array.isArray(restore.enemies)) {
         this.enemies = restore.enemies;
       } else if (Array.isArray(forcedEnemyIds) && forcedEnemyIds.length) {
-        const mult = (r.diff || 1.0) * (1 + Math.max(0, r.col) * 0.03);
-        this.enemies = forcedEnemyIds.map((id, i) => SB.Data.instantiateEnemy(id, mult, i));
+        const sc = SB.Data.enemyScale ? SB.Data.enemyScale(r.act, Math.max(0, r.col), nodeType, r.diff || 1.0) : { hp: (r.diff || 1.0) * (1 + Math.max(0, r.col) * 0.03), dmg: null };
+        this.enemies = forcedEnemyIds.map((id, i) => SB.Data.instantiateEnemy(id, sc.hp, i, sc.dmg));
       } else {
         this.enemies = SB.Data.pickEncounter(r.act, Math.max(0, r.col), nodeType, r.diff || 1.0);
       }
       if (!restore && caughtByPurge && this.enemies.length < 3) {
         const hunterId = r.act >= 2 ? 'e1_picket' : 'dr_archon_node';
-        this.enemies.push(SB.Data.instantiateEnemy(hunterId, (r.diff || 1.0) * 1.1, 9));
+        const hs = SB.Data.enemyScale ? SB.Data.enemyScale(r.act, Math.max(0, r.col), 'combat', r.diff || 1.0) : { hp: (r.diff || 1.0), dmg: null };
+        this.enemies.push(SB.Data.instantiateEnemy(hunterId, hs.hp * 1.1, 9, hs.dmg));
       }
       this.enemies.forEach((e, i) => {
         e.entryX = 300 + i * 75;
@@ -441,6 +506,14 @@
 
         if (r.subsystems.includes('cryo_capacitor')) { this.energy += 1; this.addPopup(150, 120, '+1⚡ CRYO', '#fbbf24'); }
         if (r.subsystems.includes('autoloader')) await this.gainPlayerShield(4);
+        /* v3.10: at the final door, every officer whose bond you completed stands with you */
+        if (this.nodeType === 'boss' && r.act >= 3) {
+          const stand = (r.crew || []).filter(c => r.flags && r.flags[String(c.id).toLowerCase() + '_bonded_3']);
+          if (stand.length) {
+            await this.gainPlayerShield(4 * stand.length);
+            this.addPopup(220, 70, `★ ${stand.map(c => (c.shortName || String(c.name).split(' ').pop()).toUpperCase()).join(' • ')} STAND WITH YOU (+${4 * stand.length} 🛡)`, '#fbbf24');
+          }
+        }
         if (r.subsystems.includes('flight_uplink')) await this.deploySquadronCraft('viper');
         if (r.subsystems.includes('admiralty_cipher')) {
           SB.Audio.playSfx('emp', 0.35);
@@ -1029,6 +1102,8 @@
         this.cardsPlayedTurn = 0;
         this.player.shield = this.nextTurnShield;
         this.nextTurnShield = 0;
+        /* v3.10: Evasion no longer banks across turns (playtests: stacked cloaks dodged nearly every hit) */
+        this.player.evasion = 0;
         if (this.player.exposed > 0) this.player.exposed -= 1;
         if (this.player.jammed > 0) this.player.jammed -= 1;
 
@@ -1068,7 +1143,7 @@
     },
 
     calcEnemyHitDmg(enemy, baseDmg) {
-      let d = (baseDmg + enemy.power) * (enemy.diffMult ? Math.min(1.35, 0.85 + enemy.diffMult * 0.15) : 1);
+      let d = (baseDmg + enemy.power) * (enemy.dmgMult != null ? enemy.dmgMult : (enemy.diffMult ? Math.min(1.35, 0.85 + enemy.diffMult * 0.15) : 1));
       if (enemy.enginesCrippled) d *= 0.7;
       if (enemy.jammed > 0) d *= 0.75;
       if (this.stance === 'solar') d *= 1.5;
@@ -1103,7 +1178,7 @@
         enemy.spawnCd = mv.cd || 3;
         SB.Audio.playSfx('hangar', 0.45);
         await wait(165);
-        const drone = SB.Data.instantiateEnemy(mv.spawn, enemy.diffMult || 1.0, this.enemies.length);
+        const drone = SB.Data.instantiateEnemy(mv.spawn, enemy.diffMult || 1.0, this.enemies.length, enemy.dmgMult);
         drone.entryX = 65;
         drone.hangarOpen = 0;
         drone.hangarTarget = 0;
@@ -1198,7 +1273,7 @@
 
       SB.openModal(`CRIPPLED WARSHIP HAIL // ${enemy.name.toUpperCase()}`, `
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
-          Enemy drive thrusters are disabled (${enemy.hp}/${enemy.maxHp} Hull). Select a boarding or mercy protocol to preview Crew Trust, Faction Reputation, and Deck Armament outcomes before executing:
+          Enemy drive thrusters are disabled (${enemy.hp}/${enemy.maxHp} Hull). How you treat a beaten crew says a lot about you, and your officers are watching.
         </p>
         <button class="choice-btn ${ch === 'trophy' ? 'selected' : ''}" data-action="pick-boarding" data-choice="trophy">
           <strong style="color:var(--gold);">🪝 1. BREACH &amp; SEIZE TROPHY WEAPON</strong>
@@ -1206,11 +1281,11 @@
         </button>
         <button class="choice-btn ${ch === 'mercy' ? 'selected' : ''}" data-action="pick-boarding" data-choice="mercy">
           <strong style="color:var(--emerald);">🕊️ 2. SPARE CREW &amp; DEPLOY TOW BEACON (MERCY)</strong>
-          <span style="font-size:11.5px;color:#cbd5e1;"><strong>+15 ${facName} Rep</strong> (Allies aid you in Elite/Boss battles at 25+ Rep), <strong>+6 Dr. Saba Trust</strong>, <strong>+4% Morale</strong> &amp; <strong>+28 Credits</strong>.</span>
+          <span style="font-size:11.5px;color:#cbd5e1;"><strong>${facName}</strong> may remember this (allies aid you in Elite/Boss battles), <strong>+4% Morale</strong> &amp; <strong>+28 Credits</strong>.</span>
         </button>
         <button class="choice-btn ${ch === 'ruthless' ? 'selected' : ''}" data-action="pick-boarding" data-choice="ruthless">
           <strong style="color:var(--red);">💀 3. STRIP REACTOR CORE &amp; SCUTTLE HULL</strong>
-          <span style="font-size:11.5px;color:#cbd5e1;">Plunder <strong>+48 Credits</strong>, <strong>+1 ⛽ Hyper-Fuel</strong> &amp; recover an encrypted <strong>Tachyon Black-Box Log</strong>. (-12 ${facName} Rep, -7 Dr. Saba Trust, +4 Cmdr. Kael Trust)</span>
+          <span style="font-size:11.5px;color:#cbd5e1;">Plunder <strong>+48 Credits</strong>, <strong>+1 ⛽ Hyper-Fuel</strong> &amp; recover an encrypted <strong>Tachyon Black-Box Log</strong>. (${facName} will remember this.)</span>
         </button>
         ${ch === 'trophy' ? `<div class="kw-box"><strong>Trophy Card Preview — ${trophy.name} (${trophy.cost}⚡):</strong> ${trophy.desc}</div>${SB.Data.renderKeywordBox(trophy.desc)}` : ''}
       `, `
@@ -1316,6 +1391,9 @@
       if (!Array.isArray(r.cleared)) r.cleared = [];
       if (r.curNodeId && !r.cleared.includes(r.curNodeId)) r.cleared.push(r.curNodeId);
       if (r.subsystems.includes('void_siphon')) r.hull = Math.min(r.maxHull, r.hull + 4);
+      if (this.nodeType === 'elite') r.elitesWon = (r.elitesWon || 0) + 1;
+      if (this.nodeType === 'boss') r.bossesWon = (r.bossesWon || 0) + 1;
+      if ((this.nodeType === 'elite' || this.nodeType === 'boss') && SB.hasTx && SB.hasTx('tx_nanite')) r.hull = Math.min(r.maxHull, r.hull + 6);
 
       const baseCred = this.nodeType === 'boss' ? 95 : this.nodeType === 'elite' ? 55 : 28;
       const bonusCred = r.subsystems.includes('salvage_beacon') ? 18 : 0;
@@ -1327,7 +1405,7 @@
         creditsClaimed: false,
         fuel: fuelDrop,
         fuelClaimed: false,
-        cards: SB.Data.draftRewardCards(r.shipId, 3),
+        cards: SB.Data.draftRewardCards(r.shipId, (SB.hasTx && SB.hasTx('tx_salvage')) ? 4 : 3),
         officerCard: (typeof SB.Data.draftOfficerCard === 'function') ? SB.Data.draftOfficerCard(r) : null,
         newOfficerName: (() => {
           const nc = r.newOfficerPick && r.crew.find(c => c.id === r.newOfficerPick);
@@ -1462,6 +1540,7 @@
         } else {
           const slot = SB.state.slots[SB.state.activeSlot];
           slot.wins += 1;
+          r._victoryEchoes = SB.awardEchoes ? SB.awardEchoes(r, true) : 0;
           this.unlockBlackBoxLog('LOG-OMEGA: ARCHON-ZERO Dyson Core overridden. Surviving cryo-souls guided beyond the Solarius shockfront.');
           if (SB.Missions && typeof SB.Missions.openVictoryEpilogue === 'function') {
             SB.Missions.openVictoryEpilogue();
@@ -1495,12 +1574,14 @@
       this.busy = false;
       SB.Audio.playSfx('explode');
       this.unlockBlackBoxLog(`LOG-LOOP-${SB.state.archive.loops}: Hull lost in Act ${SB.run ? SB.run.act : 1}. Tachyon Black-Box transmitting logs across temporal horizon.`);
+      const echoes = SB.awardEchoes ? SB.awardEchoes(SB.run, false) : 0;
       SB.state.archive.loops += 1;
       SB.run = null;
       SB.openModal('FLAGSHIP HULL BREACHED // TACHYON BLACK-BOX REWIND', `
         <p style="font-size:13px;line-height:1.5;color:#fecdd3;">
           Catastrophic reactor containment failure. Moments before disintegration, your Flagship's <strong>Tachyon Black-Box</strong> transmits all recovered archive logs back across the temporal horizon to Loop <strong>#${SB.state.archive.loops}</strong>.
         </p>
+        ${echoes && SB.echoesLine ? SB.echoesLine(echoes) : ''}
       `, `<button data-action="defeat-reset" class="btn-gold">🔁 RE-EMERGE AT TITLE TERMINAL</button>`, { lockClose: true });
     },
 
@@ -2153,38 +2234,21 @@
       /* 2B. Player Flagship In-Arena Health & Shield Bar (Matches Enemy Ships, Toggleable in Settings) */
       const showPlayerBar = !(SB.state && SB.state.showPlayerBar === false);
       if (showPlayerBar) {
-        const pbW = Math.max(108, Math.min(182, pOpaqueW * 0.86));
+        const pbW = Math.max(130, Math.min(210, pOpaqueW * 0.9));
         const pbX = clampX(px, pbW, w * 0.5, 10);
-        const pbY = Math.min(h - 38, pOpaqueBot + 7);
-        const hpFrac = Math.max(0, Math.min(1, r.hull / Math.max(1, r.maxHull)));
-
-        ctx.fillStyle = 'rgba(8, 15, 30, 0.92)';
-        ctx.fillRect(pbX - pbW / 2, pbY, pbW, 8);
-        ctx.fillStyle = hpFrac > 0.35 ? '#10b981' : '#f43f5e';
-        ctx.fillRect(pbX - pbW / 2, pbY, pbW * hpFrac, 8);
-        ctx.strokeStyle = this.player.shield > 0 ? '#38bdf8' : 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = this.player.shield > 0 ? 1.8 : 1;
-        ctx.strokeRect(pbX - pbW / 2 - 1, pbY - 1, pbW + 2, 10);
-
-        const pMaxLabelW = Math.min(220, w * 0.44);
-        ctx.font = '700 10px -apple-system, sans-serif';
-        ctx.fillStyle = '#e2e8f0';
-        ctx.textAlign = 'center';
-        const pNameW = Math.min(pMaxLabelW, ctx.measureText(r.shipName).width);
-        ctx.fillText(r.shipName, clampX(pbX, pNameW, w * 0.5, 8), pbY + 18, pMaxLabelW);
-
-        const pTags = [
-          `❤️ ${r.hull}/${r.maxHull}`,
-          this.player.shield ? `🛡${this.player.shield}` : '',
-          this.player.plating ? `PLT+${this.player.plating}` : '',
-          this.player.power ? `⚔+${this.player.power}` : '',
-          this.player.evasion ? `👻${this.player.evasion}` : '',
-          this.stance !== 'neutral' ? `⚛️${this.stance.toUpperCase()}` : ''
-        ].filter(Boolean).join('  ');
-        ctx.font = '800 9.5px -apple-system, sans-serif';
-        ctx.fillStyle = this.player.shield > 0 ? '#7dd3fc' : '#a7f3d0';
-        const pStatW = Math.min(pMaxLabelW, ctx.measureText(pTags).width);
-        ctx.fillText(pTags, clampX(pbX, pStatW, w * 0.5, 8), pbY + 30, pMaxLabelW);
+        const pChips = [
+          this.player.plating ? { t: `🔩 +${this.player.plating}`, color: '#38bdf8' } : null,
+          this.player.power ? { t: `⚔ +${this.player.power}` } : null,
+          this.player.evasion ? { t: `👻 ${this.player.evasion}` } : null,
+          this.player.exposed ? { t: `🎯 ${this.player.exposed}`, bad: true } : null,
+          this.player.jammed ? { t: `⚡ ${this.player.jammed}`, bad: true } : null,
+          this.player.burn ? { t: `🔥 ${this.player.burn}`, bad: true } : null,
+          this.stance !== 'neutral' ? { t: `⚛️ ${this.stance.toUpperCase()}`, color: '#a78bfa' } : null
+        ].filter(Boolean);
+        const pNeed = 17 + (this.player.shield > 0 ? 12 : 0) + 19 + (pChips.length ? 21 : 0);
+        const pbY = Math.min(h - pNeed - 4, pOpaqueBot + 6);
+        drawUnitHud(ctx, { cx: pbX, top: pbY, width: pbW, arenaW: w * 0.5, hp: r.hull, maxHp: r.maxHull, shield: this.player.shield,
+          name: r.shipName, nameColor: '#a7f3d0', chips: pChips });
       }
 
       /* 3. Orbiting Player Squadron Spacecraft Emerging Smoothly From Hangar Bays */
@@ -2313,48 +2377,22 @@
         ctx.textAlign = 'center';
         ctx.fillText(intentTxt, ibX, ibY + 3, tw - 10);
 
-        /* Clamped Two-Line Hull Bar + Ship Name + HP/Status Readout (Never Clips Right Edge!) */
-        const bw = Math.max(82, Math.min(176, opaqueW * 0.85));
+        /* v3.10: big readable readout (hull number inside the bar, shield bar, status chips) */
+        const compact = !!(e.isDrone && count >= 3);
+        const bw = compact ? Math.max(70, Math.min(120, opaqueW * 0.9)) : Math.max(110, Math.min(200, opaqueW * 0.9));
         const bxCenter = clampX(ex, bw, w, 10);
-        const by = Math.min(h - (e.isDrone ? 24 : 36), opaqueBot + 5);
-
-        ctx.fillStyle = 'rgba(8,14,28,0.92)';
-        ctx.fillRect(bxCenter - bw / 2, by, bw, 7);
-        ctx.fillStyle = e.enginesCrippled ? '#34d399' : '#f43f5e';
-        ctx.fillRect(bxCenter - bw / 2, by, bw * Math.max(0, e.hp / Math.max(1, e.maxHp)), 7);
-        if (e.shield > 0) {
-          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.6;
-          ctx.strokeRect(bxCenter - bw / 2 - 1, by - 1, bw + 2, 9);
-        }
-
-        const maxLabelW = Math.min(240, w * 0.46);
-        const stTags = [
-          `❤️ ${e.hp}/${e.maxHp}`,
-          e.shield ? `🛡${e.shield}` : '',
-          e.burn ? `🔥${e.burn}` : '',
-          e.exposed ? `🎯${e.exposed}` : '',
-          e.jammed ? `⚡${e.jammed}` : '',
-          e.enginesCrippled ? '🪝CRIPPLED' : ''
-        ].filter(Boolean).join('  ');
-
-        if (e.isDrone && count >= 3) {
-          const oneLine = `${e.name} (${e.hp}/${e.maxHp})`;
-          ctx.font = '700 9.5px -apple-system, sans-serif';
-          ctx.fillStyle = '#e2e8f0';
-          const lw = Math.min(maxLabelW, ctx.measureText(oneLine).width);
-          ctx.fillText(oneLine, clampX(bxCenter, lw, w, 8), by + 17, maxLabelW);
-        } else {
-          ctx.font = '700 10.5px -apple-system, sans-serif';
-          ctx.fillStyle = e.isBoss ? '#fde68a' : '#f1f5f9';
-          const nw = Math.min(maxLabelW, ctx.measureText(e.name).width);
-          ctx.fillText(e.name, clampX(bxCenter, nw, w, 8), by + 18, maxLabelW);
-
-          ctx.font = '800 9.5px -apple-system, sans-serif';
-          ctx.fillStyle = e.enginesCrippled ? '#6ee7b7' : (e.shield > 0 ? '#7dd3fc' : '#fda4af');
-          const sw = Math.min(maxLabelW, ctx.measureText(stTags).width);
-          ctx.fillText(stTags, clampX(bxCenter, sw, w, 8), by + 30, maxLabelW);
-        }
-
+        const eChips = [
+          e.burn ? { t: `🔥 ${e.burn}`, bad: true, color: '#fb923c' } : null,
+          e.exposed ? { t: `🎯 ${e.exposed}`, bad: true } : null,
+          e.jammed ? { t: `⚡ ${e.jammed}`, bad: true, color: '#facc15' } : null,
+          e.enginesCrippled ? { t: '🪝 CRIPPLED', bad: true, color: '#34d399' } : null,
+          e.power ? { t: `⚔ +${e.power}`, color: '#f43f5e' } : null
+        ].filter(Boolean);
+        const eNeed = (compact ? 15 : 17) + (e.shield > 0 ? 12 : 0) + (compact ? 15 : 19) + (eChips.length ? 21 : 0);
+        const by = Math.min(h - eNeed - 4, opaqueBot + 5);
+        drawUnitHud(ctx, { cx: bxCenter, top: by, width: bw, arenaW: w, hp: e.hp, maxHp: e.maxHp, shield: e.shield,
+          name: e.name, nameColor: e.isBoss ? '#fde68a' : '#f1f5f9', chips: eChips, compact,
+          hpColor: e.enginesCrippled ? '#34d399' : '#f43f5e' });
         /* Targetable WEAPONS / CORE / ENGINES Reticles During Weapon Drag */
         if (this.aim.active && !this.aim.deployLine && !e.isDrone) {
           ['weapons', 'core', 'engines'].forEach(zn => {

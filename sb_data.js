@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.9.0 (game build 3.9.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+   v3.10.0: enemyScale() (per-act HP/damage from SB.BALANCE); ship balance (Vanguard 96 hull, 7-shield Deflector, 7-damage PDC, Autoloader +2 Plating; Spectre cloak 2 shields + Evasion, 3 cloaks); Evasion fades each turn; manual: Purge Wave lore, Berth Codes, Hyperlanes, Long Jump, Tachyon Echoes, Crew Voices.
    v3.9.0: manual entry for Black-Box Logs 📼.
    v3.8.0: Trust manual/keyword entries rewritten for earned loyalty.
    v3.7.0: Trust manual/keyword entries explain bonds and the one-talk-at-a-time rule.
@@ -31,7 +32,7 @@
     'Exposed': 'Target takes +50% extra weapon damage from hits. Decreases by 1 each turn.',
     'Jammed': 'Target deals 25% less weapon damage with attacks. Decreases by 1 each turn.',
     'Plasma Burn': 'Superheated hull fire: deals X damage directly to Hull at start of enemy turn, then decreases by 1.',
-    'Evasion': 'Optical phase shroud: completely dodges the next incoming enemy hit (consumes 1 stack per dodge).',
+    'Evasion': 'Optical phase shroud: completely dodges the next incoming enemy hit (consumes 1 stack per dodge). Unused Evasion fades when your next turn begins.',
     'Single-Use': 'Burns out into the Exhaust pile for the rest of this battle after being played.',
     'Solar Flare': 'Aeon-X Stance: Your Weapon cards deal 2x damage, but you take 1.5x damage from attacks.',
     'Void Shell': 'Aeon-X Stance: Cards grant +50% more Shields. Exiting Void Shell bursts +2⚡ Reactor Energy.',
@@ -67,7 +68,12 @@
       'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Purge Wave hits, on 0-fuel jumps and after harsh decisions.',
       'Credits 💳': 'Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel, or to remove cards you don\'t want. Earned from battles, boarding, salvage and events.',
       'Sector 🌌': 'Which Act you are in (1–3) and how far across that Act\'s star chart you have travelled. Beat the 👑 Sector Warden at the far end to move to the next Act.',
-      'Purge Wave 🚨': 'The wall of radiation sweeping out from the dying star. It moves forward every jump (faster on 0-fuel jumps). The number shows your lead. If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale, and a Purge Hunter joins the next fight. Detours and Drift & Scavenge let it catch up.',
+      'Purge Wave 🚨': 'ARCHON-ZERO enforcing the evacuation manifest: a front of mirror-lances and hunter drones sweeping inward behind the fleeing convoys, destroying every ship without a berth code for the Aperture. Vault 07\'s codes were revoked when you refused to jettison it, so it is hunting you. It advances every jump (faster on 0-fuel jumps); detours and Drift & Scavenge let it catch up. If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and a Purge Hunter fight. After it sweeps you it stalls for one jump while it re-acquires you — that is your window to break away. Push it back with ✦ hyperlanes, ⏭ Long Jumps, 📡 Ion Baffles (markets), a drydock Signal Scrub, and some story choices.',
+      'Berth Codes': 'The Aperture evacuation runs on a manifest: every ship with a berth code is allowed through, and ARCHON\'s Purge Wave leaves it alone. The Syndicate sells codes, raiders pull them from wrecks, and Navy ships carry their own — which is why merchants and pirates go about their business while the wave rolls past them. Vault 07\'s codes were revoked the day you refused Order 00.',
+      'Hyperlane ✦': 'A long gold lane on the star chart that skips over a column of stars. Costs 2 ⛽ instead of 1, but the Purge Wave only advances one step — the best way to pull ahead of it on the map.',
+      'Long Jump ⏭': 'Skip a stop: jump to any star exactly two jumps away for 2 ⛽ while the Purge Wave advances only one step. Limited charges per run: the ⏳ Tachyon Skip Drive upgrade, a Tachyon Skip Coil at some Black Markets, and a few salvaged jump cores.',
+      'Tachyon Echoes ⏳': 'Earned every time a run ends — 1 per run, +2 per act reached, +1 per elite, +2 per boss, +5 for a victory. Spend them in the ⏳ Tachyon Box on the title screen for permanent upgrades: more fuel, hull, Long Jumps, a head start on the Purge Wave and more. Most first runs end in failure; each one makes the next one stronger.',
+      'Crew Voices 🗣': 'Some choices only appear because a particular officer (or someone with a particular trait) is aboard. Taking one sides with them, and an officer who sees it differently will remember. Different crews see different options in the same crisis.',
       'Drift & Scavenge ⏳': 'Hold position for one cycle instead of jumping: +2 Fuel and +5 Hull, but the Purge Wave gains on you.',
       'Faction Reputation': 'Your standing with the Rim Syndicate, the Void Choir and the Free Navy. At 25+ a faction sends a ship to strike every enemy (12 damage) and shield you (+10) at the start of Elite and Boss battles. Showing mercy when boarding raises it; scuttling ships lowers it.'
     } },
@@ -121,7 +127,7 @@
   const SHIPS = [
     {
       id: 'vanguard', name: 'Vanguard-Class Dreadnought', sprite: 'ship_vanguard',
-      hp: 84, fuel: 7, subsys: 'autoloader', maxBays: 2,
+      hp: 96, fuel: 7, subsys: 'autoloader', maxBays: 2,
       tag: '3.1km Heavy Spinal & Dorsal/Ventral Broadside Dreadnought',
       desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Excels at Plating fortification and kinetic Shield-Ram slams.',
       starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun']
@@ -131,7 +137,7 @@
       hp: 68, fuel: 8, subsys: 'cloak_coil', maxBays: 2,
       tag: '2.4km Optical-Cloak & Plasma Sabotage Cruiser',
       desc: 'Agile black-ops cruiser pairing dorsal pulse lasers with ventral plasma needles, 0-cost Micro-Dart swarms, and Evasion ambush multipliers.',
-      starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_cloak','s_needle']
+      starter: ['s_pulse','s_pulse','s_pulse','s_pulse','s_pulse','s_cloak','s_cloak','s_cloak','s_belly_laser','s_needle']
     },
     {
       id: 'sovereign', name: 'Sovereign-Class Ark Carrier', sprite: 'ship_sovereign',
@@ -276,7 +282,7 @@
 
   /* 4. FLAGSHIP SUBSYSTEMS (RELICS) */
   const SUBSYSTEMS = {
-    autoloader: { id: 'autoloader', name: 'Autoloader Munitions Feed', icon: '⚙️', tier: 'starter', price: 140, desc: 'Turn 1 of every battle: Draw +1 extra card and gain +4 Shields.' },
+    autoloader: { id: 'autoloader', name: 'Autoloader Munitions Feed', icon: '⚙️', tier: 'starter', price: 140, desc: 'Every battle: start with +2 Plating (+2 Shields each turn end). Turn 1: draw +1 extra card and gain +4 Shields.' },
     cloak_coil: { id: 'cloak_coil', name: 'Phase-Cloak Emitter', icon: '👻', tier: 'starter', price: 140, desc: 'Start every battle cloaked with +1 Evasion (dodges the first enemy hit).' },
     flight_uplink: { id: 'flight_uplink', name: 'Automated Flight Deck', icon: '🛫', tier: 'starter', price: 140, desc: 'Turn 1 of every battle: Open Hangar Bay 1 and auto-launch 1 Viper Fighter.' },
     tachyon_prism: { id: 'tachyon_prism', name: 'Tachyon Horizon Prism', icon: '⚛️', tier: 'starter', price: 140, desc: 'The first time you enter a Stance each battle, gain +1⚡ Energy and Draw 1 card.' },
@@ -302,8 +308,8 @@
     v_autocannon: {
       id: 'v_autocannon', name: '30mm Dorsal PDC', ship: 'vanguard', type: 'weapon', rarity: 'starter',
       cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 6, hits: 1 }, desc: 'Dorsal Mount. Fire dorsal rotary burst for 6 damage.',
-      up: { fx: { dmg: 9, hits: 1 }, desc: 'Dorsal Mount. Fire dorsal rotary burst for 9 damage.' }
+      fx: { dmg: 7, hits: 1 }, desc: 'Dorsal Mount. Fire dorsal rotary burst for 7 damage.',
+      up: { fx: { dmg: 10, hits: 1 }, desc: 'Dorsal Mount. Fire dorsal rotary burst for 10 damage.' }
     },
     v_ventral_flak: {
       id: 'v_ventral_flak', name: 'Ventral Belly Cannon', ship: 'vanguard', type: 'weapon', rarity: 'starter',
@@ -314,8 +320,8 @@
     v_deflector: {
       id: 'v_deflector', name: 'Deflector Grid', ship: 'vanguard', type: 'system', rarity: 'starter',
       cost: 1, target: 'self', art: 'card_shield', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 5 }, desc: 'Raise +5 Shields.',
-      up: { fx: { shield: 8 }, desc: 'Raise +8 Shields.' }
+      fx: { shield: 7 }, desc: 'Raise +7 Shields.',
+      up: { fx: { shield: 10 }, desc: 'Raise +10 Shields.' }
     },
     v_railgun: {
       id: 'v_railgun', name: 'Heavy Gauss Railgun', ship: 'vanguard', type: 'weapon', rarity: 'starter',
@@ -442,8 +448,8 @@
     s_cloak: {
       id: 's_cloak', name: 'Optical Phase Cloak', ship: 'spectre', type: 'system', rarity: 'starter',
       cost: 1, target: 'self', art: 'card_stealth', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 5, evasion: 1 }, desc: 'Gain +5 Shields and +1 Evasion.',
-      up: { fx: { shield: 8, evasion: 1 }, desc: 'Gain +8 Shields and +1 Evasion.' }
+      fx: { shield: 2, evasion: 1 }, desc: 'Gain +2 Shields and +1 Evasion.',
+      up: { fx: { shield: 5, evasion: 1 }, desc: 'Gain +5 Shields and +1 Evasion.' }
     },
     s_needle: {
       id: 's_needle', name: 'Plasma Needle', ship: 'spectre', type: 'weapon', rarity: 'starter',
@@ -1737,8 +1743,24 @@
   };
 
   /* 7. BALANCED ENCOUNTER GENERATOR */
+  /* v3.10: one place for enemy scaling. HP grows per act and per column; damage grows more gently.
+     Values live in SB.BALANCE.enemy so the autoplay balancer can tune them. */
+  function enemyScale(act, col, type, diff) {
+    const B = (SB.BALANCE && SB.BALANCE.enemy) || {};
+    const a = Math.max(1, Math.min(3, act || 1)) - 1;
+    const c = Math.max(0, col || 0);
+    const d = diff || 1.0;
+    const kindHp = type === 'boss' ? (B.bossHp || 1) : type === 'elite' ? (B.eliteHp || 1) : 1;
+    const kindDmg = type === 'boss' ? (B.bossDmg || 1) : type === 'elite' ? (B.eliteDmg || 1) : 1;
+    const hp = d * ((B.hpAct || [1, 1, 1])[a]) * (1 + c * (B.hpCol != null ? B.hpCol : 0.032)) * kindHp;
+    const dmg = (1 - (B.dmgDiff != null ? B.dmgDiff : 0.5) + d * (B.dmgDiff != null ? B.dmgDiff : 0.5))
+              * ((B.dmgAct || [1, 1, 1])[a]) * (1 + c * (B.dmgCol || 0)) * kindDmg;
+    return { hp, dmg };
+  }
+
   function pickEncounter(act, col, type, diff) {
-    const mult = (diff || 1.0) * (1 + Math.max(0, col) * 0.032);
+    const sc = enemyScale(act, col, type, diff);
+    const mult = sc.hp;
     let ids = ['e1_cutter'];
     if (type === 'boss') {
       ids = [act === 1 ? 'boss_act1_omega' : act === 2 ? 'boss_act2_leviathan' : 'boss_act3_archon'];
@@ -1763,10 +1785,10 @@
         ids = p3[(col + Math.floor(Math.random() * 2)) % p3.length];
       }
     }
-    return ids.map((id, idx) => instantiateEnemy(id, mult, idx));
+    return ids.map((id, idx) => instantiateEnemy(id, mult, idx, sc.dmg));
   }
 
-  function instantiateEnemy(id, mult = 1.0, idx = 0) {
+  function instantiateEnemy(id, mult = 1.0, idx = 0, dmgMult = null) {
     const tpl = ENEMIES[id] || ENEMIES.e1_cutter;
     const hp = Math.max(5, Math.round(tpl.hp * mult));
     return {
@@ -1781,7 +1803,7 @@
       maxSpawns: tpl.maxSpawns || 2, spawnCd: 0,
       captureCard: tpl.captureCard || 'cap_syndicate_rail',
       engineDmg: 0, enginesCrippled: false, weaponsJammedTurn: false,
-      moveIdx: 0, diffMult: mult,
+      moveIdx: 0, diffMult: mult, dmgMult: (dmgMult != null ? dmgMult : null),
       hangarOpen: 0, recoil: 0, hitFlash: 0,
       moves: tpl.moves
     };
@@ -1968,7 +1990,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.9.0',
+    VERSION: '3.10.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
@@ -1982,7 +2004,7 @@
     guaranteePlayableFx,
     parseCardTextToFx,
     compileStoryCardDef,
-    pickEncounter,
+    pickEncounter, enemyScale,
     instantiateEnemy,
     syncStoryData,
     extractKeywords,

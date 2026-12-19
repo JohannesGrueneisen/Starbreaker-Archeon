@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.9.0 (game build 3.9.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+   v3.10.0: card stripping opens a picture picker and confirms by name; Ion Baffle, Signal Scrub and Skip Coil items; fx.purgePush / fx.longJumps / fx.trustTrait; requires.trait / anyTrait / minCredits; crew-voice chips on choices; Echoes on the victory screen.
    v3.9.0: requirements gain anyFlags / logs / notLogs; fx.logId records named logs; log-unlocked choices tagged 📼 in events, talks and deck scenes.
    v3.8.3: events only come from ones this crew can actually see (no fallback to other officers' events); group scenes need every named officer aboard.
    v3.8.0: officers approach you (~30% per jump, none on turn 0, 2-jump rest); one deck incident at a time from jump 2; finished scenes record shared moments; choices hide trust/rep/cards/unlocks; results read as reactions; mood words replace trust meters.
@@ -881,7 +882,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.9.0',
+    VERSION: '3.10.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1102,6 +1103,7 @@
       if (req.minLoop && ((SB.state.archive && SB.state.archive.loops) || 1) < req.minLoop) return false;
       if (req.blackBoxLoopCount && ((SB.state.archive && SB.state.archive.loops) || 1) < req.blackBoxLoopCount) return false;
       if (req.minAct && r.act < req.minAct) return false;
+      if (req.minCredits && (r.credits || 0) < req.minCredits) return false;
       if (Array.isArray(req.flags) && req.flags.some(f => !r.flags[f])) return false;
       if (Array.isArray(req.notFlags) && req.notFlags.some(f => !!r.flags[f])) return false;
       /* v3.9: anyFlags — at least one of these choices was made; logs / notLogs — Black-Box memory (any loop) */
@@ -1112,6 +1114,9 @@
       const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
       if (asList(req.officerAlive).concat(asList(req.aboard)).some(id => !aboardSet.has(cleanCid(id)))) return false;
       if (asList(req.notAboard).some(id => aboardSet.has(cleanCid(id)))) return false;
+      /* v3.10: trait gates — some aboard officer carries the trait */
+      if (asList(req.trait).some(t => !SB.traitHolder(t, r))) return false;
+      if (asList(req.anyTrait).length && !asList(req.anyTrait).some(t => !!SB.traitHolder(t, r))) return false;
       if (req.shipId && asList(req.shipId).indexOf(r.shipId) < 0) return false;
       if (req.maxAct && r.act > req.maxAct) return false;
       if (req.maxTrust) {
@@ -1184,7 +1189,19 @@
         if (cd.credits) { r.credits = Math.max(0, r.credits + cd.credits); summary.push(`${cd.credits > 0 ? '+' : ''}${cd.credits} CR`); }
       }
 
-      const trustMap = fx.trust || fx.officerTrustDelta;
+      let trustMap = fx.trust || fx.officerTrustDelta;
+      /* v3.10: trustTrait {Empathy: 4, Tactics: -3} — lands on every aboard officer who carries that trait */
+      if (fx.trustTrait && typeof fx.trustTrait === 'object') {
+        const norm = (t) => String(t || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+        const storyCrew = (SB.story && Array.isArray(SB.story.crew)) ? SB.story.crew : [];
+        trustMap = Object.assign({}, trustMap || {});
+        Object.entries(fx.trustTrait).forEach(([trait, delta]) => {
+          r.crew.forEach(c => {
+            const tr = Array.isArray(c.traits) && c.traits.length ? c.traits : ((storyCrew.find(s => cleanCid(s.id) === cleanCid(c.id)) || {}).traits || []);
+            if (tr.some(t => norm(t) === norm(trait))) { const id = cleanCid(c.id); trustMap[id] = (Number(trustMap[id]) || 0) + (Number(delta) || 0); }
+          });
+        });
+      }
       if (trustMap && typeof trustMap === 'object') {
         /* v3.4: trust only ever lands on the officer it names. Officers who aren't aboard are skipped
            (no more silent redirect to whoever is speaking). "_speaker" targets the scene's actual speaker. */
@@ -1254,6 +1271,16 @@
           summary.push(`Installed ${SB.Data.getCard(cid, r).name}`);
         });
         if (SB.Combat && SB.Combat.refreshDeckMounts) SB.Combat.refreshDeckMounts();
+      }
+      /* v3.10: push the Purge Wave back N jumps / gain Long Jump charges */
+      if (fx.purgePush) {
+        const step = ((SB.BALANCE && SB.BALANCE.purge && SB.BALANCE.purge.jump) || 0.104) / ((r.map && r.map.len) || 1);
+        r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) - step * fx.purgePush;
+        summary.push(fx.purgePush > 0 ? `📡 Purge Wave pushed back ${fx.purgePush} jump${fx.purgePush > 1 ? 's' : ''}` : `🚨 Purge Wave surges ${-fx.purgePush} jump${fx.purgePush < -1 ? 's' : ''} closer`);
+      }
+      if (fx.longJumps) {
+        r.longJumps = Math.max(0, (r.longJumps || 0) + fx.longJumps);
+        summary.push(`⏭ +${fx.longJumps} Long Jump charge${fx.longJumps > 1 ? 's' : ''}`);
       }
       if (fx.removeCard) {
         const idx = r.deck.indexOf(fx.removeCard);
@@ -1414,6 +1441,7 @@
           label: ch.label || ch.text || ('Option ' + (idx + 1)),
           preview: ch.preview || ch.hint || 'Preview tactical outcome before transmitting.',
           requires: ch.requires || null,
+          voice: ch.voice || null,
           fx: fxObj
         };
       });
@@ -2753,6 +2781,11 @@
           <strong style="color:var(--cyan);font-size:13.5px;">⛽ DEUTERIUM REFINERY &amp; CREW SHORE LEAVE</strong>
           <p style="font-size:12.5px;color:#e2e8f0;margin-top:6px;">Synthesize <strong>+2 ⛽ Hyper-Fuel</strong> (${r.fuel} &rarr; ${r.fuel + 2}), grant <strong>+8% Fleet Morale</strong>, and boost all Bridge Officers by <strong>+3 Trust</strong>.</p>
         </div>`;
+      } else if (tab === 'scrub') {
+        body = `<div class="card-box" style="border-color:#f43f5e;">
+          <strong style="color:#fda4af;font-size:13.5px;">📡 DRIVE SIGNATURE SCRUB</strong>
+          <p style="font-size:12.5px;color:#e2e8f0;margin-top:6px;">The yard crews bleed and re-tune your reactor so ARCHON loses your trail. <strong>The Purge Wave falls back 2 jumps.</strong></p>
+        </div>`;
       } else {
         const selIdx = this.drydock.selCardIdx;
         let diffBox = `<div class="kw-box">Tap any upgradable card below to preview a Side-by-Side <strong>Current &rarr; Upgraded+</strong> comparison before locking in.</div>`;
@@ -2778,7 +2811,7 @@
         ).join('')}</div>`;
       }
 
-      const canConfirm = tab === 'repair' || tab === 'refuel' || (tab === 'upgrade' && this.drydock.selCardIdx >= 0);
+      const canConfirm = tab === 'repair' || tab === 'refuel' || tab === 'scrub' || (tab === 'upgrade' && this.drydock.selCardIdx >= 0);
       SB.openModal('ORBITAL DRYDOCK ANCHORAGE (CHOOSE 1 SERVICE)', `
         ${this.purgeBannerHtml()}
         <canvas id="drydock-canvas" style="width:100%;height:142px;background:#040916;border-radius:10px;border:1px solid var(--border);display:block;margin-bottom:10px;"></canvas>
@@ -2786,6 +2819,7 @@
           <button data-action="drydock-tab" data-tab="repair" class="${tab === 'repair' ? 'btn-gold' : ''}">🔧 REPAIR HULL (+32%)</button>
           <button data-action="drydock-tab" data-tab="upgrade" class="${tab === 'upgrade' ? 'btn-gold' : ''}">⚡ UPGRADE ARMAMENT (+)</button>
           <button data-action="drydock-tab" data-tab="refuel" class="${tab === 'refuel' ? 'btn-gold' : ''}">⛽ +2 FUEL &amp; SHORE LEAVE</button>
+          <button data-action="drydock-tab" data-tab="scrub" class="${tab === 'scrub' ? 'btn-gold' : ''}">📡 SIGNAL SCRUB</button>
         </div>
         ${body}
       `, `
@@ -2810,6 +2844,8 @@
         const trustAll = {};
         r.crew.forEach(c => { trustAll[cleanCid(c.id)] = 3; });
         this.applyEffects({ fuel: 2, morale: 8, trust: trustAll });
+      } else if (this.drydock.tab === 'scrub') {
+        this.applyEffects({ purgePush: 2 });
       } else if (this.drydock.tab === 'upgrade' && this.drydock.selCardIdx >= 0) {
         const cid = r.deck[this.drydock.selCardIdx];
         if (cid && !cid.endsWith('+')) r.deck[this.drydock.selCardIdx] = cid + '+';
@@ -2834,9 +2870,12 @@
       }));
       const util = [
         { kind: 'fuel', id: 'fuel_pack', name: '⛽ +2 Hyper-Deuterium Fuel Cells', price: 42, desc: 'Adds +2 Hyper-Fuel for Convoy Star Chart jumps.', sold: false },
-        { kind: 'purge', id: 'hull_purge', name: '🔥 Strip / Purge 1 Card From Deck', price: 60, desc: 'Permanently unbolts 1 selected card (and its weapon mount if last copy) from your Flagship Deck.', sold: false }
+        { kind: 'purge', id: 'hull_purge', name: '🔥 Strip / Purge 1 Card From Deck', price: 60, desc: 'Permanently unbolts 1 selected card (and its weapon mount if last copy) from your Flagship Deck.', sold: false },
+        { kind: 'baffle', id: 'ion_baffle', name: '📡 Ion Baffle Burst', price: 55, desc: 'Scrambles the convoy\'s drive signature for a while. The Purge Wave loses track of you and falls back one jump.', sold: false }
       ];
-      this.market = { items: [...cards, ...subs, ...util], selIdx: -1, purgeCardIdx: 0 };
+      /* v3.10: a Long Jump charge is sometimes on the shelf (35%) */
+      if (Math.random() < 0.35) util.push({ kind: 'skip', id: 'skip_coil', name: '⏭ Tachyon Skip Coil', price: 80, desc: 'One Long Jump charge: leap two stars at once from the star chart, skipping a stop (or a Purge Wave catch).', sold: false });
+      this.market = { items: [...cards, ...subs, ...util], selIdx: -1, purgeCardIdx: -1 };
       this.setActiveEncounter('market', 'SYNDICATE BLACK MARKET');
       this.renderMarketModal();
     },
@@ -2852,9 +2891,15 @@
       if (sel && !sel.sold) {
         const p = priceOf(sel);
         const afford = r.credits >= p;
-        const purgePicker = sel.kind === 'purge' ? `<div style="margin-top:8px;"><div style="font-size:11px;color:var(--cyan);margin-bottom:4px;">Select Deck Card to Permanently Unbolt:</div><div class="pill-row">${r.deck.map((cid, i) =>
-          `<button data-action="pick-purge-target" data-idx="${i}" class="${mk.purgeCardIdx === i ? 'btn-red' : ''}">${SB.Data.getCard(cid, r).name}</button>`
-        ).join('')}</div></div>` : '';
+        /* v3.10: card removal uses a picker window with card art — nothing is preselected */
+        const pc = mk.purgeCardIdx >= 0 && r.deck[mk.purgeCardIdx] ? SB.Data.getCard(r.deck[mk.purgeCardIdx], r) : null;
+        const purgePicker = sel.kind === 'purge' ? `<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          ${pc ? `<img src="${SB.getImg(pc.art).src}" style="width:84px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--red);">
+            <div style="font-size:12px;"><strong style="color:#fecdd3;">Card to strip: ${pc.name}</strong><br><span style="color:#cbd5e1;">${pc.desc}</span></div>`
+            : `<span style="font-size:12px;color:var(--cyan);">No card chosen yet.</span>`}
+          <button data-action="open-purge-picker" class="btn-red">🃏 ${pc ? 'CHOOSE A DIFFERENT CARD' : 'CHOOSE CARD TO STRIP…'}</button>
+          ${r.deck.length <= 5 ? '<span style="font-size:11px;color:var(--red);">Your deck is at the 5-card minimum.</span>' : ''}
+        </div>` : '';
         preview = `<div class="card-box" style="margin-top:10px;border-color:var(--gold);">
           <strong style="color:var(--gold);font-size:13.5px;">PREVIEW: ${sel.name} — ${p} CR</strong>
           <div style="font-size:12px;color:#e2e8f0;margin-top:4px;">${sel.desc}</div>
@@ -2868,6 +2913,7 @@
 
       SB.openModal(`SYNDICATE BLACK MARKET ANCHORAGE (💳 ${r.credits} CR)`, `
         ${this.purgeBannerHtml()}
+        <div style="font-size:11px;color:#94a3b8;margin:-2px 0 8px;font-style:italic;">The anchorage broadcasts a bought Syndicate berth code. As far as ARCHON's manifest is concerned it belongs here, so the Purge Wave rolls past it. You don't have that luxury.</div>
         <div class="grid-2">
           ${mk.items.map((it, idx) => {
             const p = priceOf(it);
@@ -2883,11 +2929,40 @@
         ${preview}
       `, `
         <button data-action="undock-service" class="btn-cyan">🚀 UNDOCK FROM MARKET →</button>
-        ${sel && !sel.sold && r.credits >= priceOf(sel) ? `<button data-action="confirm-market-buy" class="btn-gold">💳 CONFIRM PURCHASE (${priceOf(sel)} CR)</button>` : ''}
+        ${sel && !sel.sold && r.credits >= priceOf(sel) && (sel.kind !== 'purge' || (mk.purgeCardIdx >= 0 && r.deck.length > 5)) ? `<button data-action="confirm-market-buy" class="btn-gold">💳 ${sel.kind === 'purge' ? `STRIP ${SB.Data.getCard(r.deck[mk.purgeCardIdx], r).name.toUpperCase()}` : 'CONFIRM PURCHASE'} (${priceOf(sel)} CR)</button>` : ''}
       `, {
         closeLabel: '🗺️ PEEK STAR CHART',
         onClose: () => this.pauseToStarChart()
       });
+    },
+
+    /* v3.10: full-size picker for the card you're about to strip */
+    renderPurgePicker() {
+      const r = SB.run, mk = this.market;
+      if (!r || !mk) return;
+      const pickIdx = typeof mk.pickerIdx === 'number' ? mk.pickerIdx : mk.purgeCardIdx;
+      const grid = r.deck.map((cid, i) => {
+        const c = SB.Data.getCard(cid, r);
+        const on = pickIdx === i;
+        const mTag = c.mount ? ` • ${c.mount.replace('_turret', '').replace('_mount', '').replace('_bay', '').toUpperCase()}` : '';
+        return `<div class="card-box" data-action="purge-picker-card" data-idx="${i}" style="cursor:pointer;padding:9px;${on ? 'border-color:var(--red);box-shadow:0 0 0 2px rgba(244,63,94,0.55);background:rgba(58,12,26,0.6);' : ''}">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <strong style="font-size:12px;color:${on ? '#fecdd3' : '#f8fafc'};">${on ? '🔥 ' : ''}${c.name}</strong>
+            <span class="pill" style="border-color:var(--cyan);">${c.cost}⚡</span>
+          </div>
+          <img src="${SB.getImg(c.art).src}" style="width:100%;height:68px;object-fit:cover;border-radius:6px;margin-bottom:5px;${on ? 'filter:saturate(0.4) brightness(0.8);' : ''}">
+          <div style="font-size:9.5px;color:var(--cyan);font-weight:700;margin-bottom:3px;">${c.type.toUpperCase()}${mTag}</div>
+          <div style="font-size:11px;color:#cbd5e1;line-height:1.3;">${c.desc}</div>
+        </div>`;
+      }).join('');
+      const chosen = pickIdx >= 0 && r.deck[pickIdx] ? SB.Data.getCard(r.deck[pickIdx], r) : null;
+      SB.openModal(`🔥 STRIP A CARD — PICK ONE (${r.deck.length} CARDS)`, `
+        <div class="kw-box">Tap the card you want gone. It's removed from your deck permanently once you pay at the market.</div>
+        <div class="grid-3" style="margin-top:10px;">${grid}</div>
+      `, `
+        <button data-action="purge-picker-back">← BACK TO MARKET</button>
+        ${chosen ? `<button data-action="purge-picker-choose" class="btn-red">🔥 THIS ONE: ${chosen.name.toUpperCase()}</button>` : ''}
+      `, { lockClose: true });
     },
 
     confirmMarketPurchase() {
@@ -2897,6 +2972,7 @@
       const discount = (r.factions.syndicate || 0) >= 20 ? 0.85 : 1.0;
       const cost = Math.round(sel.price * discount);
       if (r.credits < cost) return;
+      if (sel.kind === 'purge' && !(r.deck.length > 5 && mk.purgeCardIdx >= 0 && r.deck[mk.purgeCardIdx])) return;
 
       SB.Audio.playSfx('confirm');
       r.credits -= cost;
@@ -2906,10 +2982,16 @@
         if (SB.Combat && SB.Combat.refreshDeckMounts) SB.Combat.refreshDeckMounts();
       } else if (sel.kind === 'subsys') {
         r.subsystems.push(sel.id);
+      } else if (sel.kind === 'baffle') {
+        this.applyEffects({ purgePush: 1 });
+      } else if (sel.kind === 'skip') {
+        this.applyEffects({ longJumps: 1 });
       } else if (sel.kind === 'fuel') {
         r.fuel += 2;
       } else if (sel.kind === 'purge' && r.deck.length > 5) {
-        r.deck.splice(mk.purgeCardIdx || 0, 1);
+        if (!(mk.purgeCardIdx >= 0 && r.deck[mk.purgeCardIdx])) return;
+        r.deck.splice(mk.purgeCardIdx, 1);
+        mk.purgeCardIdx = -1;
         if (SB.Combat && SB.Combat.refreshDeckMounts) SB.Combat.refreshDeckMounts();
       }
       mk.selIdx = -1;
@@ -3253,6 +3335,7 @@
         </div>`;
       }).join('');
 
+      const victoryEchoes = r._victoryEchoes || (SB.awardEchoes ? SB.awardEchoes(r, true) : 0);
       SB.run = null;
       SB.saveAll();
 
@@ -3265,6 +3348,7 @@
             <strong style="font-size:12px;color:var(--cyan);">BRIDGE OFFICER FATES</strong>
             <div style="margin-top:6px;">${crewSummary}</div>
           </div>
+          ${victoryEchoes && SB.echoesLine ? SB.echoesLine(victoryEchoes) : ''}
         `, `<span></span><button data-action="defeat-reset" class="btn-gold">🏆 RETURN TO COMMAND PROFILES</button>`, { lockClose: true });
       };
 
@@ -3394,6 +3478,10 @@
 
       'pick-market-item': (b) => { SB.Audio.playSfx('ui'); Missions.market.selIdx = +b.getAttribute('data-idx'); Missions.renderMarketModal(); },
       'pick-purge-target': (b) => { SB.Audio.playSfx('ui'); Missions.market.purgeCardIdx = +b.getAttribute('data-idx'); Missions.renderMarketModal(); },
+      'open-purge-picker': () => { SB.Audio.playSfx('ui'); Missions.market.pickerIdx = Missions.market.purgeCardIdx; Missions.renderPurgePicker(); },
+      'purge-picker-card': (b) => { SB.Audio.playSfx('ui'); Missions.market.pickerIdx = +b.getAttribute('data-idx'); Missions.renderPurgePicker(); },
+      'purge-picker-choose': () => { SB.Audio.playSfx('confirm'); Missions.market.purgeCardIdx = Missions.market.pickerIdx; delete Missions.market.pickerIdx; Missions.renderMarketModal(); },
+      'purge-picker-back': () => { SB.Audio.playSfx('ui'); delete Missions.market.pickerIdx; Missions.renderMarketModal(); },
       'confirm-market-buy': () => Missions.confirmMarketPurchase()
     });
   }

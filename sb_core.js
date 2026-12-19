@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.9.0 (game build 3.9.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+   v3.10.0: ⏳ Tachyon Box (Echoes earned per run → 10 permanent unlocks); Purge Wave rebalanced so it can be outrun (one-step grace after a catch, preview line fixed); hyperlanes ✦ and Long Jump ⏭ on the star chart; tap any star to scout it; crew voices 🗣 (choice.voice, requires.trait, {by_Trait}); [[?flag: …]] lines; enemy scaling in SB.BALANCE (tuned by autoplay: ~5% first-try clears); crew short names kept.
    v3.9.0: Black-Box memory — SB.hasLog (log ids or phrases, survives loops), 📼 memoryTag on log-unlocked choices, anyFlags/logs/notLogs in cutscene requirements, archive explains logs.
    v3.8.4: Drift button on the left of the star-chart dock, Jump on the right.
    v3.8.3: ☰ System shows every loaded file's version and warns when the browser is running stale cached scripts.
@@ -978,7 +979,14 @@
       const r = runRef || SB.run;
       if (!str || !r || !Array.isArray(r.crew)) return str;
       const aboard = new Set(r.crew.map(c => cleanCrewId(c.id)));
-      let out = String(str).replace(/\[\[(!?)([a-z0-9_,\s]+):\s?([\s\S]*?)\]\]/gi, (m, neg, ids, body) => {
+      /* v3.10: [[?flag: text]] / [[?!flag: text]] — lines that only appear if an earlier choice happened (or didn't) */
+      const flags = r.flags || {};
+      let out = String(str).replace(/\[\[\?(!?)([a-z0-9_,]+):\s?([\s\S]*?)\]\]/gi, (m, neg, ids, body) => {
+        const list = ids.split(',').map(x => x.trim()).filter(Boolean);
+        const ok = neg ? list.every(f => !flags[f]) : list.every(f => !!flags[f]);
+        return ok ? body : '';
+      });
+      out = out.replace(/\[\[(!?)([a-z0-9_,\s]+):\s?([\s\S]*?)\]\]/gi, (m, neg, ids, body) => {
         const list = ids.split(',').map(x => cleanCrewId(x.trim())).filter(Boolean);
         const ok = neg ? list.every(id => !aboard.has(id)) : list.every(id => aboard.has(id));
         return ok ? body : '';
@@ -1016,7 +1024,12 @@
         bossName: ctxData.bossName || 'Sector Warden',
         loop: String((SB.state.archive && SB.state.archive.loops) || 1)
       };
-      return String(str).replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => (map[k] !== undefined ? map[k] : m));
+      return String(str).replace(/\{([a-zA-Z0-9_]+)\}/g, (m, k) => {
+        if (map[k] !== undefined) return map[k];
+        /* v3.10: {by_Empathy}, {by_CryoMed} → short name of the aboard officer who carries that trait */
+        if (k.indexOf('by_') === 0) { const off = SB.traitHolder(k.slice(3), ctxData.run || r); return off ? this.shortNameOf(off) : 'someone'; }
+        return m;
+      });
     },
 
     hydrateBeats(rawBeats, ctxData = {}) {
@@ -1125,6 +1138,8 @@
       /* officerAlive / aboard: every listed officer must currently serve aboard */
       if (asList(req.officerAlive).concat(asList(req.aboard)).some(cid => !findOff(cid))) return false;
       if (asList(req.notAboard).some(cid => !!findOff(cid))) return false;
+      if (asList(req.trait).some(t => !SB.traitHolder(t, r))) return false;
+      if (asList(req.anyTrait).length && !asList(req.anyTrait).some(t => !!SB.traitHolder(t, r))) return false;
       if (req.shipId && asList(req.shipId).indexOf(r.shipId) < 0) return false;
       if (req.minTrust && typeof req.minTrust === 'object') {
         for (const [cid, val] of Object.entries(req.minTrust)) {
@@ -1419,7 +1434,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.9.0',
+    BUILD: '3.10.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -1784,6 +1799,7 @@
         crewMap.set(cid, {
           id: cid,
           name: c.name || cid.toUpperCase(),
+          shortName: c.shortName || '',
           role: c.role || 'Bridge Officer',
           starter: c.starter !== undefined ? !!c.starter : (c.isStarter !== false),
           trust: typeof c.trust === 'number' ? c.trust : 60,
@@ -2030,11 +2046,21 @@
         drBtn.setAttribute('data-action', 'drift-scavenge');
         drBtn.textContent = '⏳ DRIFT (+2 ⛽)';
         drBtn.setAttribute('data-tip-title', 'Drift & Scavenge (+2 ⛽, +5 ❤️)');
-        drBtn.setAttribute('data-tip', 'Hold position for 1 cycle to harvest +2 Hyper-Fuel & weld +5 Hull while the Archeon Purge Wave advances +12% toward your stern.');
+        drBtn.setAttribute('data-tip', 'Hold position for 1 cycle to harvest +2 Hyper-Fuel & weld +5 Hull while the Archeon Purge Wave advances one step toward your stern.');
         drBtn.title = 'Hold position for 1 cycle to refine +2 Hyper-Fuel & +5 Hull while the Archon Purge Wave advances toward you!';
         drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
         drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
         if (leftRow === row) row.insertBefore(drBtn, jumpBtn); else leftRow.appendChild(drBtn);
+      }
+      /* v3.10: Long Jump toggle — reach a star two jumps away (limited charges) */
+      if (!document.getElementById('btn-long-jump')) {
+        const lj = document.createElement('button');
+        lj.id = 'btn-long-jump';
+        lj.setAttribute('data-action', 'toggle-long-jump');
+        lj.setAttribute('data-tip-title', '⏭ Long Jump');
+        lj.setAttribute('data-tip', 'Skip a stop: jump straight to any star two jumps away for 2 ⛽. The Purge Wave only advances one step, so it is the surest way to pull ahead of it. Limited charges per run — earn more with Tachyon upgrades and rare finds.');
+        lj.style.display = 'none';
+        leftRow.appendChild(lj);
       }
     },
 
@@ -2340,6 +2366,8 @@
       this.renderModulePills();
       const ab = document.getElementById('archive-badge');
       if (ab) ab.textContent = `🔁 LOOP ${this.state.archive.loops} • ${this.state.archive.unlockedLogs.length} LOGS`;
+      const tb = document.getElementById('tachyon-badge');
+      if (tb) { const t = this.tachyon(); const n = this.TACHYON_UNLOCKS.filter(u => t.owned[u.id]).length; tb.textContent = `⏳ TACHYON BOX • ${t.echoes} ECHOES • ${n}/${this.TACHYON_UNLOCKS.length}`; }
       const g = document.getElementById('slots-grid');
       g.innerHTML = this.state.slots.map((s, idx) => {
         const sel = idx === this.state.activeSlot;
@@ -2674,6 +2702,44 @@
         edgePairs.push([best.u, best.v]);
       }
 
+      /* v3.10 HYPERLANES — a few long gold lanes that skip a column of stars (2 ⛽, the wave advances only one step).
+         They give real alternatives to the default ladder and a way to pull ahead of the Purge Wave. */
+      const hyperPairs = [];
+      {
+        const CXh = L - 0.055, YSh = 1.25;
+        const crossesShell = (a, b) => shells.some(sh => {
+          const ra = Math.hypot(CXh - a.nx, (a.ny - 0.5) / YSh) - sh.r, rb = Math.hypot(CXh - b.nx, (b.ny - 0.5) / YSh) - sh.r;
+          return ra * rb < 0;
+        });
+        const distSeg = (p, a, b) => {
+          const vx = b.nx - a.nx, vy = (b.ny - a.ny) * 0.68, wx = p.nx - a.nx, wy = (p.ny - a.ny) * 0.68;
+          const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / Math.max(1e-6, vx * vx + vy * vy)));
+          return Math.hypot(wx - vx * t, wy - vy * t);
+        };
+        const linked = (i, j) => edgePairs.some(([a, b]) => (a === i && b === j) || (a === j && b === i));
+        const cands = [];
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+          const pi = pts[i], pj = pts[j];
+          if (pi.isBoss || pj.isBoss) continue;
+          const dx = Math.abs(pi.nx - pj.nx);
+          if (dx < 0.19 || dx > 0.34 || Math.abs(pi.ny - pj.ny) > 0.34) continue;
+          if (linked(i, j) || segHitsVoid(pi, pj) || crossesShell(pi, pj)) continue;
+          if (pts.some((p, k) => k !== i && k !== j && distSeg(p, pi, pj) < 0.045)) continue;
+          const cross = edgePairs.filter(([a, b]) => a !== i && a !== j && b !== i && b !== j && segmentsIntersect(pi, pj, pts[a], pts[b])).length;
+          cands.push({ i, j, cross, r: rand() });
+        }
+        cands.sort((a, b) => (a.cross - b.cross) || (a.r - b.r));
+        const want = act === 3 ? 3 : 4;
+        for (const c of cands) {
+          if (hyperPairs.length >= want) break;
+          if (c.cross > 2) continue;
+          if (hyperPairs.some(([a, b]) => a === c.i || b === c.i || a === c.j || b === c.j)) continue;
+          if (hyperPairs.some(([a, b]) => segmentsIntersect(pts[c.i], pts[c.j], pts[a], pts[b]))) continue;
+          hyperPairs.push([c.i, c.j]);
+        }
+        edgePairs.push(...hyperPairs);
+      }
+
       /* Breach markers = every lane that finally crosses a shell (incl. connectivity repairs) */
       if (shells.length) {
         const CX = L - 0.055, YS = 1.25;
@@ -2776,7 +2842,8 @@
         };
       });
 
-      return { act, isWeb: true, schema: 3, len: L, layout: ['', 'rim', 'graveyard', 'dyson'][act], features, nodes };
+      const hyperlanes = hyperPairs.map(([a, b]) => [ids[a], ids[b]]);
+      return { act, isWeb: true, schema: 4, len: L, layout: ['', 'rim', 'graveyard', 'dyson'][act], features, nodes, hyperlanes };
     },
 
     /* v3.4 SAVE AUTO-HEAL: namespaces legacy s_N IDs and purges cross-act visited collisions */
@@ -2932,7 +2999,7 @@
       const crew = sourceCrew.map(c => {
         const cid = cleanCrewId(c.id);
         return {
-          id: cid, name: c.name, role: c.role, trust: typeof c.trust === 'number' ? c.trust : 62,
+          id: cid, name: c.name, shortName: c.shortName || '', role: c.role, trust: typeof c.trust === 'number' ? c.trust : 62,
           traits: (c.traits || ['Tactics']).slice(),
           prologueLine: c.prologueLine || '',
           evolveText: c.evolveText || '',
@@ -2959,7 +3026,7 @@
 
       const slot = this.state.slots[this.state.activeSlot];
       slot.runs += 1;
-      this.ui.selNodeId = null;
+      this.ui.selNodeId = null; this.ui.scoutNodeId = null;
       this.run = {
         active: true, shipId: ship.id, shipName: ship.name, sprite: ship.sprite,
         diff: this.ui.selDiff, act: 1, col: 0, curNodeId: null,
@@ -2971,11 +3038,104 @@
         visited: [], activeEncounter: null, awaySave: null, shipAlertReady: true,
         map: this.buildActMap(1)
       };
+      this.applyTachyonStart(this.run);
 
       const launchWarp = () => {
         this.warpTo('ACT I // THE SHATTERED RIM', () => this.showScreen('screen-convoy'), { shipSprite: ship.sprite });
       };
       Cutscene.playTrigger('prologue', { shipName: ship.name, shipSprite: ship.sprite, souls: 1200 }, launchWarp);
+    },
+
+    /* ===================== v3.10 TACHYON BOX — permanent unlocks across loops =====================
+       Every lost (or won) run sends Tachyon Echoes back through the Black-Box. Spend them at the title
+       terminal on small permanent advantages. Balanced with tools/sim.js: ~7% first-try clears for a
+       strong player at Commander, rising to ~20-25% once everything is unlocked (~20+ runs). */
+    TACHYON_UNLOCKS: [
+      { id: 'tx_tanks',   icon: '⛽', name: 'Reserve Tanks',      cost: 10,  desc: '+2 starting Fuel every run.' },
+      { id: 'tx_cache',   icon: '💳', name: 'Black-Box Cache',    cost: 10,  desc: '+60 starting Credits every run.' },
+      { id: 'tx_keel',    icon: '🛡', name: 'Reinforced Keel',    cost: 16,  desc: '+8 max Hull at the start of every run.' },
+      { id: 'tx_skip',    icon: '⏭', name: 'Tachyon Skip Drive', cost: 20, desc: 'Start each run with 1 Long Jump charge: leap two stars at once and skip a stop (or a wave catch).' },
+      { id: 'tx_ghost',   icon: '📡', name: 'Ghost Manifest',     cost: 24, desc: 'A forged berth code buys time: the Purge Wave starts every act one step further behind you.' },
+      { id: 'tx_salvage', icon: '🃏', name: 'Salvage Uplink',     cost: 24, desc: 'Post-battle salvage offers 4 cards to choose from instead of 3.' },
+      { id: 'tx_nanite',  icon: '🔧', name: 'Nanite Weave',       cost: 28, desc: 'Repair 6 Hull after every Elite or Boss victory.' },
+      { id: 'tx_tuned',   icon: '⬆', name: 'Pre-Tuned Arsenal',  cost: 30, desc: 'Start each run with 2 random starter cards already upgraded.' },
+      { id: 'tx_skip2',   icon: '⏭', name: 'Skip Drive Mk II',   cost: 36, req: 'tx_skip', desc: '+1 more Long Jump charge per run (2 total).' },
+      { id: 'tx_keel2',   icon: '🛡', name: 'Keel Mk II',         cost: 40, req: 'tx_keel', desc: '+8 more max Hull (16 total).' }
+    ],
+
+    tachyon() {
+      const a = this.state.archive;
+      if (!a.tachyon || typeof a.tachyon !== 'object') {
+        /* veterans from before v3.10 get a little credit for the loops they already lived */
+        const vet = Math.min(40, Math.max(0, ((a.loops || 1) - 1) * 3));
+        a.tachyon = { echoes: vet, owned: {}, earned: vet };
+      }
+      if (!a.tachyon.owned) a.tachyon.owned = {};
+      return a.tachyon;
+    },
+    hasTx(id) { return !!this.tachyon().owned[id]; },
+
+    /* Echoes for a finished run: 1 + 2 per act passed + 1 per elite + 2 per boss (+5 on victory). */
+    echoesForRun(r, victory = false) {
+      if (!r) return 0;
+      const act = Math.max(1, r.act || 1);
+      return 1 + (act - 1) * 2 + (r.elitesWon || 0) + (r.bossesWon || 0) * 2 + (victory ? 5 : 0);
+    },
+    awardEchoes(r, victory = false) {
+      if (!r || r._echoesAwarded) return 0;
+      const n = this.echoesForRun(r, victory);
+      r._echoesAwarded = true;
+      const t = this.tachyon();
+      t.echoes += n; t.earned = (t.earned || 0) + n;
+      return n;
+    },
+    echoesLine(n) {
+      const t = this.tachyon();
+      return `<div class="kw-box" style="margin-top:10px;border-color:#a78bfa;color:#ddd6fe;">⏳ <strong>+${n} Tachyon Echoes</strong> recovered by the Black-Box (now ${t.echoes}). Spend them in the <strong>⏳ Tachyon Box</strong> at the title terminal for permanent upgrades.</div>`;
+    },
+
+    applyTachyonStart(r) {
+      const o = this.tachyon().owned;
+      if (o.tx_tanks) r.fuel += 2;
+      if (o.tx_cache) r.credits += 60;
+      const hull = (o.tx_keel ? 8 : 0) + (o.tx_keel2 ? 8 : 0);
+      if (hull) { r.maxHull += hull; r.hull += hull; }
+      r.longJumps = (r.longJumps || 0) + (o.tx_skip ? 1 : 0) + (o.tx_skip2 ? 1 : 0);
+      if (o.tx_ghost) r.purgeWave -= this.purgeStep('jump', true);
+      if (o.tx_tuned) {
+        const idx = r.deck.map((c, i) => i).filter(i => !String(r.deck[i]).endsWith('+'));
+        for (let k = 0; k < 2 && idx.length; k++) {
+          const pick = idx.splice(Math.floor(Math.random() * idx.length), 1)[0];
+          r.deck[pick] = String(r.deck[pick]) + '+';
+        }
+      }
+    },
+
+    openTachyonBox() {
+      const t = this.tachyon();
+      const tiles = this.TACHYON_UNLOCKS.map(u => {
+        const owned = !!t.owned[u.id];
+        const locked = u.req && !t.owned[u.req];
+        const afford = t.echoes >= u.cost;
+        const reqName = u.req ? (this.TACHYON_UNLOCKS.find(x => x.id === u.req) || {}).name : '';
+        const btn = owned ? `<span class="pill ok" style="font-size:11px;">✓ INSTALLED</span>`
+          : locked ? `<span class="pill" style="font-size:11px;">🔒 needs ${reqName}</span>`
+          : `<button data-action="buy-tachyon" data-tx="${u.id}" class="${afford ? 'btn-gold' : ''}" ${afford ? '' : 'disabled'} style="font-size:12px;">⏳ ${u.cost} ECHOES</button>`;
+        return `<div class="card-box" style="${owned ? 'border-color:#34d399;' : ''}${locked ? 'opacity:.55;' : ''}display:flex;flex-direction:column;gap:6px;">
+          <strong style="font-size:14px;color:${owned ? '#6ee7b7' : 'var(--gold)'};">${u.icon} ${u.name}</strong>
+          <div style="font-size:12px;color:#e2e8f0;line-height:1.4;flex:1;">${u.desc}</div>
+          <div>${btn}</div>
+        </div>`;
+      }).join('');
+      this.openModal('⏳ TACHYON BOX // PERMANENT UPGRADES', `
+        <p style="font-size:13px;line-height:1.5;color:#ddd6fe;margin-bottom:8px;">
+          Each time the Black-Box rewinds, it drags a little of the lost timeline back with it. Echoes come from how far you got:
+          <strong>1</strong> per run, <strong>+2</strong> per act reached, <strong>+1</strong> per elite, <strong>+2</strong> per boss, <strong>+5</strong> for a victory.
+          Upgrades apply to every new expedition, in every slot.
+        </p>
+        <div class="pill-row" style="margin-bottom:10px;"><span class="pill ok" style="font-size:14px;">⏳ ${t.echoes} ECHOES AVAILABLE</span><span class="pill" style="font-size:12px;">Lifetime: ${t.earned || 0}</span></div>
+        <div class="grid-3">${tiles}</div>
+      `, `<button data-action="close-modal" class="btn-cyan">DONE</button>`);
     },
 
     getPurgeLeadPercent(r) {
@@ -3063,7 +3223,45 @@
       if (!r || !r.map) return [];
       if (!r.curNodeId) return r.map.nodes.filter(n => n.entry || n.col === 0).map(n => n.id);
       const cur = r.map.nodes.find(n => n.id === r.curNodeId);
-      return cur ? cur.edges : [];
+      if (!cur) return [];
+      /* v3.10: Long Jump — reach any star exactly two jumps away instead */
+      if (this.ui.longJump && (r.longJumps || 0) > 0) {
+        const byId = {}; r.map.nodes.forEach(x => { byId[x.id] = x; });
+        const two = new Set();
+        cur.edges.forEach(a => (byId[a] && byId[a].edges || []).forEach(b => { if (b !== cur.id && !cur.edges.includes(b)) two.add(b); }));
+        return Array.from(two);
+      }
+      return cur.edges;
+    },
+
+    isHyperlane(a, b) {
+      const hl = this.run && this.run.map && this.run.map.hyperlanes;
+      return !!(hl && hl.some(([x, y]) => (x === a && y === b) || (x === b && y === a)));
+    },
+
+    /* v3.10: fuel a jump to this star costs (1 normal, 2 for hyperlanes and Long Jumps) */
+    jumpFuelCost(targetId) {
+      const r = this.run;
+      if (!r || !r.curNodeId) return 1;
+      if (this.ui.longJump && (r.longJumps || 0) > 0) return 2;
+      return this.isHyperlane(r.curNodeId, targetId) ? 2 : 1;
+    },
+
+    /* ===== v3.10 PURGE WAVE PACING — one source of truth for how far the wave moves =====
+       kind: 'jump' | 'zero' (jumping on empty tanks) | 'drift'. After the wave sweeps the convoy it stalls for one
+       step while it re-acquires the target (r.purgeGrace) — the window to break away. peek=true previews without
+       consuming that grace. */
+    purgeStep(kind = 'jump', peek = false) {
+      const r = this.run;
+      if (!r) return 0;
+      if ((r.purgeGrace || 0) > 0) { if (!peek) r.purgeGrace -= 1; return 0; }
+      const base = (this.BALANCE && this.BALANCE.purge) || { jump: 0.104, zero: 0.15, drift: 0.122 };
+      return (base[kind] || base.jump) / ((r.map && r.map.len) || 1);
+    },
+    /* v3.10: tuning knobs, set from automated playtests (tools/sim.js) */
+    BALANCE: {
+      purge: { jump: 0.104, zero: 0.15, drift: 0.122 },
+      enemy: { hpAct: [1.1, 1.2, 1.3], dmgAct: [1.18, 1.2, 1.3], hpCol: 0.032, dmgCol: 0, dmgDiff: 0.15, eliteHp: 1, bossHp: 1, eliteDmg: 1, bossDmg: 1.05 }
     },
 
     /* v3.8.3: which file versions are actually running — catches a browser serving old cached scripts */
@@ -3088,8 +3286,35 @@
       return (a.unlockedLogs || []).some(t => String(t).toLowerCase().includes(k));
     },
     memoryTag(ch) {
-      return ch && ch.requires && Array.isArray(ch.requires.logs) && ch.requires.logs.length
+      const mem = ch && ch.requires && Array.isArray(ch.requires.logs) && ch.requires.logs.length
         ? '<span style="color:#fbbf24;" data-tip-title="Black-Box Memory" data-tip="You only have this option because of something in your Black-Box logs — maybe from a timeline that never happened.">📼 </span>' : '';
+      return this.voiceTag(ch) + mem;
+    },
+    /* v3.10: crew-voiced options — only offered because a certain officer (or trait) is aboard */
+    traitHolder(trait, runRef) {
+      const r = runRef || this.run;
+      if (!r || !trait) return null;
+      const norm = (t) => String(t || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+      const want = norm(trait);
+      const storyCrew = (this.story && Array.isArray(this.story.crew)) ? this.story.crew : [];
+      return (r.crew || []).find(c => {
+        const tr = Array.isArray(c.traits) && c.traits.length ? c.traits : ((storyCrew.find(s => cleanCrewId(s.id) === cleanCrewId(c.id)) || {}).traits || []);
+        return tr.some(t => norm(t) === want);
+      }) || null;
+    },
+    voiceTag(ch) {
+      if (!ch || !ch.voice || !this.run) return '';
+      let off = null, why = '';
+      if (String(ch.voice).indexOf('trait:') === 0) {
+        const t = String(ch.voice).slice(6);
+        off = this.traitHolder(t, this.run); why = `${t} trait`;
+      } else {
+        off = (this.run.crew || []).find(c => cleanCrewId(c.id) === cleanCrewId(ch.voice)); why = 'aboard';
+      }
+      if (!off) return '';
+      const short = (SB.Cutscene && SB.Cutscene.shortNameOf) ? SB.Cutscene.shortNameOf(off) : (off.shortName || off.name || 'Officer');
+      const nm = String(short).toUpperCase();
+      return `<span class="pill" style="font-size:10.5px;padding:1px 7px;margin-right:5px;border-color:#a78bfa;color:#ddd6fe;" data-tip-title="🗣 ${nm}'s call" data-tip="This option only exists because ${short} is ${why === 'aboard' ? 'aboard' : 'aboard with the ' + why}. Taking it is siding with them — someone else may see it differently.">🗣 ${nm}</span>`;
     },
 
     /* v3.6: minimap of the whole act — viewport box, purge wave, ship and boss; tap to jump there */
@@ -3146,6 +3371,27 @@
       wrap.scrollTo({ left: p ? Math.max(0, p.x - wrap.clientWidth * 0.4) : 0, top: p ? Math.max(0, p.y - wrap.clientHeight * 0.5) : 0, behavior: 'smooth' });
     },
 
+    /* v3.10: shortest number of jumps from the flagship to a star */
+    hopsTo(targetId) {
+      const r = this.run;
+      if (!r || !r.map) return Infinity;
+      const start = r.curNodeId;
+      if (!start) {
+        const t = r.map.nodes.find(n => n.id === targetId);
+        if (t && t.entry) return 1;
+      }
+      const byId = {};
+      r.map.nodes.forEach(n => { byId[n.id] = n; });
+      const frontier = start ? [start] : r.map.nodes.filter(n => n.entry).map(n => n.id);
+      const dist = {};
+      frontier.forEach(id => { dist[id] = start ? 0 : 1; });
+      for (let i = 0; i < frontier.length; i++) {
+        const n = byId[frontier[i]];
+        (n && n.edges || []).forEach(e => { if (dist[e] === undefined) { dist[e] = dist[n.id] + 1; frontier.push(e); } });
+      }
+      return dist[targetId] === undefined ? Infinity : dist[targetId];
+    },
+
     nodeMeta(type) {
       const table = {
         combat: { icon: '⚔️', name: 'Hostile Sector Patrol', desc: 'Tactical 3km capital-ship duel. Salvage Credits, Fuel cells, and Ship Weapon Cards.' },
@@ -3189,6 +3435,15 @@
         drBtn.style.display = r.curNodeId ? '' : 'none';
         drBtn.disabled = awayBoarded;
       }
+      const ljBtn = document.getElementById('btn-long-jump');
+      if (ljBtn) {
+        const charges = r.longJumps || 0;
+        ljBtn.style.display = r.curNodeId && charges > 0 ? '' : 'none';
+        if (!charges) this.ui.longJump = false;
+        ljBtn.className = this.ui.longJump ? 'btn-gold pulse-alert' : '';
+        ljBtn.textContent = this.ui.longJump ? `⏭ LONG JUMP ON (${charges}) — pick a star` : `⏭ LONG JUMP (${charges})`;
+        ljBtn.disabled = awayBoarded;
+      }
 
       if (awayBoarded) {
         box.innerHTML = `<strong style="color:var(--gold);">⏸ AWAY TEAM CURRENTLY ABOARD DERELICT (${enc.title || 'HULK'})</strong> — Hyperdrive locked until your boarding shuttle extracts. Click <strong>🛸 RESUME AWAY TEAM</strong> to continue.`;
@@ -3199,15 +3454,30 @@
       /* Hover Preview for Drift & Scavenge */
       if (this.ui.hoverDrift && r.curNodeId) {
         const cur = r.map.nodes.find(x => x.id === r.curNodeId);
-        const nextPurge = (r.purgeWave || -0.14) + 0.122;
+        const nextPurge = (r.purgeWave || -0.14) + this.purgeStep('drift', true);
         const willCatch = cur && (cur.nx <= purgeFrontAtY(nextPurge, cur.ny) + 0.008);
         box.innerHTML = `<strong style="color:var(--emerald);">⏳ DRIFT &amp; SCAVENGE AT ${(cur && cur.starName || 'CURRENT STAR').toUpperCase()}</strong> — Collect <strong>+2 ⛽ Hyper-Fuel</strong> &amp; weld <strong>+5 ❤️ Hull</strong> while holding position for 1 cycle. ` +
           (willCatch
             ? `<strong style="color:var(--red);">[🚨 DANGER: ARCHON PURGE WAVE WILL OVERTAKE YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
-            : `<span style="color:var(--cyan);">[Purge Wave advances +12%, remaining safely astern.]</span>`);
+            : `<span style="color:var(--cyan);">[The Purge Wave advances one step and stays astern.]</span>`);
         return;
       }
 
+      if (!this.ui.selNodeId && this.ui.scoutNodeId) {
+        const sn = r.map.nodes.find(x => x.id === this.ui.scoutNodeId);
+        if (sn) {
+          const sm = this.nodeMeta(sn.type);
+          const hops = this.hopsTo(sn.id);
+          const inPurgeNow = sn.nx <= purgeFrontAtY(r.purgeWave, sn.ny) + 0.008;
+          const visited = r.visited.includes(sn.id);
+          box.innerHTML = `<strong style="color:#e2e8f0;">🔭 SCOUTED: ${sm.icon} ${sn.starName} — ${sm.name}</strong> ` +
+            `<span class="pill" style="font-size:10.5px;">${visited ? '✓ already visited' : hops === Infinity ? 'no route from here' : hops === 1 ? '1 jump away' : hops + ' jumps away'}</span>` +
+            (inPurgeNow ? ` <span class="pill danger" style="font-size:10.5px;">🚨 inside the Purge Wave</span>` : '') +
+            `<br><span style="color:#cbd5e1;">${sm.desc}</span> <span style="color:var(--muted);">Tap a cyan star next to you to plot a jump.</span>`;
+          btn.disabled = true;
+          return;
+        }
+      }
       if (!this.ui.selNodeId) {
         if (enc) {
           box.innerHTML = `<strong style="color:var(--gold);">⏸ PAUSED AT CURRENT STAR: ${enc.title || enc.kind.toUpperCase()}</strong> — Click <strong>${resBtn ? resBtn.textContent : 'RESUME'}</strong> to return, or select a connected star lane ahead.`;
@@ -3222,11 +3492,12 @@
       if (!n) { btn.disabled = true; return; }
       const m = this.nodeMeta(n.type);
       const isVisited = r.visited.includes(n.id);
-      const purgeStep = (r.fuel > 0 ? 0.118 : 0.155) / ((r.map && r.map.len) || 1);
+      const jCost = this.jumpFuelCost(n.id);
+      const purgeStep = this.purgeStep(r.fuel >= jCost ? 'jump' : 'zero', true);
       const nextPurge = (!r.curNodeId ? -0.02 : (r.purgeWave + purgeStep));
       const willCatch = n.nx <= purgeFrontAtY(nextPurge, n.ny) + 0.008;
 
-      const fuelWarn = r.fuel <= 0
+      const fuelWarn = r.fuel < jCost
         ? ` <strong style="color:var(--red);">[⚠️ 0-FUEL REACTOR OVERLOAD: -16 ❤️ HULL, -140 🧬 SOULS, -14% MORALE &amp; +2 OVERHEAT CARDS!]</strong>`
         : '';
       const purgeWarn = willCatch
@@ -3236,10 +3507,14 @@
         ? ' <span style="color:#94a3b8;">(Secured Transit Waypoint — already cleared unless overtaken by Purge Wave)</span>'
         : '';
 
-      box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${(n.starName || 'STAR').toUpperCase()} — ${m.name.toUpperCase()}</strong>: ${isVisited ? 'Transit corridor open.' : m.desc}${visNote}${fuelWarn}${purgeWarn}`;
+      const laneNote = this.ui.longJump && (r.longJumps || 0) > 0
+        ? ' <span style="color:#fde68a;">[⏭ LONG JUMP: skips a stop; the Purge Wave advances only one step.]</span>'
+        : this.isHyperlane(r.curNodeId, n.id) ? ' <span style="color:#fde68a;">[✦ HYPERLANE: skips a column of stars for 2 ⛽; the Purge Wave advances only one step.]</span>' : '';
+      const graceNote = (r.purgeGrace || 0) > 0 ? ' <span style="color:#6ee7b7;">[The Purge Wave is re-acquiring you — it won\'t advance on this jump. Break away!]</span>' : '';
+      box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${(n.starName || 'STAR').toUpperCase()} — ${m.name.toUpperCase()}</strong>: ${isVisited ? 'Transit corridor open.' : m.desc}${visNote}${laneNote}${graceNote}${fuelWarn}${purgeWarn}`;
       btn.disabled = false;
-      btn.className = r.fuel > 0 ? 'btn-cyan' : 'btn-red pulse-alert';
-      btn.textContent = r.fuel > 0 ? `⚡ JUMP (-1 ⛽)` : `🔥 0-FUEL BURN (-16 ❤️)`;
+      btn.className = r.fuel >= jCost ? 'btn-cyan' : 'btn-red pulse-alert';
+      btn.textContent = r.fuel >= jCost ? `⚡ JUMP (-${jCost} ⛽)` : `🔥 0-FUEL BURN (-16 ❤️)`;
     },
 
     drawConvoyMap(tSec = performance.now() * 0.001) {
@@ -3313,7 +3588,7 @@
 
       /* Next-Jump / Drift Purge Projection Line when a target star or Drift is previewed */
       if (this.ui.selNodeId || this.ui.hoverDrift) {
-        const projStep = this.ui.hoverDrift ? 0.122 : (r.fuel > 0 ? 0.118 : 0.155);
+        const projStep = this.ui.hoverDrift ? this.purgeStep('drift', true) : this.purgeStep(r.fuel >= this.jumpFuelCost(this.ui.selNodeId) ? 'jump' : 'zero', true);
         const nextWave = !r.curNodeId && !this.ui.hoverDrift ? -0.02 : (pWave + projStep);
         if (nextWave > -0.02) {
           ctx.save();
@@ -3354,6 +3629,28 @@
           const isSelectedLane = isFromCur && (this.ui.selNodeId === eid || this.ui.selNodeId === n.id);
           const bothVisited = r.visited.includes(n.id) && r.visited.includes(eid);
 
+          if (this.isHyperlane(n.id, eid)) {
+            /* v3.10: hyperlane — a bowed, dashed gold lane */
+            const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+            const dxl = p2.x - p1.x, dyl = p2.y - p1.y, L2 = Math.hypot(dxl, dyl) || 1;
+            const bow = Math.min(46, L2 * 0.16) * (my < h / 2 ? -1 : 1);
+            const qx = mx + (-dyl / L2) * bow, qy = my + (dxl / L2) * bow;
+            ctx.save();
+            ctx.setLineDash([3, 7]);
+            ctx.lineDashOffset = -tSec * (isFromCur ? 30 : 10);
+            ctx.strokeStyle = isSelectedLane ? '#fde047' : isFromCur ? 'rgba(250, 204, 21, 0.95)' : bothVisited ? 'rgba(52, 211, 153, 0.42)' : 'rgba(250, 204, 21, 0.42)';
+            ctx.lineWidth = isSelectedLane ? 3.2 : isFromCur ? 2.6 : 1.6;
+            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.quadraticCurveTo(qx, qy, p2.x, p2.y); ctx.stroke();
+            if (isFromCur || isSelectedLane) {
+              ctx.setLineDash([]);
+              ctx.font = '800 9px -apple-system, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillStyle = '#fde68a';
+              ctx.fillText('HYPERLANE −2⛽', (mx + qx) / 2, (my + qy) / 2 - 4);
+            }
+            ctx.restore();
+            return;
+          }
+
           ctx.save();
           if (isSelectedLane) {
             ctx.strokeStyle = '#fbbf24';
@@ -3392,6 +3689,12 @@
         const inPurge = n.nx <= purgeFrontAtY(pWave, n.ny) + 0.008;
         const rad = (n.type === 'boss' ? 26 : 19) + (isReach ? pulse * 0.45 : 0);
 
+        if (this.ui.scoutNodeId === n.id && !isReach) {
+          ctx.save();
+          ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(226,232,240,0.85)'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, rad + 7, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
         if (isReach || isSel || isCur) {
           ctx.beginPath(); ctx.arc(p.x, p.y, rad + 6, 0, Math.PI * 2);
           ctx.fillStyle = isSel ? 'rgba(251,191,36,0.24)' : isCur ? 'rgba(52,211,153,0.20)' : 'rgba(56,189,248,0.16)';
@@ -3458,12 +3761,13 @@
       r.hull += hullWeld;
       r.jumpsInAct += 1;
       r.jumpsTotal = (r.jumpsTotal || 0) + 1;
-      r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + 0.122 / ((r.map && r.map.len) || 1);
+      r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + this.purgeStep('drift');
       r.purgeCol = Math.round(r.purgeWave * 9);
 
       const caught = curNode && (curNode.nx <= purgeFrontAtY(r.purgeWave, curNode.ny) + 0.008);
       let purgeMsg = '';
       if (caught) {
+        r.purgeGrace = 1;
         r.hull -= 14;
         r.souls = Math.max(0, r.souls - 160);
         r.morale = Math.max(5, r.morale - 10);
@@ -3522,11 +3826,16 @@
       if (!node) return;
 
       const wasVisited = r.visited.includes(node.id);
-      const isZeroFuel = r.fuel <= 0;
+      const fuelCost = this.jumpFuelCost(node.id);
+      const usedLongJump = !!(this.ui.longJump && (r.longJumps || 0) > 0 && r.curNodeId);
+      if (usedLongJump) r.longJumps -= 1;
+      this.ui.longJump = false;
+      const isZeroFuel = r.fuel < fuelCost;
 
       if (!isZeroFuel) {
-        r.fuel -= 1;
+        r.fuel -= fuelCost;
       } else {
+        r.fuel = 0;
         /* HARSH ZERO-FUEL REACTOR OVERLOAD PENALTY */
         r.hull -= 16;
         r.souls = Math.max(0, r.souls - 140);
@@ -3545,17 +3854,18 @@
       r.jumpsInAct += 1;
       r.jumpsTotal = (r.jumpsTotal || 0) + 1;
 
-      r.purgeWave = firstJump ? -0.02 : ((typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + (isZeroFuel ? 0.155 : 0.118) / ((r.map && r.map.len) || 1));
+      r.purgeWave = firstJump ? -0.02 : ((typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) + this.purgeStep(isZeroFuel ? 'zero' : 'jump'));
       r.purgeCol = Math.round(r.purgeWave * 9);
 
       const caughtByPurge = node.nx <= purgeFrontAtY(r.purgeWave, node.ny) + 0.008;
       if (caughtByPurge) {
+        r.purgeGrace = 1; /* v3.10: the wave stalls one step after sweeping you — break away */
         r.souls = Math.max(0, r.souls - 160);
         r.hull -= 14;
         r.morale = Math.max(5, r.morale - 10);
       }
 
-      this.ui.selNodeId = null;
+      this.ui.selNodeId = null; this.ui.scoutNodeId = null;
       r.pendingRoute = { nodeId: node.id, caughtByPurge, wasVisited, isZeroFuel };
       this.saveAll();
 
@@ -4063,7 +4373,8 @@
           const isReach = reach.includes(hovered.id);
           const isVis = r.visited.includes(hovered.id);
           const inPurge = hovered.nx <= purgeFrontAtY(r.purgeWave, hovered.ny) + 0.008;
-          const status = inPurge ? '🚨 INSIDE PURGE WAVE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : '🔒 OUT OF JUMP RANGE';
+          const hops = isCur || isVis ? 0 : this.hopsTo(hovered.id);
+          const status = inPurge ? '🚨 INSIDE PURGE WAVE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : hops === Infinity ? '🔒 NO ROUTE FROM HERE' : `🔭 ${hops} JUMPS AWAY (tap to scout)`;
           this.showTip(null, e.clientX, e.clientY, `${m.icon} ${hovered.starName} — ${m.name}`, `<strong>${status}</strong><br>${m.desc}`);
           convoyCv.style.cursor = (isReach || (isCur && r.activeEncounter)) ? 'pointer' : 'help';
         } else {
@@ -4127,9 +4438,18 @@
           if (reach.includes(n.id)) {
             AudioEngine.playSfx('ui');
             this.ui.selNodeId = n.id;
+            this.ui.scoutNodeId = null;
             this.updateNodePreview();
             break;
           }
+          /* v3.10: any other star can be scouted — see what it is and how far away, without jumping */
+          if (r.curNodeId !== n.id) {
+            AudioEngine.playSfx('ui');
+            this.ui.scoutNodeId = n.id;
+            this.ui.selNodeId = null;
+            this.updateNodePreview();
+          }
+          break;
         }
       });
 
@@ -4153,6 +4473,14 @@
       if (typeof customFn === 'function') customFn();
     },
     'open-settings': () => { AudioEngine.playSfx('ui'); SB.openSettingsModal(); },
+    'toggle-long-jump': () => {
+      const r = SB.run;
+      if (!r || !(r.longJumps > 0)) return;
+      SB.ui.longJump = !SB.ui.longJump;
+      SB.ui.selNodeId = null; SB.ui.scoutNodeId = null;
+      AudioEngine.playSfx('ui');
+      SB.updateNodePreview(); SB.drawConvoyMap();
+    },
     'map-zoom': (b) => {
       const dir = b.getAttribute('data-zoom');
       AudioEngine.playSfx('ui');
@@ -4313,9 +4641,19 @@
     },
     'battle-continue': () => { AudioEngine.playSfx('confirm'); SB.Combat.resumeSavedBattle('continue'); },
     'battle-restart': () => { AudioEngine.playSfx('confirm'); SB.Combat.resumeSavedBattle('restart'); },
+    'open-tachyon': () => { AudioEngine.playSfx('ui'); SB.openTachyonBox(); },
+    'buy-tachyon': (b) => {
+      const id = b.getAttribute('data-tx');
+      const u = SB.TACHYON_UNLOCKS.find(x => x.id === id);
+      const t = SB.tachyon();
+      if (!u || t.owned[id] || (u.req && !t.owned[u.req]) || t.echoes < u.cost) { AudioEngine.playSfx('error'); return; }
+      t.echoes -= u.cost; t.owned[id] = true;
+      AudioEngine.playSfx('confirm'); SB.saveAll(); SB.openTachyonBox(); SB.renderTitle();
+    },
     'abandon-slot': (b) => {
       const idx = +b.getAttribute('data-slot');
       if (confirm('Abandon active convoy run in Slot ' + (idx + 1) + '? (Tachyon Black-Box logs are preserved)')) {
+        SB.awardEchoes(SB.state.slots[idx].run, false);
         SB.state.slots[idx].run = null; SB.state.archive.loops += 1; SB.saveAll(); SB.renderTitle();
       }
     },

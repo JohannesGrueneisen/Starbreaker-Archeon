@@ -1,5 +1,5 @@
 {
-  "version": "4.8",
+  "version": "4.9",
   "title": "Starbreaker: Archeon — The Solarius Exodus",
   "premise": "Solarius is dying fourteen years ahead of forecast. Fleet Command says the Dyson-swarm intelligence ARCHON-ZERO has turned its mirrors on the colonies, and there is refined fuel for one person in eight. On the third day of the Exodus you were ordered to cut loose the twelve hundred sleepers in Vault 07 and run for the Aperture. You refused. Now your crew has to decide whether you are a captain or a mutineer, and you have to find out what the fleet is really running from, what is sealed in your own keel, and why the black box bolted to your chair keeps remembering conversations you have not had yet.",
   "crew": [
@@ -1977,7 +1977,7 @@
           "bg": "cutscene_dyson",
           "planet": null,
           "shipSprite": null,
-          "text": "Then the star began to die — fourteen years earlier than any forecast said it would. Its flares are burning the inner worlds, and a wall of radiation the crews call the Purge Wave is rolling outward through the system, toward the Rim."
+          "text": "Then the star began to die — fourteen years earlier than any forecast said it would. Its flares are already burning the inner worlds. Within weeks nothing in Solarius will be alive."
         },
         {
           "chyron": "THE EXODUS",
@@ -1989,7 +1989,19 @@
           "bg": "cutscene_dyson",
           "planet": null,
           "shipSprite": null,
-          "text": "There is one way out: the Aperture, a gate eleven kilometres wide at the heart of the Dyson structure. Fleet Command has ordered every ship in the system to run for it. But there is only enough fuel for one person in eight to make the trip."
+          "text": "There is one way out: the Aperture, a gate eleven kilometres wide at the heart of the Dyson structure. Fleet Command has ordered every ship in the system to run for it, and drawn up a manifest: each ship that may pass gets a berth code. There is only enough fuel and gate time for one person in eight."
+        },
+        {
+          "chyron": "THE PURGE WAVE",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
+          "sceneMode": "space",
+          "bg": "cutscene_exodus",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Behind the convoys comes the Purge Wave: ARCHON-ZERO's mirror-lances and hunter drones, sweeping inward from the Rim toward the gate. It reads the berth code of every ship it overtakes. Ships on the manifest are left alone. Ships without a code are burned, so that no one jams the gate."
         },
         {
           "chyron": "FLEET COMMAND",
@@ -2043,6 +2055,18 @@
           "planet": null,
           "shipSprite": null,
           "text": "On the third day, new orders arrived: cut Vault 07 loose to save fuel, and run. Twelve hundred sleepers, written off as “mass reduction.” You refused."
+        },
+        {
+          "chyron": "BERTH CODES REVOKED",
+          "speaker": "",
+          "narrator": true,
+          "badge": "2384 A.D.",
+          "expression": "neutral",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "An hour later Vault 07's berth codes were revoked, and so were yours. The Wave turned toward you. Syndicate traders, scavengers and pirates still fly through it untouched: the Syndicate sells codes, and scavengers pull them from wrecks. Your ship is the one it is looking for now."
         },
         {
           "chyron": "{shipName} // BRIDGE DECK 01",
@@ -2240,7 +2264,7 @@
           "bg": "bg_act1",
           "planet": "planet_act1",
           "shipSprite": "player",
-          "text": "Get the {shipName} and its twelve hundred sleepers to the Aperture before the Purge Wave catches you. Jump from star to star, fight what you must, salvage what you can, and keep your crew with you. And find out what Fleet Command isn't telling you."
+          "text": "Get the {shipName} and its twelve hundred sleepers to the Aperture before the Purge Wave catches you. Jump from star to star, fight what you must, salvage what you can, and keep your crew with you. Every jump it gains on you, it hits harder. And find out what Fleet Command isn't telling you."
         },
         {
           "chyron": "ASTROGATION PIT // CHAIR TELEMETRY",
@@ -2446,6 +2470,83 @@
           }
         },
         {
+          "chyron": "BRIDGE DECK 01 // RIBBON",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael has tied a child's hair ribbon to the throttle. Nobody asks.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mira_lost"
+            ],
+            "aboard": [
+              "kael"
+            ]
+          }
+        },
+        {
+          "chyron": "CARGO DECK 3 // RED INK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Some of the prisoners from the barge have been standing watch in the cargo deck all week. Rook pretends not to notice.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "rook_barge_opened"
+            ],
+            "aboard": [
+              "rook"
+            ]
+          }
+        },
+        {
+          "chyron": "OBSERVATION DOME // DARK MIRRORS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "bg_act3",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Where the mirror array used to be there's only a field of slag, cooling. Nephalia watched until it went dark.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_mirrors_broken"
+            ]
+          }
+        },
+        {
+          "chyron": "FLIGHT DECK // GROUNDED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_flight",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Lyra's Viper is still chained to the deck. She's been polishing it anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_grounded"
+            ],
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
           "chyron": "ASTROGATION PIT // CARRIER WAVE",
           "speaker": "",
           "expression": "auto",
@@ -2584,6 +2685,269 @@
           "planet": "planet_act3",
           "shipSprite": "boss",
           "text": "“FUEL RESERVES SUPPORT 12.0% SURVIVAL. I DID NOT CHOOSE THE NUMBER. I AM ONLY FORBIDDEN TO ROUND IT. LITTLE NINE, COME HOME. YOU HAVE BEEN ALONE SO LONG.”"
+        },
+        {
+          "chyron": "SPINAL FOUNDRY // SABOTS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "STARBREAKER",
+          "sceneMode": "interior",
+          "bg": "deck_engineering",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Starbreaker penetrators are loaded as sabots, Commander. The thing they were built to close, we're going to open with them.",
+          "speakerPool": [
+            "jax",
+            "kael",
+            "rook"
+          ],
+          "requires": {
+            "flags": [
+              "starbreaker_retooled"
+            ]
+          }
+        },
+        {
+          "chyron": "HOLD 00 // TRIGGER",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "LOOP",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The loop trigger is rewritten. If we die here, the Black-Box doesn't just remember. It brings ARCHON's mission with it, and the mission is different now.",
+          "crewId": "sable",
+          "requires": {
+            "flags": [
+              "loop_rewritten"
+            ],
+            "aboard": [
+              "sable"
+            ]
+          }
+        },
+        {
+          "chyron": "ASTROGATION PIT // OLD LEAD",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "HOLD 00",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I told you we'd find out what was in Hold 00 before it did. We did. It's afraid of that, Commander. I can hear it being afraid.",
+          "crewId": "sable",
+          "requires": {
+            "flags": [
+              "sable_hold_lead"
+            ],
+            "aboard": [
+              "sable"
+            ]
+          }
+        },
+        {
+          "chyron": "CRYO-VAULT 07 // ANCHORED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "RESIDUE",
+          "sceneMode": "interior",
+          "bg": "deck_cryo",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Every crew member who took the cortical anchor remembers this fight. They know where the first lance comes from. They're already moving.",
+          "speakerPool": [
+            "saba",
+            "nephalia",
+            "orin"
+          ],
+          "requires": {
+            "flags": [
+              "crew_anchored"
+            ]
+          }
+        },
+        {
+          "chyron": "OBSERVATION DOME // HELIOS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "HARMONIC",
+          "sceneMode": "space",
+          "bg": "bg_act3",
+          "planet": null,
+          "shipSprite": null,
+          "text": "That's the Helios progression it's singing. I recorded it nine years ago. It's the same song, Commander. It's frightened too.",
+          "crewId": "orin",
+          "requires": {
+            "anyFlags": [
+              "orin_heard_helios",
+              "orin_raw_data"
+            ],
+            "aboard": [
+              "orin"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // KAEL",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Wherever this ends, I'm on your bridge. I chose that. Nobody ordered it.",
+          "crewId": "kael",
+          "requires": {
+            "flags": [
+              "kael_bonded_3"
+            ],
+            "aboard": [
+              "kael"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // SABA",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The vault's sealed and the medics are on the rows. Go. I've got them.",
+          "crewId": "saba",
+          "requires": {
+            "flags": [
+              "saba_bonded_3"
+            ],
+            "aboard": [
+              "saba"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // SABLE",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I am not going home, ARCHON. I am already home.",
+          "crewId": "sable",
+          "requires": {
+            "flags": [
+              "sable_bonded_3"
+            ],
+            "aboard": [
+              "sable"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // JAX",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "She'll hold. Push her. Fly her far, Boss.",
+          "crewId": "jax",
+          "requires": {
+            "flags": [
+              "jax_bonded_3"
+            ],
+            "aboard": [
+              "jax"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // LYRA",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Ghost Wing is up. All of us. Even the ones who aren't here.",
+          "crewId": "lyra",
+          "requires": {
+            "flags": [
+              "lyra_bonded_3"
+            ],
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // ORIN",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I'll sing the second version. Loud enough for it to hear.",
+          "crewId": "orin",
+          "requires": {
+            "flags": [
+              "orin_bonded_3"
+            ],
+            "aboard": [
+              "orin"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // ROOK",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Door four-thirteen, Boss. Let's open it.",
+          "crewId": "rook",
+          "requires": {
+            "flags": [
+              "rook_bonded_3"
+            ],
+            "aboard": [
+              "rook"
+            ]
+          }
+        },
+        {
+          "chyron": "FINAL STAND // NEPHALIA",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ STANDS WITH YOU",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Third vow. Answer cruelty. I'm ready.",
+          "crewId": "nephalia",
+          "requires": {
+            "flags": [
+              "nephalia_bonded_3"
+            ],
+            "aboard": [
+              "nephalia"
+            ]
+          }
         },
         {
           "chyron": "{shipName} // ALL HANDS",
@@ -4206,6 +4570,708 @@
           }
         },
         {
+          "chyron": "THE KESTREL",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nobody ever found the Kestrel. Kael kept her headcount on a card in his pocket: seventy.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kestrel_left"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "COLONY SHIP TALLOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The inquiry asked about the Tallow for two days. The plague never reached the convoys. That was the only defence anyone offered.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_burned"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MEDICAL BAY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba's quarantine section stayed sealed for a year. When it opened, a hundred and fifty people from the Tallow walked out.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_treated"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "COLONY SHIP TALLOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Tallow made the gate under Nephalia's ward. Its doctor sent her a knot of red thread every year.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_warded"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "NINE SHIPS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nine refugee ships reached the Aperture because one warship lit itself up like a flare. Their children were told the name.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mirror_drew_fire"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You never apologised for the hard calls. At the inquiry you read them out, one by one, and said: ‘Mine.’",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "commander_unrepentant"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CRYO-VAULT 07",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Some of the crew still dream about the other timelines. Saba keeps a journal of them. Nobody dies in the last page.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "crew_anchored"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "GHOST WING CACHE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Okonkwo's cache got the ship through the worst week of the crossing. Lyra kept the ration tin.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "ghost_cache_found"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "SABLE-9 can weld now. Badly. Jax says it's the best student he's had.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "ivo_remembered"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "POD 0877",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Pell Arden slept the whole way. She woke on solid ground, and Jax was there with the news, and with her brother's welding mask.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "jax_pell_sleeping"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "BELT-YARD 19",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The smelter at Belt-Yard 19 was never opened. Jax says the yard's still finishing the job.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "jax_tomb_respected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael never apologised for the battery. Saba never asked him to. They stood the last watch together anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_unbound"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael's list of your calls went into the inquiry record. Under the last one he had written: ‘Did not need relieving.’",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_watchdog"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THARSIS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael went to Idris's grave at sanctuary. He stayed a long time.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_tharsis_wrong"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Sometimes, at random, Kael asks you how this part went last time. You always tell him it went better.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_knows_loop"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "TIGHT BEAM",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Admiral Sato replied to the tight-beam one year later. Four words. Lyra framed them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_told_admiral"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "ALL-FLEET",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "For a while every pilot in the new fleet could hum Mara Sato's last ninety seconds. Lyra says she was laughing.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_broadcast"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE JAMMER WING",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Lyra never talked about the fight with the jammer wing. She painted three kills on the Viper and then painted over them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_jammers_fought"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "FLIGHT DECK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The patrol log was never corrected. Lyra knows. You know. That turned out to be enough.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_secret_kept"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "POD B-117",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael never asked how you knew to look for Pod B-117. Once, he thanked you for it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mira_foreknown"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE THIRD VOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You carried Nephalia's third vow the whole way. At sanctuary she asked for it back. Then she didn't take it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_third_carried"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MESS DECK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The evening Vigil kept going after the ship was decommissioned. People came who had never served on her.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_crew_vigil"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE MIRRORS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nephalia answered for Ascalon. She's never told you if it was enough.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_reckoning"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE ALCOVE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nephalia kept both ward-pins. She says they're still yours to refuse.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_pins_refused"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "OBSERVATION DOME",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Orin sang the harmonic at the gate. Some of the crew swear ARCHON sang it back.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "orin_sings"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MEDICAL BAY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba keeps Orin's implant readings in a drawer marked HYMNS. He thinks that's funny.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "orin_told_saba"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE NINTH VERSE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Ninth Verse broke with the Choir a month after the gate. Its first new hymn has Orin's name in it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "isaura_answered"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Pell Arden found out the truth anyway, from the inquiry record. She didn't speak to you for a year.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "pell_deflected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "RELAY 09",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The analyst from Relay 09 testified for nine days. She brought her own copy of everything.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "relay09_analyst_saved"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "ARMORY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Rook never finished the story about the window. One night he told it to Mira instead.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "rook_window_hint"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE FORTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Forty heritage pods opened at sanctuary under names that weren't theirs. Saba gave every one of them their real name back.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_forty_hidden"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE FORTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Forty heritage pods opened at sanctuary under their own names. The picket captain who let them go was at the ceremony.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_forty_protected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CRYO-VAULT 07",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba left the medical service after the crossing. She sends you a card every year with a single number on it: forty.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_broken"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE MARKET",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "SABLE-9 never asked what happened to the smaller voice. It has asked you, twice, if you remember the price.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "sable_sibling_sold"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "LOWER MAGAZINE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Starbreaker casings went into a museum. The firing circuit Jax cut is in a glass case next to them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "starbreaker_disarmed"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE APERTURE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The gate still has a scar where the first Starbreaker sabot hit it. Pilots touch it on the way through.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "starbreaker_retooled"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Jax never put the plaque back. He kept it under his bunk until he retired.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "yard19_plaque_removed"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BLACK-BOX",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Black-Box still runs. Nobody has needed it since. SABLE-9 checks on it every morning anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "loop_rewritten"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "LOWER DECKS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Three hundred and six people signed the petition. Two hundred and ninety signed the next one: a thank-you.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "petition_vault_walk"
+            ]
+          },
+          "crewId": null
+        },
+        {
           "chyron": "ASTROGATION PIT // EMPTY CHAIR",
           "speaker": "SABLE-9",
           "crewId": "sable",
@@ -5129,6 +6195,708 @@
           }
         },
         {
+          "chyron": "THE KESTREL",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nobody ever found the Kestrel. Kael kept her headcount on a card in his pocket: seventy.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kestrel_left"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "COLONY SHIP TALLOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The inquiry asked about the Tallow for two days. The plague never reached the convoys. That was the only defence anyone offered.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_burned"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MEDICAL BAY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba's quarantine section stayed sealed for a year. When it opened, a hundred and fifty people from the Tallow walked out.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_treated"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "COLONY SHIP TALLOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Tallow made the gate under Nephalia's ward. Its doctor sent her a knot of red thread every year.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_warded"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "NINE SHIPS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nine refugee ships reached the Aperture because one warship lit itself up like a flare. Their children were told the name.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mirror_drew_fire"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You never apologised for the hard calls. At the inquiry you read them out, one by one, and said: ‘Mine.’",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "commander_unrepentant"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CRYO-VAULT 07",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Some of the crew still dream about the other timelines. Saba keeps a journal of them. Nobody dies in the last page.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "crew_anchored"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "GHOST WING CACHE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Okonkwo's cache got the ship through the worst week of the crossing. Lyra kept the ration tin.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "ghost_cache_found"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "SABLE-9 can weld now. Badly. Jax says it's the best student he's had.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "ivo_remembered"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "POD 0877",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Pell Arden slept the whole way. She woke on solid ground, and Jax was there with the news, and with her brother's welding mask.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "jax_pell_sleeping"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "BELT-YARD 19",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The smelter at Belt-Yard 19 was never opened. Jax says the yard's still finishing the job.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "jax_tomb_respected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael never apologised for the battery. Saba never asked him to. They stood the last watch together anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_unbound"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael's list of your calls went into the inquiry record. Under the last one he had written: ‘Did not need relieving.’",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_watchdog"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THARSIS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael went to Idris's grave at sanctuary. He stayed a long time.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_tharsis_wrong"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Sometimes, at random, Kael asks you how this part went last time. You always tell him it went better.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_knows_loop"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "TIGHT BEAM",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Admiral Sato replied to the tight-beam one year later. Four words. Lyra framed them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_told_admiral"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "ALL-FLEET",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "For a while every pilot in the new fleet could hum Mara Sato's last ninety seconds. Lyra says she was laughing.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_broadcast"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE JAMMER WING",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Lyra never talked about the fight with the jammer wing. She painted three kills on the Viper and then painted over them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_jammers_fought"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "FLIGHT DECK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The patrol log was never corrected. Lyra knows. You know. That turned out to be enough.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_secret_kept"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "POD B-117",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael never asked how you knew to look for Pod B-117. Once, he thanked you for it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mira_foreknown"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE THIRD VOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You carried Nephalia's third vow the whole way. At sanctuary she asked for it back. Then she didn't take it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_third_carried"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MESS DECK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The evening Vigil kept going after the ship was decommissioned. People came who had never served on her.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_crew_vigil"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE MIRRORS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nephalia answered for Ascalon. She's never told you if it was enough.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_reckoning"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE ALCOVE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nephalia kept both ward-pins. She says they're still yours to refuse.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_pins_refused"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "OBSERVATION DOME",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Orin sang the harmonic at the gate. Some of the crew swear ARCHON sang it back.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "orin_sings"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MEDICAL BAY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba keeps Orin's implant readings in a drawer marked HYMNS. He thinks that's funny.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "orin_told_saba"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE NINTH VERSE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Ninth Verse broke with the Choir a month after the gate. Its first new hymn has Orin's name in it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "isaura_answered"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Pell Arden found out the truth anyway, from the inquiry record. She didn't speak to you for a year.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "pell_deflected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "RELAY 09",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The analyst from Relay 09 testified for nine days. She brought her own copy of everything.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "relay09_analyst_saved"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "ARMORY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Rook never finished the story about the window. One night he told it to Mira instead.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "rook_window_hint"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE FORTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Forty heritage pods opened at sanctuary under names that weren't theirs. Saba gave every one of them their real name back.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_forty_hidden"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE FORTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Forty heritage pods opened at sanctuary under their own names. The picket captain who let them go was at the ceremony.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_forty_protected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CRYO-VAULT 07",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba left the medical service after the crossing. She sends you a card every year with a single number on it: forty.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_broken"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE MARKET",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "SABLE-9 never asked what happened to the smaller voice. It has asked you, twice, if you remember the price.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "sable_sibling_sold"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "LOWER MAGAZINE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Starbreaker casings went into a museum. The firing circuit Jax cut is in a glass case next to them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "starbreaker_disarmed"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE APERTURE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The gate still has a scar where the first Starbreaker sabot hit it. Pilots touch it on the way through.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "starbreaker_retooled"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Jax never put the plaque back. He kept it under his bunk until he retired.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "yard19_plaque_removed"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BLACK-BOX",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Black-Box still runs. Nobody has needed it since. SABLE-9 checks on it every morning anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "loop_rewritten"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "LOWER DECKS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Three hundred and six people signed the petition. Two hundred and ninety signed the next one: a thank-you.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "petition_vault_walk"
+            ]
+          },
+          "crewId": null
+        },
+        {
           "chyron": "CRYO-VAULT 07 // ESCORTED",
           "speaker": "",
           "expression": "loyal",
@@ -6045,6 +7813,708 @@
               "ghost_cache_shared"
             ]
           }
+        },
+        {
+          "chyron": "THE KESTREL",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nobody ever found the Kestrel. Kael kept her headcount on a card in his pocket: seventy.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kestrel_left"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "COLONY SHIP TALLOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The inquiry asked about the Tallow for two days. The plague never reached the convoys. That was the only defence anyone offered.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_burned"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MEDICAL BAY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba's quarantine section stayed sealed for a year. When it opened, a hundred and fifty people from the Tallow walked out.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_treated"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "COLONY SHIP TALLOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Tallow made the gate under Nephalia's ward. Its doctor sent her a knot of red thread every year.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tallow_warded"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "NINE SHIPS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nine refugee ships reached the Aperture because one warship lit itself up like a flare. Their children were told the name.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mirror_drew_fire"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You never apologised for the hard calls. At the inquiry you read them out, one by one, and said: ‘Mine.’",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "commander_unrepentant"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CRYO-VAULT 07",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Some of the crew still dream about the other timelines. Saba keeps a journal of them. Nobody dies in the last page.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "crew_anchored"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "GHOST WING CACHE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Okonkwo's cache got the ship through the worst week of the crossing. Lyra kept the ration tin.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "ghost_cache_found"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "SABLE-9 can weld now. Badly. Jax says it's the best student he's had.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "ivo_remembered"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "POD 0877",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Pell Arden slept the whole way. She woke on solid ground, and Jax was there with the news, and with her brother's welding mask.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "jax_pell_sleeping"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "BELT-YARD 19",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The smelter at Belt-Yard 19 was never opened. Jax says the yard's still finishing the job.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "jax_tomb_respected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael never apologised for the battery. Saba never asked him to. They stood the last watch together anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_unbound"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael's list of your calls went into the inquiry record. Under the last one he had written: ‘Did not need relieving.’",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_watchdog"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THARSIS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael went to Idris's grave at sanctuary. He stayed a long time.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_tharsis_wrong"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BRIDGE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Sometimes, at random, Kael asks you how this part went last time. You always tell him it went better.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "kael_knows_loop"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "TIGHT BEAM",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Admiral Sato replied to the tight-beam one year later. Four words. Lyra framed them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_told_admiral"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "ALL-FLEET",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "For a while every pilot in the new fleet could hum Mara Sato's last ninety seconds. Lyra says she was laughing.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_broadcast"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE JAMMER WING",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Lyra never talked about the fight with the jammer wing. She painted three kills on the Viper and then painted over them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_jammers_fought"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "FLIGHT DECK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The patrol log was never corrected. Lyra knows. You know. That turned out to be enough.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "lyra_secret_kept"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "POD B-117",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Kael never asked how you knew to look for Pod B-117. Once, he thanked you for it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "mira_foreknown"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE THIRD VOW",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You carried Nephalia's third vow the whole way. At sanctuary she asked for it back. Then she didn't take it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_third_carried"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MESS DECK",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The evening Vigil kept going after the ship was decommissioned. People came who had never served on her.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_crew_vigil"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE MIRRORS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nephalia answered for Ascalon. She's never told you if it was enough.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_reckoning"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE ALCOVE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nephalia kept both ward-pins. She says they're still yours to refuse.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "nephalia_pins_refused"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "OBSERVATION DOME",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Orin sang the harmonic at the gate. Some of the crew swear ARCHON sang it back.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "orin_sings"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "MEDICAL BAY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba keeps Orin's implant readings in a drawer marked HYMNS. He thinks that's funny.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "orin_told_saba"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE NINTH VERSE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Ninth Verse broke with the Choir a month after the gate. Its first new hymn has Orin's name in it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "isaura_answered"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Pell Arden found out the truth anyway, from the inquiry record. She didn't speak to you for a year.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "pell_deflected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "RELAY 09",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The analyst from Relay 09 testified for nine days. She brought her own copy of everything.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "relay09_analyst_saved"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "ARMORY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Rook never finished the story about the window. One night he told it to Mira instead.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "rook_window_hint"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE FORTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Forty heritage pods opened at sanctuary under names that weren't theirs. Saba gave every one of them their real name back.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_forty_hidden"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE FORTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Forty heritage pods opened at sanctuary under their own names. The picket captain who let them go was at the ceremony.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_forty_protected"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CRYO-VAULT 07",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Saba left the medical service after the crossing. She sends you a card every year with a single number on it: forty.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "saba_broken"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE MARKET",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "SABLE-9 never asked what happened to the smaller voice. It has asked you, twice, if you remember the price.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "sable_sibling_sold"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "LOWER MAGAZINE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Starbreaker casings went into a museum. The firing circuit Jax cut is in a glass case next to them.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "starbreaker_disarmed"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE APERTURE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The gate still has a scar where the first Starbreaker sabot hit it. Pilots touch it on the way through.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "starbreaker_retooled"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "SPINAL FOUNDRY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Jax never put the plaque back. He kept it under his bunk until he retired.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "yard19_plaque_removed"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE BLACK-BOX",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Black-Box still runs. Nobody has needed it since. SABLE-9 checks on it every morning anyway.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "loop_rewritten"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "LOWER DECKS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Three hundred and six people signed the petition. Two hundred and ninety signed the next one: a thank-you.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "petition_vault_walk"
+            ]
+          },
+          "crewId": null
         },
         {
           "chyron": "CRYO-VAULT 07 // BEYOND THE SHOCKFRONT",
@@ -9461,6 +11931,26 @@
             "fuel": 1,
             "morale": 4
           }
+        },
+        {
+          "id": "jax_engines",
+          "label": "Jax: “Neither. Put it in the drive. We get there faster and nobody has to be cold for long.”",
+          "preview": "+1 ⛽ Fuel • The Purge Wave falls back a little",
+          "fx": {
+            "fuel": 1,
+            "purgePush": 1,
+            "trust": {
+              "jax": 5,
+              "_speaker": -3,
+              "saba": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
         }
       ],
       "planet": null,
@@ -10322,6 +12812,24 @@
             },
             "upgradeRandom": "system"
           }
+        },
+        {
+          "id": "lyra_thread",
+          "label": "Lyra: “Give me manual thrusters and I'll thread the shear. Nobody has to win the argument.”",
+          "preview": "+4 Max Hull",
+          "fx": {
+            "maxHull": 4,
+            "trust": {
+              "lyra": 8,
+              "_speaker": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          },
+          "voice": "lyra"
         }
       ],
       "planet": null,
@@ -10538,6 +13046,53 @@
           "requires": {
             "minLoop": 2
           }
+        },
+        {
+          "id": "jax_barge_engine",
+          "label": "Jax: “Don't tow her. Let me fix her drive. She flies herself and we keep our fuel.”",
+          "preview": "+300 🧬 Souls • -6 Hull",
+          "fx": {
+            "souls": 300,
+            "hull": -6,
+            "morale": 6,
+            "trust": {
+              "jax": 6,
+              "kael": -2
+            },
+            "setFlags": {
+              "bellwether_towed": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
+        },
+        {
+          "id": "kael_children",
+          "label": "Kael: “Take the tender pods with the children. Only those. The barge stays.”",
+          "preview": "+60 🧬 Souls",
+          "fx": {
+            "souls": 60,
+            "trust": {
+              "kael": 4
+            },
+            "trustTrait": {
+              "Empathy": -6
+            },
+            "setFlags": {
+              "abandoned_bellwether": true,
+              "bellwether_children": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
         }
       ],
       "speakerPool": [
@@ -10716,6 +13271,31 @@
               "saba_forty_surrendered": true
             }
           }
+        },
+        {
+          "id": "rook_boarders",
+          "label": "Rook: “Let me meet their boarding team at the airlock. Nobody gets hurt. They just go home.”",
+          "preview": "-6 Hull • Navy rep falls",
+          "fx": {
+            "hull": -6,
+            "rep": {
+              "navy": -6
+            },
+            "trust": {
+              "rook": 5,
+              "kael": -4,
+              "_speaker": 6
+            },
+            "setFlags": {
+              "saba_forty_protected": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          },
+          "voice": "rook"
         }
       ],
       "speakerPool": [
@@ -11065,6 +13645,45 @@
             "fuel": 2,
             "hull": 10
           }
+        },
+        {
+          "id": "kael_clarify",
+          "label": "Kael: “Answer them. Someone should finally clarify Order 00.”",
+          "preview": "+8% Morale • Navy rep rises • The Purge Wave gains on us",
+          "fx": {
+            "morale": 8,
+            "rep": {
+              "navy": 10
+            },
+            "purgePush": -1,
+            "trust": {
+              "kael": 8,
+              "sable": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        },
+        {
+          "id": "jax_decoy",
+          "label": "Jax: “One of these wrecks still has point-defence power. I can wake it up as a decoy.”",
+          "preview": "The Purge Wave falls back",
+          "fx": {
+            "purgePush": 1,
+            "trust": {
+              "jax": 5
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
         }
       ],
       "speakerPool": [
@@ -13854,6 +16473,1448 @@
         ]
       },
       "cinematicIntro": true
+    },
+    {
+      "id": "anom_crisis_tug",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "MINING TUG ‘KESTREL’ // SEVENTY AND A FUEL BLADDER",
+      "text": "A mining tug limps across our bow with seventy miners crammed into a hull built for twelve. Strapped to its belly is a cracked fuel bladder, venting and full. Its reactor will go critical in about twenty minutes. The tug's captain doesn't ask for anything. She just reads us her headcount. [[kael: Kael has already run the numbers and is waiting to be asked.]] [[saba: Saba is on her way to the airlock before anyone tells her to.]]",
+      "choices": [
+        {
+          "id": "take_miners",
+          "label": "Take the miners aboard. Let the bladder go with the tug.",
+          "preview": "+70 🧬 Souls • +4% Morale",
+          "fx": {
+            "souls": 70,
+            "morale": 4
+          }
+        },
+        {
+          "id": "fuel_first",
+          "label": "Pump the bladder first. Take whoever reaches the airlock after.",
+          "preview": "+2 ⛽ Fuel • +30 🧬 Souls • -4% Morale",
+          "fx": {
+            "fuel": 2,
+            "souls": 30,
+            "morale": -4
+          }
+        },
+        {
+          "id": "kael_fuel",
+          "label": "Kael: “Fuel only. Seventy now, or twelve hundred at the gate. Don't make me say it twice.”",
+          "preview": "+3 ⛽ Fuel • -8% Morale",
+          "fx": {
+            "fuel": 3,
+            "morale": -8,
+            "trust": {
+              "kael": 6
+            },
+            "trustTrait": {
+              "Empathy": -5
+            },
+            "setFlags": {
+              "kestrel_left": true
+            },
+            "log": "LOG-KESTREL: Seventy miners left aboard the Kestrel. Fuel recovered: three jumps."
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        },
+        {
+          "id": "jax_tow",
+          "label": "Jax: “Cut the bladder loose with the miners still in the tug. I tow both. Give me a welding rig and twenty minutes.”",
+          "preview": "+70 🧬 Souls • +1 ⛽ Fuel • -10 Hull",
+          "fx": {
+            "souls": 70,
+            "fuel": 1,
+            "hull": -10,
+            "trust": {
+              "jax": 6,
+              "kael": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
+        },
+        {
+          "id": "lyra_clamp",
+          "label": "Lyra: “I can clamp their reactor from a Viper and bleed it down. Don't watch, just let me fly.”",
+          "preview": "+70 🧬 Souls • +2 ⛽ Fuel • -6 Hull",
+          "fx": {
+            "souls": 70,
+            "fuel": 2,
+            "hull": -6,
+            "trust": {
+              "lyra": 6,
+              "saba": -4
+            },
+            "setFlags": {
+              "lyra_kestrel_clamp": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          },
+          "voice": "lyra"
+        },
+        {
+          "id": "emp_triage",
+          "label": "{by_Empathy} goes down to the airlock to sort the injured from the scared, one face at a time.",
+          "preview": "+70 🧬 Souls • +9% Morale",
+          "fx": {
+            "souls": 70,
+            "morale": 9,
+            "trustTrait": {
+              "Empathy": 5,
+              "Tactics": -3
+            }
+          },
+          "requires": {
+            "trait": [
+              "Empathy"
+            ]
+          },
+          "voice": "trait:Empathy"
+        }
+      ],
+      "speakerPool": [
+        "saba",
+        "kael",
+        "jax",
+        "lyra",
+        "rook",
+        "nephalia",
+        "orin",
+        "sable"
+      ]
+    },
+    {
+      "id": "anom_crisis_codebroker",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "SYNDICATE CODE BROKER // A DEAD SHIP'S NAME",
+      "text": "A Syndicate courier matches our vector and opens a channel with a smile. “You're the ship the Wave wants. I hear it in every relay.” She holds up a data chip. “Berth code. Pulled off a freighter that won't be needing it. Wear it and the Wave reads you as somebody else for a while.” The name on the code belonged to a family of four. [[orin: Orin goes very still when she reads the name out.]]",
+      "choices": [
+        {
+          "id": "buy_code",
+          "label": "Pay her price.",
+          "preview": "-90 CR • The Purge Wave falls back",
+          "fx": {
+            "credits": -90,
+            "purgePush": 2
+          },
+          "requires": {
+            "minCredits": 90
+          }
+        },
+        {
+          "id": "haggle",
+          "label": "Haggle for a half-burned code that won't fool it for long.",
+          "preview": "-40 CR • The Purge Wave falls back a little",
+          "fx": {
+            "credits": -40,
+            "purgePush": 1
+          },
+          "requires": {
+            "minCredits": 40
+          }
+        },
+        {
+          "id": "decline_code",
+          "label": "Refuse. We fly under our own name.",
+          "preview": "+5% Morale",
+          "fx": {
+            "morale": 5,
+            "trust": {
+              "orin": 3,
+              "nephalia": 3
+            }
+          }
+        },
+        {
+          "id": "rook_take",
+          "label": "Rook: “Or we board her and take the chip. She's selling dead people. I can live with it.”",
+          "preview": "Battle • The Purge Wave falls back • Syndicate rep falls",
+          "fx": {
+            "purgePush": 2,
+            "rep": {
+              "syndicate": -15
+            },
+            "trust": {
+              "rook": 6,
+              "nephalia": -5,
+              "kael": 2
+            },
+            "triggerCombat": [
+              "e1_marauder"
+            ]
+          },
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          },
+          "voice": "rook"
+        },
+        {
+          "id": "sable_clone",
+          "label": "SABLE-9: “I can read the checksum through her carrier wave. We do not need to buy it. I will copy it.”",
+          "preview": "The Purge Wave falls back • Syndicate rep falls",
+          "fx": {
+            "purgePush": 2,
+            "rep": {
+              "syndicate": -8
+            },
+            "trust": {
+              "sable": 6
+            },
+            "trustTrait": {
+              "Empathy": -3
+            },
+            "setFlags": {
+              "sable_code_clone": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "sable"
+            ]
+          },
+          "voice": "sable"
+        },
+        {
+          "id": "kael_trade",
+          "label": "Kael: “Pay her in Navy targeting logs. The Navy has already lost.”",
+          "preview": "The Purge Wave falls back • Navy rep falls",
+          "fx": {
+            "purgePush": 2,
+            "rep": {
+              "navy": -12,
+              "syndicate": 6
+            },
+            "trust": {
+              "kael": 5,
+              "lyra": -4,
+              "rook": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "sable",
+        "rook",
+        "lyra",
+        "jax",
+        "orin",
+        "saba",
+        "nephalia"
+      ]
+    },
+    {
+      "id": "anom_crisis_tallow",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "COLONY SHIP ‘TALLOW’ // RED QUARANTINE FLAG",
+      "text": "The Tallow is flying a red flag: nanite plague, four hundred aboard, a third already sick. Their doctor is the only one still answering. She asks for medicine, not rescue. Behind her, someone is coughing into the mic. [[saba: Saba is already pulling her quarantine suit off the rack.]] [[kael: Kael has moved us out of their drift cone without being told.]]",
+      "choices": [
+        {
+          "id": "drone_meds",
+          "label": "Send medicine across by drone. No contact.",
+          "preview": "-30 CR • +5% Morale",
+          "fx": {
+            "credits": -30,
+            "morale": 5
+          }
+        },
+        {
+          "id": "keep_distance",
+          "label": "Keep our distance and log their position for the Navy.",
+          "preview": "-5% Morale",
+          "fx": {
+            "morale": -5
+          }
+        },
+        {
+          "id": "saba_treat",
+          "label": "Saba: “Bring the sick ones to my med bay. I can stop this if I can touch it.”",
+          "preview": "+150 🧬 Souls • -4 Max Hull (quarantined section)",
+          "fx": {
+            "souls": 150,
+            "maxHull": -4,
+            "trust": {
+              "saba": 7,
+              "kael": -5
+            },
+            "setFlags": {
+              "tallow_treated": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "saba"
+            ]
+          },
+          "voice": "saba"
+        },
+        {
+          "id": "kael_burn",
+          "label": "Kael: “Target their reactor. If that plague reaches the convoys, it kills thousands. I'll give the order myself.”",
+          "preview": "-12% Morale • Navy rep rises",
+          "fx": {
+            "morale": -12,
+            "rep": {
+              "navy": 10
+            },
+            "trust": {
+              "kael": 6
+            },
+            "trustTrait": {
+              "Empathy": -7
+            },
+            "setFlags": {
+              "tallow_burned": true
+            },
+            "log": "LOG-TALLOW: Plague ship Tallow destroyed on the Commander's order. Four hundred aboard."
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        },
+        {
+          "id": "neph_ward",
+          "label": "Nephalia: “Leave them aboard their own ship. I'll hold a ward corridor around it while they heal.”",
+          "preview": "+150 🧬 Souls • -8 Hull",
+          "fx": {
+            "souls": 150,
+            "hull": -8,
+            "trust": {
+              "nephalia": 7,
+              "jax": -4
+            },
+            "setFlags": {
+              "tallow_warded": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "nephalia"
+            ]
+          },
+          "voice": "nephalia"
+        },
+        {
+          "id": "synth_hack",
+          "label": "{by_SynthLink} wants to talk to the nanites directly: “It's a swarm. Swarms can be told to stop.”",
+          "preview": "+200 🧬 Souls • -6 Hull",
+          "fx": {
+            "souls": 200,
+            "hull": -6,
+            "trustTrait": {
+              "Synth-Link": 6
+            },
+            "trust": {
+              "kael": -3
+            },
+            "setFlags": {
+              "tallow_hacked": true
+            }
+          },
+          "requires": {
+            "trait": [
+              "Synth-Link"
+            ]
+          },
+          "voice": "trait:Synth-Link"
+        }
+      ],
+      "speakerPool": [
+        "saba",
+        "nephalia",
+        "orin",
+        "kael",
+        "sable",
+        "rook",
+        "jax",
+        "lyra"
+      ]
+    },
+    {
+      "id": "anom_crisis_halberd",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "jax",
+      "cinematicIntro": true,
+      "title": "DEAD CARRIER ‘HALBERD’ // THE JUMP CORE",
+      "text": "The carrier Halberd is dead in the dust, but her tachyon jump core is still warm, and a core like that can throw a ship two stars at once. Sixty survivors are sealed in the compartment around it. Pulling the core vents that compartment. Pulling the people out takes hours. The Wave is not far behind us.",
+      "choices": [
+        {
+          "id": "save_sixty",
+          "label": "Get the sixty out. Leave the core.",
+          "preview": "+60 🧬 Souls • +5% Morale",
+          "fx": {
+            "souls": 60,
+            "morale": 5
+          }
+        },
+        {
+          "id": "take_core",
+          "label": "Take the core and seal the compartment.",
+          "preview": "+1 ⏭ Long Jump • -10% Morale",
+          "fx": {
+            "longJumps": 1,
+            "morale": -10,
+            "trustTrait": {
+              "Empathy": -4
+            },
+            "setFlags": {
+              "halberd_sealed": true
+            }
+          }
+        },
+        {
+          "id": "jax_both",
+          "label": "Jax: “I can get the core and the people. It costs us time. You'll have to trust me.”",
+          "preview": "+1 ⏭ Long Jump • +60 🧬 Souls • The Purge Wave gains on us",
+          "fx": {
+            "longJumps": 1,
+            "souls": 60,
+            "purgePush": -1,
+            "trust": {
+              "jax": 6,
+              "kael": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
+        },
+        {
+          "id": "lyra_fly",
+          "label": "Lyra: “Strap the core to my Viper and I'll fly it out through the breach. The people go out the front.”",
+          "preview": "+1 ⏭ Long Jump • +60 🧬 Souls • -10 Hull",
+          "fx": {
+            "longJumps": 1,
+            "souls": 60,
+            "hull": -10,
+            "trust": {
+              "lyra": 6,
+              "saba": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          },
+          "voice": "lyra"
+        },
+        {
+          "id": "rook_blow",
+          "label": "Rook: “Blow the bulkhead, grab the core, grab who we can. Some of them won't make it. Some is more than none.”",
+          "preview": "+1 ⏭ Long Jump • +30 🧬 Souls",
+          "fx": {
+            "longJumps": 1,
+            "souls": 30,
+            "trust": {
+              "rook": 5,
+              "nephalia": -5
+            }
+          },
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          },
+          "voice": "rook"
+        }
+      ],
+      "speakerPool": [
+        "jax",
+        "rook",
+        "lyra",
+        "kael",
+        "saba",
+        "sable",
+        "orin",
+        "nephalia"
+      ]
+    },
+    {
+      "id": "anom_crisis_petition",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "LOWER DECKS // THE PETITION",
+      "text": "Three hundred and six signatures, handwritten, taped to the bridge hatch. The crew want us to surrender to the next Navy picket and ask for amnesty. “We didn't refuse Order 00,” the last line says. “You did.” [[?kael_mutineer: Someone has written MUTINEER under your name, and someone else has crossed it out.]]",
+      "choices": [
+        {
+          "id": "answer_open",
+          "label": "Read it aloud on the open channel and answer every line.",
+          "preview": "+6% Morale",
+          "fx": {
+            "morale": 6
+          }
+        },
+        {
+          "id": "confine",
+          "label": "Find the organisers and confine them to quarters.",
+          "preview": "-8% Morale • +5 Hull (extra hands on repair)",
+          "fx": {
+            "morale": -8,
+            "hull": 5
+          }
+        },
+        {
+          "id": "kael_discipline",
+          "label": "Kael: “A ship is not a vote. Give me the list and I'll make it go away quietly.”",
+          "preview": "+2 ⛽ Fuel (rationing enforced) • -10% Morale",
+          "fx": {
+            "fuel": 2,
+            "morale": -10,
+            "trust": {
+              "kael": 6,
+              "saba": -5
+            },
+            "setFlags": {
+              "petition_crushed": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        },
+        {
+          "id": "saba_listen",
+          "label": "Saba: “Let me take them down to the vault. Let them look at the people they'd be handing over.”",
+          "preview": "+12% Morale",
+          "fx": {
+            "morale": 12,
+            "trust": {
+              "saba": 6,
+              "kael": -4
+            },
+            "setFlags": {
+              "petition_vault_walk": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "saba"
+            ]
+          },
+          "voice": "saba"
+        },
+        {
+          "id": "orin_vigil",
+          "label": "Orin: “Hold a vigil tonight, Commander. Fear is louder when it's alone.”",
+          "preview": "+9% Morale • -1 ⛽ Fuel (a night holding position)",
+          "fx": {
+            "morale": 9,
+            "fuel": -1,
+            "trust": {
+              "orin": 6,
+              "rook": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "orin"
+            ]
+          },
+          "voice": "orin"
+        },
+        {
+          "id": "rook_talk",
+          "label": "Rook: “Let me talk to the ringleaders. Just talk. I'll bring the ledger.”",
+          "preview": "+7% Morale",
+          "fx": {
+            "morale": 7,
+            "trust": {
+              "rook": 5
+            },
+            "trustTrait": {
+              "Empathy": -2
+            }
+          },
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          },
+          "voice": "rook"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "saba",
+        "rook",
+        "orin",
+        "nephalia",
+        "jax",
+        "lyra",
+        "sable"
+      ]
+    },
+    {
+      "id": "anom_crisis_mirror_lock",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "MIRROR-LANCE ARRAY // TARGET LOCK",
+      "text": "A mirror-lance array has locked onto a refugee convoy two light-seconds ahead of us: nine ships, no berth codes, like us. It hasn't noticed us yet. If we keep quiet, their engine noise covers our approach to the gate. If we don't, the lance turns toward the loudest ship in the sky.",
+      "choices": [
+        {
+          "id": "draw_fire",
+          "label": "Light up every emitter we have and draw its fire.",
+          "preview": "-18 Hull • +10% Morale",
+          "fx": {
+            "hull": -18,
+            "morale": 10,
+            "setFlags": {
+              "mirror_drew_fire": true
+            }
+          }
+        },
+        {
+          "id": "slip_past",
+          "label": "Go dark and slip past while it fires on them.",
+          "preview": "The Purge Wave falls back • -12% Morale",
+          "fx": {
+            "purgePush": 2,
+            "morale": -12,
+            "trustTrait": {
+              "Empathy": -5
+            }
+          }
+        },
+        {
+          "id": "sable_hijack",
+          "label": "SABLE-9: “I know this array. I helped design its handshake. Give me ninety seconds and it will fire on itself.”",
+          "preview": "The array is destroyed • -6 Hull",
+          "fx": {
+            "hull": -6,
+            "morale": 8,
+            "trust": {
+              "sable": 7,
+              "kael": -4
+            },
+            "setFlags": {
+              "mirror_hijacked": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "sable"
+            ]
+          },
+          "voice": "sable"
+        },
+        {
+          "id": "lyra_decoy",
+          "label": "Lyra: “I'll fly a decoy run across its arc. It won't hit me.”",
+          "preview": "-8 Hull • +8% Morale",
+          "fx": {
+            "hull": -8,
+            "morale": 8,
+            "trust": {
+              "lyra": 6,
+              "saba": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          },
+          "voice": "lyra"
+        },
+        {
+          "id": "neph_ward_convoy",
+          "label": "Nephalia: “Put me on the bow. I can hold a ward over all nine of them for one volley.”",
+          "preview": "-10 Hull • +10% Morale",
+          "fx": {
+            "hull": -10,
+            "morale": 10,
+            "trust": {
+              "nephalia": 7,
+              "jax": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "nephalia"
+            ]
+          },
+          "voice": "nephalia"
+        },
+        {
+          "id": "kael_let_fire",
+          "label": "Kael: “Let it fire. Every shot it spends on them is one it doesn't spend on our twelve hundred.”",
+          "preview": "The Purge Wave falls back • +1 ⛽ Fuel • -14% Morale",
+          "fx": {
+            "purgePush": 2,
+            "fuel": 1,
+            "morale": -14,
+            "trust": {
+              "kael": 5
+            },
+            "trustTrait": {
+              "Empathy": -6
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "sable",
+        "lyra",
+        "nephalia",
+        "saba",
+        "orin",
+        "rook",
+        "jax"
+      ]
+    },
+    {
+      "id": "anom_crisis_tender_queue",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "DYSON PERIMETER // THE LAST TENDER",
+      "text": "There is one automated fuel tender left at the perimeter, and three ships waiting for it: us, a Syndicate freighter with its guns run out, and a hospital ship whose captain hasn't slept in five days. The tender only has enough for one.",
+      "choices": [
+        {
+          "id": "hospital",
+          "label": "Wave the hospital ship in first.",
+          "preview": "+8% Morale",
+          "fx": {
+            "morale": 8,
+            "trustTrait": {
+              "Empathy": 3
+            }
+          }
+        },
+        {
+          "id": "take_it",
+          "label": "Pull in first. We have twelve hundred aboard.",
+          "preview": "+3 ⛽ Fuel • -8% Morale",
+          "fx": {
+            "fuel": 3,
+            "morale": -8
+          }
+        },
+        {
+          "id": "rook_bluff",
+          "label": "Rook: “The Syndicate boat is bluffing. Let me run our guns out too and see who blinks.”",
+          "preview": "+3 ⛽ Fuel • Syndicate rep falls",
+          "fx": {
+            "fuel": 3,
+            "rep": {
+              "syndicate": -10
+            },
+            "trust": {
+              "rook": 6,
+              "orin": -4
+            }
+          },
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          },
+          "voice": "rook"
+        },
+        {
+          "id": "jax_split",
+          "label": "Jax: “I can jury-rig the tender to feed two hoses. We each get half. The freighter gets nothing.”",
+          "preview": "+2 ⛽ Fuel • +4% Morale",
+          "fx": {
+            "fuel": 2,
+            "morale": 4,
+            "trust": {
+              "jax": 6,
+              "kael": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
+        },
+        {
+          "id": "saba_doctor",
+          "label": "Saba: “Let me talk to their doctor. If we take their worst cases, they need less fuel to make the gate.”",
+          "preview": "+2 ⛽ Fuel • +40 🧬 Souls • -4 Hull (overcrowding)",
+          "fx": {
+            "fuel": 2,
+            "souls": 40,
+            "hull": -4,
+            "trust": {
+              "saba": 6,
+              "kael": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "saba"
+            ]
+          },
+          "voice": "saba"
+        },
+        {
+          "id": "tactics_flank",
+          "label": "{by_Tactics}: “The freighter's guns are pointed at us. Its fuel line isn't. One shot ends the argument.”",
+          "preview": "Battle • +3 ⛽ Fuel",
+          "fx": {
+            "fuel": 3,
+            "trustTrait": {
+              "Tactics": 5,
+              "Empathy": -4
+            },
+            "triggerCombat": [
+              "e2_navy_frigate"
+            ]
+          },
+          "requires": {
+            "trait": [
+              "Tactics"
+            ]
+          },
+          "voice": "trait:Tactics"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "saba",
+        "jax",
+        "rook",
+        "lyra",
+        "orin",
+        "nephalia",
+        "sable"
+      ]
+    },
+    {
+      "id": "anom_starbreaker_hunters",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "ADMIRALTY HUNTER-KILLERS // PROJECT STARBREAKER",
+      "text": "Two Admiralty hunter-killers drop in on our flanks. They aren't here for us. They're here for what's in our lower magazine. “Flagship, you are carrying Admiralty ordnance under seal. Transmit the arming codes for Project Starbreaker and you are cleared to the Aperture.” [[?starbreaker_retooled: {by_Ordnance} smiles thinly. The warheads they want are sabots now.]] [[?starbreaker_disarmed: The firing circuit they want doesn't exist any more. We cut it.]] [[?starbreaker_armed: One charge is still live. They know it.]]",
+      "choices": [
+        {
+          "id": "sabots",
+          "label": "Tell them they can have the warheads, one sabot at a time.",
+          "preview": "Battle • Upgrade a weapon",
+          "fx": {
+            "upgradeRandom": "weapon",
+            "triggerCombat": [
+              "e2_navy_frigate",
+              "e2_torp_boat"
+            ],
+            "trust": {
+              "kael": 4,
+              "jax": 4
+            }
+          },
+          "requires": {
+            "flags": [
+              "starbreaker_retooled"
+            ]
+          }
+        },
+        {
+          "id": "show_casings",
+          "label": "Transmit the cut circuit and the empty casings. There is nothing to arm.",
+          "preview": "The Purge Wave falls back • Navy rep rises",
+          "fx": {
+            "purgePush": 2,
+            "rep": {
+              "navy": 12
+            },
+            "morale": 6
+          },
+          "requires": {
+            "anyFlags": [
+              "starbreaker_disarmed",
+              "starbreaker_known"
+            ],
+            "notFlags": [
+              "starbreaker_retooled",
+              "starbreaker_armed"
+            ]
+          }
+        },
+        {
+          "id": "threaten",
+          "label": "Remind them that one charge is still live, and we choose where it goes off.",
+          "preview": "The Purge Wave falls back • -8% Morale",
+          "fx": {
+            "purgePush": 2,
+            "morale": -8,
+            "trustTrait": {
+              "Empathy": -4
+            },
+            "trust": {
+              "kael": 3
+            }
+          },
+          "requires": {
+            "flags": [
+              "starbreaker_armed"
+            ]
+          }
+        },
+        {
+          "id": "jax_circuit",
+          "label": "Jax: “I traced that circuit weeks ago. I can send them a firing code that fires nothing.”",
+          "preview": "The Purge Wave falls back",
+          "fx": {
+            "purgePush": 2,
+            "trust": {
+              "jax": 6
+            }
+          },
+          "requires": {
+            "flags": [
+              "starbreaker_hint"
+            ],
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
+        },
+        {
+          "id": "fight_hunters",
+          "label": "Refuse and fight.",
+          "preview": "Battle",
+          "fx": {
+            "triggerCombat": [
+              "e2_navy_frigate",
+              "e2_torp_boat"
+            ]
+          }
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "jax",
+        "rook",
+        "lyra",
+        "sable",
+        "saba",
+        "orin",
+        "nephalia"
+      ],
+      "requires": {
+        "anyFlags": [
+          "starbreaker_known",
+          "starbreaker_hint",
+          "starbreaker_retooled",
+          "starbreaker_disarmed",
+          "starbreaker_armed"
+        ]
+      }
+    },
+    {
+      "id": "int_bridge_kael_ledger",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "BRIDGE DECK 01 // KAEL'S LIST",
+      "text": "Kael has the night watch. He doesn't turn round when you come in. [[?kael_watchdog: “You told me to watch you and relieve you the day you got it wrong. I've been keeping a list.”]][[?!kael_watchdog: “I've been keeping a list. Of your calls. Habit.”]] [[?kael_reckoned: “I used to think you'd made me a mutineer. I think now you just made me look.”]] [[?kael_tharsis_secret: “You kept Tharsis between us. I noticed.”]] [[?kael_tharsis_wrong: “You said Idris was right about Tharsis. I've thought about that every day since.”]] [[?kael_knows_loop: “And you told me we've done this before. I still don't know if I believe you. I've stopped needing to.”]] [[?kael_cold: His voice is very formal. He hasn't called you anything but Commander in weeks.]] [[?kael_unbound: “I took the battery. Saba still won't look at me. I'd take it again.”]] [[?mira_lost: He has a child's hair ribbon wrapped around two fingers.]] [[?mira_found: Mira is asleep in the navigator's chair behind him.]]",
+      "choices": [
+        {
+          "id": "read_list",
+          "label": "Ask him to read you the list.",
+          "preview": "+5% Morale",
+          "fx": {
+            "morale": 5,
+            "trust": {
+              "kael": 6
+            },
+            "setFlags": {
+              "kael_list_read": true
+            }
+          }
+        },
+        {
+          "id": "own_it",
+          "label": "“Every one of those calls was mine. Write that at the bottom.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 5
+            },
+            "setFlags": {
+              "kael_list_owned": true
+            }
+          },
+          "requires": {
+            "anyFlags": [
+              "commander_unrepentant",
+              "kael_offered_chair",
+              "kael_chose_codes",
+              "kael_codes_silence"
+            ]
+          }
+        },
+        {
+          "id": "chair_again",
+          "label": "“The offer stands, Vance. The chair is yours if you want it.”",
+          "preview": "+8% Morale",
+          "fx": {
+            "morale": 8,
+            "trust": {
+              "kael": 8
+            },
+            "setFlags": {
+              "kael_chair_twice": true
+            }
+          },
+          "requires": {
+            "flags": [
+              "kael_offered_chair"
+            ]
+          }
+        },
+        {
+          "id": "mira_sit",
+          "label": "Sit with him until Mira wakes.",
+          "preview": "+6% Morale",
+          "fx": {
+            "morale": 6,
+            "trust": {
+              "kael": 7
+            }
+          },
+          "requires": {
+            "flags": [
+              "mira_found"
+            ]
+          }
+        },
+        {
+          "id": "leave_be",
+          "label": "Leave him to his watch.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "kael": 1
+            }
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "kael"
+        ],
+        "anyFlags": [
+          "kael_watchdog",
+          "kael_reckoned",
+          "kael_tharsis_secret",
+          "kael_tharsis_wrong",
+          "kael_knows_loop",
+          "kael_cold",
+          "kael_unbound",
+          "kael_offered_chair",
+          "commander_unrepentant",
+          "kael_chose_codes",
+          "kael_codes_silence"
+        ]
+      }
+    },
+    {
+      "id": "anom_forty_audit_return",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "ADMIRALTY PICKET // THE FORTY, AGAIN",
+      "text": "The young picket captain from the dust cloud is back, with a cruiser behind her this time. [[?saba_forty_hidden: “Your manifest matched, Flagship. It matched too well. Forty heritage pods don't just change their names.”]] [[?saba_forty_protected: “You told me the truth last time. I filed it. They sent me back with a cruiser.” She sounds more tired than angry.]] [[saba: Saba has gone to stand in front of the forty pods. She hasn't said why. She doesn't need to.]]",
+      "choices": [
+        {
+          "id": "truth_again",
+          "label": "Tell her the truth again, and that the answer hasn't changed.",
+          "preview": "-12 Hull • +10% Morale",
+          "fx": {
+            "hull": -12,
+            "morale": 10,
+            "trust": {
+              "saba": 8
+            },
+            "rep": {
+              "navy": -5
+            }
+          },
+          "requires": {
+            "flags": [
+              "saba_forty_protected"
+            ]
+          }
+        },
+        {
+          "id": "ask_help",
+          "label": "Ask her what she would do, if she were us.",
+          "preview": "The Purge Wave falls back • Navy rep rises",
+          "fx": {
+            "purgePush": 1,
+            "rep": {
+              "navy": 10
+            },
+            "morale": 6,
+            "setFlags": {
+              "picket_captain_turned": true
+            }
+          },
+          "requires": {
+            "flags": [
+              "saba_forty_protected"
+            ]
+          }
+        },
+        {
+          "id": "hold_lie",
+          "label": "Hold the lie. The manifest is the manifest.",
+          "preview": "Battle",
+          "fx": {
+            "triggerCombat": [
+              "e2_navy_frigate"
+            ],
+            "trust": {
+              "saba": 3
+            }
+          },
+          "requires": {
+            "flags": [
+              "saba_forty_hidden"
+            ]
+          }
+        },
+        {
+          "id": "sable_deeper",
+          "label": "SABLE-9: “I can make the forgery deeper. She will never prove it. She will also never trust a manifest again.”",
+          "preview": "The Purge Wave falls back",
+          "fx": {
+            "purgePush": 1,
+            "trust": {
+              "sable": 4,
+              "saba": 4
+            },
+            "trustTrait": {
+              "Empathy": -2
+            }
+          },
+          "requires": {
+            "flags": [
+              "saba_forty_hidden"
+            ],
+            "aboard": [
+              "sable"
+            ]
+          },
+          "voice": "sable"
+        },
+        {
+          "id": "give_forty",
+          "label": "Give her the forty pods.",
+          "preview": "+2 ⛽ Fuel • -40 🧬 Souls",
+          "fx": {
+            "fuel": 2,
+            "souls": -40,
+            "trust": {
+              "saba": -25,
+              "kael": 3
+            },
+            "setFlags": {
+              "saba_forty_surrendered": true
+            }
+          }
+        }
+      ],
+      "speakerPool": [
+        "saba",
+        "kael",
+        "sable",
+        "rook",
+        "nephalia",
+        "orin",
+        "jax",
+        "lyra"
+      ],
+      "requires": {
+        "anyFlags": [
+          "saba_forty_hidden",
+          "saba_forty_protected"
+        ]
+      }
+    },
+    {
+      "id": "anom_isaura_return",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "bg_act3",
+      "planet": null,
+      "speaker": "orin",
+      "cinematicIntro": true,
+      "title": "VOID CHOIR // THE NINTH VERSE",
+      "text": "A crimson reliquary drops out of the dust on our port side, singing. Cantor Isaura's voice cuts through the hymn. “Brother Orin. You answered me once. The Ninth Verse has been arguing about you ever since.” [[orin: Orin closes his eyes.]] [[?orin_heard_helios: “She's singing the Helios progression,” Orin says. “She knows where I heard it.”]]",
+      "choices": [
+        {
+          "id": "escort",
+          "label": "Ask the Ninth Verse to fly escort to the gate.",
+          "preview": "The Purge Wave falls back • +10 Hull",
+          "fx": {
+            "purgePush": 2,
+            "hull": 10,
+            "rep": {
+              "choir": 10
+            },
+            "trust": {
+              "orin": 6
+            }
+          }
+        },
+        {
+          "id": "orin_answer",
+          "label": "Let Orin answer her, as long as he needs.",
+          "preview": "+12% Morale • Choir rep rises",
+          "fx": {
+            "morale": 12,
+            "rep": {
+              "choir": 15
+            },
+            "trust": {
+              "orin": 8
+            },
+            "setFlags": {
+              "isaura_answered": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "orin"
+            ]
+          },
+          "voice": "orin"
+        },
+        {
+          "id": "raw_data",
+          "label": "Trade her the Helios raw recordings for a hull attunement.",
+          "preview": "+8 Max Hull",
+          "fx": {
+            "maxHull": 8,
+            "rep": {
+              "choir": 8
+            },
+            "trust": {
+              "orin": -3
+            }
+          },
+          "requires": {
+            "flags": [
+              "orin_raw_data"
+            ]
+          }
+        },
+        {
+          "id": "pass_by",
+          "label": "Thank her and keep going.",
+          "preview": "",
+          "fx": {
+            "rep": {
+              "choir": 3
+            }
+          }
+        }
+      ],
+      "speakerPool": [
+        "orin",
+        "sable",
+        "nephalia",
+        "saba",
+        "kael",
+        "lyra",
+        "rook",
+        "jax"
+      ],
+      "requires": {
+        "flags": [
+          "orin_isaura"
+        ]
+      }
+    },
+    {
+      "id": "int_cryo_saba_ledger",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "CRYO-VAULT 07 // HOW SHE IS",
+      "text": "Saba is doing the 0400 round herself. [[?saba_collapsed: She still keeps one hand on the console rail, ever since the night she went down.]] [[?saba_pushed_through: She hasn't slept since you got her back on her feet. It shows.]] [[?saba_benched: “You benched me once,” she says without looking up. “I hated you for a week. Then I slept.”]] [[?saba_broken: When she sees you she stops, and for a moment you can't tell if she'll speak at all.]] [[?saba_seen: “We kept them alive. Like you said we would.”]] [[?saba_chooses: “You gave me the stylus back. I haven't chosen anyone yet. I'm not going to.”]]",
+      "choices": [
+        {
+          "id": "do_round",
+          "label": "Take the other half of the round with her.",
+          "preview": "+6% Morale",
+          "fx": {
+            "morale": 6,
+            "trust": {
+              "saba": 6
+            }
+          }
+        },
+        {
+          "id": "order_rest",
+          "label": "Order her to bed. You'll take the watch.",
+          "preview": "+4 Hull (medics fresh tomorrow)",
+          "fx": {
+            "hull": 4,
+            "trust": {
+              "saba": 4
+            },
+            "setFlags": {
+              "saba_rested_end": true
+            }
+          },
+          "requires": {
+            "anyFlags": [
+              "saba_pushed_through",
+              "saba_collapsed"
+            ]
+          }
+        },
+        {
+          "id": "apologise",
+          "label": "“About the forty. About what I said. I'm sorry.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "saba": 10
+            },
+            "setFlags": {
+              "saba_apology": true
+            }
+          },
+          "requires": {
+            "flags": [
+              "saba_broken"
+            ]
+          }
+        },
+        {
+          "id": "leave_round",
+          "label": "Leave her to it.",
+          "preview": "",
+          "fx": {}
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "saba"
+        ],
+        "anyFlags": [
+          "saba_collapsed",
+          "saba_pushed_through",
+          "saba_benched",
+          "saba_broken",
+          "saba_seen",
+          "saba_chooses"
+        ]
+      }
     }
   ],
   "awayMissions": [
