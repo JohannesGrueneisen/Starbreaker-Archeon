@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.6.0 (game build 3.6.0, 2026-12-17)
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.9.0 (game build 3.9.0, 2026-12-19)
+     v3.9.0: audit + beat editor understand anyFlags / logs / notLogs; co-author rules cover Black-Box memory and hidden consequences.
      v3.6.0: Cutscene Director narrator toggle (beat.narrator) with narration preview.
      v3.4:   Omni-AI co-author, 17-row audit, beat conditions, away-mission & event editors. -->
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.6.0 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.9.0 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2947,7 +2948,7 @@
   /* =========================================================================
      10B. v3.4 STORY INTEGRITY — FULL CHECKMARK AUDIT, AUTO-WIRING & OMNI-AI
      ========================================================================= */
-  const BEAT_REQ_KEYS = ['officerAlive', 'aboard', 'notAboard', 'minTrust', 'maxTrust', 'flags', 'notFlags', 'minLoop', 'minAct', 'maxAct', 'shipId', 'minFactionRep', 'anyFlagOrTrust'];
+  const BEAT_REQ_KEYS = ['officerAlive', 'aboard', 'notAboard', 'minTrust', 'maxTrust', 'flags', 'notFlags', 'minLoop', 'minAct', 'maxAct', 'shipId', 'minFactionRep', 'anyFlagOrTrust', 'anyFlags', 'logs', 'notLogs'];
   const SHIP_IDS = ['vanguard', 'spectre', 'sovereign', 'aeon'];
   const ENGINE_CARD_RX = /^(v_|s_|c_|a_|n_|cap_|st_|tok_)/;
   const GENERIC_SCAFFOLD_LINES = [
@@ -3194,6 +3195,8 @@ CREW-AWARE WRITING (the player drafts only 3 of the officers each run — never 
 - Any sentence that mentions a specific officer goes inside a crew block: [[kael: Kael warns ...]][[!kael: Astrogation warns ...]] ("!" = shown only when NOT aboard; "kael,jax:" = both aboard). Works in node text, choice labels, previews and beat text.
 - Choice trust: name officers explicitly (absent ones are skipped automatically) and use "_speaker": n for whoever is speaking. Write previews like "+10 {speakerShort} Trust • -8 Saba Trust" — absent officers' trust fragments are stripped automatically.
 - Choices that only make sense with someone aboard get requires:{aboard:[id]}; give a notAboard alternative when the scene would otherwise lose its option.
+- requires may also use anyFlags:[...] (at least one was set), and logs:[...] / notLogs:[...]: Black-Box memory that survives Tachyon loops. A logs entry matches a fx.logId recorded earlier, or any archived log text containing that phrase. Use logs to reward players who remember a past timeline (e.g. a better option after a loop where they made the bad call). Give the log-granting choice "logId":"short_id" next to its "log" text.
+- Choice previews only show tangible costs (fuel, hull, souls, credits, morale, Combat). Trust, reputation, cards gained and story consequences are hidden from the player in-game, so never rely on the preview to explain a consequence.
 - Cutscene beats may use "speakerPool" instead of crewId; beats spoken by an officer who isn't aboard are skipped. Endings and act intros can add one conditional beat per officer (requires:{aboard:[id], minTrust:{id:65}}).
 
 QUALITY BAR — NON-NEGOTIABLE:
@@ -3364,6 +3367,8 @@ QUALITY BAR — NON-NEGOTIABLE:
     if (prev && prev.anyFlagOrTrust) r.anyFlagOrTrust = prev.anyFlagOrTrust;
     if (prev && prev.maxAct) r.maxAct = prev.maxAct;
     if (prev && prev.minFactionRep) r.minFactionRep = prev.minFactionRep;
+    /* v3.9: keep App 3 v3.9 keys the form doesn't edit (edit them via the JSON fields) */
+    ['anyFlags', 'logs', 'notLogs'].forEach(k => { if (prev && Array.isArray(prev[k]) && prev[k].length) r[k] = prev[k]; });
     return Object.keys(r).length ? r : null;
   }
 

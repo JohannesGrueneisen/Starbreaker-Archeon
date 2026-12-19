@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.8.0 (game build 3.8.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.9.0 (game build 3.9.0, 2026-12-19)
+   v3.9.0: manual entry for Black-Box Logs 📼.
    v3.8.0: Trust manual/keyword entries rewritten for earned loyalty.
    v3.7.0: Trust manual/keyword entries explain bonds and the one-talk-at-a-time rule.
    v3.5.0: new recruits guarantee a welcome-aboard salvage pick (no instant cards); manual entry updated.
@@ -72,6 +73,7 @@
     } },
     { title: '👥 Crew', items: {
       'Bridge Officers': 'You pick 3 of 5 officers at the start of a run, and can rescue more on derelicts. Each has two traits, a personal story, crew talks on the Flagship Decks and signature cards.',
+      'Black-Box Logs 📼': 'Records the Tachyon Black-Box keeps across every loop: discoveries, confessions, things you witnessed. They are knowledge, not flavour. Some choices and events only exist if a particular log is in your archive, even one from a timeline that ended. Those options are marked 📼.',
       'Trust': 'Each officer\'s faith in you (0–100), shaped by your choices — choices never tell you how someone will take them. Trust only grows as far as your shared history allows: every finished conversation, deck incident, personal event or hard call you go through with an officer is a shared moment. Evolving ★ takes many of them and usually happens in Act III; at most one officer can bloom early, in Act II, and every officer already ★ makes the next one take longer. Officers come to you when they want to talk, and not often. At 30 or less their cards Fracture ⚠.',
       'Signature Cards 👤': 'Officers\' personal cards. They are not in your starting deck: after each battle the salvage offers one from an officer aboard (marked 👤), alongside the normal picks. Newly recruited officers bring no cards on arrival — instead, the very next salvage is guaranteed to offer one of theirs.',
       'Traits': 'Each officer\'s specialities (Tactics, Ordnance, Cryo-Med, Empathy, Synth-Link, Astrogation, Engineering, Salvage, Ward-Craft). Away-mission orders marked with a trait need an officer who has it.',
@@ -1966,7 +1968,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.8.0',
+    VERSION: '3.9.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

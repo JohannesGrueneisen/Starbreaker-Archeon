@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.8.0 (game build 3.8.0, 2026-12-17)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.9.0 (game build 3.9.0, 2026-12-19)
+   v3.9.0: requirements gain anyFlags / logs / notLogs; fx.logId records named logs; log-unlocked choices tagged 📼 in events, talks and deck scenes.
+   v3.8.3: events only come from ones this crew can actually see (no fallback to other officers' events); group scenes need every named officer aboard.
    v3.8.0: officers approach you (~30% per jump, none on turn 0, 2-jump rest); one deck incident at a time from jump 2; finished scenes record shared moments; choices hide trust/rep/cards/unlocks; results read as reactions; mood words replace trust meters.
    v3.7.0: one officer opens up per star (re-rolls each jump, rest after a talk; group scenes exempt); trust gains respect bond ceilings.
    v3.5.0: recruiting an officer no longer adds cards; flags a welcome-aboard salvage pick instead.
@@ -879,7 +881,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.8.0',
+    VERSION: '3.9.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1102,6 +1104,10 @@
       if (req.minAct && r.act < req.minAct) return false;
       if (Array.isArray(req.flags) && req.flags.some(f => !r.flags[f])) return false;
       if (Array.isArray(req.notFlags) && req.notFlags.some(f => !!r.flags[f])) return false;
+      /* v3.9: anyFlags — at least one of these choices was made; logs / notLogs — Black-Box memory (any loop) */
+      if (Array.isArray(req.anyFlags) && req.anyFlags.length && !req.anyFlags.some(f => !!r.flags[f])) return false;
+      if (Array.isArray(req.logs) && req.logs.some(k => !SB.hasLog(k))) return false;
+      if (Array.isArray(req.notLogs) && req.notLogs.some(k => SB.hasLog(k))) return false;
       const aboardSet = new Set(r.crew.map(c => cleanCid(c.id)));
       const asList = (v) => (Array.isArray(v) ? v : (v ? [v] : []));
       if (asList(req.officerAlive).concat(asList(req.aboard)).some(id => !aboardSet.has(cleanCid(id)))) return false;
@@ -1347,7 +1353,12 @@
       const logTxt = fx.log || fx.unlockArchiveEntry;
       if (logTxt && !SB.state.archive.unlockedLogs.includes(logTxt)) {
         SB.state.archive.unlockedLogs.push(logTxt);
-        summary.push('Unlocked Tachyon Black-Box Log');
+        summary.push('📼 New Black-Box log recorded');
+      }
+      /* v3.9: logs can carry an id that later choices check for (survives Tachyon loops) */
+      if (fx.logId) {
+        SB.state.archive.logIds = SB.state.archive.logIds || [];
+        if (!SB.state.archive.logIds.includes(fx.logId)) SB.state.archive.logIds.push(fx.logId);
       }
 
       SB.saveAll();
@@ -1482,9 +1493,11 @@
       const r = SB.run;
       if (!r) return;
       const allNodes = this.getStoryAnomalyNodes();
-      const actMatches = allNodes.filter(n => (!n.act || +n.act === +r.act) && !r.flags['seen_' + n.id] && this.meetsRequires(n.requires));
-      const anyUnseen = allNodes.filter(n => !r.flags['seen_' + n.id] && this.meetsRequires(n.requires));
-      const pool = actMatches.length ? actMatches : (anyUnseen.length ? anyUnseen : (allNodes.length ? allNodes : [this.quietSectorEvent()]));
+      /* v3.8.3: an event is only ever offered if it is genuinely available to THIS crew (requirements + speaker).
+         When the act's events run out we fall back to a quiet sector, never to an event meant for someone who isn't aboard. */
+      const usable = allNodes.filter(n => this.nodeAvailable(n) && !r.flags['seen_' + n.id] && (!n.minAct || r.act >= n.minAct));
+      const actMatches = usable.filter(n => !n.act || +n.act === +r.act);
+      const pool = actMatches.length ? actMatches : (usable.length ? usable : [this.quietSectorEvent()]);
 
       const picked = Object.assign({}, pool[r.jumpsInAct % pool.length]);
       if (mapNode && mapNode.bgId && picked.sceneMode === 'space' && /^bg_act[123]$/.test(picked.artId) && !checkInterior(mapNode.bgId)) {
@@ -1540,7 +1553,7 @@
         <p style="font-size:12.5px;line-height:1.52;color:#e2e8f0;margin-bottom:12px;">${interp(ev.text)}</p>
         ${listToShow.map(ch => `
           <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-event-choice" data-cid="${ch.id}"${keywordTipAttr(SB.cleanPreview(ch.preview))}>
-            <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${interp(ch.label)}</strong>
+            <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${SB.memoryTag(ch)}${interp(ch.label)}</strong>
             <span style="font-size:11px;color:var(--cyan);">${interp(SB.cleanPreview(ch.preview))}</span>
           </button>
         `).join('')}
@@ -2202,6 +2215,15 @@
       ];
     },
 
+    /* v3.8.3: officers named in a group-scene id (cross_<a>_<b>) must both be aboard, whatever the story file says */
+    groupMembersAboard(n) {
+      const r = SB.run;
+      if (!r || !n || !/^cross_/.test(n.id || '')) return true;
+      const ids = new Set(((SB.story && SB.story.crew) || []).map(c => cleanCid(c.id)));
+      const aboard = new Set(r.crew.map(c => cleanCid(c.id)));
+      return String(n.id).split('_').slice(1).filter(p => ids.has(p)).every(p => aboard.has(p));
+    },
+
     /* v3.7: scenes with two or more officers (cross_* ids, or a participants list) don't use the one-at-a-time slot */
     isGroupChat(n) {
       return !!n && (/^cross_/.test(n.id || '') || (Array.isArray(n.participants) && n.participants.length > 1));
@@ -2223,6 +2245,7 @@
         if (n.minAct && r.act < n.minAct) return;
         if (n.act && !n.minAct && r.act < n.act) return;
         if (!this.meetsRequires(n.requires)) return;
+        if (!this.groupMembersAboard(n)) return;
         (this.isGroupChat(n) ? out.group : out.solo).push(n);
       });
       return out;
@@ -2390,7 +2413,7 @@
 
         ${availChoices.map(ch => `
           <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-chat-choice" data-cid="${ch.id}"${keywordTipAttr(SB.cleanPreview(ch.preview))}>
-            <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${interp(ch.label)}</strong>
+            <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12.5px;">▸ ${SB.memoryTag(ch)}${interp(ch.label)}</strong>
             ${SB.cleanPreview(ch.preview) ? `<span style="font-size:11px;color:var(--cyan);">${interp(SB.cleanPreview(ch.preview))}</span>` : ''}
           </button>
         `).join('')}
@@ -2598,7 +2621,7 @@
           <div style="position:relative;">
             ${availChoices.map(ch => `
               <button class="choice-btn ${sel && sel.id === ch.id ? 'selected' : ''}" data-action="pick-deck-choice" data-cid="${ch.id}"${keywordTipAttr(SB.cleanPreview(ch.preview))}>
-                <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12px;">▸ ${interp(ch.label)}</strong>
+                <strong style="color:${sel && sel.id === ch.id ? 'var(--gold)' : '#f8fafc'};font-size:12px;">▸ ${SB.memoryTag(ch)}${interp(ch.label)}</strong>
                 ${SB.cleanPreview(ch.preview) ? `<span style="font-size:11px;color:var(--cyan);">${interp(SB.cleanPreview(ch.preview))}</span>` : ''}
               </button>
             `).join('')}

@@ -1,4 +1,7 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.8.2 (game build 3.8.2, 2026-12-18)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.9.0 (game build 3.9.0, 2026-12-19)
+   v3.9.0: Black-Box memory — SB.hasLog (log ids or phrases, survives loops), 📼 memoryTag on log-unlocked choices, anyFlags/logs/notLogs in cutscene requirements, archive explains logs.
+   v3.8.4: Drift button on the left of the star-chart dock, Jump on the right.
+   v3.8.3: ☰ System shows every loaded file's version and warns when the browser is running stale cached scripts.
    v3.8.2: separate Star-Map Ambience volume slider (own audio bus); Music / Foley / Ambience volumes saved between sessions.
    v3.8.1: star-map ambience much quieter; high-pitched pings, beeps and radio crackle replaced with rare low, soft accents.
    v3.8.0: earned loyalty — shared-moment bond track (trust ceiling 62+3/moment; ★ needs 8 moments in Act II for one early bloomer, else 5+ in Act III, +1 per officer already ★), qualitative bond hints, hidden-consequence preview filter, jump counter, migration.
@@ -1116,6 +1119,9 @@
       if (req.maxAct && (r.act || 1) > req.maxAct) return false;
       if (Array.isArray(req.flags) && req.flags.some(f => !flags[f])) return false;
       if (Array.isArray(req.notFlags) && req.notFlags.some(f => !!flags[f])) return false;
+      if (Array.isArray(req.anyFlags) && req.anyFlags.length && !req.anyFlags.some(f => !!flags[f])) return false;
+      if (Array.isArray(req.logs) && req.logs.some(k => !this.hasLog(k))) return false;
+      if (Array.isArray(req.notLogs) && req.notLogs.some(k => this.hasLog(k))) return false;
       /* officerAlive / aboard: every listed officer must currently serve aboard */
       if (asList(req.officerAlive).concat(asList(req.aboard)).some(cid => !findOff(cid))) return false;
       if (asList(req.notAboard).some(cid => !!findOff(cid))) return false;
@@ -1413,7 +1419,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.8.2',
+    BUILD: '3.9.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -2006,6 +2012,8 @@
       const jumpBtn = document.getElementById('btn-jump');
       if (!jumpBtn || !jumpBtn.parentElement) return;
       const row = jumpBtn.parentElement;
+      /* v3.8.4: Drift lives on the left side of the dock, Jump (and Resume) on the right */
+      const leftRow = document.getElementById('dock-left') || row;
       if (!document.getElementById('btn-resume-enc')) {
         const resBtn = document.createElement('button');
         resBtn.id = 'btn-resume-enc';
@@ -2026,7 +2034,7 @@
         drBtn.title = 'Hold position for 1 cycle to refine +2 Hyper-Fuel & +5 Hull while the Archon Purge Wave advances toward you!';
         drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
         drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
-        row.insertBefore(drBtn, jumpBtn);
+        if (leftRow === row) row.insertBefore(drBtn, jumpBtn); else leftRow.appendChild(drBtn);
       }
     },
 
@@ -3058,6 +3066,32 @@
       return cur ? cur.edges : [];
     },
 
+    /* v3.8.3: which file versions are actually running — catches a browser serving old cached scripts */
+    buildInfoHtml() {
+      const want = (window.SB_EXPECTED_BUILD || this.BUILD);
+      const mods = { core: this.BUILD, data: this.Data && this.Data.VERSION, combat: this.Combat && this.Combat.VERSION, missions: this.Missions && this.Missions.VERSION };
+      const stale = want !== this.BUILD;
+      return `<div style="font-size:10.5px;color:${stale ? '#fda4af' : '#64748b'};margin-bottom:8px;line-height:1.5;">
+        BUILD ${want} • core ${mods.core} • data ${mods.data || '?'} • combat ${mods.combat || '?'} • missions ${mods.missions || '?'} • story ${(this.story && this.story.version) || '?'}
+        ${stale ? '<br><strong>⚠ Your browser loaded old cached game files. Hard-refresh the page (Ctrl+Shift+R / Cmd+Shift+R).</strong>' : ''}
+      </div>`;
+    },
+
+    /* ===== v3.9 BLACK-BOX MEMORY — logs are knowledge that survives Tachyon loops =====
+       A story choice or event can require a log ({ requires: { logs: ['id-or-phrase'] } }). It matches a log id
+       recorded with fx.logId, or any archived log whose text contains the phrase. Those options show a 📼 tag. */
+    hasLog(key) {
+      if (!key) return true;
+      const a = this.state.archive || {};
+      if (Array.isArray(a.logIds) && a.logIds.includes(key)) return true;
+      const k = String(key).toLowerCase();
+      return (a.unlockedLogs || []).some(t => String(t).toLowerCase().includes(k));
+    },
+    memoryTag(ch) {
+      return ch && ch.requires && Array.isArray(ch.requires.logs) && ch.requires.logs.length
+        ? '<span style="color:#fbbf24;" data-tip-title="Black-Box Memory" data-tip="You only have this option because of something in your Black-Box logs — maybe from a timeline that never happened.">📼 </span>' : '';
+    },
+
     /* v3.6: minimap of the whole act — viewport box, purge wave, ship and boss; tap to jump there */
     drawMiniMap(r, tSec) {
       const mm = document.getElementById('map-minimap');
@@ -3873,6 +3907,7 @@
         ${navBox}
         <div class="grid-2">
           <div class="card-box">
+            ${this.buildInfoHtml()}
             <strong style="font-size:12px;color:var(--cyan);">AUDIO MIXER &amp; COMBAT HUD PREFERENCES</strong>
             <div style="margin-top:10px;font-size:12px;">Music Volume: <input type="range" id="rng-music" min="0" max="100" value="${Math.round(AudioEngine.musicVol * 100)}"></div>
             <div style="margin-top:8px;font-size:12px;">Weapon &amp; Hyperdrive Foley: <input type="range" id="rng-sfx" min="0" max="100" value="${Math.round(AudioEngine.sfxVol * 100)}"></div>
@@ -4325,7 +4360,8 @@
     'open-glossary': () => {
       const logs = SB.state.archive.unlockedLogs.map(l => `<div class="kw-box">${l}</div>`).join('');
       const kws = (SB.Data && SB.Data.renderGlossaryHtml) ? SB.Data.renderGlossaryHtml() : '';
-      SB.openModal('TACHYON BLACK-BOX ARCHIVE & TACTICAL MANUAL', `<strong style="color:var(--gold);font-size:12px;">RECOVERED TACHYON LOGS (LOOP ${SB.state.archive.loops})</strong>${logs}${kws}`);
+      const memo = `<div style="font-size:11px;color:#fde68a;margin:4px 0 6px;line-height:1.45;">📼 These logs survive every loop. Some of what you've recorded here opens options you'd never otherwise get — in this run or a future one. When one appears, it's marked 📼.</div>`;
+      SB.openModal('TACHYON BLACK-BOX ARCHIVE & TACTICAL MANUAL', `<strong style="color:var(--gold);font-size:12px;">RECOVERED TACHYON LOGS (LOOP ${SB.state.archive.loops})</strong>${memo}${logs}${kws}`);
     }
   });
 })();
