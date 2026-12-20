@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.3 (game build 3.10.3, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.4 (game build 3.10.4, 2026-12-19)
+   v3.10.4: neglect tick after every jump and drift (lapsed crew requests / deck incidents play a short scene before the next encounter); ship calls bar on the star chart.
    v3.10.3: build bump (battle icons & inspectors live in sb_combat / sb_data).
    v3.10.2: enemy damage retuned after the Plating change (autoplay: ~5% first-try clears; plating-stacking now 7% instead of 15%).
    v3.10.1: ✎ CALLSIGN opens an in-game editor with suggestions (browser pop-ups were blocked on some devices); new default callsigns LANTERN / SHEPHERD / LODESTAR, old placeholders replaced in existing saves.
@@ -1437,7 +1438,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.10.3',
+    BUILD: '3.10.4',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -3241,6 +3242,7 @@
         ? `The Purge Wave has caught you! Every star inside the red front costs -14 Hull, -160 Cryo-Souls, -10% Morale and adds a Purge Hunter to the next fight. Jump forward now.`
         : `The Purge Wave — radiation from the dying star — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and an extra hunter. Detours and Drift & Scavenge let it catch up.`);
 
+      if (this.Missions && typeof this.Missions.renderShipCalls === 'function') { try { this.Missions.renderShipCalls(); } catch (e) { console.warn('ship calls', e); } }
       const cs = document.getElementById('convoy-crew-strip');
       cs.innerHTML = r.crew.map(c => {
         const cid = cleanCrewId(c.id);
@@ -3830,6 +3832,22 @@
         if (this.Combat && typeof this.Combat.triggerDefeat === 'function') this.Combat.triggerDefeat();
         return;
       }
+      /* v3.10.4: drifting also lets time pass aboard */
+      if (this.Missions && typeof this.Missions.neglectTick === 'function' && !this._driftNeglectDone) {
+        this._driftNeglectDone = true;
+        return this.Missions.neglectTick(() => { this._driftResume = { caught, purgeMsg, hullWeld, curNode }; this.finishDrift(); });
+      }
+      this._driftResume = { caught, purgeMsg, hullWeld, curNode };
+      this.finishDrift();
+    },
+
+    finishDrift() {
+      const r = this.run;
+      this._driftNeglectDone = false;
+      if (!r || !this._driftResume) return;
+      const { caught, purgeMsg, hullWeld, curNode } = this._driftResume;
+      this._driftResume = null;
+      if (r.hull <= 0) return;
 
       if (caught && this.Combat && typeof this.Combat.startEncounter === 'function') {
         const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
@@ -3927,7 +3945,9 @@
           if (this.Combat && typeof this.Combat.triggerDefeat === 'function') this.Combat.triggerDefeat();
           return;
         }
-        this.routeEncounter(node, caughtByPurge, wasVisited, isZeroFuel);
+        /* v3.10.4: anything you ignored aboard catches up with you first */
+        const go = () => this.routeEncounter(node, caughtByPurge, wasVisited, isZeroFuel);
+        if (this.Missions && typeof this.Missions.neglectTick === 'function') this.Missions.neglectTick(go); else go();
       }, { shipSprite: r.sprite, emergency: isZeroFuel });
     },
 

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.10.3 (game build 3.10.3, 2026-12-19)
+<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.10.4 (game build 3.10.4, 2026-12-19)
+     v3.10.4: ship calls bar on the star chart.
      v3.10.3: build label + cache-busters.
      v3.10.2: build label + cache-busters.
      v3.10.1: build label + cache-busters.
@@ -178,6 +179,13 @@ button:disabled { opacity: 0.42; pointer-events: none; }
   display: flex; flex-direction: column; gap: 4px; z-index: 30;
 }
 .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; }
+.ship-calls { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px max(10px, var(--sl)); background: rgba(30, 20, 6, 0.92); border-bottom: 1px solid rgba(251,191,36,0.35); flex: 0 0 auto; }
+.ship-call { display: flex; align-items: center; gap: 8px; padding: 4px 6px 4px 10px; border: 1px solid rgba(251,191,36,0.6); border-radius: 9px; background: rgba(251,191,36,0.08); font-size: 12.5px; color: #fde68a; }
+.ship-call.deck { border-color: rgba(56,189,248,0.6); background: rgba(56,189,248,0.08); color: #bae6fd; }
+.ship-call.last { border-color: #f43f5e; background: rgba(244,63,94,0.14); color: #fecdd3; animation: sbCallPulse 1.4s ease-in-out infinite; }
+.ship-call em { font-style: normal; opacity: .85; font-weight: 700; }
+.ship-call button { padding: 3px 10px; font-size: 11.5px; }
+@keyframes sbCallPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(244,63,94,0.0); } 50% { box-shadow: 0 0 10px 2px rgba(244,63,94,0.45); } }
 .crew-strip {
   display: flex; gap: 7px; padding: 5px max(10px, var(--sl));
   background: rgba(6, 12, 24, 0.92); border-bottom: 1px solid rgba(56,189,248,0.18); flex: 0 0 auto;
@@ -415,7 +423,7 @@ input[type="text"], textarea {
       <div class="hero-banner">
         <div>
           <div class="title-h1">STARBREAKER: <span>ARCHEON</span></div>
-          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.10.3</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.10.4</span></div>
         </div>
         <div class="pill-row">
           <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Purge Wave.">🎓 GUIDE</button>
@@ -498,6 +506,7 @@ input[type="text"], textarea {
   </div>
 
   <div id="convoy-crew-strip" class="crew-strip scroll-x"></div>
+  <div id="ship-calls" class="ship-calls" style="display:none;"></div>
 
   <div id="convoy-map-shell">
     <div id="convoy-map-wrap">
@@ -588,11 +597,11 @@ window.addEventListener('unhandledrejection', function(e) {
   if (b) { b.style.display = 'block'; b.textContent = 'Async Notice: ' + (e.reason && e.reason.message ? e.reason.message : e.reason); }
 });
 </script>
-<script>window.SB_EXPECTED_BUILD = '3.10.3'; /* bump with every release: forces fresh scripts */</script>
-<script src="sb_core.js?v=3.10.3"></script>
-<script src="sb_data.js?v=3.10.3"></script>
-<script src="sb_combat.js?v=3.10.3"></script>
-<script src="sb_missions.js?v=3.10.3"></script>
+<script>window.SB_EXPECTED_BUILD = '3.10.4'; /* bump with every release: forces fresh scripts */</script>
+<script src="sb_core.js?v=3.10.4"></script>
+<script src="sb_data.js?v=3.10.4"></script>
+<script src="sb_combat.js?v=3.10.4"></script>
+<script src="sb_missions.js?v=3.10.4"></script>
 <script>
 window.addEventListener('DOMContentLoaded', function() {
   if (window.SB && typeof SB.boot === 'function') SB.boot();

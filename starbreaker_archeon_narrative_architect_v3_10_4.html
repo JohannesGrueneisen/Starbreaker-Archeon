@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.10.0 (game build 3.10.0, 2026-12-19)
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.10.4 (game build 3.10.4, 2026-12-20)
+     v3.10.4: co-author rules know the neglect flags ({id}_ignored, {id}_ignored_twice, neglected_<id>).
      v3.10.0: understands crew-voiced options (choice.voice, requires.trait / anyTrait / minCredits, fx.trustTrait),
               [[?flag: …]] lines, and fx.purgePush / fx.longJumps; co-author rules cover crew-conflict crises.
      v3.9.0: audit + beat editor understand anyFlags / logs / notLogs; co-author rules cover Black-Box memory and hidden consequences.
@@ -9,7 +10,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.10.0 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.10.4 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -3199,6 +3200,7 @@ CREW-AWARE WRITING (the player drafts only 3 of the officers each run — never 
 - Choices that only make sense with someone aboard get requires:{aboard:[id]}; give a notAboard alternative when the scene would otherwise lose its option.
 - CREW CONFLICT (v3.10): in shared crises, add 2-4 extra options that only exist because a certain officer is aboard (requires:{aboard:[id]}, "voice":"id") or someone with a trait is aboard (requires:{trait:["Empathy"]}, "voice":"trait:Empathy", and write {by_Empathy} for that officer's short name). Write the label in their voice ("Kael: “Fuel first…”"). Each voiced option should please its officer and cost someone with the opposite instinct: fx.trust {kael:6, saba:-5} or fx.trustTrait {"Empathy":-5} (lands on every aboard officer with that trait). Kael is practical, Saba and Nephalia protect lives in front of them, SABLE-9 reasons in probabilities, Jax fixes things, Lyra flies too close, Orin listens and forgives, Rook solves things with force and keeps a ledger.
 - Lines that depend on an earlier choice go in a flag block: [[?flag_name: shown if set]] [[?!flag_name: shown if not set]]. Pay off old flags this way instead of leaving them unread.
+- Neglect flags (v3.10.4): the game sets {id}_ignored and {id}_ignored_twice when the player lets an officer's talk request lapse, and neglected_<interiorNodeId> when a deck incident is left too long. React to them with [[?kael_ignored: …]] lines or requires.flags.
 - Purge Wave tools: fx.purgePush:n pushes the wave back n jumps (negative = it gains on you); fx.longJumps:n grants Long Jump charges. requires.minCredits gates options that cost credits.
 - requires may also use anyFlags:[...] (at least one was set), and logs:[...] / notLogs:[...]: Black-Box memory that survives Tachyon loops. A logs entry matches a fx.logId recorded earlier, or any archived log text containing that phrase. Use logs to reward players who remember a past timeline (e.g. a better option after a loop where they made the bad call). Give the log-granting choice "logId":"short_id" next to its "log" text.
 - Choice previews only show tangible costs (fuel, hull, souls, credits, morale, Combat). Trust, reputation, cards gained and story consequences are hidden from the player in-game, so never rely on the preview to explain a consequence.

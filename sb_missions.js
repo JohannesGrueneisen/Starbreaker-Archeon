@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.10.4 (game build 3.10.4, 2026-12-19)
+   v3.10.4: ship calls bar (who wants to talk / which deck needs you, with jumps left); requests lapse after 2 jumps (trust -5, twice: -8 and morale), deck incidents after 3 (deck-specific damage); short scenes show what happened while you weren't there.
    v3.10.0: card stripping opens a picture picker and confirms by name; Ion Baffle, Signal Scrub and Skip Coil items; fx.purgePush / fx.longJumps / fx.trustTrait; requires.trait / anyTrait / minCredits; crew-voice chips on choices; Echoes on the victory screen.
    v3.9.0: requirements gain anyFlags / logs / notLogs; fx.logId records named logs; log-unlocked choices tagged 📼 in events, talks and deck scenes.
    v3.8.3: events only come from ones this crew can actually see (no fallback to other officers' events); group scenes need every named officer aboard.
@@ -882,7 +883,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.10.0',
+    VERSION: '3.10.4',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -2289,6 +2290,20 @@
       const key = `j${jt}`;
       if (!r.chatSlot || r.chatSlot.key !== key) {
         const prev = r.chatSlot || null;
+        /* v3.10.4: a request stays open for this jump and the next. Ignore it and the officer gives up (and remembers). */
+        if (prev && prev.crewId) {
+          const exp = prev.expires != null ? prev.expires : (prev.since != null ? prev.since + 2 : jt + 1);
+          if (jt < exp && r.crew.some(c => cleanCid(c.id) === prev.crewId)) {
+            r.chatSlot = Object.assign({}, prev, { key, expires: exp });
+            SB.saveAll();
+            return r.chatSlot.crewId;
+          }
+          if (r.crew.some(c => cleanCid(c.id) === prev.crewId)) {
+            r.neglectQueue = r.neglectQueue || [];
+            r.neglectQueue.push({ kind: 'chat', crewId: prev.crewId });
+          }
+          r.chatRest = Math.max(r.chatRest || 0, 1);
+        }
         let pick = null;
         if (jt === 0) {
           /* turn 0: everyone is at their station */
@@ -2302,11 +2317,11 @@
             pick = from[Math.floor(Math.random() * from.length)];
           }
         }
-        r.chatSlot = { key, crewId: pick, last: pick || (prev && prev.last) || null };
+        r.chatSlot = { key, crewId: pick, last: pick || (prev && prev.last) || null, since: jt, expires: jt + 2 };
         SB.saveAll();
         if (pick && SB.toast) {
           const off = r.crew.find(c => cleanCid(c.id) === pick);
-          if (off) setTimeout(() => SB.toast(`💬 <strong>${off.name}</strong> would like a word, Commander. <span style="opacity:.7">(tap 💬 on their crew badge)</span>`, 5200), 900);
+          if (off) setTimeout(() => SB.toast(`💬 <strong>${off.name}</strong> would like a word, Commander. They'll wait <strong>two jumps</strong>. <span style="opacity:.7">(tap 💬 on their crew badge or the call bar)</span>`, 6200), 900);
         }
       }
       return r.chatSlot.crewId;
@@ -2565,8 +2580,11 @@
       };
       if (r.deckPending) {
         const n = list.find(x => x && x.id === r.deckPending);
-        if (n && eligible(n)) return r.deckPending;
-        r.deckPending = null;
+        if (n && eligible(n)) {
+          if (r.deckPendingSince == null) r.deckPendingSince = r.jumpsTotal || 0;
+          return r.deckPending;
+        }
+        r.deckPending = null; r.deckPendingSince = null;
       }
       const jt = r.jumpsTotal || 0;
       if (r.deckRollKey === jt) return null;
@@ -2576,11 +2594,147 @@
       const pool = list.filter(eligible);
       if (pool.length && Math.random() < 0.45) {
         r.deckPending = pool[Math.floor(Math.random() * pool.length)].id;
+        r.deckPendingSince = jt;
         SB.saveAll();
+        if (SB.toast) {
+          const pn = list.find(x => x && x.id === r.deckPending);
+          const dk = this.deckKeyOf(pn);
+          const dd = this.deckDefinitions().find(d => d.k === dk);
+          setTimeout(() => SB.toast(`⚠ <strong>Incident on ${dd ? dd.short : 'a deck'}</strong>. Someone needs a decision within <strong>3 jumps</strong>. <span style="opacity:.7">(🚀 DECKS)</span>`, 6200), 1500);
+        }
         return r.deckPending;
       }
       SB.saveAll();
       return null;
+    },
+
+    /* ===================== v3.10.4 NEGLECT — ignored officers and decks have consequences =====================
+       An officer's request stays open for 2 jumps; a deck incident for 3. Let one lapse and the cost lands at the
+       next jump, with a short scene showing what happened while you weren't looking. */
+    DECK_NEGLECT_JUMPS: 3,
+    deckKeyOf(n) {
+      if (!n) return null;
+      if (n.deckKey) return n.deckKey;
+      const a = String(n.artId || n.bg || '').toLowerCase();
+      return ['bridge', 'cryo', 'engineering', 'hold00'].find(k => a.includes(k)) || (a.includes('eng') ? 'engineering' : 'bridge');
+    },
+    pendingCalls() {
+      const r = SB.run;
+      if (!r) return [];
+      const jt = r.jumpsTotal || 0;
+      const out = [];
+      const cid = this.chatSlotCrew();
+      if (cid) {
+        const off = r.crew.find(c => cleanCid(c.id) === cid);
+        const exp = (r.chatSlot && r.chatSlot.expires != null) ? r.chatSlot.expires : jt + 1;
+        if (off && this.hasAvailableCrewChat(cid)) out.push({ kind: 'chat', crewId: cid, name: off.name, left: Math.max(1, exp - jt) });
+      }
+      const did = this.deckIncidentId();
+      if (did) {
+        const n = this.getStoryInteriorNodes().find(x => x && x.id === did);
+        const dk = this.deckKeyOf(n);
+        const dd = this.deckDefinitions().find(d => d.k === dk);
+        const since = r.deckPendingSince != null ? r.deckPendingSince : jt;
+        out.push({ kind: 'deck', id: did, deck: dk, label: dd ? dd.short : 'DECK', title: (n && n.title) || 'Deck incident', left: Math.max(1, since + this.DECK_NEGLECT_JUMPS - jt) });
+      }
+      return out;
+    },
+    renderShipCalls() {
+      const bar = document.getElementById('ship-calls');
+      if (!bar) return;
+      const calls = SB.run ? this.pendingCalls() : [];
+      if (!calls.length) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
+      bar.style.display = 'flex';
+      bar.innerHTML = calls.map(c => {
+        const last = c.left <= 1;
+        const when = last ? 'LAST CHANCE — they give up if you jump' : `${c.left} jumps left`;
+        if (c.kind === 'chat') {
+          return `<div class="ship-call ${last ? 'last' : ''}" data-tip-title="💬 ${c.name} wants to talk" data-tip="Officers rarely ask. If you jump away ${c.left} more time${c.left > 1 ? 's' : ''} without talking, they'll stop waiting, lose trust in you, and remember it.">
+            <span>💬 <strong>${c.name}</strong> wants a word • <em>${when}</em></span>
+            <button data-action="talk-crew" data-crew="${c.crewId}" class="btn-gold">TALK</button></div>`;
+        }
+        const harm = { bridge: 'morale and crew trust', cryo: 'sleepers in the vault', engineering: 'hull and fuel', hold00: 'the Purge Wave gaining on you' }[c.deck] || 'the ship';
+        return `<div class="ship-call deck ${last ? 'last' : ''}" data-tip-title="⚠ ${c.label}: ${c.title}" data-tip="Someone on ${c.label} needs a decision. Leave it too long and it will cost you ${harm}.">
+          <span>⚠ <strong>${c.label}</strong>: ${c.title} • <em>${when}</em></span>
+          <button data-action="open-flagship" class="btn-gold">GO TO DECK</button></div>`;
+      }).join('');
+    },
+
+    NEGLECT_LINES: {
+      kael: ["I came to the bridge with something. You were busy. I'll file it with the rest.", "That's twice. I stopped expecting an answer. That's not a complaint, Commander. It's an observation."],
+      saba: ["I waited outside the bridge for an hour. It's fine. The vault doesn't wait either.", "I've stopped coming up. If something's wrong with the sleepers, you'll read it in the log like everyone else."],
+      sable: ["I had computed a 71% probability that you would make time. I have revised it.", "I no longer queue requests for your attention. Statistically there is no point."],
+      jax: ["Forget it, Boss. Wasn't important. Probably.", "I'll just fix things and not bother you about why. That's what you want, right?"],
+      lyra: ["Never mind. I talked to the Viper instead. It's a good listener.", "Ghost Wing had a CO who never had time either. We don't talk about him."],
+      orin: ["I'll pray on it alone, then. The silence answers too, sometimes.", "I sang my question to the dome instead. It was kinder than I expected you to be."],
+      rook: ["Noted. Ledger's got a column for that now.", "Second line in the ledger with your name on it, Boss. I don't like that column."],
+      nephalia: ["I kept the vigil candle lit for you. It burned down.", "A Vigil-Keeper learns who listens. I'm learning."]
+    },
+    DECK_NEGLECT: {
+      bridge: { chyron: 'BRIDGE DECK 01 // UNANSWERED', narr: "No one made the call, so everyone made their own. Two watch officers came to blows over the plot, and the night shift saw it.", fx: { morale: -8 }, crewTrust: -3, pool: ['kael', 'lyra', 'rook'] },
+      cryo: { chyron: 'CRYO-VAULT 07 // POD BANK C', narr: "The coolant reroute was never signed off. Pod bank C warmed by four degrees before anyone noticed. Eighty sleepers didn't wake up.", fx: { souls: -80, morale: -4 }, pool: ['saba', 'nephalia', 'orin'] },
+      engineering: { chyron: 'SPINAL FOUNDRY // COUPLING FAILURE', narr: "The coupling everyone kept flagging let go mid-jump. It tore a gash down the keel and vented a fuel cell.", fx: { hull: -10, fuel: -1 }, pool: ['jax', 'kael', 'rook'] },
+      hold00: { chyron: 'HOLD 00 // UNWATCHED', narr: "With no one on watch, something in Hold 00 transmitted for ninety seconds. Behind us, ARCHON adjusted its course.", fx: { purgePush: -1, morale: -5 }, pool: ['sable', 'orin', 'saba'] }
+    },
+
+    /* Runs once per jump (idempotent), before the next encounter opens. */
+    neglectTick(cb) {
+      const r = SB.run;
+      const done = () => { if (typeof cb === 'function') cb(); };
+      if (!r) return done();
+      const jt = r.jumpsTotal || 0;
+      if (r.neglectTickKey === jt) return done();
+      r.neglectTickKey = jt;
+      r.neglectQueue = r.neglectQueue || [];
+      this.chatSlotCrew(); /* may queue a lapsed request */
+      /* deck incident deadline */
+      if (r.deckPending) {
+        const since = r.deckPendingSince != null ? r.deckPendingSince : jt;
+        if (r.deckPendingSince == null) r.deckPendingSince = jt;
+        if (jt - since >= this.DECK_NEGLECT_JUMPS) {
+          const n = this.getStoryInteriorNodes().find(x => x && x.id === r.deckPending);
+          r.neglectQueue.push({ kind: 'deck', id: r.deckPending, deck: this.deckKeyOf(n), speaker: n && n.speaker });
+          r.deckPending = null; r.deckPendingSince = null; r.deckRest = 1; r.deckRollKey = jt;
+        }
+      }
+      const q = r.neglectQueue.splice(0);
+      if (!q.length) { SB.saveAll(); return done(); }
+      const beats = [];
+      const sums = [];
+      q.forEach(item => {
+        if (item.kind === 'chat') {
+          const off = r.crew.find(c => cleanCid(c.id) === item.crewId);
+          if (!off) return;
+          r.neglect = r.neglect || {};
+          const nTimes = (r.neglect[item.crewId] = (r.neglect[item.crewId] || 0) + 1);
+          const fx = { trust: { [item.crewId]: nTimes >= 2 ? -8 : -5 }, setFlags: { [item.crewId + '_ignored']: true } };
+          if (nTimes >= 2) { fx.morale = -3; fx.setFlags[item.crewId + '_ignored_twice'] = true; }
+          const g = this.applyEffects(fx);
+          if (g) sums.push(g);
+          const lines = this.NEGLECT_LINES[item.crewId] || ["I'll stop asking."];
+          beats.push({ chyron: `${String(off.name).toUpperCase()} // STOPPED WAITING`, crewId: item.crewId, speaker: '', expression: nTimes >= 2 ? 'defiant' : 'neutral',
+            badge: `TRUST ${nTimes >= 2 ? '-8' : '-5'}${nTimes >= 2 ? ' • MORALE -3%' : ''}`, sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null,
+            text: lines[Math.min(lines.length - 1, nTimes - 1)] });
+        } else if (item.kind === 'deck') {
+          const D = this.DECK_NEGLECT[item.deck] || this.DECK_NEGLECT.bridge;
+          r.neglectedDecks = (r.neglectedDecks || 0) + 1;
+          const fx = Object.assign({}, D.fx, { setFlags: { ['neglected_' + item.id]: true } });
+          if (D.crewTrust) { fx.trust = {}; r.crew.forEach(c => { fx.trust[cleanCid(c.id)] = D.crewTrust; }); }
+          const g = this.applyEffects(fx);
+          if (g) sums.push(g);
+          const aboard = new Set(r.crew.map(c => cleanCid(c.id)));
+          const sp = [cleanCid(item.speaker || '')].concat(D.pool).find(x => x && aboard.has(x));
+          const badge = Object.entries(D.fx).map(([k, v]) => k === 'purgePush' ? 'WAVE GAINS' : k === 'souls' ? `${v} SOULS` : k === 'morale' ? `MORALE ${v}%` : k === 'hull' ? `HULL ${v}` : k === 'fuel' ? `FUEL ${v}` : '').filter(Boolean).join(' • ') + (D.crewTrust ? ` • CREW TRUST ${D.crewTrust}` : '');
+          beats.push({ chyron: D.chyron, narrator: true, speaker: '', expression: 'neutral', badge, sceneMode: 'interior', bg: this.deckDefinitions().find(d => d.k === item.deck) ? this.deckDefinitions().find(d => d.k === item.deck).art : 'deck_bridge', planet: null, shipSprite: null, text: D.narr });
+          if (sp) beats.push({ chyron: D.chyron, crewId: sp, speaker: '', expression: 'neutral', badge: 'YOU WEREN\'T THERE', sceneMode: 'interior', bg: beats[beats.length - 1].bg, planet: null, shipSprite: null,
+            text: { bridge: "Where were you? They were waiting for an order. Any order.", cryo: "I flagged that bank three times. Three. They're not numbers, Commander.", engineering: "I said it would go. I said it twice. Next time, come down when I call.", hold00: "It spoke while no one was listening. It won't make that mistake again. Will we?" }[item.deck] });
+        }
+      });
+      SB.saveAll();
+      if (SB.renderConvoyHUD) SB.renderConvoyHUD();
+      if (r.hull <= 0 && SB.Combat && SB.Combat.triggerDefeat) { SB.Combat.triggerDefeat(); return; }
+      if (beats.length && SB.Cutscene && typeof SB.Cutscene.play === 'function') { SB.closeModal(); SB.Cutscene.play(beats, done); }
+      else done();
     },
 
     countActiveDeckQuests() {
