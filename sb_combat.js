@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.10.2 (game build 3.10.2, 2026-12-19)
+   v3.10.2: Plating capped at 8 and wears down by 1 after each turn (never below the ship's built-in plating); Autoloader plating 3.
    v3.10.0: big readable hull/shield bars with numbers and status chips; Evasion no longer banks across turns; enemy damage uses per-act scaling; elite/boss tallies for Echoes; Nanite Weave + Salvage Uplink unlocks; bonded officers shield you at the final boss; Echoes shown on defeat.
    v3.8.3: boarding choices no longer print officer trust numbers.
    v3.7.0: battle trust changes respect bond ceilings.
@@ -210,7 +211,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.10.0',
+    VERSION: '3.10.2',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -299,8 +300,9 @@
 
       this.player = {
         shield: 0, shieldAnim: 0, shieldHitAngle: 0, shieldHitLife: 0,
+        platingBase: (r.subsystems.includes('reactive_hull') ? 2 : 0) + (r.subsystems.includes('autoloader') ? 3 : 0),
         power: r.subsystems.includes('magnetic_rails') ? 1 : 0,
-        plating: (r.subsystems.includes('reactive_hull') ? 2 : 0) + (r.subsystems.includes('autoloader') ? 2 : 0),
+        plating: (r.subsystems.includes('reactive_hull') ? 2 : 0) + (r.subsystems.includes('autoloader') ? 3 : 0),
         evasion: r.subsystems.includes('cloak_coil') ? 1 : 0,
         exposed: 0, jammed: 0, burn: 0,
         thorns: 0, stanceDance: 0, turnDart: 0, autoCraftTurn: 0,
@@ -679,7 +681,12 @@
         if (fx.retainEnergy) this.retainEnergy = true;
         if (fx.nextShield) this.nextTurnShield += fx.nextShield;
         if (fx.power) { this.player.power += fx.power; this.addPopup(px, py - 46, `+${fx.power} POWER`, '#fbbf24'); }
-        if (fx.plating) { this.player.plating += fx.plating; this.addPopup(px, py - 46, `+${fx.plating} PLATING`, '#38bdf8'); }
+        if (fx.plating) {
+          const before = this.player.plating;
+          this.player.plating = Math.min(this.platingMax(), before + fx.plating);
+          const got = this.player.plating - before;
+          this.addPopup(px, py - 46, got > 0 ? `+${got} PLATING` : `PLATING MAXED (${this.platingMax()})`, '#38bdf8');
+        }
         if (fx.evasion) { this.player.evasion += fx.evasion; this.addPopup(px, py - 46, `+${fx.evasion} EVASION`, '#a78bfa'); }
         if (fx.thorns) this.player.thorns += fx.thorns;
         if (fx.wingFocus) { this.wingFocus += fx.wingFocus; this.addPopup(px, py - 48, `+${fx.wingFocus} WING FOCUS`, '#fbbf24'); }
@@ -835,6 +842,15 @@
       if (actionFn) await actionFn(hp);
       await wait(225);
       this.player.hangarTarget = 0;
+    },
+
+    /* v3.10.2: Plating is capped and decays (playtest: stacked plating made every other defence pointless) */
+    platingMax() { return ((SB.BALANCE && SB.BALANCE.platingMax) || 8); },
+    platingFloor() {
+      const p = this.player || {};
+      if (typeof p.platingBase === 'number') return p.platingBase;
+      const subs = (SB.run && SB.run.subsystems) || [];
+      return (subs.includes('reactive_hull') ? 2 : 0) + (subs.includes('autoloader') ? 3 : 0);
     },
 
     async gainPlayerShield(amount) {
@@ -1042,7 +1058,13 @@
           if (this.checkBattleEnd()) { battleEnded = true; return; }
         }
 
-        if (this.player.plating > 0) await this.gainPlayerShield(this.player.plating);
+        if (this.player.plating > 0) {
+          await this.gainPlayerShield(this.player.plating);
+          /* v3.10.2: plating wears down by 1 each turn, never below the ship's built-in plating */
+          const floor = this.platingFloor();
+          const wear = (SB.BALANCE && SB.BALANCE.platingDecay != null) ? SB.BALANCE.platingDecay : 1;
+          if (this.player.plating > floor) this.player.plating = Math.max(floor, this.player.plating - wear);
+        }
         if (this.stance === 'apex') await this.changeStance('neutral');
 
         while (this.hand.length) this.discardPile.push(this.hand.pop());
@@ -1685,7 +1707,7 @@
       } else {
         mech.textContent = `🛡 ${this.player.shield}${this.player.plating ? ' +' + this.player.plating : ''}`;
         mech.setAttribute('data-tip-title', 'Hexagonal Shields & Plating');
-        mech.setAttribute('data-tip', `Active Shields: ${this.player.shield} (absorbs hits this turn). Hull Plating: +${this.player.plating} Shields each turn end.`);
+        mech.setAttribute('data-tip', `Active Shields: ${this.player.shield} (absorbs hits this turn). Hull Plating: +${this.player.plating} Shields each turn end, then wears down by 1 (max ${this.platingMax()}).`);
       }
 
       /* COMPACT ICON-ONLY SUBSYSTEM & ACTIVE STATUS INDICATORS (HOVER OR CLICK FOR DETAILS) */

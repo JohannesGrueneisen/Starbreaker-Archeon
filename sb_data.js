@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.10.0 (game build 3.10.0, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.10.2 (game build 3.10.2, 2026-12-19)
+   v3.10.2: Plating keyword explains the cap (8) and wear; Autoloader built-in Plating 3; Twin Flak 5×2, Capacitor Bank 8 shields, Rolling Broadside 8 dmg / 5 shields.
    v3.10.0: enemyScale() (per-act HP/damage from SB.BALANCE); ship balance (Vanguard 96 hull, 7-shield Deflector, 7-damage PDC, Autoloader +2 Plating; Spectre cloak 2 shields + Evasion, 3 cloaks); Evasion fades each turn; manual: Purge Wave lore, Berth Codes, Hyperlanes, Long Jump, Tachyon Echoes, Crew Voices.
    v3.9.0: manual entry for Black-Box Logs 📼.
    v3.8.0: Trust manual/keyword entries rewritten for earned loyalty.
@@ -28,7 +29,7 @@
   const KEYWORDS = {
     'Shields': 'Temporary hexagonal energy barrier that absorbs incoming damage until the start of your next turn.',
     'Power': 'Boosts damage dealt by every Weapon card hit by +X for the rest of combat.',
-    'Plating': 'Reinforced hull bulkheads: automatically grants +X Shields at the end of each of your turns.',
+    'Plating': 'Reinforced hull bulkheads: grants +X Shields at the end of each of your turns, then wears down by 1. Maximum 8. Plating built into your ship (Reactive Hull, Autoloader) never wears below its starting value.',
     'Exposed': 'Target takes +50% extra weapon damage from hits. Decreases by 1 each turn.',
     'Jammed': 'Target deals 25% less weapon damage with attacks. Decreases by 1 each turn.',
     'Plasma Burn': 'Superheated hull fire: deals X damage directly to Hull at start of enemy turn, then decreases by 1.',
@@ -282,7 +283,7 @@
 
   /* 4. FLAGSHIP SUBSYSTEMS (RELICS) */
   const SUBSYSTEMS = {
-    autoloader: { id: 'autoloader', name: 'Autoloader Munitions Feed', icon: '⚙️', tier: 'starter', price: 140, desc: 'Every battle: start with +2 Plating (+2 Shields each turn end). Turn 1: draw +1 extra card and gain +4 Shields.' },
+    autoloader: { id: 'autoloader', name: 'Autoloader Munitions Feed', icon: '⚙️', tier: 'starter', price: 140, desc: 'Every battle: start with +3 Plating that never wears down (+3 Shields each turn end). Turn 1: draw +1 extra card and gain +4 Shields.' },
     cloak_coil: { id: 'cloak_coil', name: 'Phase-Cloak Emitter', icon: '👻', tier: 'starter', price: 140, desc: 'Start every battle cloaked with +1 Evasion (dodges the first enemy hit).' },
     flight_uplink: { id: 'flight_uplink', name: 'Automated Flight Deck', icon: '🛫', tier: 'starter', price: 140, desc: 'Turn 1 of every battle: Open Hangar Bay 1 and auto-launch 1 Viper Fighter.' },
     tachyon_prism: { id: 'tachyon_prism', name: 'Tachyon Horizon Prism', icon: '⚛️', tier: 'starter', price: 140, desc: 'The first time you enter a Stance each battle, gain +1⚡ Energy and Draw 1 card.' },
@@ -338,8 +339,8 @@
     v_twin_flak: {
       id: 'v_twin_flak', name: 'Twin Flak Battery', ship: 'vanguard', type: 'weapon', rarity: 'common',
       cost: 1, target: 'enemy', art: 'card_cannon', mount: 'dorsal_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 4, hits: 2 }, desc: 'Dorsal Mount. Fire 2 rapid flak bursts for 4 damage each.',
-      up: { fx: { dmg: 6, hits: 2 }, desc: 'Dorsal Mount. Fire 2 rapid flak bursts for 6 damage each.' }
+      fx: { dmg: 5, hits: 2 }, desc: 'Dorsal Mount. Fire 2 rapid flak bursts for 5 damage each.',
+      up: { fx: { dmg: 7, hits: 2 }, desc: 'Dorsal Mount. Fire 2 rapid flak bursts for 7 damage each.' }
     },
     v_crossfire: {
       id: 'v_crossfire', name: 'Dorsal-Ventral Crossfire', ship: 'vanguard', type: 'weapon', rarity: 'uncommon',
@@ -356,8 +357,8 @@
     v_capacitor_bank: {
       id: 'v_capacitor_bank', name: 'Armored Capacitor Bank', ship: 'vanguard', type: 'system', rarity: 'common',
       cost: 1, target: 'self', art: 'card_shield', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 7, draw: 1 }, desc: 'Gain +7 Shields and Draw 1 card.',
-      up: { fx: { shield: 10, draw: 1 }, desc: 'Gain +10 Shields and Draw 1 card.' }
+      fx: { shield: 8, draw: 1 }, desc: 'Gain +8 Shields and Draw 1 card.',
+      up: { fx: { shield: 11, draw: 1 }, desc: 'Gain +11 Shields and Draw 1 card.' }
     },
     v_reactive_slam: {
       id: 'v_reactive_slam', name: 'Bulkhead Bracing', ship: 'vanguard', type: 'system', rarity: 'common',
@@ -392,8 +393,8 @@
     v_broadside: {
       id: 'v_broadside', name: 'Rolling Broadside', ship: 'vanguard', type: 'weapon', rarity: 'common',
       cost: 1, target: 'all', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 7, shield: 4 }, desc: 'Ventral Mount. Deal 7 damage to ALL enemies and gain +4 Shields.',
-      up: { fx: { dmg: 10, shield: 6 }, desc: 'Ventral Mount. Deal 10 damage to ALL enemies and gain +6 Shields.' }
+      fx: { dmg: 8, shield: 5 }, desc: 'Ventral Mount. Deal 8 damage to ALL enemies and gain +5 Shields.',
+      up: { fx: { dmg: 11, shield: 7 }, desc: 'Ventral Mount. Deal 11 damage to ALL enemies and gain +7 Shields.' }
     },
     v_overdrive: {
       id: 'v_overdrive', name: 'Weapons Overdrive', ship: 'vanguard', type: 'module', rarity: 'uncommon',
@@ -1990,7 +1991,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.10.0',
+    VERSION: '3.10.2',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
