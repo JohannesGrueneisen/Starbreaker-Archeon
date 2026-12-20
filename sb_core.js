@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.2 (game build 3.10.2, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.3 (game build 3.10.3, 2026-12-19)
+   v3.10.3: build bump (battle icons & inspectors live in sb_combat / sb_data).
    v3.10.2: enemy damage retuned after the Plating change (autoplay: ~5% first-try clears; plating-stacking now 7% instead of 15%).
    v3.10.1: ✎ CALLSIGN opens an in-game editor with suggestions (browser pop-ups were blocked on some devices); new default callsigns LANTERN / SHEPHERD / LODESTAR, old placeholders replaced in existing saves.
    v3.10.0: ⏳ Tachyon Box (Echoes earned per run → 10 permanent unlocks); Purge Wave rebalanced so it can be outrun (one-step grace after a catch, preview line fixed); hyperlanes ✦ and Long Jump ⏭ on the star chart; tap any star to scout it; crew voices 🗣 (choice.voice, requires.trait, {by_Trait}); [[?flag: …]] lines; enemy scaling in SB.BALANCE (tuned by autoplay: ~5% first-try clears); crew short names kept.
@@ -1436,7 +1437,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.10.2',
+    BUILD: '3.10.3',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,

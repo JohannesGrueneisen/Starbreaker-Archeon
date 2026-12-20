@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.10.2 (game build 3.10.2, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.10.3 (game build 3.10.3, 2026-12-19)
+   v3.10.3: Jammed icon 📵 (⚡ is only Energy); Plating 🔩 and Exposed 🎯 match everywhere; morale pill always shows ★/⚖️/⚠ + %; tap your flagship or a squadron craft for the same info panel as enemies; status lines and the keyword pop-up show icon + current value + an icon legend.
    v3.10.2: Plating capped at 8 and wears down by 1 after each turn (never below the ship's built-in plating); Autoloader plating 3.
    v3.10.0: big readable hull/shield bars with numbers and status chips; Evasion no longer banks across turns; enemy damage uses per-act scaling; elite/boss tallies for Echoes; Nanite Weave + Salvage Uplink unlocks; bonded officers shield you at the final boss; Echoes shown on defeat.
    v3.8.3: boarding choices no longer print officer trust numbers.
@@ -211,7 +212,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.10.2',
+    VERSION: '3.10.3',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -1029,7 +1030,7 @@
 
     cleanupDeadEnemies() {
       this.enemies = this.enemies.filter(e => e.hp > 0);
-      if (this.inspectedUid && !this.enemies.some(e => e.uid === this.inspectedUid)) {
+      if (this.inspectedUid && !this.isFriendlyInspect(this.inspectedUid) && !this.enemies.some(e => e.uid === this.inspectedUid)) {
         this.inspectedUid = null;
         document.getElementById('enemy-inspector').style.display = 'none';
       }
@@ -1705,7 +1706,7 @@
         mech.setAttribute('data-tip-title', 'Optical Phase Evasion');
         mech.setAttribute('data-tip', SB.Data.KEYWORDS['Evasion']);
       } else {
-        mech.textContent = `🛡 ${this.player.shield}${this.player.plating ? ' +' + this.player.plating : ''}`;
+        mech.textContent = `🛡 ${this.player.shield}${this.player.plating ? '  🔩' + this.player.plating : ''}`;
         mech.setAttribute('data-tip-title', 'Hexagonal Shields & Plating');
         mech.setAttribute('data-tip', `Active Shields: ${this.player.shield} (absorbs hits this turn). Hull Plating: +${this.player.plating} Shields each turn end, then wears down by 1 (max ${this.platingMax()}).`);
       }
@@ -1718,22 +1719,26 @@
         const safeDesc = s.desc.split('"').join('&quot;');
         return `<span class="fx-ind" data-action="inspect-subsys" data-sub="${sid}" data-tip-title="${s.icon} ${s.name}" data-tip="${safeDesc}">${s.icon}</span>`;
       });
-      if (r.morale >= 75 || r.morale <= 30) {
-        const insp = r.morale >= 75;
-        pills.push(`<span class="fx-ind ${insp ? 'buff' : 'debuff'}" data-action="inspect-kw" data-kw="Morale" data-tip-title="${insp ? '★ Crew Inspired' : '⚠ Crew Shaken'} (Morale ${r.morale}%)" data-tip="${SB.Data.KEYWORDS['Morale']}">${insp ? '★' : '⚠'}⚖️</span>`);
+      /* v3.10.3: morale is always visible in battle, with its number */
+      {
+        const m = Math.round(r.morale);
+        const st = this.moraleState(m);
+        pills.push(`<span class="fx-ind ${st.cls}" data-action="inspect-kw" data-kw="Morale" data-tip-title="${st.icon} Morale ${m}% — ${st.label}" data-tip="${st.effect} ${SB.Data.KEYWORDS['Morale']}">${st.icon} ${m}%</span>`);
       }
-      if (this.player.power) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Power" data-tip-title="⚔ Power +${this.player.power}" data-tip="${SB.Data.KEYWORDS['Power']}">⚔+${this.player.power}</span>`);
-      if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Plating" data-tip-title="🛡 Plating +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Plating']}">🛡+${this.player.plating}</span>`);
-      if (this.player.evasion) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Evasion" data-tip-title="👻 Evasion (${this.player.evasion})" data-tip="${SB.Data.KEYWORDS['Evasion']}">👻${this.player.evasion}</span>`);
-      if (this.wingFocus) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Wing Focus" data-tip-title="🚀 Wing Focus +${this.wingFocus}" data-tip="${SB.Data.KEYWORDS['Wing Focus']}">🚀+${this.wingFocus}</span>`);
-      if (this.player.exposed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Exposed" data-tip-title="⚠ Exposed (${this.player.exposed})" data-tip="${SB.Data.KEYWORDS['Exposed']}">⚠${this.player.exposed}</span>`);
-      if (this.player.jammed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Jammed" data-tip-title="⚡ Jammed (${this.player.jammed})" data-tip="${SB.Data.KEYWORDS['Jammed']}">⚡${this.player.jammed}</span>`);
+      if (this.player.power) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Power" data-val="${this.player.power}" data-tip-title="⚔ Power +${this.player.power}" data-tip="${SB.Data.KEYWORDS['Power']}">⚔+${this.player.power}</span>`);
+      if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Plating" data-val="${this.player.plating}" data-tip-title="🔩 Plating +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Plating']}">🔩+${this.player.plating}</span>`);
+      if (this.player.evasion) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Evasion" data-val="${this.player.evasion}" data-tip-title="👻 Evasion (${this.player.evasion})" data-tip="${SB.Data.KEYWORDS['Evasion']}">👻${this.player.evasion}</span>`);
+      if (this.player.thorns) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Thorns" data-val="${this.player.thorns}" data-tip-title="🌵 Thorns ${this.player.thorns}" data-tip="${SB.Data.KEYWORDS['Thorns']}">🌵${this.player.thorns}</span>`);
+      if (this.wingFocus) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Wing Focus" data-val="${this.wingFocus}" data-tip-title="🚀 Wing Focus +${this.wingFocus}" data-tip="${SB.Data.KEYWORDS['Wing Focus']}">🚀+${this.wingFocus}</span>`);
+      if (this.player.exposed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Exposed" data-val="${this.player.exposed}" data-tip-title="🎯 Exposed (${this.player.exposed})" data-tip="${SB.Data.KEYWORDS['Exposed']}">🎯${this.player.exposed}</span>`);
+      if (this.player.jammed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Jammed" data-val="${this.player.jammed}" data-tip-title="📵 Jammed (${this.player.jammed})" data-tip="${SB.Data.KEYWORDS['Jammed']}">📵${this.player.jammed}</span>`);
       this.enemies.forEach(e => {
         if (e.enginesCrippled && e.hp > 0) {
           pills.push(`<button class="pill ok pulse-alert" data-action="open-boarding" data-uid="${e.uid}" data-tip-title="🪝 Boarding Available!" data-tip="Enemy drives crippled! Click to seize their Trophy Weapon, offer Mercy for Faction Allies, or loot their Black Box.">🪝 BOARD</button>`);
         }
       });
       subRow.innerHTML = pills.join('');
+      if (this.inspectedUid && this.isFriendlyInspect(this.inspectedUid)) this.renderFriendlyInspector(this.inspectedUid);
     },
 
     renderHand() {
@@ -1944,7 +1949,7 @@
           if (en.shield > 0) fxNotes.push(`🛡 Shields ${en.shield}: Absorbs incoming damage this turn`);
           if (en.power > 0) fxNotes.push(`⚔ Power +${en.power}: Deals +${en.power} damage per hit`);
           if (en.exposed > 0) fxNotes.push(`🎯 Exposed ${en.exposed}: Takes +50% weapon damage`);
-          if (en.jammed > 0) fxNotes.push(`⚡ Jammed ${en.jammed}: Deals 25% less weapon damage`);
+          if (en.jammed > 0) fxNotes.push(`📵 Jammed ${en.jammed}: Deals 25% less weapon damage`);
           if (en.burn > 0) fxNotes.push(`🔥 Plasma Burn ${en.burn}: Takes ${en.burn} direct Hull damage at start of turn`);
           if (en.enginesCrippled) fxNotes.push(`🪝 Engines Crippled: Click ship to Board & Capture Trophy Weapon!`);
           tip.innerHTML = `<div><strong style="color:var(--gold);">${en.name}</strong> (${en.hp}/${en.maxHp} Hull) — ${intentStr}</div>` +
@@ -1960,11 +1965,11 @@
           const pNotes = [
             `❤️ Hull ${r.hull}/${r.maxHull}`,
             this.player.shield ? `🛡 Shields ${this.player.shield} (absorbs hits)` : '',
-            this.player.plating ? `Plating +${this.player.plating} (+${this.player.plating} Shields/turn)` : '',
+            this.player.plating ? `🔩 Plating +${this.player.plating} (+${this.player.plating} Shields/turn)` : '',
             this.player.power ? `⚔ Power +${this.player.power} (+${this.player.power} dmg/hit)` : '',
             this.player.evasion ? `👻 Evasion ${this.player.evasion} (dodges next hit)` : '',
-            this.player.exposed ? `⚠ Exposed ${this.player.exposed} (+50% dmg taken)` : '',
-            this.player.jammed ? `⚡ Jammed ${this.player.jammed} (-25% weapon dmg)` : ''
+            this.player.exposed ? `🎯 Exposed ${this.player.exposed} (+50% dmg taken)` : '',
+            this.player.jammed ? `📵 Jammed ${this.player.jammed} (-25% weapon dmg)` : ''
           ].filter(Boolean).join(' • ');
           tip.innerHTML = `<strong style="color:var(--cyan);">${r.shipName}</strong> — ${pNotes}`;
           tip.style.display = 'block';
@@ -1993,14 +1998,89 @@
           if (this.inspectedUid) this.renderEnemyInspector(hit.enemy.uid);
           else document.getElementById('enemy-inspector').style.display = 'none';
         } else {
-          this.inspectedUid = null;
-          document.getElementById('enemy-inspector').style.display = 'none';
+          /* v3.10.3: your own ship and your squadron craft get the same info panel as enemies */
+          const ax = e.clientX - rect.left, ay = e.clientY - rect.top;
+          const ci = this.squadron.findIndex(c => c._x != null && Math.hypot(ax - c._x, ay - c._y) <= 26);
+          const onPlayer = this.player._cx && Math.abs(ax - this.player._cx) <= (this.player._w || 220) * 0.48 && Math.abs(ay - this.player._cy) <= (this.player._h || 120) * 0.46;
+          const want = ci >= 0 ? 'craft:' + ci : onPlayer ? 'player' : null;
+          if (want) SB.Audio.playSfx('ui');
+          this.inspectedUid = (want && this.inspectedUid !== want) ? want : null;
+          if (this.inspectedUid) this.renderEnemyInspector(this.inspectedUid);
+          else document.getElementById('enemy-inspector').style.display = 'none';
         }
       });
     },
 
-    renderEnemyInspector(uid) {
+    isFriendlyInspect(uid) { return uid === 'player' || String(uid).indexOf('craft:') === 0; },
+
+    moraleState(m) {
+      if (m >= 75) return { icon: '★', label: 'Inspired', cls: 'buff', effect: 'Inspired (75%+): you draw +1 extra card at the start of every battle.' };
+      if (m <= 30) return { icon: '⚠', label: 'Shaken', cls: 'debuff', effect: 'Shaken (30% or less): you start every battle with 1 less ⚡ Energy.' };
+      return { icon: '⚖️', label: 'Steady', cls: '', effect: `Steady: no bonus or penalty. Reach 75% for Inspired (+1 card each battle); at 30% or less the crew is Shaken (-1⚡ on turn 1).` };
+    },
+
+    statusLine(icon, kw, label, detail, val, bad) {
+      return `<div data-action="inspect-kw" data-kw="${kw}"${val != null ? ` data-val="${val}"` : ''} style="cursor:pointer;display:flex;gap:7px;align-items:flex-start;padding:3px 0;border-top:1px solid rgba(148,163,184,0.15);">
+        <span style="font-size:15px;line-height:1.1;min-width:20px;text-align:center;">${icon}</span>
+        <span style="font-size:11.5px;line-height:1.35;"><strong style="color:${bad ? '#fda4af' : '#a7f3d0'};">${label}</strong> — <span style="color:#cbd5e1;">${detail}</span></span></div>`;
+    },
+
+    iconLegendHtml() {
+      const G = (SB.Data.GLOSSARY || []).find(g => /Battle Icons/.test(g.title));
+      if (!G) return '';
+      return `<details style="margin-top:10px;"><summary style="cursor:pointer;font-weight:800;color:var(--gold);font-size:12.5px;">🔣 ALL BATTLE ICONS</summary>
+        ${Object.entries(G.items).map(([k, v]) => `<div class="kw-box"><strong style="color:var(--cyan);">${k}</strong> — ${v}</div>`).join('')}</details>`;
+    },
+
+    renderFriendlyInspector(uid) {
       const box = document.getElementById('enemy-inspector');
+      const r = SB.run;
+      if (!box || !r) return;
+      const p = this.player;
+      let html = '';
+      if (uid === 'player') {
+        const st = this.moraleState(Math.round(r.morale));
+        const lines = [];
+        if (p.shield) lines.push(this.statusLine('🛡', 'Shields', `Shields ${p.shield}`, 'absorbs damage before Hull until your next turn starts.', p.shield));
+        if (p.plating) lines.push(this.statusLine('🔩', 'Plating', `Plating +${p.plating}`, `+${p.plating} Shields at the end of your turn, then wears down by 1${this.platingFloor() ? ` (never below ${this.platingFloor()} built-in)` : ''}. Max ${this.platingMax()}.`, p.plating));
+        if (p.power) lines.push(this.statusLine('⚔', 'Power', `Power +${p.power}`, `every weapon hit deals +${p.power} damage this fight.`, p.power));
+        if (p.evasion) lines.push(this.statusLine('👻', 'Evasion', `Evasion ${p.evasion}`, `dodges the next ${p.evasion > 1 ? p.evasion + ' hits' : 'hit'}; fades when your turn starts.`, p.evasion));
+        if (p.thorns) lines.push(this.statusLine('🌵', 'Thorns', `Thorns ${p.thorns}`, `enemies that hit you take ${p.thorns} damage back.`, p.thorns));
+        if (p.exposed) lines.push(this.statusLine('🎯', 'Exposed', `Exposed ${p.exposed}`, 'you take +50% weapon damage. Counts down each turn.', p.exposed, true));
+        if (p.jammed) lines.push(this.statusLine('📵', 'Jammed', `Jammed ${p.jammed}`, 'your weapons deal 25% less damage. Counts down each turn.', p.jammed, true));
+        if (p.burn) lines.push(this.statusLine('🔥', 'Plasma Burn', `Burn ${p.burn}`, `you take ${p.burn} Hull damage next turn, then it drops by 1.`, p.burn, true));
+        if (this.stance && this.stance !== 'neutral') lines.push(this.statusLine('⚛️', this.stance === 'solar' ? 'Solar Flare' : this.stance === 'void' ? 'Void Shell' : 'Apex Singularity', `Stance: ${this.stance.toUpperCase()}`, 'tap for what this stance does.'));
+        if (this.squadron.length || r.shipId === 'sovereign') lines.push(this.statusLine('🚀', 'Wing Focus', `Squadron ${this.squadron.length}/${this.maxBays}${this.wingFocus ? ` • Wing Focus +${this.wingFocus}` : ''}`, 'your carrier craft act at the end of your turn. Tap a craft for details.', this.wingFocus || null));
+        lines.push(this.statusLine(st.icon, 'Morale', `Morale ${Math.round(r.morale)}% — ${st.label}`, st.effect.replace(/^[A-Za-z]+( \([^)]*\))?: /, ''), null, st.cls === 'debuff'));
+        html = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#a7f3d0;font-size:12.5px;">${r.shipName}</strong><span class="pill ok" style="font-size:9.5px;">YOUR FLAGSHIP</span>
+          </div>
+          <div style="font-size:11.5px;color:#e2e8f0;margin:4px 0 2px;">❤️ Hull <strong>${r.hull}/${r.maxHull}</strong> • 🛡 <strong>${p.shield}</strong> • ⚡ <strong>${this.energy}/${this.maxEnergy}</strong></div>
+          ${lines.join('')}
+          <div style="font-size:10px;color:#94a3b8;margin-top:4px;">Tap a line for the full rule. Tap your ship again to close.</div>`;
+        box.style.borderColor = 'rgba(52,211,153,0.7)';
+      } else {
+        const c = this.squadron[+String(uid).split(':')[1]];
+        if (!c) { box.style.display = 'none'; this.inspectedUid = null; return; }
+        const kw = c.type === 'aegis' ? 'Aegis Drone' : c.type === 'bomber' ? 'Ion Bomber' : 'Viper Fighter';
+        html = `
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:#a7f3d0;font-size:12.5px;">🚀 ${kw}</strong><span class="pill ok" style="font-size:9.5px;">YOUR SQUADRON</span>
+          </div>
+          <div style="font-size:11.5px;color:#cbd5e1;margin-top:4px;line-height:1.4;">${SB.Data.KEYWORDS[kw] || ''}</div>
+          ${this.wingFocus ? this.statusLine('🚀', 'Wing Focus', `Wing Focus +${this.wingFocus}`, 'added to this craft\'s damage or shields.', this.wingFocus) : ''}
+          <div style="font-size:10px;color:#94a3b8;margin-top:4px;">Bay ${this.squadron.indexOf(c) + 1} of ${this.maxBays}.</div>`;
+        box.style.borderColor = 'rgba(52,211,153,0.7)';
+      }
+      box.innerHTML = html;
+      box.style.display = 'block';
+    },
+
+    renderEnemyInspector(uid) {
+      if (this.isFriendlyInspect(uid)) return this.renderFriendlyInspector(uid);
+      const box = document.getElementById('enemy-inspector');
+      if (box) box.style.borderColor = '';
       const e = this.enemies.find(x => x.uid === uid);
       if (!e || !box) { if (box) box.style.display = 'none'; return; }
       const mv = this.getEnemyCurrentMove(e);
@@ -2016,9 +2096,14 @@
         </div>
         <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">Hull: <strong>${e.hp}/${e.maxHp}</strong> • Shield: <strong>${e.shield}</strong> • Scale: ${e.scale}x</div>
         <div style="font-size:11px;color:var(--cyan);margin-top:3px;">Next Intent: ${intentDesc}</div>
-        <div style="font-size:10.5px;color:var(--muted);margin-top:3px;">
-          Power: ${e.power} • Exposed: ${e.exposed} • Jammed: ${e.jammed} • Burn: ${e.burn}
-        </div>
+        ${[
+          e.shield ? this.statusLine('🛡', 'Shields', `Shields ${e.shield}`, 'absorbs your damage before Hull.', e.shield, true) : '',
+          e.power ? this.statusLine('⚔', 'Power', `Power +${e.power}`, `each of its hits deals +${e.power} damage.`, e.power, true) : '',
+          e.exposed ? this.statusLine('🎯', 'Exposed', `Exposed ${e.exposed}`, 'takes +50% weapon damage from you.', e.exposed) : '',
+          e.jammed ? this.statusLine('📵', 'Jammed', `Jammed ${e.jammed}`, 'deals 25% less weapon damage.', e.jammed) : '',
+          e.burn ? this.statusLine('🔥', 'Plasma Burn', `Burn ${e.burn}`, `takes ${e.burn} Hull damage at the start of its turn.`, e.burn) : '',
+          e.enginesCrippled ? this.statusLine('🪝', 'Crippled', 'Engines crippled', 'tap BOARD to capture it.') : ''
+        ].join('') || '<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">No status effects.</div>'}
         ${e.enginesCrippled ? `<button data-action="open-boarding" data-uid="${e.uid}" class="btn-emerald" style="width:100%;margin-top:6px;">🪝 BOARD CRIPPLED WARSHIP</button>` : (!e.isDrone ? `<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Tip: Aim at the bow <strong>WEAPONS</strong> reticle to Jam (-25% next attack)${e.isBoss ? '' : ', or the stern <strong>ENGINES</strong> to cripple &amp; capture intact'}!</div>` : '')}
       `;
       box.style.display = 'block';
@@ -2263,7 +2348,7 @@
           this.player.power ? { t: `⚔ +${this.player.power}` } : null,
           this.player.evasion ? { t: `👻 ${this.player.evasion}` } : null,
           this.player.exposed ? { t: `🎯 ${this.player.exposed}`, bad: true } : null,
-          this.player.jammed ? { t: `⚡ ${this.player.jammed}`, bad: true } : null,
+          this.player.jammed ? { t: `📵 ${this.player.jammed}`, bad: true } : null,
           this.player.burn ? { t: `🔥 ${this.player.burn}`, bad: true } : null,
           this.stance !== 'neutral' ? { t: `⚛️ ${this.stance.toUpperCase()}`, color: '#a78bfa' } : null
         ].filter(Boolean);
@@ -2385,7 +2470,7 @@
         const ibY = Math.max(18, opaqueTop - 13);
         const dmgVal = mv.dmg ? this.calcEnemyHitDmg(e, mv.dmg) : 0;
         const intentTxt = mv.intent === 'spawn' ? '🚀 LAUNCH DRONE'
-          : mv.dmg ? `⚔ ${dmgVal}${mv.hits > 1 ? 'x' + mv.hits : ''}${mv.shield ? ' 🛡' + mv.shield : ''}${e.jammed > 0 ? ' ⚡JAM' : ''}`
+          : mv.dmg ? `⚔ ${dmgVal}${mv.hits > 1 ? 'x' + mv.hits : ''}${mv.shield ? ' 🛡' + mv.shield : ''}${e.jammed > 0 ? ' 📵' : ''}`
           : mv.shield || mv.allyShield ? `🛡 +${mv.shield || mv.allyShield}` : `⚡ ${mv.name}`;
         ctx.font = '800 10.5px -apple-system, sans-serif';
         const tw = Math.max(66, Math.min(w * 0.45, ctx.measureText(intentTxt).width + 28));
@@ -2406,7 +2491,7 @@
         const eChips = [
           e.burn ? { t: `🔥 ${e.burn}`, bad: true, color: '#fb923c' } : null,
           e.exposed ? { t: `🎯 ${e.exposed}`, bad: true } : null,
-          e.jammed ? { t: `⚡ ${e.jammed}`, bad: true, color: '#facc15' } : null,
+          e.jammed ? { t: `📵 ${e.jammed}`, bad: true, color: '#facc15' } : null,
           e.enginesCrippled ? { t: '🪝 CRIPPLED', bad: true, color: '#34d399' } : null,
           e.power ? { t: `⚔ +${e.power}`, color: '#f43f5e' } : null
         ].filter(Boolean);
@@ -2895,7 +2980,16 @@
       },
       'inspect-kw': (b) => {
         const kw = b.getAttribute('data-kw');
-        SB.openModal(`TACTICAL STATUS // ${kw.toUpperCase()}`, `<div class="kw-box"><strong>${kw}:</strong> ${SB.Data.KEYWORDS[kw] || ''}</div>`);
+        const val = b.getAttribute('data-val');
+        const ic = (SB.Data.STATUS_ICONS || {})[kw] || '';
+        let now = '';
+        if (kw === 'Morale' && SB.run) {
+          const m = Math.round(SB.run.morale); const st = Combat.moraleState(m);
+          now = `<div class="pill-row" style="margin-bottom:8px;"><span class="pill ${st.cls === 'buff' ? 'ok' : st.cls === 'debuff' ? 'warn' : ''}" style="font-size:15px;">${st.icon} MORALE ${m}% — ${st.label.toUpperCase()}</span></div><p style="font-size:13px;margin-bottom:8px;">${st.effect}</p>`;
+        } else if (val != null) {
+          now = `<div class="pill-row" style="margin-bottom:8px;"><span class="pill ok" style="font-size:15px;">${ic} ${kw.toUpperCase()}: ${val}</span></div>`;
+        }
+        SB.openModal(`TACTICAL STATUS // ${ic} ${kw.toUpperCase()}`, `${now}<div class="kw-box"><strong>${ic} ${kw}:</strong> ${SB.Data.KEYWORDS[kw] || ''}</div>${Combat.iconLegendHtml()}`);
       },
       'inspect-class-mech': () => {
         const sq = Combat.squadron.length ? Combat.squadron.map((c, i) => `Bay ${i + 1}: <strong>${c.type.toUpperCase()}</strong>`).join(' • ') : 'No autonomous craft currently deployed.';

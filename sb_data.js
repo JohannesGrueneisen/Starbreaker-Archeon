@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.10.2 (game build 3.10.2, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.10.3 (game build 3.10.3, 2026-12-19)
+   v3.10.3: STATUS_ICONS (one icon per status; Jammed is now 📵, Plating 🔩); new 🔣 Battle Icons glossary section.
    v3.10.2: Plating keyword explains the cap (8) and wear; Autoloader built-in Plating 3; Twin Flak 5×2, Capacitor Bank 8 shields, Rolling Broadside 8 dmg / 5 shields.
    v3.10.0: enemyScale() (per-act HP/damage from SB.BALANCE); ship balance (Vanguard 96 hull, 7-shield Deflector, 7-damage PDC, Autoloader +2 Plating; Spectre cloak 2 shields + Evasion, 3 cloaks); Evasion fades each turn; manual: Purge Wave lore, Berth Codes, Hyperlanes, Long Jump, Tachyon Echoes, Crew Voices.
    v3.9.0: manual entry for Black-Box Logs 📼.
@@ -31,7 +32,7 @@
     'Power': 'Boosts damage dealt by every Weapon card hit by +X for the rest of combat.',
     'Plating': 'Reinforced hull bulkheads: grants +X Shields at the end of each of your turns, then wears down by 1. Maximum 8. Plating built into your ship (Reactive Hull, Autoloader) never wears below its starting value.',
     'Exposed': 'Target takes +50% extra weapon damage from hits. Decreases by 1 each turn.',
-    'Jammed': 'Target deals 25% less weapon damage with attacks. Decreases by 1 each turn.',
+    'Jammed': 'Target deals 25% less weapon damage with attacks (📵). Decreases by 1 each turn.',
     'Plasma Burn': 'Superheated hull fire: deals X damage directly to Hull at start of enemy turn, then decreases by 1.',
     'Evasion': 'Optical phase shroud: completely dodges the next incoming enemy hit (consumes 1 stack per dodge). Unused Evasion fades when your next turn begins.',
     'Single-Use': 'Burns out into the Exhaust pile for the rest of this battle after being played.',
@@ -60,8 +61,32 @@
     'Trust': 'Each officer\'s faith in you (0–100). It grows only as far as your shared history allows. ★ Evolve takes many shared moments, usually by Act III; at 30 or less cards Fracture ⚠.'
   };
 
+  /* v3.10.3: one icon per battle status, used everywhere in combat (bars, pills, inspectors, glossary) */
+  const STATUS_ICONS = {
+    'Energy': '⚡', 'Shields': '🛡', 'Plating': '🔩', 'Power': '⚔', 'Evasion': '👻', 'Exposed': '🎯', 'Jammed': '📵',
+    'Plasma Burn': '🔥', 'Crippled': '🪝', 'Wing Focus': '🚀', 'Morale': '⚖️', 'Thorns': '🌵', 'Hull': '❤️',
+    'Solar Flare': '⚛️', 'Void Shell': '⚛️', 'Apex Singularity': '⚛️'
+  };
+
   /* v3.4 FULL PLAYER MANUAL — every resource, system and keyword, grouped for the ? glossary */
   const GLOSSARY = [
+    { title: '🔣 Battle Icons (tap any ship or icon in a fight for details)', items: {
+      '❤️ Hull': 'The number inside the big bar under a ship. At 0 that ship is destroyed. The bar turns amber below 50% and red below 25%.',
+      '🛡 Shields': 'The thin blue bar above the hull bar. Absorbs damage before Hull. Yours reset at the start of each of your turns.',
+      '⚡ Energy': 'Shown as ⚡ 2/3 above your hand. Pays for cards; refills every turn. Only ever used for Energy.',
+      '🔩 Plating': 'Gives that many Shields at the end of each of your turns, then wears down by 1 (max 8). Built-in ship plating never wears away.',
+      '⚔ Power': 'Every weapon hit deals this much extra damage for the rest of the fight.',
+      '👻 Evasion': 'Each stack completely dodges one incoming hit. Fades when your next turn begins.',
+      '🎯 Exposed': 'Takes +50% weapon damage. Counts down by 1 each turn.',
+      '📵 Jammed': 'Deals 25% less weapon damage. Counts down by 1 each turn. Aim at an enemy\'s bow WEAPONS reticle to jam it.',
+      '🔥 Plasma Burn': 'Takes that much Hull damage at the start of its turn, then drops by 1.',
+      '🪝 Crippled': 'An enemy whose engines are out. Tap it to board and capture its trophy weapon.',
+      '🌵 Thorns': 'Enemies that hit you take this much damage back.',
+      '🚀 Squadron / Wing Focus': 'Your carrier craft (Vipers, Aegis drones, Ion bombers) and the bonus every one of them gets.',
+      '⚛️ Stance': 'The Aeon-X reactor stance: Solar Flare, Void Shell or Apex Singularity.',
+      '★ ⚖️ ⚠ Morale': 'The morale pill above your hand shows your crew\'s morale in %. ★ = Inspired (75%+): +1 card at the start of every battle. ⚖️ = Steady. ⚠ = Shaken (30% or less): 1 less Energy on turn 1.',
+      'Enemy intent badge': 'The badge above each enemy says what it will do on its turn: ⚔ 12 = attack for 12 (x2 = twice), 🛡 = shields up, 🚀 = launches a drone.'
+    } },
     { title: '🚀 Convoy & Resources (top bar on the Star Chart)', items: {
       'Hull ❤️': 'Your flagship\'s health. Enemies, the Purge Wave and 0-fuel jumps damage it. If it reaches 0 the run ends (see Tachyon Loops). Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Drift & Scavenge (+5) and automatically (+25%) after each boss.',
       'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Drift & Scavenge (+2).',
@@ -1991,7 +2016,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.10.2',
+    VERSION: '3.10.3',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,
@@ -2005,7 +2030,7 @@
     guaranteePlayableFx,
     parseCardTextToFx,
     compileStoryCardDef,
-    pickEncounter, enemyScale,
+    pickEncounter, enemyScale, STATUS_ICONS, GLOSSARY,
     instantiateEnemy,
     syncStoryData,
     extractKeywords,
