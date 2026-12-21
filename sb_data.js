@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+   v3.12.0: syncStoryData calls SB.afterStorySync (German card text is applied after effects are parsed from English); glossary: engine zone 60%, Crippled at 12% Hull, Boarding explains scuttle risk; Boarding Grapples cripple at 18% and cut scuttle risk.
    v3.11.0: Plating renamed Shield Regen (🔋); card cost audit (Rolling Broadside 2⚡, Choir Beam 2⚡, Siege Torpedo 2⚡, Entropy Beam, Recovery Dock, Coolant Vent, Jax Scrap Rig trimmed); officer card offers rotate; Vanguard Deflector 8; glossary: Starbreaker, Threat rises, Solar Charge.
    v3.10.3: STATUS_ICONS (one icon per status; Jammed is now 📵, Plating 🔩); new 🔣 Battle Icons glossary section.
    v3.10.2: Plating keyword explains the cap (8) and wear; Autoloader built-in Plating 3; Twin Flak 5×2, Capacitor Bank 8 shields, Rolling Broadside 8 dmg / 5 shields.
@@ -44,7 +45,7 @@
     'Aegis Drone': 'Autonomous defense craft: projects +4 Shields onto your Flagship at end of turn (or on Scramble).',
     'Ion Bomber': 'Heavy torpedo spacecraft: drops AoE Ion Warheads across ALL enemies at end of turn (or on Scramble).',
     'Wing Focus': 'Carrier Uplink: adds +X bonus damage/shields to every Viper Fighter, Aegis Drone, and Ion Bomber.',
-    'Crippled': 'Enemy Engines disabled at low Hull! Allows Boarding Capture to seize intact Fuel, Logs & Trophy Weapons.',
+    'Crippled': 'Enemy Engines disabled. Happens when an Engines-zone hit leaves a warship at 12% Hull or less. Allows Boarding, which can capture its trophy weapon but risks the crew scuttling it.',
     'Dorsal Mount': 'Fires from upper-superstructure dorsal turret batteries on your 3km Flagship.',
     'Ventral Mount': 'Fires from lower-belly ventral turret batteries beneath your 3km Flagship.',
     'Spinal Mount': 'Bolts a massive forward spinal lance directly onto your Flagship bow while present in your deck.',
@@ -119,8 +120,8 @@
       'Hand, Draw, Discard & Burned piles': 'You draw 5 cards each turn. Played and unplayed cards go to the Discard pile; when the Draw pile runs out the Discard is shuffled back in. Single-Use cards go to the Burned pile for the rest of the battle.',
       'Playing a card': 'Drag a weapon card up onto an enemy to fire it; drag any other card above the dotted line to use it. Greyed-out cards show why they cannot be played (not enough ⚡, or a condition is missing).',
       'Enemy Intent': 'The badge above each enemy shows what it will do on its next turn (⚔ attack and damage, 🛡 shields, 🚀 launch a drone). Plan your shields around it.',
-      'Target Zones': 'When aiming, each warship has three reticles. WEAPONS (front): 85% damage + Jams the ship (-25% on its next attack). CORE (middle): full damage. ENGINES (rear): 85% damage, and enough engine damage Cripples the ship so you can board it.',
-      'Boarding 🪝': 'A Crippled enemy can be boarded instead of destroyed: seize its trophy weapon card (+1 Fuel), spare its crew for faction reputation and trust, or strip it for credits, fuel and a Tachyon log.',
+      'Target Zones': 'When aiming, each warship has three reticles. WEAPONS (front): 85% damage + Jams the ship (-25% on its next attack). CORE (middle): full damage. ENGINES (rear): 60% damage, and a hit that leaves the ship at 12% Hull or less Cripples it so you can board it.',
+      'Boarding 🪝': 'A Crippled enemy can be boarded instead of destroyed: seize its trophy weapon card (+1 Fuel), spare its crew for faction reputation and trust, or strip it for credits, fuel and a log. Every boarding has a scuttle risk (shown before you commit): the crew blows their reactor, the prize is lost and the blast hits you. The risk drops the closer the ship is to 0 Hull, with Sgt. Rook or a Tactics officer aboard, with Boarding Grapples, and when you spare the crew.',
       'Squadron Craft': 'Carrier fighters (Viper, Aegis, Bomber) orbit your ship and act automatically at the end of every turn. Launching past your bay limit fires the oldest craft twice before replacing it.',
       'Subsystems': 'Permanent ship upgrades (icons in the combat bar) won from Elites, bosses and markets. Tap an icon to read what it does.',
       'Salvage': 'After every win: claim credits, sometimes fuel, and pick ONE card (or an officer card 👤). Elites and bosses also offer a subsystem.',
@@ -318,7 +319,7 @@
     reactive_hull: { id: 'reactive_hull', name: 'Reactive Titanium Bulkheads', icon: '🛡️', tier: 'common', price: 135, desc: 'Start every battle with +2 Shield Regen (+2 Shields at the end of every turn).' },
     magnetic_rails: { id: 'magnetic_rails', name: 'Superconducting Rail Coils', icon: '⚡', tier: 'common', price: 145, desc: 'Start every battle with +1 Power (+1 damage on every weapon hit).' },
     cryo_capacitor: { id: 'cryo_capacitor', name: 'Zero-Kelvin Capacitor', icon: '❄️', tier: 'uncommon', price: 165, desc: 'Turn 1 of every battle: Gain +1⚡ bonus Reactor Energy.' },
-    boarding_clamps: { id: 'boarding_clamps', name: 'Magnetic Boarding Grapples', icon: '🪝', tier: 'uncommon', price: 155, desc: 'Enemy Engines cripple at 35% Hull (instead of 25%) and Boarding yields +25 extra Credits.' },
+    boarding_clamps: { id: 'boarding_clamps', name: 'Magnetic Boarding Grapples', icon: '🪝', tier: 'uncommon', price: 155, desc: 'Enemy Engines cripple at 18% Hull (instead of 12%), scuttle risk -10%, and Boarding yields +25 extra Credits.' },
     flak_matrix: { id: 'flak_matrix', name: '30mm Point-Defense Matrix', icon: '💥', tier: 'common', price: 130, desc: 'Whenever an enemy hits your Shields, fire back 4 kinetic counter-damage.' },
     plasma_injector: { id: 'plasma_injector', name: 'White-Hot Plasma Injector', icon: '🔥', tier: 'uncommon', price: 160, desc: 'Whenever you apply Plasma Burn, apply +2 additional Plasma Burn.' },
     drone_catapult: { id: 'drone_catapult', name: 'EM Hangar Catapult', icon: '🚀', tier: 'uncommon', price: 165, desc: 'Gain +1 Max Squadron Bay and +1 Wing Focus for all autonomous craft.' },
@@ -513,8 +514,8 @@
     s_emp_needle: {
       id: 's_emp_needle', name: 'Drive-Crippler Spike', ship: 'spectre', type: 'weapon', rarity: 'uncommon',
       cost: 1, target: 'enemy', art: 'card_railgun', mount: 'ventral_turret', sfx: 'emp', vfx: 'ion_arc',
-      fx: { dmg: 8, exposed: 1, crippleEngines: true }, desc: 'Ventral Mount. Deal 8 damage, 1 Exposed & directly cripple target Engines!',
-      up: { fx: { dmg: 12, exposed: 2, crippleEngines: true }, desc: 'Ventral Mount. Deal 12 damage, 2 Exposed & directly cripple target Engines!' }
+      fx: { dmg: 8, exposed: 1, crippleEngines: true }, desc: 'Ventral Mount. Deal 8 damage, 1 Exposed & cripple target Engines!',
+      up: { fx: { dmg: 12, exposed: 2, crippleEngines: true }, desc: 'Ventral Mount. Deal 12 damage, 2 Exposed & cripple target Engines!' }
     },
     s_phantom_coil: {
       id: 's_phantom_coil', name: 'Mirage Emitter Core', ship: 'spectre', type: 'module', rarity: 'rare',
@@ -1885,6 +1886,8 @@
         if (e && e.id) ENEMIES[e.id] = Object.assign({ scale: 1.0, slot: 'mid', hp: 40, faction: 'syndicate', sprite: 'enemy_cruiser', moves: ENEMIES.e1_cutter.moves }, e);
       });
     }
+    /* v3.12: language packs re-apply translated card text after every compile (effects stay parsed from English) */
+    if (typeof SB.afterStorySync === 'function') { try { SB.afterStorySync(); } catch (_) {} }
   }
 
   /* KEYWORD PARSER & GLOSSARY RENDERERS */
@@ -2032,7 +2035,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.11.0',
+    VERSION: '3.12.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

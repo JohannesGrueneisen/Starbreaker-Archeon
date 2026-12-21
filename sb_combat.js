@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+   v3.12.0: engine-zone shots deal 60% damage; drives only fail at 12% Hull (18% with Grapples, +8% for cripple cards, which no longer disable a healthy ship); boarding has a scuttle risk that destroys the prize and damages you.
    v3.11.0: player low-left / enemies high-right so labels never overlap; every enemy shows a CORE reticle (escorts add WEAPONS); card cost badge keeps its ⚡; skipping salvage asks first; Shield Regen naming.
    v3.10.3: Jammed icon 📵 (⚡ is only Energy); Plating 🔩 and Exposed 🎯 match everywhere; morale pill always shows ★/⚖️/⚠ + %; tap your flagship or a squadron craft for the same info panel as enemies; status lines and the keyword pop-up show icon + current value + an icon legend.
    v3.10.2: Plating capped at 8 and wears down by 1 after each turn (never below the ship's built-in plating); Autoloader plating 3.
@@ -10,6 +11,7 @@
    v3.4:   weapons-zone jamming, Morale effect, paced one-ship-at-a-time enemy phase, variant rigs. */
 (function() {
   'use strict';
+  const ENGINE_ZONE_MULT = 0.6; /* v3.12 */
 
   const SB = window.SB = window.SB || {};
   /* v3.6: ☰ System → Combat Speed scales every combat pause (Normal 1x, Fast 0.55x, Very Fast 0.3x) */
@@ -213,7 +215,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.11.0',
+    VERSION: '3.12.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -611,7 +613,8 @@
       else if (this.stance === 'apex') dmg *= 3;
       if (this.player.jammed > 0) dmg *= 0.75;
       if (targetEnemy && targetEnemy.exposed > 0) dmg *= 1.5;
-      if (zone === 'weapons' || zone === 'engines') dmg *= 0.85;
+      if (zone === 'weapons') dmg *= 0.85;
+      else if (zone === 'engines') dmg *= ENGINE_ZONE_MULT; /* v3.12: stern shots trade damage for a boarding chance */
       return Math.max(0, Math.round(dmg));
     },
 
@@ -989,12 +992,12 @@
         this.spawnSparks(ex, ey, '#fb923c', 8);
 
         if (!enemy.isDrone) {
-          const crippleRatio = SB.run.subsystems.includes('boarding_clamps') ? 0.35 : 0.25;
-          if (zone === 'engines' || forceEngineHit) {
-            enemy.engineDmg += rem * (forceEngineHit ? 1.6 : 1.0);
-          }
+          /* v3.12: drives only fail when the ship is nearly dead. Cripple cards widen the window a little,
+             they no longer disable a healthy ship outright. */
+          if (zone === 'engines' || forceEngineHit) enemy.engineDmg += rem;
           if (!enemy.isBoss && enemy.hp > 0 && !enemy.enginesCrippled) {
-            if ((zone === 'engines' || forceEngineHit) && (enemy.hp <= enemy.maxHp * crippleRatio || enemy.engineDmg >= enemy.maxHp * 0.32)) {
+            const crippleRatio = SB.Combat.crippleThreshold(forceEngineHit);
+            if ((zone === 'engines' || forceEngineHit) && enemy.hp <= enemy.maxHp * crippleRatio) {
               enemy.enginesCrippled = true;
               SB.Audio.playSfx('emp', 0.4);
               this.addPopup(ex, ey - 50, '🪝 ENGINES CRIPPLED! TAP TO BOARD', '#34d399');
@@ -1286,6 +1289,27 @@
       this.updateHUD();
     },
 
+    /* v3.12 boarding rules */
+    crippleThreshold(forced) {
+      const clamps = SB.run && SB.run.subsystems.includes('boarding_clamps');
+      return (clamps ? 0.18 : 0.12) + (forced ? 0.08 : 0);
+    },
+    boardingRisk(enemy, choice) {
+      const r = SB.run;
+      const crewIds = (r.crew || []).map(c => cleanCid(c.id));
+      const traits = (r.crew || []).flatMap(c => (c.traits || []).map(t => String(t).toLowerCase()));
+      let risk = choice === 'mercy' ? 10 : choice === 'ruthless' ? 38 : 30;
+      risk += Math.round(100 * enemy.hp / Math.max(1, enemy.maxHp)); /* the more fight left in them, the likelier */
+      if (this.nodeType === 'elite' || /^e\d_elite/.test(String(enemy.id || ''))) risk += 10;
+      if (crewIds.includes('rook')) risk -= 12;
+      if (traits.includes('tactics')) risk -= 6;
+      if (r.subsystems.includes('boarding_clamps')) risk -= 10;
+      return Math.max(5, Math.min(75, risk));
+    },
+    scuttleDamage(enemy) {
+      return Math.max(10, Math.round(enemy.maxHp * 0.3));
+    },
+
     /* TWO-STEP BOARDING CAPTURE & FACTION MERCY HAIL */
     openBoardingModal(uid) {
       const enemy = this.enemies.find(e => e.uid === uid && e.enginesCrippled && e.hp > 0);
@@ -1299,6 +1323,7 @@
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
           Enemy drive thrusters are disabled (${enemy.hp}/${enemy.maxHp} Hull). How you treat a beaten crew says a lot about you, and your officers are watching.
         </p>
+        <div class="kw-box" style="border-left-color:var(--red);margin-bottom:10px;"><strong>💥 Scuttle risk: ${this.boardingRisk(enemy, ch)}%</strong> — a cornered crew may blow their reactor. If they do, the salvage is lost and the blast hits your hull for about ${this.scuttleDamage(enemy)}. Lower it by boarding closer to 0 Hull, with Sgt. Rook or a Tactics officer aboard, or with Boarding Grapples. Sparing the crew is the safest option.</div>
         <button class="choice-btn ${ch === 'trophy' ? 'selected' : ''}" data-action="pick-boarding" data-choice="trophy">
           <strong style="color:var(--gold);">🪝 1. BREACH &amp; SEIZE TROPHY WEAPON</strong>
           <span style="font-size:11.5px;color:#cbd5e1;">Bolt <strong>${trophy.name}</strong> into your Flagship Deck + seize <strong>+1 ⛽ Hyper-Fuel</strong>. (${facName} Rep -5)</span>
@@ -1327,6 +1352,30 @@
       const milestoneQueue = [];
 
       SB.Audio.playSfx('airlock');
+      /* v3.12: boarding can go wrong — the crew scuttles the ship, the prize is lost and the blast hits you */
+      const risk = this.boardingRisk(enemy, ch);
+      if (Math.random() * 100 < risk) {
+        const blast = this.scuttleDamage(enemy);
+        this.enemies = this.enemies.filter(e => e.uid !== enemy.uid);
+        this.inspectedUid = null;
+        document.getElementById('enemy-inspector').style.display = 'none';
+        SB.closeModal();
+        const px = this.player.x || 200, py = this.player.y || 300;
+        this.spawnSparks(px + 120, py - 40, '#fb923c', 22);
+        this.shake = Math.min(14, this.shake + 10);
+        SB.Audio.playSfx('explode', 0.2);
+        this.applyDamageToPlayer(blast, null, px + 120, py - 40);
+        r.morale = Math.max(0, r.morale - 3);
+        this.addPopup(px + 40, py - 70, '💥 THEY SCUTTLED IT — SALVAGE LOST', '#f97316');
+        SB.saveAll();
+        this.updateHUD();
+        this.renderHand();
+        if (r.hull <= 0) { this.checkBattleEnd(); return; }
+        SB.openModal('BOARDING FAILED // REACTOR SCUTTLED', `
+          <p style="font-size:12.5px;color:#fecdd3;line-height:1.5;">The ${enemy.name} crew set off their own reactor as your boarding party crossed. The blast tore the prize apart and hit your hull for <strong>${blast}</strong> (shields first). Morale -3%.</p>`,
+          `<span></span><button data-action="close-modal" class="btn-cyan">ACKNOWLEDGE</button>`, { onClose: () => this.checkBattleEnd() });
+        return;
+      }
       if (ch === 'trophy') {
         r.deck.push(enemy.captureCard);
         r.fuel += 1;
@@ -1770,8 +1819,8 @@
         const dynDmg = this.previewCardDamage(card, null, 'core');
         const dynShd = this.previewCardShield(card);
         let desc = card.desc;
-        if (dynDmg !== null && card.fx.dmg !== undefined) desc = desc.replace(/\b\d+\s+(?:damage|dmg)/i, `${dynDmg} damage`);
-        if (dynShd !== null && card.fx.shield !== undefined) desc = desc.replace(/\+\d+\s+Shields/i, `+${dynShd} Shields`);
+        if (dynDmg !== null && card.fx.dmg !== undefined) desc = desc.replace(/\b\d+(\s+)(damage|dmg|Schaden)/i, (m, sp, w) => `${dynDmg}${sp}${w}`);
+        if (dynShd !== null && card.fx.shield !== undefined) desc = desc.replace(/\+\d+(\s+)(Shields|Schilde)/i, (m, sp, w) => `+${dynShd}${sp}${w}`);
 
         const mountShort = card.mount === 'dorsal_turret' ? '▲ DORSAL'
           : card.mount === 'ventral_turret' ? '▼ VENTRAL'
@@ -1887,7 +1936,7 @@
                 ? (hit.enemy.weaponsJammedTurn
                     ? '🎯 WEAPONS (85% DMG • ALREADY JAMMED THIS TURN)'
                     : '🎯 WEAPONS (85% DMG + JAM: -25% NEXT ATTACK)')
-                : hit.zone === 'engines' ? '🪝 ENGINES (85% DMG + CRIPPLE FOR BOARDING)' : '💥 CORE (100% HULL DMG)';
+                : hit.zone === 'engines' ? '🪝 ENGINES (60% DMG • CRIPPLES BELOW 12% HULL)' : '💥 CORE (100% HULL DMG)';
               tip.innerHTML = `<strong style="color:var(--gold);">LOCK: ${hit.enemy.name}</strong> • ${zNote}${est !== null ? ` • <strong style="color:var(--emerald);">FINAL DMG: ${est}</strong>` : ''}`;
               tip.style.display = 'block';
             }

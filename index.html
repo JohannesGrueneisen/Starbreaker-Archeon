@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.11.0 (game build 3.11.0, 2026-12-20)
+<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.12.0 (game build 3.12.0, 2026-12-21)
+     v3.12.0: language selector (English / Deutsch) in Settings and on the title screen; loads sb_lang_de.js + sb_i18n.js.
      v3.11.0: card cost badge never squeezed; build label + cache-busters.
      v3.10.4: ship calls bar on the star chart.
      v3.10.3: build label + cache-busters.
@@ -425,7 +426,7 @@ input[type="text"], textarea {
       <div class="hero-banner">
         <div>
           <div class="title-h1">STARBREAKER: <span>ARCHEON</span></div>
-          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.11.0</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.12.0</span></div>
         </div>
         <div class="pill-row">
           <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Purge Wave.">🎓 GUIDE</button>
@@ -599,11 +600,13 @@ window.addEventListener('unhandledrejection', function(e) {
   if (b) { b.style.display = 'block'; b.textContent = 'Async Notice: ' + (e.reason && e.reason.message ? e.reason.message : e.reason); }
 });
 </script>
-<script>window.SB_EXPECTED_BUILD = '3.11.0'; /* bump with every release: forces fresh scripts */</script>
-<script src="sb_core.js?v=3.11.0"></script>
-<script src="sb_data.js?v=3.11.0"></script>
-<script src="sb_combat.js?v=3.11.0"></script>
-<script src="sb_missions.js?v=3.11.0"></script>
+<script>window.SB_EXPECTED_BUILD = '3.12.0'; /* bump with every release: forces fresh scripts */</script>
+<script src="sb_core.js?v=3.12.0"></script>
+<script src="sb_data.js?v=3.12.0"></script>
+<script src="sb_combat.js?v=3.12.0"></script>
+<script src="sb_missions.js?v=3.12.0"></script>
+<script src="sb_lang_de.js?v=3.12.0"></script>
+<script src="sb_i18n.js?v=3.12.0"></script>
 <script>
 window.addEventListener('DOMContentLoaded', function() {
   if (window.SB && typeof SB.boot === 'function') SB.boot();

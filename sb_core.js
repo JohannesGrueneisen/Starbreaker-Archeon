@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+   v3.12.0: German language support hooks (preview hiding knows German consequence words); interior paintings (cs_ scenes, decks, rooms) never show the ship or planet sprite; tutorial explains the new engine-zone rule.
    v3.11.0: Story 5.0 support — mid-act story scenes (story_beat), false endings, art fallbacks for new scene images; difficulty now scales steeply with progress inside each act so rushing to the boss fails (autoplay: explorer ~5% first-try clears, rusher ~1%); Drift renamed ☀️ Solar Charge; in-game confirm dialog; lore text for the Starbreaker premise.
    v3.10.4: neglect tick after every jump and drift (lapsed crew requests / deck incidents play a short scene before the next encounter); ship calls bar on the star chart.
    v3.10.3: build bump (battle icons & inspectors live in sb_combat / sb_data).
@@ -114,10 +115,12 @@
     return k;
   }
 
+  /* v3.12: painted story scenes that show the inside of the ship */
+  const INTERIOR_SCENES = /^(?:bg_)?cs_(court_bridge|firing_key|hold00_charge|mess_last_night|order00_screen|stolen_broadcast|vault_loading|yield_report)$/;
   function isInteriorArt(artId, sceneMode) {
     if (sceneMode === 'interior') return true;
     const id = String(artId || '').toLowerCase();
-    if (/^(deck_|room_|int_|cutscene_bridge)/.test(id)) return true;
+    if (/^(deck_|room_|int_|cutscene_bridge)/.test(id) || INTERIOR_SCENES.test(id)) return true;
     if (sceneMode === 'space') return false;
     return false;
   }
@@ -1092,7 +1095,8 @@
 
         /* v3.6.1: painted cutscene backdrops (cutscene_* / bg_cutscene_*) already contain their own ships, suns and
            megastructures — never stack the small planet / flagship sprites on top of them */
-        const paintedScene = /^(?:bg_)?cutscene_/.test(bg);
+        /* v3.12: story scene paintings (cs_*) count as painted too: they never get planet or ship sprites on top */
+        const paintedScene = /^(?:bg_)?(?:cutscene_|cs_)/.test(bg);
         let planet = null;
         if (!interior && !paintedScene && b.planet && b.planet !== 'none') {
           planet = normalizeAssetKey(b.planet);
@@ -1390,7 +1394,7 @@
         body: `When dragging a single-target weapon onto an enemy warship, aim at one of <strong>3 Subsystem Reticles</strong>:<br><br>
           • <strong>🎯 WEAPONS (Bow):</strong> Deals 85% hull damage and <strong>Jams</strong> enemy weapon output.<br>
           • <strong>💥 CORE (Midship):</strong> Deals full <strong>100% Hull Damage</strong>.<br>
-          • <strong>🪝 ENGINES (Stern):</strong> Cripples enemy drives at low HP so you can <strong>Board &amp; Capture</strong> their Trophy Weapon, spare them for Faction Allies, or loot their Black Box!`
+          • <strong>🪝 ENGINES (Stern):</strong> 60% damage. A hit that leaves a warship at 12% Hull or less cripples its drives so you can <strong>Board &amp; Capture</strong> their Trophy Weapon, spare them for Faction Allies, or loot their Black Box!`
       },
       {
         title: '4/5 • WHAT IS "🚀 FLAGSHIP DECKS"? (INTERNAL SIDE QUESTS)',
@@ -1445,7 +1449,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.11.0',
+    BUILD: '3.12.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -4070,7 +4074,7 @@
     hideTrustPreview(preview) { return this.cleanPreview(preview); },
     cleanPreview(preview) {
       if (!preview) return '';
-      const hidden = /trust|\brep\b|reputation|standing|archive|\blog\b|unlock|ending|continue|→|^gain\s|\bflag\b|evolve|fracture|bond/i;
+      const hidden = /trust|\brep\b|reputation|standing|archive|\blog\b|unlock|ending|continue|→|^gain\s|\bflag\b|evolve|fracture|bond|vertrauen|ruf\b|archiv|freischalt|schalte|\bende\b|^erhalte\s|^erlerne\s|bindung|entwickel|zerbr/i; /* v3.12: German terms too */
       return String(preview).split('•').map(x => x.trim()).filter(x => x && !hidden.test(x)).join(' • ');
     },
     toast(html, ms = 4200) {

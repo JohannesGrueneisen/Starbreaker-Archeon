@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.11.0 (game build 3.11.0, 2026-12-20)
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.12.0 (game build 3.12.0, 2026-12-21)
+     v3.12.0: 🇩🇪 Deutsch (DE) tab — German translation workbench for starbreaker_story_de.json (coverage per section, side-by-side EN/DE, token & marker checks, import / load from repo / export).
      v3.11.0: story_beat (mid-act) and false_ending cutscene triggers with their fields; co-author rules for pacing, show-don't-tell images, false endings, removeCrew.
      v3.10.4: co-author rules know the neglect flags ({id}_ignored, {id}_ignored_twice, neglected_<id>).
      v3.10.0: understands crew-voiced options (choice.voice, requires.trait / anyTrait / minCredits, fx.trustTrait),
@@ -11,7 +12,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.11.0 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.12.0 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -139,6 +140,7 @@
   <button class="nav-tab" data-act="switch-tab" data-tab="cards">🃏 Card Foundry</button>
   <button class="nav-tab" data-act="switch-tab" data-tab="away">🛸 Away Missions</button>
   <button class="nav-tab" data-act="switch-tab" data-tab="ai">🤖 AI Co-Author &amp; JSON</button>
+  <button class="nav-tab" data-act="switch-tab" data-tab="de">🇩🇪 Deutsch (DE)</button>
 </nav>
 
 <!-- MAIN STUDIO WORKSPACE -->
@@ -264,6 +266,30 @@
   <!-- =====================================================================
        TAB 6: GEMINI AI CO-AUTHOR, SCHEMA VALIDATOR & JSON I/O
        ===================================================================== -->
+  <!-- =====================================================================
+       TAB 7 (v3.12): GERMAN TRANSLATION WORKBENCH (starbreaker_story_de.json)
+       ===================================================================== -->
+  <section id="tab-de" class="hidden h-full flex flex-col lg:flex-row overflow-hidden">
+    <div class="w-full lg:w-80 xl:w-96 flex-none bg-[#0b1426] border-b lg:border-b-0 lg:border-r border-sky-400/20 p-3 flex flex-col gap-2.5 max-h-[42dvh] lg:max-h-full overflow-y-auto">
+      <span class="text-xs font-extrabold tracking-wider text-amber-400 uppercase">🇩🇪 German Story Overlay</span>
+      <p class="text-[11px] text-slate-300 leading-snug">Edit <code class="mono text-sky-300">starbreaker_story_de.json</code> next to the English text. The game loads it when a player picks <strong>Deutsch</strong>; anything left empty stays English. Keep <code class="mono">{tokens}</code> and <code class="mono">[[crew: …]]</code> markers exactly as in English.</p>
+      <div id="de-coverage" class="rounded-lg border border-sky-400/30 bg-[#050b17] p-2 text-[11px]"></div>
+      <label class="text-[10.5px] font-bold text-slate-400 uppercase">Section</label>
+      <select id="de-section" class="bg-[#050b17] border border-sky-400/30 rounded-lg px-2 py-1.5 text-xs text-slate-100"></select>
+      <label class="text-[10.5px] font-bold text-slate-400 uppercase">Search (English, German or id)</label>
+      <input id="de-search" class="bg-[#050b17] border border-sky-400/30 rounded-lg px-2 py-1.5 text-xs text-slate-100" placeholder="e.g. Kael, Tresor, chat_saba">
+      <label class="flex items-center gap-2 text-xs text-slate-200"><input id="de-only-missing" type="checkbox"> Only untranslated or flagged</label>
+      <div class="flex flex-wrap gap-1.5 mt-1">
+        <button data-act="de-import" class="px-2.5 py-1.5 rounded-lg bg-[#101c34] border border-sky-400/40 text-xs font-bold text-sky-200">📥 Import DE JSON</button>
+        <button data-act="de-fetch" class="px-2.5 py-1.5 rounded-lg bg-[#101c34] border border-sky-400/40 text-xs font-bold text-sky-200">🔄 Load from repo</button>
+        <button data-act="de-export" class="px-2.5 py-1.5 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 border border-emerald-300/70 text-xs font-extrabold text-white">💾 Export starbreaker_story_de.json</button>
+      </div>
+      <input id="de-file" type="file" accept=".json,application/json" class="hidden">
+      <p class="text-[10.5px] text-slate-500 leading-snug">Saved automatically in this browser (<code class="mono">sb_story_de_v1</code>). Export and upload the file next to <code class="mono">index.html</code> to ship it.</p>
+    </div>
+    <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 bg-[#030711]" id="de-list"></div>
+  </section>
+
   <section id="tab-ai" class="hidden h-full overflow-y-auto p-3.5 sm:p-5 bg-[#030711]">
     <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
       <!-- Left: Gemini AI Co-Author -->
@@ -3442,7 +3468,7 @@ QUALITY BAR — NON-NEGOTIABLE:
   function switchTab(tabId) {
     State.tab = tabId;
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
-    ['web', 'crew', 'cutscenes', 'cards', 'away', 'ai'].forEach(k => {
+    ['web', 'crew', 'cutscenes', 'cards', 'away', 'ai', 'de'].forEach(k => {
       document.getElementById(`tab-${k}`).classList.toggle('hidden', k !== tabId);
     });
     renderActiveTab();
@@ -3455,6 +3481,7 @@ QUALITY BAR — NON-NEGOTIABLE:
     else if (State.tab === 'cards') renderCardsTab();
     else if (State.tab === 'away') renderAwayTab();
     else if (State.tab === 'ai') renderAiTab();
+    else if (State.tab === 'de') renderDeTab();
   }
 
   /* Delegated Clicks */
@@ -3993,6 +4020,158 @@ QUALITY BAR — NON-NEGOTIABLE:
     }
     e.target.value = '';
   });
+
+
+  /* =====================================================================
+     v3.12: GERMAN TRANSLATION WORKBENCH
+     The overlay mirrors the story's shape with only text fields. Arrays of objects with ids are keyed by id,
+     other arrays by index. cardDefs are applied by the game after its card parser, so card text is safe to edit.
+     ===================================================================== */
+  const DE_KEY = 'sb_story_de_v1';
+  const DE_TEXT_KEYS = new Set(['title', 'text', 'label', 'preview', 'log', 'chyron', 'badge', 'bio', 'prologueLine', 'recruitText', 'evolveText', 'corruptText', 'name', 'role', 'desc', 'epilogueText', 'premise', 'hazard', 'description']);
+  const DE_SKIP = new Set(['appearance', 'artAction', 'artRequests']);
+  const DE_TOP = ['premise', 'crew', 'cardDefs', 'cutscenes', 'nodes', 'awayMissions', 'awayRooms', 'awayCombos'];
+  const DeState = { overlay: {}, section: 'all', search: '', onlyMissing: false, page: 0, saveT: 0 };
+  try { const raw = SafeStore.get(DE_KEY); if (raw) DeState.overlay = JSON.parse(raw) || {}; } catch (_) { DeState.overlay = {}; }
+
+  function deSkel(o, path, out) {
+    if (Array.isArray(o)) { o.forEach((x, i) => { const key = (x && typeof x === 'object' && typeof x.id === 'string') ? x.id : String(i); deSkel(x, path + '/' + key, out); }); return; }
+    if (!o || typeof o !== 'object') return;
+    Object.entries(o).forEach(([k, v]) => {
+      if (DE_SKIP.has(k)) return;
+      if (typeof v === 'string') { if (DE_TEXT_KEYS.has(k) && v.trim() && /[A-Za-z]/.test(v)) out.push({ path: path + '/' + k, en: v }); }
+      else if (v && typeof v === 'object') deSkel(v, path + '/' + k, out);
+    });
+  }
+  function deFields() {
+    const st = State.story || {}; const out = [];
+    DE_TOP.forEach(k => { const v = st[k]; if (typeof v === 'string') { if (v.trim()) out.push({ path: k, en: v }); } else if (v) deSkel(v, k, out); });
+    return out;
+  }
+  function deGet(path) { let o = DeState.overlay; for (const k of path.split('/')) { if (!o || typeof o !== 'object') return ''; o = o[k]; } return typeof o === 'string' ? o : ''; }
+  function deSet(path, val) {
+    const ks = path.split('/'); let o = DeState.overlay;
+    if (!val) { /* delete and prune empty parents */
+      const stack = []; for (const k of ks.slice(0, -1)) { if (!o[k]) return; stack.push([o, k]); o = o[k]; }
+      delete o[ks[ks.length - 1]];
+      for (let i = stack.length - 1; i >= 0; i--) { const [p, k] = stack[i]; if (p[k] && typeof p[k] === 'object' && !Object.keys(p[k]).length) delete p[k]; }
+    } else { ks.slice(0, -1).forEach(k => { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }); o[ks[ks.length - 1]] = val; }
+    clearTimeout(DeState.saveT);
+    DeState.saveT = setTimeout(() => SafeStore.set(DE_KEY, JSON.stringify(DeState.overlay)), 400);
+  }
+  function deCheck(en, de) {
+    if (!de) return '';
+    const tok = s => (s.match(/\{[A-Za-z_]+\}/g) || []).sort().join(' ');
+    const cond = s => (s.match(/\[\[\??!?\w+:/g) || []).join(' ');
+    if (tok(en) !== tok(de)) return 'Token mismatch: ' + (tok(en) || 'none') + ' → ' + (tok(de) || 'none');
+    if (cond(en) !== cond(de) || (en.match(/\]\]/g) || []).length !== (de.match(/\]\]/g) || []).length) return 'Crew/flag marker mismatch';
+    return '';
+  }
+  const deWords = s => (String(s).match(/\S+/g) || []).length;
+  function renderDeTab() {
+    const fields = deFields();
+    const secs = {};
+    fields.forEach(f => { const sec = f.path.split('/')[0]; const c = secs[sec] || (secs[sec] = { w: 0, d: 0, n: 0, flagged: 0 }); const de = deGet(f.path); const w = deWords(f.en); c.w += w; c.n++; if (de) c.d += w; if (deCheck(f.en, de)) c.flagged++; });
+    const tw = Object.values(secs).reduce((a, c) => a + c.w, 0), td = Object.values(secs).reduce((a, c) => a + c.d, 0);
+    const flagged = Object.values(secs).reduce((a, c) => a + c.flagged, 0);
+    document.getElementById('de-coverage').innerHTML = `<div class="font-extrabold text-emerald-300 text-sm">${tw ? Math.round(100 * td / tw) : 0}% translated</div>
+      <div class="text-slate-400">${td.toLocaleString()} / ${tw.toLocaleString()} words${flagged ? ` • <span class="text-rose-300">${flagged} flagged</span>` : ''}</div>
+      ${Object.entries(secs).map(([k, c]) => `<div class="flex justify-between mt-0.5"><span>${esc(k)}</span><span class="mono ${c.d >= c.w ? 'text-emerald-300' : 'text-amber-300'}">${c.w ? Math.round(100 * c.d / c.w) : 0}%</span></div>`).join('')}`;
+    const sel = document.getElementById('de-section');
+    const opts = ['all'].concat(Object.keys(secs));
+    if (sel.options.length !== opts.length) sel.innerHTML = opts.map(o => `<option value="${o}">${o === 'all' ? 'All sections' : o}</option>`).join('');
+    sel.value = DeState.section;
+    const q = DeState.search.trim().toLowerCase();
+    const list = fields.filter(f => {
+      if (DeState.section !== 'all' && f.path.split('/')[0] !== DeState.section) return false;
+      const de = deGet(f.path);
+      if (DeState.onlyMissing && de && !deCheck(f.en, de)) return false;
+      if (q && !(f.path.toLowerCase().includes(q) || f.en.toLowerCase().includes(q) || de.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    const per = 40, pages = Math.max(1, Math.ceil(list.length / per));
+    DeState.page = Math.min(DeState.page, pages - 1);
+    const slice = list.slice(DeState.page * per, DeState.page * per + per);
+    const pager = `<div class="flex items-center justify-between gap-2 mb-2 text-xs text-slate-300"><span>${list.length} fields</span>
+      <span class="flex items-center gap-1.5"><button data-act="de-page" data-dir="-1" class="px-2 py-1 rounded bg-[#101c34] border border-sky-400/30" ${DeState.page ? '' : 'disabled'}>◀</button>
+      <span class="mono">${DeState.page + 1} / ${pages}</span>
+      <button data-act="de-page" data-dir="1" class="px-2 py-1 rounded bg-[#101c34] border border-sky-400/30" ${DeState.page < pages - 1 ? '' : 'disabled'}>▶</button></span></div>`;
+    document.getElementById('de-list').innerHTML = pager + slice.map(f => {
+      const de = deGet(f.path); const warn = deCheck(f.en, de);
+      const rows = Math.min(8, Math.max(2, Math.ceil(f.en.length / 90)));
+      return `<div class="mb-2.5 rounded-xl border ${warn ? 'border-rose-400/60' : de ? 'border-emerald-400/25' : 'border-amber-400/40'} bg-[#0b1426] p-2.5">
+        <div class="flex items-center justify-between gap-2"><code class="mono text-[10px] text-sky-300 break-all">${esc(f.path)}</code>
+          <button data-act="de-copy-en" data-path="${esc(f.path)}" class="text-[10px] px-1.5 py-0.5 rounded bg-[#101c34] border border-sky-400/30 text-slate-300 flex-none">EN → DE</button></div>
+        <div class="text-[11.5px] text-slate-300 mt-1 leading-snug whitespace-pre-wrap">${esc(f.en)}</div>
+        <textarea data-de-path="${esc(f.path)}" rows="${rows}" class="mt-1.5 w-full bg-[#050b17] border border-sky-400/25 rounded-lg px-2 py-1.5 text-[12px] text-amber-100" placeholder="Deutsch…">${esc(de)}</textarea>
+        ${warn ? `<div class="de-warn text-[10.5px] text-rose-300 mt-0.5">⚠ ${esc(warn)}</div>` : ''}
+      </div>`;
+    }).join('') + (slice.length ? pager : '<p class="text-xs text-slate-400">Nothing matches.</p>');
+  }
+  function deExportText() {
+    /* only keep paths that still exist in the English story */
+    const valid = new Set(deFields().map(f => f.path));
+    const out = { version: 'de-1' }; let orphans = 0;
+    const walk = (o, p) => { Object.entries(o).forEach(([k, v]) => { const path = p ? p + '/' + k : k; if (typeof v === 'string') { if (valid.has(path)) { const ks = path.split('/'); let t = out; ks.slice(0, -1).forEach(x => { t = t[x] || (t[x] = {}); }); t[ks[ks.length - 1]] = v; } else if (path !== 'version') orphans++; } else if (v && typeof v === 'object') walk(v, path); }); };
+    walk(DeState.overlay, '');
+    return { text: JSON.stringify(out, null, 2).replace(/\n/g, '\r\n'), orphans };
+  }
+  function deIngest(obj, label) {
+    if (!obj || typeof obj !== 'object') throw new Error('not a JSON object');
+    delete obj.version; DeState.overlay = obj; SafeStore.set(DE_KEY, JSON.stringify(obj));
+    if (State.tab === 'de') renderDeTab();
+    toast(`German overlay loaded (${label}).`);
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t && t.dataset && t.dataset.dePath) { deSet(t.dataset.dePath, t.value); return; }
+    if (t && t.id === 'de-search') { DeState.search = t.value; DeState.page = 0; renderDeTab(); }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target;
+    if (t && t.dataset && t.dataset.dePath) { renderDeCoverageOnly(t.dataset.dePath); return; }
+    if (t && t.id === 'de-section') { DeState.section = t.value; DeState.page = 0; renderDeTab(); }
+    if (t && t.id === 'de-only-missing') { DeState.onlyMissing = t.checked; DeState.page = 0; renderDeTab(); }
+  });
+  function renderDeCoverageOnly(path) {
+    /* refresh the coverage panel and the edited row only, so focus stays where the author is typing */
+    const fields = deFields(); const secs = {};
+    fields.forEach(f => { const sec = f.path.split('/')[0]; const c = secs[sec] || (secs[sec] = { w: 0, d: 0, flagged: 0 }); const de = deGet(f.path); const w = deWords(f.en); c.w += w; if (de) c.d += w; if (deCheck(f.en, de)) c.flagged++; });
+    const tw = Object.values(secs).reduce((a, c) => a + c.w, 0), td = Object.values(secs).reduce((a, c) => a + c.d, 0), fl = Object.values(secs).reduce((a, c) => a + c.flagged, 0);
+    const cov = document.getElementById('de-coverage');
+    if (cov) cov.querySelector('div').textContent = (tw ? Math.round(100 * td / tw) : 0) + '% translated' + (fl ? ` (${fl} flagged)` : '');
+    if (path) {
+      const ta = document.querySelector(`textarea[data-de-path="${CSS.escape(path)}"]`); const f = fields.find(x => x.path === path);
+      if (ta && f) { const card = ta.parentElement; const warn = deCheck(f.en, ta.value); card.className = card.className.replace(/border-(rose|emerald|amber)-400\/\d+/, warn ? 'border-rose-400/60' : ta.value ? 'border-emerald-400/25' : 'border-amber-400/40'); let w = card.querySelector('.de-warn'); if (warn) { if (!w) { w = document.createElement('div'); w.className = 'de-warn text-[10.5px] text-rose-300 mt-0.5'; card.appendChild(w); } w.textContent = '⚠ ' + warn; } else if (w) w.remove(); }
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-act]'); if (!btn) return;
+    const act = btn.dataset.act;
+    if (act === 'de-page') { DeState.page += Number(btn.dataset.dir) || 0; renderDeTab(); document.getElementById('de-list').scrollTop = 0; }
+    else if (act === 'de-copy-en') { const f = deFields().find(x => x.path === btn.dataset.path); if (f) { deSet(f.path, f.en); const ta = document.querySelector(`textarea[data-de-path="${CSS.escape(f.path)}"]`); if (ta) ta.value = f.en; renderDeCoverageOnly(f.path); } }
+    else if (act === 'de-import') document.getElementById('de-file').click();
+    else if (act === 'de-fetch') {
+      fetch('./starbreaker_story_de.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+        .then(j => deIngest(j, 'repo')).catch(err => toast('Could not load starbreaker_story_de.json: ' + err.message));
+    }
+    else if (act === 'de-export') {
+      const { text, orphans } = deExportText();
+      const blob = new Blob([text], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'starbreaker_story_de.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      toast(orphans ? `Exported. ${orphans} German entries no longer match English text ids and were left out.` : 'Exported starbreaker_story_de.json');
+    }
+  });
+  document.getElementById('de-file').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0]; if (!file) return;
+    try { deIngest(JSON.parse(await file.text()), file.name); } catch (err) { toast('DE import error: ' + err.message); }
+    e.target.value = '';
+  });
+  /* first visit: pick up the repo overlay if this browser has none yet */
+  if (!Object.keys(DeState.overlay).length) {
+    fetch('./starbreaker_story_de.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => { if (j && !Object.keys(DeState.overlay).length) { delete j.version; DeState.overlay = j; SafeStore.set(DE_KEY, JSON.stringify(j)); if (State.tab === 'de') renderDeTab(); } }).catch(() => {});
+  }
 
   /* Boot Studio */
   loadInitialStory();

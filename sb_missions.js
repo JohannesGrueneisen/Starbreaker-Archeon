@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+   v3.12.0: event intros with an interior painting play as interior scenes (no ship sprite).
    v3.11.0: away missions roll for success (trait match 80%, assist 68%, ⭐ double match 92% +50% salvage, no match 34%), extra search/treat options in every room, Clean Sweep bonus, two-officer explainer; false-ending runner; story scenes after jumps; removeCrew; new crew neglect lines.
    v3.10.4: ship calls bar (who wants to talk / which deck needs you, with jumps left); requests lapse after 2 jumps (trust -5, twice: -8 and morale), deck incidents after 3 (deck-specific damage); short scenes show what happened while you weren't there.
    v3.10.0: card stripping opens a picture picker and confirms by name; Ion Baffle, Signal Scrub and Skip Coil items; fx.purgePush / fx.longJumps / fx.trustTrait; requires.trait / anyTrait / minCredits; crew-voice chips on choices; Echoes on the victory screen.
@@ -884,7 +885,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.11.0',
+    VERSION: '3.12.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1505,14 +1506,16 @@
         const customBeats = this.resolveCustomCutsceneBeats(ev.introSpec, ctxData);
         if (customBeats.length) return customBeats;
       }
-      const interior = ev.sceneMode === 'interior';
+      /* v3.12: an indoor painting is indoors whatever the node says, and only plain space backdrops get the ship sprite */
+      const interior = ev.sceneMode === 'interior' || /^(?:bg_)?(?:deck_|room_|int_)/.test(String(ev.artId || '')) ||
+        /^(?:bg_)?cs_(court_bridge|firing_key|hold00_charge|mess_last_night|order00_screen|stolen_broadcast|vault_loading|yield_report)$/.test(String(ev.artId || ''));
       const rawBeat = [{
         chyron: `${interior ? 'INTERNAL DECK LOG' : 'SUBSPACE SIGNAL'} // ${ev.title}`,
         speaker: off ? `${off.name.toUpperCase()} (${off.role.toUpperCase()})` : 'BRIDGE SENSORS',
         crewId: off ? off.id : '',
         expression: 'auto',
         badge: interior ? 'INTERNAL COMMS' : 'PRIORITY HAIL',
-        sceneMode: ev.sceneMode,
+        sceneMode: interior ? 'interior' : ev.sceneMode,
         bg: ev.artId,
         planet: interior ? null : (ev.planet || null),
         shipSprite: interior ? null : (ev.shipSprite || 'player'),
