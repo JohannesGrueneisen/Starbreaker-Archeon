@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.13.1 (game build 3.13.1, 2026-12-21)
+   v3.13.1: build bump for the German officer files (starbreaker_story_de.json).
    v3.13.0: story v7 (Quarantine): act names (The Cordon / Tessaly / The Border Gate), title intro, tutorial and tooltips; Purge Wave is now the Burn Line, Cryo-Souls are Sleepers, the Tachyon Box is Legacy and the Black-Box is the archive (runs, not loops); new indoor scene paintings (cs_qi_*) never show ships or planets.
    v3.12.1: officer dossier shows name, role, bio and traits in the current language even for runs saved in the other language.
    v3.12.0: German language support hooks (preview hiding knows German consequence words); interior paintings (cs_ scenes, decks, rooms) never show the ship or planet sprite; tutorial explains the new engine-zone rule.
@@ -1451,7 +1452,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.13.0',
+    BUILD: '3.13.1',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,

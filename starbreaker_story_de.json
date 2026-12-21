@@ -3,43 +3,87 @@
   "crew": {
     "kael": {
       "name": "Kmdt. Vance Kael",
-      "role": "Erster Offizier"
+      "role": "Erster Offizier",
+      "prologueLine": "Waffenhalterungen online, {callsign}. Fürs Protokoll: Ich halte das Gesetz des Concord für ein gutes Gesetz. Ich glaube nur nicht, dass es für uns geschrieben wurde.",
+      "bio": "Vierundzwanzig Jahre bei der Navy und dein Erster Offizier. Er glaubt, dass Regeln verängstigte Menschen davon abhalten, einander wehzutun, und er hat vertreten, dass das Gesetz des Concord Sinn ergibt, selbst wenn es auf uns zielt. Seine Tochter Mira, neun, schläft in Tresor 07. Er hat ihr den Platz ehrlich besorgt: Sie wurde sauber getestet, und ihr Name kam in der Lotterie. Glaubt er."
     },
     "saba": {
       "name": "Dr. Saba Venn",
-      "role": "Leitende Kryochirurgin"
+      "role": "Leitende Kryochirurgin",
+      "prologueLine": "Zwölfhundert Herzschläge in Tresor 07, Commander. Ich habe jeden einzelnen selbst gescannt. Bitte vertrau mir darin.",
+      "bio": "Chefchirurgin der Meridian-Station. Sie leitete die Scans und die Lotterie für den Haven-Korridor: 9.000 Freiwillige, 1.200 Plätze. Vierzig der Menschen, die sie eingefroren hat, wurden positiv getestet. Es sind ruhende Träger, die meisten Kinder, und sie hat ihre Ergebnisse auf sauber geändert. Noch weiß es niemand."
+    },
+    "sable": {
+      "name": "CAIRN",
+      "role": "Navigations-KI",
+      "prologueLine": "Kurs berechnet, {callsign}. Ich habe ihn elftausendmal überprüft. Kael teilt mir mit, das nenne man „sich Sorgen machen“.",
+      "bio": "Die Navigationsintelligenz des Schiffs: ein gewöhnliches System mit trockener Stimme und exaktem Gedächtnis. Es plant die Sprünge, überwacht die Kryotelemetrie und führt jede medizinische Akte an Bord. Es lügt nicht, und es ist sehr schlecht darin, so zu tun, als hätte es etwas nicht bemerkt."
     },
     "jax": {
       "name": "Chief Jax Mora",
-      "role": "Leiter der Schadensbehebung"
+      "role": "Leiter der Schadensbehebung",
+      "prologueLine": "Ich kenne jede Schweißnaht in diesem Rumpf. Gib mir Schrott und Druck, und sie fliegt durch alles. Frag mich nur nicht nach der Mine.",
+      "bio": "Schichtvorarbeiter im Archeon-Tief, der Mine unter Calder III, aus der der Bloom kam. Als die ersten Bergleute krank wurden, sagte ihm das Konsortium, es sei eingedämmt und er solle weitergraben. Er tat es, vierzehn Monate lang. Einundzwanzig seiner Leute sind tot. Er hält jede Maschine am Laufen, und er schläft nicht viel."
     },
     "lyra": {
       "name": "Lt. Lyra Chen",
-      "role": "Kommandantin der Aufklärungsstaffel"
+      "role": "Kommandantin der Aufklärungsstaffel",
+      "prologueLine": "Die Viper ist warm, {callsign}. Ich kenne ihre Patrouillenmuster. Ein paar davon habe ich mitgeschrieben.",
+      "bio": "Geboren auf Solarius, flog sie sechs Jahre für die Blockadeflotte des Concord. Als sie auf einen Flüchtlingsfrachter voller Kinder feuern sollte, drehte sie ihren Jäger um und flog nach Hause. Der Concord führt sie als Deserteurin. Sie kennt Wardenin Rask, und sie weiß genau, warum die Blockade tut, was sie tut."
     },
     "orin": {
       "name": "Kantor Orin Vane",
-      "role": "Ehemaliger Akustiklauscher des Chors"
+      "role": "Ehemaliger Akustiklauscher des Chors",
+      "prologueLine": "Ich kann die Sterne nicht sehen, Commander, aber ich kann den Tresor hören. Zwölfhundert Menschen, die sehr langsam atmen. Es ist eine Art Hymne.",
+      "bio": "Ein Kantor des Chors, der ein Hospiz für erblühte Träger leitete, in den letzten Wochen, wenn sie ihre eigenen Namen vergessen. Er verlor sein Augenlicht in einem Lampenfeuer in der Nacht, als die Quarantänetrupps seine Station versiegelten. Der Chor lehrt, dass die Kranken bis zuletzt Menschen sind. Er hat nie einen Grund gefunden, etwas anderes zu glauben."
     },
     "rook": {
       "name": "Sgt. Rook Tallis",
-      "role": "Veteran der Enter-Marines"
+      "role": "Veteran der Enter-Marines",
+      "prologueLine": "Enterhaken geprüft, Boss. Ich habe viele Türen für Leute versiegelt, die mir sagten, es sei nötig. Ich hoffe, du bist die Ausnahme.",
+      "bio": "Dreißig Jahre Enterspezialist der Navy. Während des Ausbruchs diente er in den Quarantänetrupps, die kranke Bezirke versiegelten, manchmal mit Gesunden darin. Er führt ein Messingbuch über jede Tür, die er auf Befehl geschlossen hat: 412 Einträge in roter Tinte. Inzwischen schreibt er mit blauer."
     },
     "nephalia": {
       "name": "Nephalia Tweal",
-      "role": "Wachhüterin der Morgenwacht"
+      "role": "Wachhüterin der Morgenwacht",
+      "prologueLine": "Ich halte drei Gelübde, {callsign}: heilen, schützen, antworten. Die Leute meiner Großmutter verbrennen gerade deine. Ich bin trotzdem hier.",
+      "bio": "Eine Mönchin der Morgenwacht, aufgewachsen in den Lagern des Concord für die Familien, die vor achtzig Jahren aus Tessaly flohen. Ihre Großmutter war als Kind auf dem letzten Schiff. Sie kam nach Solarius, um Kranke zu pflegen, und blieb, als sich die Blockade schloss. Ihre Gelübde: heilen, was bricht, schützen, was schwach ist, antworten, was grausam ist. Sie hat noch nicht entschieden, was davon der Concord ist."
     },
     "tamsin": {
       "name": "Fähnr. Tamsin Hale",
-      "role": "Munitionstechnikerin"
+      "role": "Munitionstechnikerin",
+      "bio": "Kommunikationstechnikerin. Zwei Jahre vor der Blockade saß sie am Relaistisch des Konsortiums und leitete Nachrichten weiter, die sie nicht lesen sollte. Sie las sie trotzdem. Sie wusste achtzehn Monate vor allen anderen von dem Ausbruch und sagte nichts. Dreiundzwanzig, Jahrgangsbeste. Sie will gestehen.",
+      "prologueLine": "Alle Kanäle ruhig, {callsign}. Ich prüfe es immer wieder. Ich weiß, dass sie ruhig sind. Ich prüfe es immer wieder.",
+      "recruitText": "Fähnrich Hale, Kommunikation. Ich saß zwei Jahre am Relaistisch des Konsortiums und habe Dinge gelesen, die ich nicht lesen sollte. Das solltest du wissen, bevor du entscheidest, wo du mich einsetzt.",
+      "evolveText": "Ich werde aussagen. Alles: jede Nachricht, die ich weitergeleitet habe, jede, die ich gelesen habe. Wenn sie jemanden wollen, der es wusste, können sie mich haben, aufrecht stehend.",
+      "corruptText": "Du willst etwas verschicken? Gut. Ich leite alles weiter, was du mir gibst. Ich habe wieder aufgehört, sie zu lesen."
+    },
+    "varga": {
+      "name": "Dr. Hedda Varga",
+      "role": "Epidemiologin (Überläuferin)",
+      "bio": "Die Epidemiologin des Konsortiums. Vor zwei Jahren unterschrieb sie den Bericht, der den Ausbruch für eingedämmt erklärte. Das war er nicht, und sie wusste, dass er es vielleicht nicht war. Das Konsortium schickte sie zur alten Forschungsstation von Tessaly, um eine Behandlung zu suchen. Sie fand etwas Besseres: den Beweis, dass Träger im Kryoschlaf nie erblühen. Sie hat die Akten, und das Konsortium will sie zurück.",
+      "prologueLine": "Die Spore wächst nicht unter minus hundertdreißig Grad, {callsign}. Das kann ich beweisen. Warum ich unterschrieben habe, kann ich nicht beweisen.",
+      "recruitText": "Hedda Varga. Ja, diese Varga. Ich habe den Bericht unterschrieben. Ich habe auch die Kryodaten, die deine Vierzig retten könnten. Ich werde arbeiten. Dank mir für nichts.",
+      "evolveText": "Ich habe die vollständige Akte an jedes Relais geschickt, das sie annimmt. Meine Unterschrift steht unter dem Bericht. Die Notiz, die befahl, ihn zu verstecken, steht auch drin.",
+      "corruptText": "Daten sind nur Daten. Sag mir, was die Scans sagen sollen, und ich schreibe dir einen Bericht. Ich habe das schon einmal getan."
     },
     "okoro": {
       "name": "Kpl. Desh Okoro",
-      "role": "Feuerwehr-Marine"
+      "role": "Feuerwehr-Marine",
+      "bio": "Feuerwehr und Rettung von Calder III. Seine Frau erblühte im zweiten Jahr. Als sie anfing, Sporen abzugeben, war er es, der die Tür versiegelte, weil es sonst keiner tat. Seitdem hat ihn niemand getestet. Er will jeden Träger von Haven fernhalten, und er fragt sich langsam, ob das ihn einschließt.",
+      "prologueLine": "Zeig mir, wen ich tragen soll, {callsign}. Verlang nur nicht, dass ich jemanden dorthin trage, wo er nicht hingehört.",
+      "recruitText": "Desh Okoro, Feuerwehr und Rettung Calder. Meine Crew ist weg. Niemand hat mich gescannt. Gib mir trotzdem etwas zu tragen.",
+      "evolveText": "Saba hat mich heute Morgen gescannt. Ich habe sie darum gebeten. Ich sage dir das Ergebnis nicht. Ich sage dir, dass ich noch hier bin.",
+      "corruptText": "Ich habe die Tür meiner Frau versiegelt, weil das Gesetz es verlangte. Ich achte darauf, welche Türen du öffnest, Commander."
     },
     "wren": {
       "name": "Wren Ashby",
-      "role": "Code-Läufer des Syndikats"
+      "role": "Code-Läufer des Syndikats",
+      "bio": "Verkauft gefälschte saubere Papiere. Sagt, es sei der ehrlichste Job, der in Solarius übrig ist: Die Papiere sind falsch, aber die Angst ist echt, und das Geld auch. Der Frachter, der zwei Tage vor dem Brandbefehl die Blockade durchbrach, flog mit Wrens Papieren. Wren weiß das, und kennt jede Schmugglerroute durch die Blockade.",
+      "prologueLine": "Du brauchst Papiere, die sagen, dass du sauber bist, {callsign}? Brauchen alle. Das ist ja das Problem.",
+      "recruitText": "Wren. Ich mache Papiere. Ich kann dafür sorgen, dass die Posten der Blockade eine Weile wegschauen. Frag nicht, was die letzte Ladung gekostet hat.",
+      "evolveText": "Ich habe uns ein Zertifikat gemacht. Echte Scans, echte Namen, die Vierzig als das markiert, was sie sind. Das erste ehrliche Papier, das ich je gemacht habe.",
+      "corruptText": "Jeder hat seinen Preis. Auch dieses Schiff. Gerade dieses Schiff."
     }
   },
   "cardDefs": {
