@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.10.3 (game build 3.10.3, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+   v3.11.0: player low-left / enemies high-right so labels never overlap; every enemy shows a CORE reticle (escorts add WEAPONS); card cost badge keeps its ⚡; skipping salvage asks first; Shield Regen naming.
    v3.10.3: Jammed icon 📵 (⚡ is only Energy); Plating 🔩 and Exposed 🎯 match everywhere; morale pill always shows ★/⚖️/⚠ + %; tap your flagship or a squadron craft for the same info panel as enemies; status lines and the keyword pop-up show icon + current value + an icon legend.
    v3.10.2: Plating capped at 8 and wears down by 1 after each turn (never below the ship's built-in plating); Autoloader plating 3.
    v3.10.0: big readable hull/shield bars with numbers and status chips; Evasion no longer banks across turns; enemy damage uses per-act scaling; elite/boss tallies for Echoes; Nanite Weave + Salvage Uplink unlocks; bonded officers shield you at the final boss; Echoes shown on defeat.
@@ -212,7 +213,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.10.3',
+    VERSION: '3.11.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -686,7 +687,7 @@
           const before = this.player.plating;
           this.player.plating = Math.min(this.platingMax(), before + fx.plating);
           const got = this.player.plating - before;
-          this.addPopup(px, py - 46, got > 0 ? `+${got} PLATING` : `PLATING MAXED (${this.platingMax()})`, '#38bdf8');
+          this.addPopup(px, py - 46, got > 0 ? `+${got} SHIELD REGEN` : `REGEN MAXED (${this.platingMax()})`, '#38bdf8');
         }
         if (fx.evasion) { this.player.evasion += fx.evasion; this.addPopup(px, py - 46, `+${fx.evasion} EVASION`, '#a78bfa'); }
         if (fx.thorns) this.player.thorns += fx.thorns;
@@ -1706,9 +1707,9 @@
         mech.setAttribute('data-tip-title', 'Optical Phase Evasion');
         mech.setAttribute('data-tip', SB.Data.KEYWORDS['Evasion']);
       } else {
-        mech.textContent = `🛡 ${this.player.shield}${this.player.plating ? '  🔩' + this.player.plating : ''}`;
-        mech.setAttribute('data-tip-title', 'Hexagonal Shields & Plating');
-        mech.setAttribute('data-tip', `Active Shields: ${this.player.shield} (absorbs hits this turn). Hull Plating: +${this.player.plating} Shields each turn end, then wears down by 1 (max ${this.platingMax()}).`);
+        mech.textContent = `🛡 ${this.player.shield}${this.player.plating ? '  🔋' + this.player.plating : ''}`;
+        mech.setAttribute('data-tip-title', 'Shields & Shield Regen');
+        mech.setAttribute('data-tip', `Active Shields: ${this.player.shield} (absorbs hits this turn). Shield Regen: +${this.player.plating} Shields each turn end, then wears down by 1 (max ${this.platingMax()}).`);
       }
 
       /* COMPACT ICON-ONLY SUBSYSTEM & ACTIVE STATUS INDICATORS (HOVER OR CLICK FOR DETAILS) */
@@ -1726,7 +1727,7 @@
         pills.push(`<span class="fx-ind ${st.cls}" data-action="inspect-kw" data-kw="Morale" data-tip-title="${st.icon} Morale ${m}% — ${st.label}" data-tip="${st.effect} ${SB.Data.KEYWORDS['Morale']}">${st.icon} ${m}%</span>`);
       }
       if (this.player.power) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Power" data-val="${this.player.power}" data-tip-title="⚔ Power +${this.player.power}" data-tip="${SB.Data.KEYWORDS['Power']}">⚔+${this.player.power}</span>`);
-      if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Plating" data-val="${this.player.plating}" data-tip-title="🔩 Plating +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Plating']}">🔩+${this.player.plating}</span>`);
+      if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Shield Regen" data-val="${this.player.plating}" data-tip-title="🔋 Shield Regen +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Shield Regen']}">🔋+${this.player.plating}</span>`);
       if (this.player.evasion) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Evasion" data-val="${this.player.evasion}" data-tip-title="👻 Evasion (${this.player.evasion})" data-tip="${SB.Data.KEYWORDS['Evasion']}">👻${this.player.evasion}</span>`);
       if (this.player.thorns) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Thorns" data-val="${this.player.thorns}" data-tip-title="🌵 Thorns ${this.player.thorns}" data-tip="${SB.Data.KEYWORDS['Thorns']}">🌵${this.player.thorns}</span>`);
       if (this.wingFocus) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Wing Focus" data-val="${this.wingFocus}" data-tip-title="🚀 Wing Focus +${this.wingFocus}" data-tip="${SB.Data.KEYWORDS['Wing Focus']}">🚀+${this.wingFocus}</span>`);
@@ -1790,7 +1791,7 @@
           data-rot="${rot.toFixed(1)}">
           <div class="hand-card-inner" style="${playable ? 'opacity:1;' : 'opacity:0.48;filter:saturate(0.45);'}">
             <div class="card-hdr">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:${cardW - 30}px;">${card.name}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0;margin-right:3px;">${card.name}</span>
               <span class="card-cost" style="background:${orbColor};">${cost}</span>
             </div>
             <img class="card-art" src="${img.src}" alt="${card.name}" draggable="false">
@@ -1965,7 +1966,7 @@
           const pNotes = [
             `❤️ Hull ${r.hull}/${r.maxHull}`,
             this.player.shield ? `🛡 Shields ${this.player.shield} (absorbs hits)` : '',
-            this.player.plating ? `🔩 Plating +${this.player.plating} (+${this.player.plating} Shields/turn)` : '',
+            this.player.plating ? `🔋 Shield Regen +${this.player.plating} (+${this.player.plating} Shields/turn)` : '',
             this.player.power ? `⚔ Power +${this.player.power} (+${this.player.power} dmg/hit)` : '',
             this.player.evasion ? `👻 Evasion ${this.player.evasion} (dodges next hit)` : '',
             this.player.exposed ? `🎯 Exposed ${this.player.exposed} (+50% dmg taken)` : '',
@@ -2042,7 +2043,7 @@
         const st = this.moraleState(Math.round(r.morale));
         const lines = [];
         if (p.shield) lines.push(this.statusLine('🛡', 'Shields', `Shields ${p.shield}`, 'absorbs damage before Hull until your next turn starts.', p.shield));
-        if (p.plating) lines.push(this.statusLine('🔩', 'Plating', `Plating +${p.plating}`, `+${p.plating} Shields at the end of your turn, then wears down by 1${this.platingFloor() ? ` (never below ${this.platingFloor()} built-in)` : ''}. Max ${this.platingMax()}.`, p.plating));
+        if (p.plating) lines.push(this.statusLine('🔋', 'Shield Regen', `Shield Regen +${p.plating}`, `+${p.plating} Shields at the end of your turn, then wears down by 1${this.platingFloor() ? ` (never below ${this.platingFloor()} built-in)` : ''}. Max ${this.platingMax()}.`, p.plating));
         if (p.power) lines.push(this.statusLine('⚔', 'Power', `Power +${p.power}`, `every weapon hit deals +${p.power} damage this fight.`, p.power));
         if (p.evasion) lines.push(this.statusLine('👻', 'Evasion', `Evasion ${p.evasion}`, `dodges the next ${p.evasion > 1 ? p.evasion + ' hits' : 'hit'}; fades when your turn starts.`, p.evasion));
         if (p.thorns) lines.push(this.statusLine('🌵', 'Thorns', `Thorns ${p.thorns}`, `enemies that hit you take ${p.thorns} damage back.`, p.thorns));
@@ -2104,7 +2105,7 @@
           e.burn ? this.statusLine('🔥', 'Plasma Burn', `Burn ${e.burn}`, `takes ${e.burn} Hull damage at the start of its turn.`, e.burn) : '',
           e.enginesCrippled ? this.statusLine('🪝', 'Crippled', 'Engines crippled', 'tap BOARD to capture it.') : ''
         ].join('') || '<div style="font-size:10.5px;color:var(--muted);margin-top:3px;">No status effects.</div>'}
-        ${e.enginesCrippled ? `<button data-action="open-boarding" data-uid="${e.uid}" class="btn-emerald" style="width:100%;margin-top:6px;">🪝 BOARD CRIPPLED WARSHIP</button>` : (!e.isDrone ? `<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Tip: Aim at the bow <strong>WEAPONS</strong> reticle to Jam (-25% next attack)${e.isBoss ? '' : ', or the stern <strong>ENGINES</strong> to cripple &amp; capture intact'}!</div>` : '')}
+        ${e.enginesCrippled ? `<button data-action="open-boarding" data-uid="${e.uid}" class="btn-emerald" style="width:100%;margin-top:6px;">🪝 BOARD CRIPPLED WARSHIP</button>` : (!e.isDrone ? `<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Tip: Aim at the bow <strong>WEAPONS</strong> reticle to Jam (-25% next attack)${e.isBoss || this.enemyZones(e).indexOf('engines') < 0 ? '' : ', or the stern <strong>ENGINES</strong> to cripple &amp; capture intact'}!</div>` : `<div style="font-size:10px;color:#94a3b8;margin-top:4px;">Small craft: aim at the <strong>CORE</strong> reticle.</div>`)}
       `;
       box.style.display = 'block';
     },
@@ -2121,7 +2122,7 @@
           /* v3.4: Lock the zone whose on-screen reticle is closest to the pointer, so the
              zone you SEE highlighted is always the zone the shot resolves against. */
           let zone = 'core', best = Infinity;
-          ['weapons', 'core', 'engines'].forEach(zn => {
+          this.enemyZones(e).forEach(zn => {
             const zp = this.getEnemyZoneCoords(e, zn);
             const d = Math.hypot((x - zp.x), (y - zp.y) * 0.6);
             if (d < best) { best = d; zone = zn; }
@@ -2130,6 +2131,13 @@
         }
       }
       return null;
+    },
+
+    /* v3.11: every enemy shows a CORE reticle; escorts add WEAPONS; full warships add ENGINES too */
+    enemyZones(e) {
+      if (!e || e.isDrone) return ['core'];
+      if (!e.isBoss && !/elite/.test(e.id || '') && (e.scale || 1) < 0.8) return ['weapons', 'core'];
+      return ['weapons', 'core', 'engines'];
     },
 
     getEnemyZoneCoords(e, zone) {
@@ -2314,7 +2322,10 @@
       const pBox = computeShipBox(pImg, pProf, 246 * shipScale, h * 0.52);
       const pw = pBox.w, ph = pBox.h;
       const px = Math.round(w * (w < 520 ? 0.23 : 0.21) + this.player.entryX - this.player.recoil);
-      const py = Math.round(h * 0.50 + Math.sin(tSec * 1.45) * 3.5);
+      /* v3.11: player rides low-left, enemies high-right, so bars, labels and intents never overlap */
+      const tallArena = h > w * 0.62;
+      const pyFrac = tallArena ? 0.64 : 0.57;
+      const py = Math.round(h * pyFrac + Math.sin(tSec * 1.45) * 3.5);
       this.player._cx = px; this.player._cy = py; this.player._w = pw; this.player._h = ph;
       const pOpaqueTop = (py - ph * 0.5) + pBox.opaqueTopFrac * ph;
       const pOpaqueBot = (py - ph * 0.5) + pBox.opaqueBotFrac * ph;
@@ -2344,7 +2355,7 @@
         const pbW = Math.max(130, Math.min(210, pOpaqueW * 0.9));
         const pbX = clampX(px, pbW, w * 0.5, 10);
         const pChips = [
-          this.player.plating ? { t: `🔩 +${this.player.plating}`, color: '#38bdf8' } : null,
+          this.player.plating ? { t: `🔋 +${this.player.plating}`, color: '#38bdf8' } : null,
           this.player.power ? { t: `⚔ +${this.player.power}` } : null,
           this.player.evasion ? { t: `👻 ${this.player.evasion}` } : null,
           this.player.exposed ? { t: `🎯 ${this.player.exposed}`, bad: true } : null,
@@ -2403,7 +2414,7 @@
 
       /* 4. Render Scaled Enemy Fleet (Screen-Clamped Multi-Line Boss/Ship Labels — Zero Right-Edge Clipping!) */
       const count = this.enemies.length;
-      const laneMaxOpaqueH = count === 1 ? h * 0.52 : count === 2 ? h * 0.32 : h * 0.22;
+      const laneMaxOpaqueH = tallArena ? (count === 1 ? h * 0.34 : count === 2 ? h * 0.2 : h * 0.15) : (count === 1 ? h * 0.42 : count === 2 ? h * 0.28 : h * 0.2);
 
       this.enemies.forEach((e, idx) => {
         e.entryX = (e.entryX || 0) * 0.85;
@@ -2424,7 +2435,9 @@
         /* Keep even 1.6x Boss sprites comfortably inside the right screen margin once entry warp finishes */
         const clampedBaseX = Math.min(w - opaqueW * 0.52 - 12, rawEx);
         const ex = Math.round(clampedBaseX + e.entryX + e.recoil);
-        const spreadY = count === 1 ? 0.49 : count === 2 ? (idx === 0 ? 0.33 : 0.69) : (0.22 + idx * 0.26);
+        const spreadY = tallArena
+          ? (count === 1 ? 0.30 : count === 2 ? (idx === 0 ? 0.20 : 0.42) : (0.14 + idx * 0.17))
+          : (count === 1 ? 0.38 : count === 2 ? (idx === 0 ? 0.25 : 0.56) : (0.18 + idx * 0.24));
         const ey = Math.round(h * spreadY + Math.sin(tSec * (e.isDrone ? 3.1 : 1.3) + idx * 2) * (e.isDrone ? 6 : 3.5));
 
         const y0 = ey - eh * 0.5;
@@ -2501,8 +2514,8 @@
           name: e.name, nameColor: e.isBoss ? '#fde68a' : '#f1f5f9', chips: eChips, compact,
           hpColor: e.enginesCrippled ? '#34d399' : '#f43f5e' });
         /* Targetable WEAPONS / CORE / ENGINES Reticles During Weapon Drag */
-        if (this.aim.active && !this.aim.deployLine && !e.isDrone) {
-          ['weapons', 'core', 'engines'].forEach(zn => {
+        if (this.aim.active && !this.aim.deployLine) {
+          this.enemyZones(e).forEach(zn => {
             const zp = this.getEnemyZoneCoords(e, zn);
             const locked = this.aim.lockEnemyUid === e.uid && this.aim.lockZone === zn;
             ctx.strokeStyle = locked ? '#fbbf24' : 'rgba(56,189,248,0.58)';
@@ -3051,8 +3064,27 @@
         SB.saveAll();
         Combat.openSalvageModal();
       },
-      'finish-salvage': () => {
+      'finish-salvage': (btn, force) => {
         const s = Combat.salvage, r = SB.run;
+        /* v3.11: never let rewards slip away silently */
+        if (s && r && force !== true && !s.skipOk) {
+          const miss = [];
+          if (!s.cardClaimed && (s.cards.length || s.officerCard)) miss.push('a new card');
+          if (s.subsystems.length && !s.subsysClaimed) miss.push('a subsystem');
+          if (miss.length) {
+            SB.askConfirm({ title: '⚠ UNCLAIMED SALVAGE',
+              text: `You haven't taken ${miss.join(' or ')} yet. Leave without ${miss.length > 1 ? 'them' : 'it'}? (Skipping a card keeps your deck lean, so it can be the right call.) Credits and fuel are collected automatically.`,
+              no: '← BACK TO SALVAGE', yes: 'UNDOCK WITHOUT IT',
+              onNo: () => Combat.openSalvageModal(),
+              onYes: () => {
+                s.skipOk = true;
+                if (!s.creditsClaimed) { r.credits += s.credits; s.creditsClaimed = true; }
+                if (s.fuel > 0 && !s.fuelClaimed) { r.fuel += s.fuel; s.fuelClaimed = true; }
+                SB.Audio.playSfx('confirm'); Combat.advanceAfterBattle();
+              } });
+            return;
+          }
+        }
         if (s && r) {
           if (!s.creditsClaimed) { r.credits += s.credits; s.creditsClaimed = true; }
           if (s.fuel > 0 && !s.fuelClaimed) { r.fuel += s.fuel; s.fuelClaimed = true; }

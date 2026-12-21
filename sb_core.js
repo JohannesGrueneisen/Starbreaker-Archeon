@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.10.4 (game build 3.10.4, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+   v3.11.0: Story 5.0 support — mid-act story scenes (story_beat), false endings, art fallbacks for new scene images; difficulty now scales steeply with progress inside each act so rushing to the boss fails (autoplay: explorer ~5% first-try clears, rusher ~1%); Drift renamed ☀️ Solar Charge; in-game confirm dialog; lore text for the Starbreaker premise.
    v3.10.4: neglect tick after every jump and drift (lapsed crew requests / deck incidents play a short scene before the next encounter); ship calls bar on the star chart.
    v3.10.3: build bump (battle icons & inspectors live in sb_combat / sb_data).
    v3.10.2: enemy damage retuned after the Plating change (autoplay: ~5% first-try clears; plating-stacking now 7% instead of 15%).
@@ -1256,6 +1257,12 @@
       };
     },
 
+    resolveCutsceneObj(cs, ctxData = {}) {
+      if (!cs) return null;
+      const rawBeats = (cs.beats || cs.scenes || []).map(b => Object.assign({}, b));
+      return { cutscene: cs, title: this.interpolate(cs.title || '', ctxData), beats: this.hydrateBeats(rawBeats, ctxData) };
+    },
+
     playTrigger(trigger, ctxData = {}, onDone = null) {
       const res = this.resolveTrigger(trigger, ctxData);
       if (!res || !res.beats.length) {
@@ -1366,7 +1373,7 @@
         title: '1/5 • ASTROGATION STAR-WEB, FUEL & THE PURGE WAVE',
         art: 'bg_act1',
         body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Cryo-Souls (🧬)</strong> across an interconnected Star-Web.<br><br>
-          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>⏳ Drift &amp; Scavenge (+2 ⛽)</strong>—but the crimson <strong>Archon Purge Wave (🚨)</strong> advances every cycle and WILL bombard &amp; ambush you if it catches up!<br>
+          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>☀️ Solar Charge (+2 ⛽)</strong>—but the crimson <strong>Archon Purge Wave (🚨)</strong> advances every cycle and WILL bombard &amp; ambush you if it catches up!<br>
           • Running out of Fuel forces a devastating <strong>Emergency Reactor Burn</strong> (-16 Hull, -140 Souls, -14% Morale &amp; Reactor Overheat cards).`
       },
       {
@@ -1438,7 +1445,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.10.4',
+    BUILD: '3.11.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -1694,6 +1701,14 @@
           const cid = cleanCrewId(m[1]);
           const pKey = `crew_${cid}_neutral`;
           if (this.assets.customImages[pKey]) return this.assets.customImages[pKey];
+        }
+      }
+      /* v3.11: new story art falls back to the closest existing image until App 2 paints it */
+      if (this.story && Array.isArray(this.story.artRequests) && !this._artFbGuard) {
+        const req = this.story.artRequests.find(x => x && normalizeAssetKey(x.id || '') === norm);
+        if (req && req.fallback && normalizeAssetKey(req.fallback) !== norm) {
+          this._artFbGuard = true;
+          try { return this.getImg(req.fallback); } finally { this._artFbGuard = false; }
         }
       }
       if (!this.assets.procImages[norm]) this.assets.procImages[norm] = makeProceduralAsset(norm);
@@ -2093,10 +2108,10 @@
         drBtn.id = 'btn-drift-scavenge';
         drBtn.className = 'btn-emerald';
         drBtn.setAttribute('data-action', 'drift-scavenge');
-        drBtn.textContent = '⏳ DRIFT (+2 ⛽)';
-        drBtn.setAttribute('data-tip-title', 'Drift & Scavenge (+2 ⛽, +5 ❤️)');
-        drBtn.setAttribute('data-tip', 'Hold position for 1 cycle to harvest +2 Hyper-Fuel & weld +5 Hull while the Archeon Purge Wave advances one step toward your stern.');
-        drBtn.title = 'Hold position for 1 cycle to refine +2 Hyper-Fuel & +5 Hull while the Archon Purge Wave advances toward you!';
+        drBtn.textContent = '☀️ SOLAR CHARGE (+2 ⛽)';
+        drBtn.setAttribute('data-tip-title', '☀️ Solar Charge (+2 ⛽, +5 ❤️)');
+        drBtn.setAttribute('data-tip', 'Stop here and unfurl the solar sails. The wounded sun is throwing off so much energy that one cycle of collection charges +2 Fuel, and repair drones get time to weld +5 Hull. Stopping lets the Purge Wave gain one step.');
+        drBtn.title = 'Unfurl the solar sails for one cycle: +2 Fuel, +5 Hull, but the Purge Wave gains on you.';
         drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
         drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
         if (leftRow === row) row.insertBefore(drBtn, jumpBtn); else leftRow.appendChild(drBtn);
@@ -3205,14 +3220,14 @@
 
       const hullEl = document.getElementById('cv-hull');
       hullEl.textContent = `❤️ ${r.hull}/${r.maxHull}`;
-      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Purge Wave and 0-fuel jumps damage it; at 0 the run ends and the Black-Box rewinds time. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with Drift & Scavenge (+5) and automatically after each boss (+25%).`);
+      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Purge Wave and 0-fuel jumps damage it; at 0 the run ends and the Black-Box rewinds time. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with ☀️ Solar Charge (+5) and automatically after each boss (+25%).`);
 
       const fuelEl = document.getElementById('cv-fuel');
       fuelEl.textContent = `⛽ ${r.fuel}`;
       fuelEl.className = `pill ${r.fuel <= 0 ? 'danger pulse-alert' : r.fuel <= 2 ? 'warn' : 'ok'}`;
       fuelEl.setAttribute('data-tip', r.fuel > 0
-        ? `${r.fuel} Fuel left. Every jump to a new star costs 1. Running out is dangerous — use ⏳ Drift & Scavenge (+2 ⛽) or buy fuel at a 🛒 Black Market. Elites, bosses and boarding also give fuel.`
-        : `0 FUEL! Jumping now overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat junk cards next battle. Use ⏳ Drift & Scavenge (+2 ⛽) first!`);
+        ? `${r.fuel} Fuel left. Every jump to a new star costs 1. Running out is dangerous — use ☀️ Solar Charge (+2 ⛽) or buy fuel at a 🛒 Black Market. Elites, bosses and boarding also give fuel.`
+        : `0 FUEL! Jumping now overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat junk cards next battle. Use ☀️ Solar Charge (+2 ⛽) first!`);
 
       const soulsEl = document.getElementById('cv-souls');
       soulsEl.textContent = `🧬 ${r.souls}`;
@@ -3240,7 +3255,7 @@
       purgeEl.className = `pill ${lead <= 12 ? 'danger pulse-alert' : 'warn'}`;
       purgeEl.setAttribute('data-tip', lead <= 0
         ? `The Purge Wave has caught you! Every star inside the red front costs -14 Hull, -160 Cryo-Souls, -10% Morale and adds a Purge Hunter to the next fight. Jump forward now.`
-        : `The Purge Wave — radiation from the dying star — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and an extra hunter. Detours and Drift & Scavenge let it catch up.`);
+        : `The Purge Wave — ARCHON-ZERO's sweep, hunting the ship that fired the Starbreaker round — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and an extra hunter. Detours and ☀️ Solar Charge let it catch up.`);
 
       if (this.Missions && typeof this.Missions.renderShipCalls === 'function') { try { this.Missions.renderShipCalls(); } catch (e) { console.warn('ship calls', e); } }
       const cs = document.getElementById('convoy-crew-strip');
@@ -3311,7 +3326,7 @@
     /* v3.10: tuning knobs, set from automated playtests (tools/sim.js) */
     BALANCE: {
       purge: { jump: 0.104, zero: 0.15, drift: 0.122 },
-      enemy: { hpAct: [1.1, 1.2, 1.3], dmgAct: [1.16, 1.18, 1.28], hpCol: 0.032, dmgCol: 0, dmgDiff: 0.15, eliteHp: 1, bossHp: 1, eliteDmg: 1, bossDmg: 1.05 }
+      enemy: { hpAct: [0.95, 1.05, 1.14], dmgAct: [1.0, 1.02, 1.1], hpCol: 0.07, dmgCol: 0.03, dmgDiff: 0.15, eliteHp: 1, bossHp: 1, eliteDmg: 1, bossDmg: 1.05 }
     },
 
     /* v3.8.3: which file versions are actually running — catches a browser serving old cached scripts */
@@ -3506,7 +3521,7 @@
         const cur = r.map.nodes.find(x => x.id === r.curNodeId);
         const nextPurge = (r.purgeWave || -0.14) + this.purgeStep('drift', true);
         const willCatch = cur && (cur.nx <= purgeFrontAtY(nextPurge, cur.ny) + 0.008);
-        box.innerHTML = `<strong style="color:var(--emerald);">⏳ DRIFT &amp; SCAVENGE AT ${(cur && cur.starName || 'CURRENT STAR').toUpperCase()}</strong> — Collect <strong>+2 ⛽ Hyper-Fuel</strong> &amp; weld <strong>+5 ❤️ Hull</strong> while holding position for 1 cycle. ` +
+        box.innerHTML = `<strong style="color:var(--emerald);">☀️ SOLAR CHARGE AT ${(cur && cur.starName || 'CURRENT STAR').toUpperCase()}</strong> — Unfurl the solar sails: the sun's flare wind charges <strong>+2 ⛽ Fuel</strong> and drones weld <strong>+5 ❤️ Hull</strong> while you hold position for 1 cycle. ` +
           (willCatch
             ? `<strong style="color:var(--red);">[🚨 DANGER: ARCHON PURGE WAVE WILL OVERTAKE YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
             : `<span style="color:var(--cyan);">[The Purge Wave advances one step and stays astern.]</span>`);
@@ -3532,7 +3547,7 @@
         if (enc) {
           box.innerHTML = `<strong style="color:var(--gold);">⏸ PAUSED AT CURRENT STAR: ${enc.title || enc.kind.toUpperCase()}</strong> — Click <strong>${resBtn ? resBtn.textContent : 'RESUME'}</strong> to return, or select a connected star lane ahead.`;
         } else {
-          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Purge Wave projection — or use <strong>⏳ DRIFT &amp; SCAVENGE (+2 ⛽)</strong> if fuel runs low.';
+          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Purge Wave projection — or use <strong>☀️ SOLAR CHARGE (+2 ⛽)</strong> if fuel runs low.';
         }
         btn.disabled = true;
         return;
@@ -3852,17 +3867,17 @@
       if (caught && this.Combat && typeof this.Combat.startEncounter === 'function') {
         const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
         this.openModal('BUSSARD FUEL SCOOP // PURGE HUNTER INTERCEPT!', `
-          <p style="font-size:12.5px;line-height:1.5;color:#e2e8f0;">Bussard scoops refined <strong>+2 ⛽ Hyper-Fuel</strong>${hullWeld > 0 ? ` and welded <strong>+${hullWeld} Hull HP</strong>` : ''}—but holding position allowed the Archon Purge Front to overtake <strong>${curNode.starName}</strong>!</p>
+          <p style="font-size:12.5px;line-height:1.5;color:#e2e8f0;">The solar sails drank in the flare wind: <strong>+2 ⛽ Fuel</strong>${hullWeld > 0 ? ` and welded <strong>+${hullWeld} Hull HP</strong>` : ''}—but holding position allowed the Archon Purge Front to overtake <strong>${curNode.starName}</strong>!</p>
           ${purgeMsg}
         `, `<span></span><button data-action="launch-purge-ambush" class="btn-red">⚔️ MAN BATTERIES (PURGE AMBUSH)</button>`, { lockClose: true });
         this._pendingPurgeAmbush = { bgId: curNode ? curNode.bgId : ('bg_act' + r.act), enemies: ambushIds };
         return;
       }
 
-      this.openModal(`DRIFT & SCAVENGE COMPLETE // ${(curNode && curNode.starName || 'SECTOR').toUpperCase()}`, `
+      this.openModal(`☀️ SOLAR CHARGE COMPLETE // ${(curNode && curNode.starName || 'SECTOR').toUpperCase()}`, `
         <div class="card-box" style="border-color:var(--emerald);">
           <strong style="color:var(--emerald);font-size:13px;">+2 ⛽ HYPER-FUEL REFINED${hullWeld > 0 ? ` • +${hullWeld} ❤️ HULL REPAIRED` : ''}</strong>
-          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">Bussard scoops harvested local deuterium pockets while the Archon Purge Wave advanced to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">The sails charged the fuel cells from the sun's wind while the Purge Wave closed to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
         </div>
       `, `<span></span><button data-action="close-modal" class="btn-cyan">CONTINUE ASTROGATION →</button>`);
     },
@@ -4119,6 +4134,13 @@
       document.getElementById('modal-host').classList.remove('hidden');
     },
 
+    /* v3.11: "are you sure?" step before walking away from rewards */
+    askConfirm(o) {
+      this._confirm = o;
+      this.openModal(o.title || 'ARE YOU SURE?', `<div class="card-box" style="border-color:#f59e0b;"><p style="font-size:13.5px;line-height:1.55;color:#fde68a;">${o.text || ''}</p></div>`,
+        `<button data-action="confirm-no" class="btn-cyan">${o.no || '← GO BACK'}</button><button data-action="confirm-yes" style="border-color:#f43f5e;color:#fecdd3;">${o.yes || 'LEAVE IT'}</button>`, { lockClose: true });
+    },
+
     closeModal() {
       this.ui.modalOnClose = null;
       this.ui.modalLockClose = false;
@@ -4187,7 +4209,7 @@
               <div style="width:132px;flex:0 0 132px;background:linear-gradient(180deg,#13223d 0%,#091224 100%);border:1.5px solid ${borderCol};border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;box-shadow:0 8px 20px rgba(0,0,0,0.6);">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
                   <strong style="font-size:10px;color:#f8fafc;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${liveCard.name}</strong>
-                  <span class="card-cost" style="flex:0 0 19px;">${liveCard.cost}</span>
+                  <span class="card-cost" style="flex:0 0 auto;">${liveCard.cost}</span>
                 </div>
                 <img src="${artImg.src}" alt="${liveCard.name}" style="width:100%;height:70px;border-radius:5px;object-fit:cover;border:1px solid rgba(148,163,184,0.25);">
                 <div style="font-size:8.5px;color:var(--cyan);font-weight:800;letter-spacing:0.06em;">${liveCard.type.toUpperCase()} • ${mountLabel}</div>
@@ -4533,6 +4555,8 @@
 
   /* CORE UI & MENU ACTIONS */
   SB.registerActions({
+    'confirm-yes': () => { const o = SB._confirm; SB._confirm = null; AudioEngine.playSfx('ui'); SB.closeModal(); if (o && o.onYes) o.onYes(); },
+    'confirm-no': () => { const o = SB._confirm; SB._confirm = null; AudioEngine.playSfx('ui'); SB.closeModal(); if (o && o.onNo) o.onNo(); },
     'close-modal': () => {
       if (SB.ui.modalLockClose) return;
       AudioEngine.playSfx('ui');

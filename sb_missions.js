@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.10.4 (game build 3.10.4, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+   v3.11.0: away missions roll for success (trait match 80%, assist 68%, ⭐ double match 92% +50% salvage, no match 34%), extra search/treat options in every room, Clean Sweep bonus, two-officer explainer; false-ending runner; story scenes after jumps; removeCrew; new crew neglect lines.
    v3.10.4: ship calls bar (who wants to talk / which deck needs you, with jumps left); requests lapse after 2 jumps (trust -5, twice: -8 and morale), deck incidents after 3 (deck-specific damage); short scenes show what happened while you weren't there.
    v3.10.0: card stripping opens a picture picker and confirms by name; Ion Baffle, Signal Scrub and Skip Coil items; fx.purgePush / fx.longJumps / fx.trustTrait; requires.trait / anyTrait / minCredits; crew-voice chips on choices; Echoes on the victory screen.
    v3.9.0: requirements gain anyFlags / logs / notLogs; fx.logId records named logs; log-unlocked choices tagged 📼 in events, talks and deck scenes.
@@ -883,7 +884,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.10.4',
+    VERSION: '3.11.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -1190,6 +1191,8 @@
         if (cd.credits) { r.credits = Math.max(0, r.credits + cd.credits); summary.push(`${cd.credits > 0 ? '+' : ''}${cd.credits} CR`); }
       }
 
+      /* v3.11: false endings — a scene that looks like the end, then the truth */
+      if (fx.falseEnding) { this.pendingFalseEnding = Object.assign({}, fx.falseEnding); }
       let trustMap = fx.trust || fx.officerTrustDelta;
       /* v3.10: trustTrait {Empathy: 4, Tactics: -3} — lands on every aboard officer who carries that trait */
       if (fx.trustTrait && typeof fx.trustTrait === 'object') {
@@ -1323,6 +1326,18 @@
         else { r.credits += 55; summary.push('+55 Credits'); }
       }
 
+      /* v3.11: an officer can leave the ship for good */
+      if (fx.removeCrew) {
+        const gone = cleanCid(fx.removeCrew);
+        const idx = r.crew.findIndex(c => cleanCid(c.id) === gone);
+        if (idx >= 0) {
+          const off = r.crew[idx];
+          r.crew.splice(idx, 1);
+          const sigs = new Set((off.cards || []).map(x => String(typeof x === 'object' ? x.id : x)));
+          r.deck = r.deck.filter(cidc => !sigs.has(String(cidc).replace(/\+$/, '')));
+          summary.push(`👋 ${off.name} left the ship`);
+        }
+      }
       if (fx.recruitCrew || fx.recruitNextCrew) {
         const ownedIds = r.crew.map(c => cleanCid(c.id));
         const storyCrew = (SB.story && Array.isArray(SB.story.crew)) ? SB.story.crew : [];
@@ -1339,6 +1354,7 @@
           const newOfficer = {
             id: cid,
             name: target.name,
+            shortName: target.shortName || '',
             role: target.role || 'Specialist Officer',
             trust: typeof target.trust === 'number' ? target.trust : 68,
             traits: (target.traits || ['Engineering']).slice(),
@@ -1610,6 +1626,12 @@
       const speakerOff = pickAboardOfficer(r, ev.speaker, '');
       const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: ev.id }, ch.fx || {});
       const logSummary = this.applyEffects(fxWithSub);
+      if (this.pendingFalseEnding) {
+        const fe = this.pendingFalseEnding; this.pendingFalseEnding = null;
+        this.clearActiveEncounter();
+        this.runFalseEnding(fe, ev);
+        return;
+      }
 
       const afterCinema = () => {
         if (ch.fx && ch.fx.nextNodeId && SB.story && Array.isArray(SB.story.nodes)) {
@@ -1683,6 +1705,17 @@
           })
         };
       }).filter(rObj => rObj && rObj.actions.length > 0);
+
+      /* v3.11: every compartment also offers a risky search and (once per mission) a chance to patch up the squad */
+      roomObjs.forEach((rm, ri) => {
+        if (rm.actions.some(a => a.id === '__search')) return;
+        rm.actions.push({ id: '__search', label: 'Search the compartment for anything worth taking', trait: ['Salvage', 'Engineering'],
+          preview: 'Credits and parts, maybe more. Stays in this room.', requiresCombo: null, hidden: false, repeatable: false,
+          fx: { stay: true, credits: 18 + ri * 6, squadDmg: 6, searchBonus: true } });
+        rm.actions.push({ id: '__patch', label: 'Hold position and treat the wounded', trait: ['Cryo-Med', 'Empathy', 'Ward-Craft'],
+          preview: 'Squad Integrity +18. Once per mission. Stays in this room.', requiresCombo: null, hidden: false, repeatable: false,
+          fx: { stay: true, squadHeal: 18, oncePerMission: 'patch' } });
+      });
 
       if (!roomObjs.length) return null;
       const entryIdx = (() => {
@@ -1818,10 +1851,20 @@
     actionAccess(act, leader, support, perkIds) {
       const has = (o, t) => !!o && (o.traits || []).some(x => String(x).toLowerCase() === String(t).toLowerCase());
       const comboOk = !act.requiresCombo || perkIds.includes(act.requiresCombo);
-      if (!act.trait) return { ok: comboOk, by: null, comboOk };
-      if (act.trait.some(t => has(leader, t))) return { ok: comboOk, by: 'leader', comboOk };
-      if (act.trait.some(t => has(support, t))) return { ok: comboOk, by: 'support', comboOk };
-      return { ok: false, by: null, comboOk };
+      if (!act.trait) return { ok: comboOk, by: null, comboOk, match: 'free' };
+      const L = act.trait.some(t => has(leader, t));
+      const S = act.trait.some(t => has(support, t));
+      /* v3.11: without the trait you can still try — it's just a gamble */
+      return { ok: comboOk, by: L ? 'leader' : S ? 'support' : null, comboOk, match: L && S ? 'both' : L ? 'leader' : S ? 'support' : 'none' };
+    },
+
+    /* v3.11: success odds for an order. Deeper rooms and a hurt squad make everything harder. */
+    awayChance(act, acc, aw) {
+      const base = { free: 0.86, both: 0.92, leader: 0.8, support: 0.68, none: 0.34 }[acc.match] || 0.5;
+      const depth = Math.max(0, (aw.visited || []).length - 1) * 0.04;
+      const hurt = aw.squadHp < 50 ? 0.1 : 0;
+      const actN = (SB.run && SB.run.act) ? (SB.run.act - 1) * 0.04 : 0;
+      return Math.max(0.12, Math.min(0.96, base - depth - hurt - actN));
     },
 
     analyzeAwayMissionForCrew(mission, crewList) {
@@ -1975,11 +2018,21 @@
           <div class="pill-row">${scanPills}</div>
         </div>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:8px;">${aw.mission.desc}</p>
+        <details class="kw-box" style="margin-bottom:8px;" ${r.flags && r.flags.away_help_seen ? '' : 'open'}>
+          <summary style="cursor:pointer;font-weight:800;color:var(--gold);">❓ How the two-officer team works</summary>
+          <div style="font-size:11.5px;line-height:1.5;margin-top:4px;">
+            <strong>Leader</strong> — their traits count fully: an order that matches one of them succeeds about <strong>80%</strong> of the time.<br>
+            <strong>Support</strong> (optional) — their traits count as an assist (<strong>~68%</strong>), and certain trait pairs unlock <strong>combo perks</strong>.<br>
+            <strong>⭐ Double match</strong> — if <em>both</em> officers cover an order, it succeeds <strong>~92%</strong> of the time and pays <strong>+50% salvage</strong>.<br>
+            <strong>No match</strong> — you can still try anything, but it's a gamble (<strong>~34%</strong>). A failed order still gets the team through, but costs a lot more Squad Integrity and most of the reward.<br>
+            Odds drop the deeper you go and when the squad is hurt. Finish with <strong>80%+ integrity</strong> for a 🏅 Clean Sweep bonus (credits and a free card upgrade).
+          </div>
+        </details>
         <div style="font-size:11px;font-weight:800;color:var(--gold);letter-spacing:0.06em;margin:4px 0 5px;">👤 SHUTTLE LEADER</div>
         <div class="grid-3">${r.crew.map(c => officerCard(c, 'leader')).join('')}</div>
         ${aw.mission.allowSupport && r.crew.length > 1 ? `
         <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 5px;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:11px;font-weight:800;color:var(--emerald);letter-spacing:0.06em;">🤝 SUPPORT OFFICER (OPTIONAL) — unlocks their traits as assists &amp; combo perks</span>
+          <span style="font-size:11px;font-weight:800;color:var(--emerald);letter-spacing:0.06em;">🤝 SUPPORT OFFICER (OPTIONAL) — adds their traits as assists; cover the same order as the leader for a ⭐ double match</span>
           <button data-action="pick-away-support" data-crew="" class="${support ? '' : 'btn-cyan'}" style="font-size:10.5px;padding:3px 8px;">${support ? 'Go without support' : '✓ No support'}</button>
         </div>
         <div class="grid-3">${r.crew.map(c => officerCard(c, 'support')).join('')}</div>
@@ -2018,16 +2071,20 @@
         const tgt = this.resolveRoomIdx(aw.mission, act.fx.next);
         const route = act.fx.complete ? '✓ EXTRACT POINT' : tgt >= 0 ? `→ ${aw.mission.rooms[tgt].name}${aw.visited.includes(tgt) ? ' (visited)' : ''}` : '';
         const comboName = act.requiresCombo ? ((perks.find(p => p.id === act.requiresCombo) || this.TRAIT_COMBOS.find(p => p.id === act.requiresCombo) || { name: act.requiresCombo }).name) : '';
-        const tag = used ? '✓ DONE'
+        const onceUsed = act.fx.oncePerMission && aw.once && aw.once[act.fx.oncePerMission];
+        const pct = Math.round(this.awayChance(act, acc, aw) * 100);
+        const tag = (used || onceUsed) ? '✓ DONE'
           : !acc.comboOk ? `🔒 Requires ${comboName} combo`
-          : !acc.ok ? `(Requires ${act.trait.join('/')})`
-          : act.requiresCombo ? `⚡ COMBO: ${comboName}`
-          : acc.by === 'support' ? `🤝 ASSIST: ${support.name.split(' ').pop()}`
-          : acc.by === 'leader' ? '✓ TRAIT MATCH' : '';
-        const enabled = acc.ok && !used;
+          : act.requiresCombo ? `⚡ COMBO: ${comboName} • ${pct}%`
+          : acc.match === 'both' ? `⭐ DOUBLE MATCH • ${pct}% • +50% salvage`
+          : acc.match === 'support' ? `🤝 ASSIST: ${support.name.split(' ').pop()} • ${pct}%`
+          : acc.match === 'leader' ? `✓ TRAIT MATCH • ${pct}%`
+          : acc.match === 'none' ? `⚠ NO ${act.trait.join('/').toUpperCase()} • ${pct}% gamble`
+          : `${pct}%`;
+        const enabled = acc.ok && !used && !onceUsed;
         const isSel = sel && sel.id === act.id;
         return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${enabled ? '' : 'disabled'}>
-          <strong style="color:${isSel ? 'var(--gold)' : enabled ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} <span style="font-size:10.5px;color:${acc.by === 'support' || act.requiresCombo ? '#6ee7b7' : 'inherit'};">${tag}</span></strong>
+          <strong style="color:${isSel ? 'var(--gold)' : enabled ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} <span style="font-size:10.5px;color:${acc.match === 'both' ? '#fde68a' : acc.match === 'none' ? '#fca5a5' : acc.by === 'support' || act.requiresCombo ? '#6ee7b7' : 'inherit'};">${tag}</span></strong>
           <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${SB.cleanPreview(act.preview)}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}</span>
         </button>`;
       }).join('');
@@ -2089,14 +2146,37 @@
 
       /* Combo perks scale the raw outcome before it is applied */
       const fx = Object.assign({}, act.fx || {});
+      /* v3.11: roll for it */
+      const chance = this.awayChance(act, acc, aw);
+      const success = Math.random() < chance;
+      aw.rolls = aw.rolls || { ok: 0, fail: 0 };
+      aw.rolls[success ? 'ok' : 'fail'] += 1;
+      if (fx.oncePerMission) { aw.once = aw.once || {}; aw.once[fx.oncePerMission] = true; }
+      const stay = !!fx.stay; delete fx.stay; delete fx.oncePerMission;
+      const searchBonus = !!fx.searchBonus; delete fx.searchBonus;
+      const heal = fx.squadHeal || 0; delete fx.squadHeal;
+      if (success) {
+        if (acc.match === 'both') {
+          ['credits', 'souls', 'fuel'].forEach(k => { if (fx[k] > 0) fx[k] = Math.round(fx[k] * 1.5); });
+          aw.lootLog.push('⭐ Double match');
+        }
+        if (searchBonus && Math.random() < 0.3) { fx.fuel = (fx.fuel || 0) + 1; }
+        if (heal) { const h = Math.min(100 - aw.squadHp, heal); aw.squadHp += h; if (h) aw.lootLog.push(`🩹 +${h}% Squad`); }
+      } else {
+        /* a failed order still gets you through — at a price, and with less to show for it */
+        ['credits', 'souls', 'fuel', 'maxHull'].forEach(k => { if (fx[k] > 0) fx[k] = Math.floor(fx[k] * 0.3); });
+        delete fx.addCard; delete fx.upgradeRandom;
+        fx.squadDmg = Math.max(12, Math.round((fx.squadDmg || 0) * 2 + 6));
+        aw.lootLog.push(`✖ ${act.label.split(' ').slice(0, 3).join(' ')}… went wrong`);
+      }
       if (fx.credits > 0 && pfx.creditMult !== 1) fx.credits = Math.round(fx.credits * pfx.creditMult);
       if (fx.souls > 0 && pfx.soulsMult !== 1) fx.souls = Math.round(fx.souls * pfx.soulsMult);
       let dmg = fx.squadDmg ? Math.round(fx.squadDmg * pfx.squadDmgMult) : 0;
       if (dmg > 0 && pfx.firstHitShield && !aw.shieldUsed) { aw.shieldUsed = true; dmg = 0; aw.lootLog.push('🛡️ Ward Line absorbed a hit'); }
       delete fx.squadDmg;
-      const nextIdx = fx.complete ? -1 : this.resolveRoomIdx(aw.mission, fx.next);
+      const nextIdx = stay ? aw.roomIdx : (fx.complete ? -1 : this.resolveRoomIdx(aw.mission, fx.next));
       delete fx.next; delete fx.nextRoom;
-      const isComplete = !!fx.complete || nextIdx < 0;
+      const isComplete = !stay && (!!fx.complete || nextIdx < 0);
       delete fx.complete;
 
       if (dmg > 0) { aw.squadHp = Math.max(0, aw.squadHp - dmg); SB.Audio.playSfx('kinetic'); }
@@ -2107,6 +2187,8 @@
       const gained = this.applyEffects(fx);
       const roomScenes = (this.pendingCutsceneQueue || []).splice(0);
       if (gained.length) aw.lootLog.push(...gained);
+      aw.lastResult = { ok: success, label: act.label, pct: Math.round(chance * 100), dmg };
+      if (SB.toast) SB.toast(success ? `✅ <strong>${act.label}</strong> — success (${Math.round(chance * 100)}%)` : `✖ <strong>${act.label}</strong> went wrong (${Math.round(chance * 100)}% odds) • Squad -${dmg}%`, 3400);
 
       if (aw.squadHp <= 0) {
         r.hull = Math.max(1, r.hull - 7);
@@ -2134,6 +2216,12 @@
         const trust = { [aw.leaderId]: 6 + pfx.trustBonus };
         if (support) trust[cleanCid(support.id)] = 4 + pfx.trustBonus;
         const clearFx = { trust, _sceneId: 'away_' + (aw.missionId || aw.id || aw.title || 'mission') };
+        /* v3.11: how cleanly you did it matters */
+        let grade = '';
+        if (aw.squadHp >= 80) { grade = '🏅 CLEAN SWEEP'; clearFx.credits = 40 + r.act * 15; clearFx.upgradeRandom = 'any'; trust[aw.leaderId] += 2; if (support) trust[cleanCid(support.id)] += 2; }
+        else if (aw.squadHp >= 50) { grade = '✔ SOLID WORK'; clearFx.credits = 15 + r.act * 5; }
+        else if (aw.squadHp < 30) { grade = '🩸 BLOODIED'; clearFx.morale = -4; }
+        if (grade) aw.lootLog.unshift(grade + ` (${aw.squadHp}% squad)`);
         if (pfx.clearFuel) clearFx.fuel = pfx.clearFuel;
         if (pfx.clearHull) clearFx.hull = pfx.clearHull;
         const trustGain = this.applyEffects(clearFx);
@@ -2668,7 +2756,11 @@
       lyra: ["Never mind. I talked to the Viper instead. It's a good listener.", "Ghost Wing had a CO who never had time either. We don't talk about him."],
       orin: ["I'll pray on it alone, then. The silence answers too, sometimes.", "I sang my question to the dome instead. It was kinder than I expected you to be."],
       rook: ["Noted. Ledger's got a column for that now.", "Second line in the ledger with your name on it, Boss. I don't like that column."],
-      nephalia: ["I kept the vigil candle lit for you. It burned down.", "A Vigil-Keeper learns who listens. I'm learning."]
+      nephalia: ["I kept the vigil candle lit for you. It burned down.", "A Vigil-Keeper learns who listens. I'm learning."],
+      tamsin: ["It's fine. I'll just check the warheads again. They don't mind me.", "I wanted to tell you something about Day 0. I'll tell someone else."],
+      varga: ["Noted. I'm used to my findings not being read.", "That's twice. I'll put the next one in writing and you can not read that too."],
+      okoro: ["Fine. Calder taught me to carry things on my own.", "I'm starting to think I know exactly what kind of captain you are."],
+      wren: ["Wow. Okay. Ghosted by a warship. That's new.", "Everybody on this ship wants something from me. Nobody wants to hear anything."]
     },
     DECK_NEGLECT: {
       bridge: { chyron: 'BRIDGE DECK 01 // UNANSWERED', narr: "No one made the call, so everyone made their own. Two watch officers came to blows over the plot, and the night shift saw it.", fx: { morale: -8 }, crewTrust: -3, pool: ['kael', 'lyra', 'rook'] },
@@ -2698,7 +2790,21 @@
         }
       }
       const q = r.neglectQueue.splice(0);
-      if (!q.length) { SB.saveAll(); return done(); }
+      /* v3.11: mid-act story scenes, at most one per jump, after any neglect scene */
+      const storyThen = (next) => {
+        const sb = this.pickStoryBeat();
+        if (!sb) return next();
+        r.flags['seen_' + sb.id] = true;
+        SB.saveAll();
+        const res = SB.Cutscene.resolveCutsceneObj ? SB.Cutscene.resolveCutsceneObj(sb, { run: r, shipName: r.shipName, souls: r.souls }) : null;
+        if (!res || !res.beats.length) return next();
+        SB.closeModal();
+        SB.Cutscene.play(res.beats, next);
+      };
+      const origCb = cb;
+      const finalDone = () => { if (typeof origCb === 'function') origCb(); };
+      if (!q.length) { SB.saveAll(); return storyThen(finalDone); }
+      cb = () => storyThen(finalDone);
       const beats = [];
       const sums = [];
       q.forEach(item => {
@@ -2733,8 +2839,58 @@
       SB.saveAll();
       if (SB.renderConvoyHUD) SB.renderConvoyHUD();
       if (r.hull <= 0 && SB.Combat && SB.Combat.triggerDefeat) { SB.Combat.triggerDefeat(); return; }
-      if (beats.length && SB.Cutscene && typeof SB.Cutscene.play === 'function') { SB.closeModal(); SB.Cutscene.play(beats, done); }
-      else done();
+      const fin = () => { if (typeof cb === 'function') cb(); };
+      if (beats.length && SB.Cutscene && typeof SB.Cutscene.play === 'function') { SB.closeModal(); SB.Cutscene.play(beats, fin); }
+      else fin();
+    },
+
+    /* v3.11: FALSE ENDINGS — it looks like the credits. It isn't. */
+    runFalseEnding(fe, ev) {
+      const r = SB.run;
+      if (!r) return;
+      const cs = (SB.story && Array.isArray(SB.story.cutscenes)) ? SB.story.cutscenes.find(c => c.id === fe.cutscene) : null;
+      const res = cs && SB.Cutscene.resolveCutsceneObj ? SB.Cutscene.resolveCutsceneObj(cs, { run: r, shipName: r.shipName, souls: r.souls }) : null;
+      const after = () => {
+        if (fe.mode === 'twist') {
+          if (fe.after) this.applyEffects(fe.after);
+          SB.saveAll();
+          if (r.hull <= 0) { SB.Combat.triggerDefeat(); return; }
+          if (fe.combat) { SB.closeModal(); SB.Combat.startEncounter('elite', ev && ev.artId ? ev.artId : 'bg_act' + r.act, false, fe.combat); return; }
+          SB.closeModal(); SB.renderConvoyHUD && SB.renderConvoyHUD();
+          return;
+        }
+        const a = SB.state.archive;
+        a.falseEndings = a.falseEndings || {};
+        const isNew = !a.falseEndings[fe.id];
+        a.falseEndings[fe.id] = true;
+        if (fe.log && SB.Combat && SB.Combat.unlockBlackBoxLog) SB.Combat.unlockBlackBoxLog(fe.log);
+        if (fe.logId) { a.logIds = a.logIds || []; if (a.logIds.indexOf(fe.logId) < 0) a.logIds.push(fe.logId); }
+        let echoes = SB.awardEchoes ? SB.awardEchoes(r, false) : 0;
+        if (isNew && SB.tachyon) { const t = SB.tachyon(); t.echoes += 3; t.earned = (t.earned || 0) + 3; echoes += 3; }
+        a.loops += 1;
+        SB.run = null;
+        SB.saveAll();
+        const found = Object.keys(a.falseEndings).length;
+        SB.openModal(`FALSE ENDING // ${fe.title || 'THE END?'}`, `
+          <div class="card-box" style="border-color:#a78bfa;">
+            <p style="font-size:13.5px;line-height:1.6;color:#e9d5ff;">${fe.text || 'The Black-Box hums. Somewhere, a timeline folds shut.'}</p>
+            <div class="pill-row" style="margin-top:10px;"><span class="pill" style="border-color:#a78bfa;color:#ddd6fe;">📼 ${isNew ? 'NEW ' : ''}FALSE ENDING • ${found} found</span></div>
+          </div>
+          ${echoes && SB.echoesLine ? SB.echoesLine(echoes) : ''}
+        `, `<button data-action="defeat-reset" class="btn-gold">🔁 THE BLACK-BOX REWINDS</button>`, { lockClose: true });
+      };
+      if (res && res.beats.length) { SB.closeModal(); SB.Cutscene.play(res.beats, after); }
+      else after();
+    },
+
+    pickStoryBeat() {
+      const r = SB.run;
+      if (!r || !SB.story || !Array.isArray(SB.story.cutscenes)) return null;
+      const jia = r.jumpsInAct || 0;
+      const list = SB.story.cutscenes.filter(c => c && String(c.trigger) === 'story_beat' && (+c.act || 1) === r.act && !r.flags['seen_' + c.id]
+        && (c.atJump || 0) <= jia && (!c.requires || SB.Cutscene.matchesCutsceneReq(c.requires, r)));
+      list.sort((a, b) => (a.atJump || 0) - (b.atJump || 0));
+      return list[0] || null;
     },
 
     countActiveDeckQuests() {
@@ -3581,7 +3737,7 @@
           SB.closeModal();
         }
       },
-      'launch-away-team': () => {
+      'launch-away-team': () => { if (SB.run) SB.run.flags.away_help_seen = true;
         if (Missions.away) {
           SB.Audio.playSfx('airlock');
           Missions.away.launched = true;

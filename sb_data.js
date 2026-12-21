@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.10.3 (game build 3.10.3, 2026-12-19)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.11.0 (game build 3.11.0, 2026-12-20)
+   v3.11.0: Plating renamed Shield Regen (🔋); card cost audit (Rolling Broadside 2⚡, Choir Beam 2⚡, Siege Torpedo 2⚡, Entropy Beam, Recovery Dock, Coolant Vent, Jax Scrap Rig trimmed); officer card offers rotate; Vanguard Deflector 8; glossary: Starbreaker, Threat rises, Solar Charge.
    v3.10.3: STATUS_ICONS (one icon per status; Jammed is now 📵, Plating 🔩); new 🔣 Battle Icons glossary section.
    v3.10.2: Plating keyword explains the cap (8) and wear; Autoloader built-in Plating 3; Twin Flak 5×2, Capacitor Bank 8 shields, Rolling Broadside 8 dmg / 5 shields.
    v3.10.0: enemyScale() (per-act HP/damage from SB.BALANCE); ship balance (Vanguard 96 hull, 7-shield Deflector, 7-damage PDC, Autoloader +2 Plating; Spectre cloak 2 shields + Evasion, 3 cloaks); Evasion fades each turn; manual: Purge Wave lore, Berth Codes, Hyperlanes, Long Jump, Tachyon Echoes, Crew Voices.
@@ -30,7 +31,7 @@
   const KEYWORDS = {
     'Shields': 'Temporary hexagonal energy barrier that absorbs incoming damage until the start of your next turn.',
     'Power': 'Boosts damage dealt by every Weapon card hit by +X for the rest of combat.',
-    'Plating': 'Reinforced hull bulkheads: grants +X Shields at the end of each of your turns, then wears down by 1. Maximum 8. Plating built into your ship (Reactive Hull, Autoloader) never wears below its starting value.',
+    'Shield Regen': 'Reinforced hull bulkheads: grants +X Shields at the end of each of your turns, then wears down by 1. Maximum 8. Shield Regen built into your ship (Reactive Hull, Autoloader) never wears below its starting value.',
     'Exposed': 'Target takes +50% extra weapon damage from hits. Decreases by 1 each turn.',
     'Jammed': 'Target deals 25% less weapon damage with attacks (📵). Decreases by 1 each turn.',
     'Plasma Burn': 'Superheated hull fire: deals X damage directly to Hull at start of enemy turn, then decreases by 1.',
@@ -63,7 +64,7 @@
 
   /* v3.10.3: one icon per battle status, used everywhere in combat (bars, pills, inspectors, glossary) */
   const STATUS_ICONS = {
-    'Energy': '⚡', 'Shields': '🛡', 'Plating': '🔩', 'Power': '⚔', 'Evasion': '👻', 'Exposed': '🎯', 'Jammed': '📵',
+    'Energy': '⚡', 'Shields': '🛡', 'Shield Regen': '🔋', 'Power': '⚔', 'Evasion': '👻', 'Exposed': '🎯', 'Jammed': '📵',
     'Plasma Burn': '🔥', 'Crippled': '🪝', 'Wing Focus': '🚀', 'Morale': '⚖️', 'Thorns': '🌵', 'Hull': '❤️',
     'Solar Flare': '⚛️', 'Void Shell': '⚛️', 'Apex Singularity': '⚛️'
   };
@@ -74,7 +75,7 @@
       '❤️ Hull': 'The number inside the big bar under a ship. At 0 that ship is destroyed. The bar turns amber below 50% and red below 25%.',
       '🛡 Shields': 'The thin blue bar above the hull bar. Absorbs damage before Hull. Yours reset at the start of each of your turns.',
       '⚡ Energy': 'Shown as ⚡ 2/3 above your hand. Pays for cards; refills every turn. Only ever used for Energy.',
-      '🔩 Plating': 'Gives that many Shields at the end of each of your turns, then wears down by 1 (max 8). Built-in ship plating never wears away.',
+      '🔋 Shield Regen': 'Gives that many Shields at the end of each of your turns, then wears down by 1 (max 8). Built-in Shield Regen never wears away.',
       '⚔ Power': 'Every weapon hit deals this much extra damage for the rest of the fight.',
       '👻 Evasion': 'Each stack completely dodges one incoming hit. Fades when your next turn begins.',
       '🎯 Exposed': 'Takes +50% weapon damage. Counts down by 1 each turn.',
@@ -88,19 +89,21 @@
       'Enemy intent badge': 'The badge above each enemy says what it will do on its turn: ⚔ 12 = attack for 12 (x2 = twice), 🛡 = shields up, 🚀 = launches a drone.'
     } },
     { title: '🚀 Convoy & Resources (top bar on the Star Chart)', items: {
-      'Hull ❤️': 'Your flagship\'s health. Enemies, the Purge Wave and 0-fuel jumps damage it. If it reaches 0 the run ends (see Tachyon Loops). Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Drift & Scavenge (+5) and automatically (+25%) after each boss.',
-      'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Drift & Scavenge (+2).',
+      'Hull ❤️': 'Your flagship\'s health. Enemies, the Purge Wave and 0-fuel jumps damage it. If it reaches 0 the run ends (see Tachyon Loops). Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Solar Charge (+5) and automatically (+25%) after each boss.',
+      'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Solar Charge (+2).',
       'Cryo-Souls 🧬': 'The sleeping civilians you are carrying — the people this whole journey is for. The Purge Wave and 0-fuel jumps kill them; rescues add more. Your ending tells you how many made it, so treat it as your score.',
       'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Purge Wave hits, on 0-fuel jumps and after harsh decisions.',
       'Credits 💳': 'Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel, or to remove cards you don\'t want. Earned from battles, boarding, salvage and events.',
       'Sector 🌌': 'Which Act you are in (1–3) and how far across that Act\'s star chart you have travelled. Beat the 👑 Sector Warden at the far end to move to the next Act.',
-      'Purge Wave 🚨': 'ARCHON-ZERO enforcing the evacuation manifest: a front of mirror-lances and hunter drones sweeping inward behind the fleeing convoys, destroying every ship without a berth code for the Aperture. Vault 07\'s codes were revoked when you refused to jettison it, so it is hunting you. It advances every jump (faster on 0-fuel jumps); detours and Drift & Scavenge let it catch up. If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and a Purge Hunter fight. After it sweeps you it stalls for one jump while it re-acquires you — that is your window to break away. Push it back with ✦ hyperlanes, ⏭ Long Jumps, 📡 Ion Baffles (markets), a drydock Signal Scrub, and some story choices.',
-      'Berth Codes': 'The Aperture evacuation runs on a manifest: every ship with a berth code is allowed through, and ARCHON\'s Purge Wave leaves it alone. The Syndicate sells codes, raiders pull them from wrecks, and Navy ships carry their own — which is why merchants and pirates go about their business while the wave rolls past them. Vault 07\'s codes were revoked the day you refused Order 00.',
+      'Purge Wave 🚨': 'ARCHON-ZERO executing Order 00: a front of mirror-lances and hunter drones sweeping inward toward the Aperture, destroying every ship without a berth code. Your codes were revoked on Day 9 because your ship fired the Starbreaker round and the Admiralty wants no witnesses, so it is hunting you. It advances every jump (faster on 0-fuel jumps); detours and Solar Charge let it catch up. If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and a Purge Hunter fight. After it sweeps you it stalls for one jump while it re-acquires you — that is your window to break away. Push it back with ✦ hyperlanes, ⏭ Long Jumps, 📡 Ion Baffles (markets), a drydock Signal Scrub, and some story choices.',
+      'Berth Codes': 'The Aperture evacuation runs on a manifest: every ship with a berth code is allowed through, and ARCHON\'s Purge Wave leaves it alone. The Syndicate sells codes, raiders pull them from wrecks, and Navy ships carry their own — which is why merchants and pirates go about their business while the wave rolls past them. Your codes were revoked the day you refused Order 00 and kept the ship and its sleepers.',
       'Hyperlane ✦': 'A long gold lane on the star chart that skips over a column of stars. Costs 2 ⛽ instead of 1, but the Purge Wave only advances one step — the best way to pull ahead of it on the map.',
       'Long Jump ⏭': 'Skip a stop: jump to any star exactly two jumps away for 2 ⛽ while the Purge Wave advances only one step. Limited charges per run: the ⏳ Tachyon Skip Drive upgrade, a Tachyon Skip Coil at some Black Markets, and a few salvaged jump cores.',
       'Tachyon Echoes ⏳': 'Earned every time a run ends — 1 per run, +2 per act reached, +1 per elite, +2 per boss, +5 for a victory. Spend them in the ⏳ Tachyon Box on the title screen for permanent upgrades: more fuel, hull, Long Jumps, a head start on the Purge Wave and more. Most first runs end in failure; each one makes the next one stronger.',
       'Crew Voices 🗣': 'Some choices only appear because a particular officer (or someone with a particular trait) is aboard. Taking one sides with them, and an officer who sees it differently will remember. Different crews see different options in the same crisis.',
-      'Drift & Scavenge ⏳': 'Hold position for one cycle instead of jumping: +2 Fuel and +5 Hull, but the Purge Wave gains on you.',
+      'Starbreaker': 'The Admiralty\'s star-killer weapon. Forty days ago your ship fired one round into Solarius\'s sun as a \'calibration test\'. The sun is now coming apart from the inside. A second round sits in Hold 00.',
+      'Threat rises': 'Enemies get tougher the deeper you push into each act, and again in each new act. Rushing straight for the boss leaves you too weak for it: take detours, fight, upgrade and recruit to keep up.',
+      'Solar Charge ☀️': 'Stop for one cycle instead of jumping and unfurl the solar sails. The wounded sun is throwing off so much energy that you charge +2 Fuel while drones weld +5 Hull. The Purge Wave gains on you while you sit still.',
       'Faction Reputation': 'Your standing with the Rim Syndicate, the Void Choir and the Free Navy. At 25+ a faction sends a ship to strike every enemy (12 damage) and shield you (+10) at the start of Elite and Boss battles. Showing mercy when boarding raises it; scuttling ships lowers it.'
     } },
     { title: '👥 Crew', items: {
@@ -155,7 +158,7 @@
       id: 'vanguard', name: 'Vanguard-Class Dreadnought', sprite: 'ship_vanguard',
       hp: 96, fuel: 7, subsys: 'autoloader', maxBays: 2,
       tag: '3.1km Heavy Spinal & Dorsal/Ventral Broadside Dreadnought',
-      desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Excels at Plating fortification and kinetic Shield-Ram slams.',
+      desc: 'Bolts heavy spinal rail-lances, dorsal PDCs, and ventral siege batteries to armored hardpoints. Excels at Shield Regen fortification and kinetic Shield-Ram slams.',
       starter: ['v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_autocannon','v_deflector','v_deflector','v_deflector','v_deflector','v_railgun']
     },
     {
@@ -308,11 +311,11 @@
 
   /* 4. FLAGSHIP SUBSYSTEMS (RELICS) */
   const SUBSYSTEMS = {
-    autoloader: { id: 'autoloader', name: 'Autoloader Munitions Feed', icon: '⚙️', tier: 'starter', price: 140, desc: 'Every battle: start with +3 Plating that never wears down (+3 Shields each turn end). Turn 1: draw +1 extra card and gain +4 Shields.' },
+    autoloader: { id: 'autoloader', name: 'Autoloader Munitions Feed', icon: '⚙️', tier: 'starter', price: 140, desc: 'Every battle: start with +3 Shield Regen that never wears down (+3 Shields each turn end). Turn 1: draw +1 extra card and gain +4 Shields.' },
     cloak_coil: { id: 'cloak_coil', name: 'Phase-Cloak Emitter', icon: '👻', tier: 'starter', price: 140, desc: 'Start every battle cloaked with +1 Evasion (dodges the first enemy hit).' },
     flight_uplink: { id: 'flight_uplink', name: 'Automated Flight Deck', icon: '🛫', tier: 'starter', price: 140, desc: 'Turn 1 of every battle: Open Hangar Bay 1 and auto-launch 1 Viper Fighter.' },
     tachyon_prism: { id: 'tachyon_prism', name: 'Tachyon Horizon Prism', icon: '⚛️', tier: 'starter', price: 140, desc: 'The first time you enter a Stance each battle, gain +1⚡ Energy and Draw 1 card.' },
-    reactive_hull: { id: 'reactive_hull', name: 'Reactive Titanium Bulkheads', icon: '🛡️', tier: 'common', price: 135, desc: 'Start every battle with +2 Plating (+2 Shields at the end of every turn).' },
+    reactive_hull: { id: 'reactive_hull', name: 'Reactive Titanium Bulkheads', icon: '🛡️', tier: 'common', price: 135, desc: 'Start every battle with +2 Shield Regen (+2 Shields at the end of every turn).' },
     magnetic_rails: { id: 'magnetic_rails', name: 'Superconducting Rail Coils', icon: '⚡', tier: 'common', price: 145, desc: 'Start every battle with +1 Power (+1 damage on every weapon hit).' },
     cryo_capacitor: { id: 'cryo_capacitor', name: 'Zero-Kelvin Capacitor', icon: '❄️', tier: 'uncommon', price: 165, desc: 'Turn 1 of every battle: Gain +1⚡ bonus Reactor Energy.' },
     boarding_clamps: { id: 'boarding_clamps', name: 'Magnetic Boarding Grapples', icon: '🪝', tier: 'uncommon', price: 155, desc: 'Enemy Engines cripple at 35% Hull (instead of 25%) and Boarding yields +25 extra Credits.' },
@@ -346,8 +349,8 @@
     v_deflector: {
       id: 'v_deflector', name: 'Deflector Grid', ship: 'vanguard', type: 'system', rarity: 'starter',
       cost: 1, target: 'self', art: 'card_shield', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 7 }, desc: 'Raise +7 Shields.',
-      up: { fx: { shield: 10 }, desc: 'Raise +10 Shields.' }
+      fx: { shield: 8 }, desc: 'Raise +8 Shields.',
+      up: { fx: { shield: 11 }, desc: 'Raise +11 Shields.' }
     },
     v_railgun: {
       id: 'v_railgun', name: 'Heavy Gauss Railgun', ship: 'vanguard', type: 'weapon', rarity: 'starter',
@@ -388,8 +391,8 @@
     v_reactive_slam: {
       id: 'v_reactive_slam', name: 'Bulkhead Bracing', ship: 'vanguard', type: 'system', rarity: 'common',
       cost: 1, target: 'self', art: 'card_armor', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 6, plating: 1 }, desc: 'Gain +6 Shields and +1 Plating.',
-      up: { fx: { shield: 9, plating: 2 }, desc: 'Gain +9 Shields and +2 Plating.' }
+      fx: { shield: 6, plating: 1 }, desc: 'Gain +6 Shields and +1 Shield Regen.',
+      up: { fx: { shield: 9, plating: 2 }, desc: 'Gain +9 Shields and +2 Shield Regen.' }
     },
     v_salvo_loader: {
       id: 'v_salvo_loader', name: 'Torpedo Magazine Pod', ship: 'vanguard', type: 'weapon', rarity: 'uncommon',
@@ -400,14 +403,14 @@
     v_ablative: {
       id: 'v_ablative', name: 'Ablative Bulkheads', ship: 'vanguard', type: 'module', rarity: 'uncommon',
       cost: 1, target: 'self', art: 'card_armor', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { plating: 3, shield: 4, exhaust: true }, desc: 'Gain +3 Plating and +4 Shields. Single-Use.',
-      up: { fx: { plating: 4, shield: 7, exhaust: true }, desc: 'Gain +4 Plating and +7 Shields. Single-Use.' }
+      fx: { plating: 3, shield: 4, exhaust: true }, desc: 'Gain +3 Shield Regen and +4 Shields. Single-Use.',
+      up: { fx: { plating: 4, shield: 7, exhaust: true }, desc: 'Gain +4 Shield Regen and +7 Shields. Single-Use.' }
     },
     v_vent_coolant: {
       id: 'v_vent_coolant', name: 'Emergency Coolant Vent', ship: 'vanguard', type: 'system', rarity: 'uncommon',
       cost: 0, target: 'self', art: 'card_reactor', mount: null, sfx: 'emp', vfx: 'buff',
-      fx: { selfHp: 3, energy: 2, draw: 2, exhaust: true }, desc: 'Lose 3 Hull HP. Gain +2⚡ Energy and Draw 2 cards. Single-Use.',
-      up: { fx: { selfHp: 2, energy: 2, draw: 3, exhaust: true }, desc: 'Lose 2 Hull HP. Gain +2⚡ Energy and Draw 3 cards. Single-Use.' }
+      fx: { selfHp: 4, energy: 1, draw: 2, exhaust: true }, desc: 'Lose 4 Hull HP. Gain +1⚡ Energy and Draw 2 cards. Single-Use.',
+      up: { fx: { selfHp: 3, energy: 2, draw: 2, exhaust: true }, desc: 'Lose 3 Hull HP. Gain +2⚡ Energy and Draw 2 cards. Single-Use.' }
     },
     v_siege_lance: {
       id: 'v_siege_lance', name: 'Siege Spinal Lance', ship: 'vanguard', type: 'weapon', rarity: 'rare',
@@ -417,9 +420,9 @@
     },
     v_broadside: {
       id: 'v_broadside', name: 'Rolling Broadside', ship: 'vanguard', type: 'weapon', rarity: 'common',
-      cost: 1, target: 'all', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
-      fx: { dmg: 8, shield: 5 }, desc: 'Ventral Mount. Deal 8 damage to ALL enemies and gain +5 Shields.',
-      up: { fx: { dmg: 11, shield: 7 }, desc: 'Ventral Mount. Deal 11 damage to ALL enemies and gain +7 Shields.' }
+      cost: 2, target: 'all', art: 'card_cannon', mount: 'ventral_turret', sfx: 'kinetic', vfx: 'tracer',
+      fx: { dmg: 9, shield: 7 }, desc: 'Ventral Mount. Deal 9 damage to ALL enemies and gain +7 Shields.',
+      up: { fx: { dmg: 12, shield: 9 }, desc: 'Ventral Mount. Deal 12 damage to ALL enemies and gain +9 Shields.' }
     },
     v_overdrive: {
       id: 'v_overdrive', name: 'Weapons Overdrive', ship: 'vanguard', type: 'module', rarity: 'uncommon',
@@ -448,8 +451,8 @@
     v_counter_battery: {
       id: 'v_counter_battery', name: 'Counter-Battery Core', ship: 'vanguard', type: 'module', rarity: 'uncommon',
       cost: 2, target: 'self', art: 'card_armor', mount: 'dorsal_turret', sfx: 'shieldUp', vfx: 'shield',
-      fx: { plating: 3, thorns: 4, exhaust: true }, desc: 'Gain +3 Plating and deal 4 counter-damage whenever hit. Single-Use.',
-      up: { fx: { plating: 4, thorns: 6, exhaust: true }, desc: 'Gain +4 Plating and deal 6 counter-damage whenever hit. Single-Use.' }
+      fx: { plating: 3, thorns: 4, exhaust: true }, desc: 'Gain +3 Shield Regen and deal 4 counter-damage whenever hit. Single-Use.',
+      up: { fx: { plating: 4, thorns: 6, exhaust: true }, desc: 'Gain +4 Shield Regen and deal 6 counter-damage whenever hit. Single-Use.' }
     },
     v_omega_salvo: {
       id: 'v_omega_salvo', name: 'Omega Torpedo Salvo', ship: 'vanguard', type: 'weapon', rarity: 'rare',
@@ -516,8 +519,8 @@
     s_phantom_coil: {
       id: 's_phantom_coil', name: 'Mirage Emitter Core', ship: 'spectre', type: 'module', rarity: 'rare',
       cost: 1, target: 'self', art: 'card_stealth', mount: null, sfx: 'confirm', vfx: 'buff',
-      fx: { plating: 2, evasion: 1, power: 1, exhaust: true }, desc: 'Gain +2 Plating, +1 Evasion, and +1 Power. Single-Use.',
-      up: { fx: { plating: 3, evasion: 2, power: 1, exhaust: true }, desc: 'Gain +3 Plating, +2 Evasion, and +1 Power. Single-Use.' }
+      fx: { plating: 2, evasion: 1, power: 1, exhaust: true }, desc: 'Gain +2 Shield Regen, +1 Evasion, and +1 Power. Single-Use.',
+      up: { fx: { plating: 3, evasion: 2, power: 1, exhaust: true }, desc: 'Gain +3 Shield Regen, +2 Evasion, and +1 Power. Single-Use.' }
     },
     s_ambush: {
       id: 's_ambush', name: 'Decloak Ambush', ship: 'spectre', type: 'weapon', rarity: 'common',
@@ -632,8 +635,8 @@
     c_combat_air_patrol: {
       id: 'c_combat_air_patrol', name: 'CAP Flak Matrix', ship: 'sovereign', type: 'system', rarity: 'common',
       cost: 1, target: 'self', art: 'card_shield', mount: 'hangar_bay', sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 6, plating: 2 }, desc: 'Establish Combat Air Patrol: Gain +6 Shields and +2 Plating.',
-      up: { fx: { shield: 9, plating: 3 }, desc: 'Establish Combat Air Patrol: Gain +9 Shields and +3 Plating.' }
+      fx: { shield: 6, plating: 2 }, desc: 'Establish Combat Air Patrol: Gain +6 Shields and +2 Shield Regen.',
+      up: { fx: { shield: 9, plating: 3 }, desc: 'Establish Combat Air Patrol: Gain +9 Shields and +3 Shield Regen.' }
     },
     c_bomber_wing: {
       id: 'c_bomber_wing', name: 'Heavy Strike Sortie', ship: 'sovereign', type: 'system', rarity: 'rare',
@@ -698,8 +701,8 @@
     c_emergency_dock: {
       id: 'c_emergency_dock', name: 'Combat Recovery Dock', ship: 'sovereign', type: 'system', rarity: 'uncommon',
       cost: 0, target: 'self', art: 'card_reactor', mount: 'hangar_bay', sfx: 'hangar', vfx: 'shield',
-      fx: { special: 'recall_craft', energy: 2, shield: 7 }, desc: 'Recall oldest active craft into hangar to gain +2⚡ Energy & +7 Shields.',
-      up: { fx: { special: 'recall_craft', energy: 2, shield: 11, draw: 1 }, desc: 'Recall oldest craft to gain +2⚡ Energy, +11 Shields & Draw 1.' }
+      fx: { special: 'recall_craft', energy: 1, shield: 5 }, desc: 'Recall oldest active craft into hangar to gain +1⚡ Energy & +5 Shields.',
+      up: { fx: { special: 'recall_craft', energy: 2, shield: 6 }, desc: 'Recall oldest craft to gain +2⚡ Energy & +6 Shields.' }
     },
     c_drone_foundry: {
       id: 'c_drone_foundry', name: 'Automated Flight Foundry', ship: 'sovereign', type: 'module', rarity: 'rare',
@@ -772,14 +775,14 @@
     a_void_siphon_card: {
       id: 'a_void_siphon_card', name: 'Entropy Belly Beam', ship: 'aeon', type: 'weapon', rarity: 'uncommon',
       cost: 1, target: 'enemy', art: 'card_void', mount: 'ventral_turret', sfx: 'plasma', vfx: 'ion_arc',
-      fx: { dmg: 7, burn: 4, draw: 1 }, desc: 'Ventral Mount. Deal 7 damage, 4 Plasma Burn, and Draw 1 card.',
-      up: { fx: { dmg: 10, burn: 6, draw: 1 }, desc: 'Ventral Mount. Deal 10 damage, 6 Plasma Burn, and Draw 1 card.' }
+      fx: { dmg: 6, burn: 3 }, desc: 'Ventral Mount. Deal 6 damage and 3 Plasma Burn.',
+      up: { fx: { dmg: 8, burn: 4, draw: 1 }, desc: 'Ventral Mount. Deal 8 damage, 4 Plasma Burn, and Draw 1 card.' }
     },
     a_prism_array: {
       id: 'a_prism_array', name: 'Tachyon Relay Array', ship: 'aeon', type: 'module', rarity: 'uncommon',
       cost: 1, target: 'self', art: 'card_reactor', mount: null, sfx: 'confirm', vfx: 'buff',
-      fx: { plating: 2, power: 1, draw: 1, exhaust: true }, desc: 'Gain +2 Plating, +1 Power, and Draw 1 card. Single-Use.',
-      up: { fx: { plating: 3, power: 2, draw: 1, exhaust: true }, desc: 'Gain +3 Plating, +2 Power, and Draw 1 card. Single-Use.' }
+      fx: { plating: 2, power: 1, draw: 1, exhaust: true }, desc: 'Gain +2 Shield Regen, +1 Power, and Draw 1 card. Single-Use.',
+      up: { fx: { plating: 3, power: 2, draw: 1, exhaust: true }, desc: 'Gain +3 Shield Regen, +2 Power, and Draw 1 card. Single-Use.' }
     },
     a_calm_collapse: {
       id: 'a_calm_collapse', name: 'Equilibrium Collapse', ship: 'aeon', type: 'system', rarity: 'common',
@@ -854,9 +857,9 @@
     crew_kael_brace: {
       id: 'crew_kael_brace', crewId: 'kael', name: 'Kael: Brace Bulkheads', ship: 'crew', type: 'system', rarity: 'crew',
       cost: 1, target: 'self', art: 'card_crew_kael_brace', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 7, plating: 1 }, desc: '[Cmdr. Kael] Gain +7 Shields and +1 Plating.',
-      up: { fx: { shield: 10, plating: 2 }, desc: '[Cmdr. Kael+] Gain +10 Shields and +2 Plating.' },
-      evolved: { name: 'Kael: Iron Line ★', fx: { shield: 12, plating: 2, draw: 1 }, desc: '[Kael Loyal ★] Gain +12 Shields, +2 Plating & Draw 1 card.' },
+      fx: { shield: 7, plating: 1 }, desc: '[Cmdr. Kael] Gain +7 Shields and +1 Shield Regen.',
+      up: { fx: { shield: 10, plating: 2 }, desc: '[Cmdr. Kael+] Gain +10 Shields and +2 Shield Regen.' },
+      evolved: { name: 'Kael: Iron Line ★', fx: { shield: 12, plating: 2, draw: 1 }, desc: '[Kael Loyal ★] Gain +12 Shields, +2 Shield Regen & Draw 1 card.' },
       corrupted: { name: 'Kael: Lockdown Seal ⚠', fx: { shield: 5 }, desc: '[Kael Fractured ⚠] Lower decks sealed: Gain only +5 Shields.' }
     },
     crew_saba_triage: {
@@ -894,16 +897,16 @@
     crew_jax_weld: {
       id: 'crew_jax_weld', crewId: 'jax', name: 'Jax: Hot-Weld Patch', ship: 'crew', type: 'system', rarity: 'crew',
       cost: 1, target: 'self', art: 'card_crew_jax_weld', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 8, plating: 2 }, desc: '[Chief Jax] Gain +8 Shields and +2 Plating.',
-      up: { fx: { shield: 11, plating: 3 }, desc: '[Chief Jax+] Gain +11 Shields and +3 Plating.' },
-      evolved: { name: 'Jax: Foundry Citadel ★', fx: { shield: 13, plating: 3, heal: 3 }, desc: '[Jax Loyal ★] Gain +13 Shields, +3 Plating & repair +3 Hull HP.' },
+      fx: { shield: 8, plating: 2 }, desc: '[Chief Jax] Gain +8 Shields and +2 Shield Regen.',
+      up: { fx: { shield: 11, plating: 3 }, desc: '[Chief Jax+] Gain +11 Shields and +3 Shield Regen.' },
+      evolved: { name: 'Jax: Foundry Citadel ★', fx: { shield: 13, plating: 3, heal: 3 }, desc: '[Jax Loyal ★] Gain +13 Shields, +3 Shield Regen & repair +3 Hull HP.' },
       corrupted: { name: 'Jax: Slag Weld ⚠', fx: { shield: 5 }, desc: '[Jax Fractured ⚠] Brittle weld: Gain +5 Shields.' }
     },
     crew_jax_overclock: {
       id: 'crew_jax_overclock', crewId: 'jax', name: 'Jax: Scrap-Torpedo Rig', ship: 'crew', type: 'weapon', rarity: 'crew',
       cost: 1, target: 'all', art: 'card_crew_jax_overclock', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
-      fx: { dmg: 9, energy: 1, exhaust: true }, desc: '[Chief Jax] Torpedo Bay. Deal 9 AoE damage & gain +1⚡ Energy. Single-Use.',
-      up: { fx: { dmg: 13, energy: 1, exhaust: true }, desc: '[Chief Jax+] Torpedo Bay. Deal 13 AoE damage & gain +1⚡ Energy. Single-Use.' },
+      fx: { dmg: 7, energy: 1, exhaust: true }, desc: '[Chief Jax] Torpedo Bay. Deal 7 AoE damage & gain +1⚡ Energy. Single-Use.',
+      up: { fx: { dmg: 10, energy: 1, exhaust: true }, desc: '[Chief Jax+] Torpedo Bay. Deal 10 AoE damage & gain +1⚡ Energy. Single-Use.' },
       evolved: { name: 'Jax: Zero-Loss Ordnance ★', fx: { dmg: 15, energy: 2, exhaust: true }, desc: '[Jax Loyal ★] Deal 15 AoE damage & gain +2⚡ Energy. Single-Use.' },
       corrupted: { name: 'Jax: Misfire Pod ⚠', fx: { dmg: 6, addDiscard: 'st_overheat' }, desc: '[Jax Fractured ⚠] Deal 6 AoE damage; adds 1 Overheat to Discard.' }
     },
@@ -950,9 +953,9 @@
     crew_rook_salvage: {
       id: 'crew_rook_salvage', crewId: 'rook', name: 'Rook: Scrap Bulkhead', ship: 'crew', type: 'system', rarity: 'crew',
       cost: 1, target: 'self', art: 'card_crew_rook_salvage', mount: null, sfx: 'shieldUp', vfx: 'shield',
-      fx: { shield: 6, plating: 1, credits: 6, exhaust: true }, desc: '[Sgt. Rook] Gain +6 Shields, +1 Plating & salvage +6 Credits. Single-Use.',
-      up: { fx: { shield: 9, plating: 2, credits: 9, exhaust: true }, desc: '[Sgt. Rook+] Gain +9 Shields, +2 Plating & salvage +9 Credits. Single-Use.' },
-      evolved: { name: 'Rook: Ironclad Plunder ★', fx: { shield: 11, plating: 2, credits: 14, draw: 1, exhaust: true }, desc: '[Rook Loyal ★] +11 Shields, +2 Plating, +14 Credits & Draw 1! Single-Use.' },
+      fx: { shield: 6, plating: 1, credits: 6, exhaust: true }, desc: '[Sgt. Rook] Gain +6 Shields, +1 Shield Regen & salvage +6 Credits. Single-Use.',
+      up: { fx: { shield: 9, plating: 2, credits: 9, exhaust: true }, desc: '[Sgt. Rook+] Gain +9 Shields, +2 Shield Regen & salvage +9 Credits. Single-Use.' },
+      evolved: { name: 'Rook: Ironclad Plunder ★', fx: { shield: 11, plating: 2, credits: 14, draw: 1, exhaust: true }, desc: '[Rook Loyal ★] +11 Shields, +2 Shield Regen, +14 Credits & Draw 1! Single-Use.' },
       corrupted: { name: 'Rook: Skimmed Stores ⚠', fx: { shield: 4, exhaust: true }, desc: '[Rook Fractured ⚠] Salvage pocketed: Gain +4 Shields. Single-Use.' }
     },
 
@@ -965,13 +968,13 @@
     },
     cap_choir_lance: {
       id: 'cap_choir_lance', name: 'Choir Singularity Beam', ship: 'neutral', type: 'weapon', rarity: 'special',
-      cost: 1, target: 'all', art: 'card_void', mount: 'spinal_mount', sfx: 'plasma', vfx: 'beam',
+      cost: 2, target: 'all', art: 'card_void', mount: 'spinal_mount', sfx: 'plasma', vfx: 'beam',
       fx: { dmg: 11, burn: 4 }, desc: '[Boarding Trophy] Spinal Mount. Deal 11 AoE damage & 4 Plasma Burn.',
       up: { fx: { dmg: 15, burn: 6 }, desc: '[Boarding Trophy+] Spinal Mount. Deal 15 AoE damage & 6 Plasma Burn.' }
     },
     cap_navy_torp: {
       id: 'cap_navy_torp', name: 'Admiralty Siege Torpedo', ship: 'neutral', type: 'weapon', rarity: 'special',
-      cost: 1, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
+      cost: 2, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
       fx: { stripShield: true, dmg: 15, exposed: 2 }, desc: '[Boarding Trophy] Torpedo Bay. Strip target Shields, deal 15 dmg & 2 Exposed.',
       up: { fx: { stripShield: true, dmg: 20, exposed: 3 }, desc: '[Boarding Trophy+] Torpedo Bay. Strip target Shields, deal 20 dmg & 3 Exposed.' }
     },
@@ -1221,7 +1224,7 @@
       if (m[2] && fx.hits === undefined) fx.hits = +m[2];
     }
 
-    m = t.match(/\+?(\d+)\s+(?:hex\s+)?(?:shields?|block|barrier)/i);
+    m = t.match(/\+?(\d+)\s+(?:hex\s+)?(?:shields?(?!\s+regen)|block|barrier)/i);
     if (m && fx.shield === undefined) fx.shield = +m[1];
 
     m = t.match(/(?:repair|heal|restore)\s+\+?(\d+)\s*(?:flagship\s+)?(?:hull|hp)?/i);
@@ -1246,7 +1249,7 @@
     m = t.match(/\+?(\d+)\s+(?:plasma\s+)?burn/i);
     if (m && fx.burn === undefined) fx.burn = +m[1];
 
-    m = t.match(/\+(\d+)\s+(?:plating|armor)/i);
+    m = t.match(/\+(\d+)\s+(?:shield\s+regen|plating|armor)/i);
     if (m && fx.plating === undefined) fx.plating = +m[1];
 
     m = t.match(/\+(\d+)\s+power/i);
@@ -1446,10 +1449,10 @@
         id: cid, crewId: cleanOffId, name: `${shortName}: ${labelWord}`,
         type: 'system', cost: 1, target: 'self', mount: null, art: 'card_' + cid,
         fx: { shield: 8, plating: 1, draw: 1 },
-        desc: `[${officer.name}] Gain +8 Shields, +1 Plating & Draw 1 card.`,
-        upDesc: `[${officer.name}+] Gain +11 Shields, +2 Plating & Draw 1 card.`,
+        desc: `[${officer.name}] Gain +8 Shields, +1 Shield Regen & Draw 1 card.`,
+        upDesc: `[${officer.name}+] Gain +11 Shields, +2 Shield Regen & Draw 1 card.`,
         evolvedName: `${shortName}: ${labelWord} ★`,
-        evolvedDesc: `[Loyal ★] Gain +13 Shields, +2 Plating, Repair 3 Hull & Draw 1 card.`,
+        evolvedDesc: `[Loyal ★] Gain +13 Shields, +2 Shield Regen, Repair 3 Hull & Draw 1 card.`,
         corruptedName: `${shortName}: Strained Watch ⚠`,
         corruptedDesc: `[Fractured ⚠] Gain +5 Shields.`
       }, officer);
@@ -1618,7 +1621,7 @@
       id: 'e1_salvager', name: 'Scrap-Claw Tug', faction: 'syndicate', sprite: 'enemy_cruiser',
       scale: 0.86, slot: 'mid', hp: 26, captureCard: 'cap_syndicate_rail',
       moves: [
-        { name: 'Plating Clamp', intent: 'defend', shield: 7, power: 1, sfx: 'shieldUp', vfx: 'shield' },
+        { name: 'Regen Clamp', intent: 'defend', shield: 7, power: 1, sfx: 'shieldUp', vfx: 'shield' },
         { name: 'Cutting Torch', intent: 'attack', dmg: 7, sfx: 'plasma', vfx: 'beam' }
       ]
     },
@@ -1963,12 +1966,25 @@
     const pool = [];
     run.crew.forEach(c => (c.cards || []).forEach(raw => {
       const id = typeof raw === 'object' && raw ? raw.id : String(raw || '');
-      if (id && !owned.has(id)) pool.push(id);
+      if (id && !owned.has(id)) pool.push({ id, crew: c.id });
     }));
     if (!pool.length) return null;
-    const pick = pool[Math.floor(Math.random() * pool.length)];
-    getCard(pick, run);
-    return pick;
+    /* v3.11: rotate offers — the card (and officer) you were just shown waits its turn;
+       least-recently-offered cards come first, so every officer gets a look-in */
+    run.offerLog = run.offerLog || {};
+    const n = (run.offerCount = (run.offerCount || 0) + 1);
+    const lastCrew = run.lastOfferCrew || null;
+    const age = (id) => n - (run.offerLog[id] || -99);
+    let cands = pool.filter(p => age(p.id) > 2 && p.crew !== lastCrew);
+    if (!cands.length) cands = pool.filter(p => age(p.id) > 1);
+    if (!cands.length) cands = pool.slice();
+    cands.sort((a, b) => age(b.id) - age(a.id));
+    const top = cands.slice(0, Math.max(1, Math.ceil(cands.length / 2)));
+    const choice = top[Math.floor(Math.random() * top.length)];
+    run.offerLog[choice.id] = n;
+    run.lastOfferCrew = choice.crew;
+    getCard(choice.id, run);
+    return choice.id;
   }
 
   function draftRewardCards(shipId, count = 3) {
@@ -2016,7 +2032,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.10.3',
+    VERSION: '3.11.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

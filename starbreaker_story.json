@@ -1,7 +1,7 @@
 {
-  "version": "4.9",
+  "version": "5.0",
   "title": "Starbreaker: Archeon — The Solarius Exodus",
-  "premise": "Solarius is dying fourteen years ahead of forecast. Fleet Command says the Dyson-swarm intelligence ARCHON-ZERO has turned its mirrors on the colonies, and there is refined fuel for one person in eight. On the third day of the Exodus you were ordered to cut loose the twelve hundred sleepers in Vault 07 and run for the Aperture. You refused. Now your crew has to decide whether you are a captain or a mutineer, and you have to find out what the fleet is really running from, what is sealed in your own keel, and why the black box bolted to your chair keeps remembering conversations you have not had yet.",
+  "premise": "Forty days ago, on Admiralty orders, your ship fired a 'calibration round' from Project Starbreaker into Solarius's sun. It wasn't a calibration. The sun is coming apart from the inside, and the inner worlds are already burning. The Admiralty is telling everyone the Dyson-swarm intelligence ARCHON-ZERO did it, and it has ordered ARCHON to erase the only witnesses: you, your crew, and the twelve hundred evacuees asleep in your hold. Get them to the Aperture. Decide what you tell them.",
   "crew": [
     {
       "id": "kael",
@@ -13,7 +13,7 @@
         "Tactics",
         "Ordnance"
       ],
-      "prologueLine": "Hardpoints online, {callsign}. For the record: I would have obeyed that order. I'm still deciding whether I'm glad you didn't.",
+      "prologueLine": "Hardpoints online, {callsign}. For the record: I turned that key because they told me it was safe. I'm done being told.",
       "appearance": {
         "gender": "Male",
         "ethnicity": "Mediterranean-descended Terran",
@@ -24,7 +24,7 @@
         "eyes": "Steel-grey eyes",
         "attire": "Charcoal Solarius Navy XO tunic with torn gold collar insignia"
       },
-      "bio": "Twenty-four years Navy; captain of the destroyer Halcyon until the week the star began to fail, when he was made your XO. He enforced the martial fuel seizures himself, signing every requisition, because High Admiralty promised his nine-year-old daughter Mira a berth aboard Transport Ark-04. Ark-04 has not answered a hail since launch. He was standing beside you when you refused the order to abandon Vault 07, and he has not yet decided whether he should have relieved you.",
+      "bio": "Twenty-four years Navy; captain of the destroyer Halcyon until he was made your XO for the Starbreaker test. On Day 0 he held the second firing key. He enforced the martial fuel seizures himself, signing every requisition, because High Admiralty promised his nine-year-old daughter Mira a berth aboard Transport Ark-04. Ark-04 has not answered a hail since launch. He was standing beside you when you refused the order to abandon Vault 07, and he has not yet decided whether he should have relieved you.",
       "cards": [
         "crew_kael_strike",
         "crew_kael_brace"
@@ -156,7 +156,7 @@
         "eyes": "Dark espresso eyes",
         "attire": "Slate-blue carrier flight suit with scorched Ghost-7 squadron patch and twin dog-tags"
       },
-      "bio": "Last pilot of Ghost Wing 7. Six months before the public warning, her squadron filmed fourteen private Admiralty arks slipping away from Solarius, and stealth interceptors were sent to erase them. Her flight lead, Capt. Mara Sato, rammed the lead jammer so Lyra could jump clear. Lyra still has the gun-camera drive. She has never been able to listen to the last ninety seconds.",
+      "bio": "Last pilot of Ghost Wing 7. Six months before the Starbreaker test, her squadron filmed fourteen private Admiralty arks slipping away from Solarius, and stealth interceptors were sent to erase them. Her flight lead, Capt. Mara Sato, rammed the lead jammer so Lyra could jump clear. Lyra still has the gun-camera drive. She has never been able to listen to the last ninety seconds.",
       "cards": [
         "crew_lyra_wing",
         "crew_lyra_evade"
@@ -178,7 +178,7 @@
         "Empathy",
         "Synth-Link"
       ],
-      "prologueLine": "Listen under the reactor hum, Commander. The star is singing. It has sung the same song for fourteen years. I was the first to hear it, and I am sorry.",
+      "prologueLine": "Listen under the reactor hum, Commander. The sun is singing a wrong note. It has sung it for forty days. I was the first to hear it, and I am sorry.",
       "appearance": {
         "gender": "Male",
         "ethnicity": "Northern European Deep-Array Colonist",
@@ -189,7 +189,7 @@
         "eyes": "Milky opalescent blind irises with faint violet sensor reflection",
         "attire": "Dark crimson-and-brass Void Choir acoustic vestments refitted with fleet comms leads"
       },
-      "bio": "Before he wore Choir crimson, Dr. Orin Vane was the helioseismologist at Helios Array who first heard Solarius begin to die. He took his forecast to the Admiralty, as you do with a catastrophe. The star took his sight the day he confirmed the numbers. The Void Choir, which teaches that if all must die then none may choose, took the next nine years, until he heard a child crying aboard a Choir ship steering into the Purge Wave and walked out.",
+      "bio": "A Void Choir cantor and, until forty days ago, the helioseismologist at Helios Array. He modelled what a Starbreaker round would do to Solarius and told the Admiralty it might kill the star. They rounded his risk down to a footnote and fired. He was looking at the sun through the array optics when the round went in; it took his sight. Afterwards they asked him one more question: how many people could the remaining fuel save? He told them twelve percent. Order 00 was built on his arithmetic.",
       "cards": [
         "crew_orin_harmonic",
         "crew_orin_sanctuary"
@@ -282,6 +282,150 @@
         "crew_nephalia_strike"
       ],
       "shortName": "Nephalia"
+    },
+    {
+      "id": "tamsin",
+      "name": "Ens. Tamsin Hale",
+      "shortName": "Tamsin",
+      "role": "Ordnance Technician",
+      "starter": true,
+      "trust": 60,
+      "traits": [
+        "Ordnance",
+        "Engineering"
+      ],
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Welsh-descended Terran",
+        "age": "23",
+        "skinTone": "Pale freckled skin",
+        "faceShape": "Soft round face with a faint chemical burn along the jaw",
+        "hair": "Copper hair shaved at the sides, braided on top",
+        "eyes": "Hazel eyes, red-rimmed from not sleeping",
+        "attire": "Navy ordnance coveralls with a scorched loading-bay badge"
+      },
+      "bio": "She loaded the Starbreaker round on Day 0. Twenty-three, top of her class, and the only person aboard who read the yield stencil before it went into the breech. It said LIMITED. She checks every warhead three times now. She hasn't told anyone that she wants to confess.",
+      "prologueLine": "Spinal mount's cold, {callsign}. I keep checking it. I know it's empty. I keep checking.",
+      "recruitText": "Ensign Hale, ordnance. I loaded it. You should know that before you decide where to put me.",
+      "evolveText": "I'm going to testify. All of it. If they want the person who loaded it, they can have me — standing up.",
+      "corruptText": "You want something loaded? Fine. I'll load whatever you point at. I stopped reading stencils.",
+      "cards": [
+        "crew_tamsin_round",
+        "crew_tamsin_interlock"
+      ],
+      "portraits": {
+        "neutral": "crew_tamsin_neutral",
+        "loyal": "crew_tamsin_loyal",
+        "defiant": "crew_tamsin_defiant"
+      }
+    },
+    {
+      "id": "varga",
+      "name": "Dr. Ilse Varga",
+      "shortName": "Varga",
+      "role": "Stellar Physicist (Defector)",
+      "starter": false,
+      "trust": 52,
+      "traits": [
+        "Astrogation",
+        "Synth-Link"
+      ],
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Hungarian-descended Terran",
+        "age": "58",
+        "skinTone": "Sallow skin",
+        "faceShape": "Long narrow face with deep frown lines",
+        "hair": "Silver hair pinned up in a severe knot",
+        "eyes": "Dark brown eyes behind cracked spectacles",
+        "attire": "Admiralty science-corps greatcoat with the insignia cut off"
+      },
+      "bio": "She signed the yield certificate that let the Admiralty fire. The number she signed wasn't the number she calculated; someone above her changed it, and she signed anyway because she was told the difference was rounding error. She escaped the science tender with the real file sewn into her coat. She can read the sun better than anyone alive. She does not ask to be forgiven.",
+      "prologueLine": "The flare cycle is eleven hours, {callsign}. I can tell you when. I can't tell you why I signed.",
+      "recruitText": "Ilse Varga. Yes, that Varga. I have the real numbers. I'll work. Don't thank me for anything.",
+      "evolveText": "I've sent the real file to every relay that will take it. My name is on it. Both signatures.",
+      "corruptText": "Models are just models. Tell me what you want the sun to do and I'll draw you a curve.",
+      "cards": [
+        "crew_varga_forecast",
+        "crew_varga_solar"
+      ],
+      "portraits": {
+        "neutral": "crew_varga_neutral",
+        "loyal": "crew_varga_loyal",
+        "defiant": "crew_varga_defiant"
+      }
+    },
+    {
+      "id": "okoro",
+      "name": "Cpl. Desh Okoro",
+      "shortName": "Okoro",
+      "role": "Fire-Rescue Marine",
+      "starter": false,
+      "trust": 64,
+      "traits": [
+        "Tactics",
+        "Cryo-Med"
+      ],
+      "appearance": {
+        "gender": "Male",
+        "ethnicity": "Nigerian-descended Terran",
+        "age": "34",
+        "skinTone": "Deep brown skin",
+        "faceShape": "Broad face with fresh heat-blistering on one cheek",
+        "hair": "Close-shaved head",
+        "eyes": "Warm amber eyes",
+        "attire": "Scorched orange fire-rescue marine armour"
+      },
+      "bio": "Calder III fire-rescue. The morning the flare hit he pulled forty people out of a burning arcology and couldn't reach his own block. He keeps a list of the people he's going to make pay. He doesn't know your ship's name is the first one on it.",
+      "prologueLine": "Point me at whoever needs carrying, {callsign}. That's all I'm good for now.",
+      "recruitText": "Desh Okoro, Calder Fire-Rescue. My crew's gone. Give me something to carry.",
+      "evolveText": "I know what this ship did. I'm still here. Don't make me regret the only good decision I've made since Calder.",
+      "corruptText": "I'm keeping a list, Commander. You know whose name is at the top of it.",
+      "cards": [
+        "crew_okoro_carry",
+        "crew_okoro_breach"
+      ],
+      "portraits": {
+        "neutral": "crew_okoro_neutral",
+        "loyal": "crew_okoro_loyal",
+        "defiant": "crew_okoro_defiant"
+      }
+    },
+    {
+      "id": "wren",
+      "name": "Wren Ashby",
+      "shortName": "Wren",
+      "role": "Syndicate Code-Runner",
+      "starter": false,
+      "trust": 55,
+      "traits": [
+        "Salvage",
+        "Synth-Link"
+      ],
+      "appearance": {
+        "gender": "Non-binary",
+        "ethnicity": "Mixed Martian and Pacific Islander descent",
+        "age": "19",
+        "skinTone": "Light brown skin with circuit tattoos across the knuckles",
+        "hair": "Bleached white undercut with a dark fringe",
+        "eyes": "Black eyes with a cheap ocular-implant glint",
+        "faceShape": "Sharp narrow face with a split lip",
+        "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
+      },
+      "bio": "Sells dead people's berth codes. Says it's the most honest job left in Solarius: the dead don't need them and the living do. Got caught forging one code too many, and now the Syndicate has a price on their head. Knows every smuggler's lane through the Graveyard.",
+      "prologueLine": "You need a code that says you're somebody else, {callsign}? Everybody does.",
+      "recruitText": "Wren. Code-runner. I can make the Wave look the other way for a bit. Don't ask how much that cost the last owner.",
+      "evolveText": "I made us a code. A real one, with our real names on it. Nobody on this ship gets erased.",
+      "corruptText": "Everyone's got a price. Even this ship. Especially this ship.",
+      "cards": [
+        "crew_wren_transponder",
+        "crew_wren_spoof"
+      ],
+      "portraits": {
+        "neutral": "crew_wren_neutral",
+        "loyal": "crew_wren_loyal",
+        "defiant": "crew_wren_defiant"
+      }
     }
   ],
   "cardDefs": [
@@ -1404,7 +1548,7 @@
       "crewId": "kael",
       "type": "weapon",
       "rarity": "rare",
-      "cost": 1,
+      "cost": 2,
       "target": "enemy",
       "mount": "dorsal_turret",
       "art": "card_crew_kael_nothing_left",
@@ -1417,7 +1561,7 @@
       },
       "desc": "Dorsal Mount. Deal 16 damage & apply 2 Exposed; lose 5 Hull HP. Single-Use.",
       "up": {
-        "cost": 1,
+        "cost": 2,
         "fx": {
           "dmg": 20,
           "exposed": 2,
@@ -1935,353 +2079,458 @@
         "desc": "Repair +11 Hull HP, gain +10 Shields & +2 Plating. Single-Use."
       },
       "storyOnly": true
+    },
+    {
+      "id": "crew_tamsin_round",
+      "name": "Tamsin: Triple-Checked Round",
+      "ship": "crew",
+      "crewId": "tamsin",
+      "type": "weapon",
+      "rarity": "crew",
+      "cost": 1,
+      "target": "enemy",
+      "mount": "torpedo_bay",
+      "art": "card_crew_tamsin_round",
+      "artAction": "loading a heavy torpedo into a breech by hand, checking a stencil with a torch",
+      "fx": {
+        "dmg": 9,
+        "exposed": 1
+      },
+      "desc": "[Tamsin] Torpedo Bay. Deal 9 damage and apply 1 Exposed.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "dmg": 12,
+          "exposed": 2
+        },
+        "desc": "[Tamsin+] Torpedo Bay. Deal 12 damage and apply 2 Exposed."
+      },
+      "evolved": {
+        "name": "Tamsin: Witness Round ★",
+        "cost": 1,
+        "fx": {
+          "dmg": 14,
+          "exposed": 2,
+          "draw": 1
+        },
+        "desc": "[Tamsin Loyal ★] Deal 14 damage, apply 2 Exposed & Draw 1."
+      },
+      "corrupted": {
+        "name": "Tamsin: Unread Stencil ⚠",
+        "cost": 1,
+        "fx": {
+          "dmg": 13,
+          "selfHp": 4
+        },
+        "desc": "[Tamsin Fractured ⚠] Deal 13 damage; Flagship loses 4 Hull HP."
+      }
+    },
+    {
+      "id": "crew_tamsin_interlock",
+      "name": "Tamsin: Safety Interlock",
+      "ship": "crew",
+      "crewId": "tamsin",
+      "type": "system",
+      "rarity": "crew",
+      "cost": 1,
+      "target": "self",
+      "mount": null,
+      "art": "card_crew_tamsin_interlock",
+      "artAction": "throwing a red safety interlock lever in a dim weapons bay",
+      "fx": {
+        "shield": 6,
+        "nextShield": 4
+      },
+      "desc": "[Tamsin] Gain +6 Shields now and +4 Shields at the start of your next turn.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "shield": 8,
+          "nextShield": 6
+        },
+        "desc": "[Tamsin+] Gain +8 Shields now and +6 next turn."
+      },
+      "evolved": {
+        "name": "Tamsin: Fail-Safe Discipline ★",
+        "cost": 1,
+        "fx": {
+          "shield": 9,
+          "nextShield": 6,
+          "plating": 1
+        },
+        "desc": "[Tamsin Loyal ★] Gain +9 Shields, +6 next turn & +1 Shield Regen."
+      },
+      "corrupted": {
+        "name": "Tamsin: Interlocks Bypassed ⚠",
+        "cost": 1,
+        "fx": {
+          "shield": 4
+        },
+        "desc": "[Tamsin Fractured ⚠] Gain +4 Shields."
+      }
+    },
+    {
+      "id": "crew_varga_forecast",
+      "name": "Varga: Flare Forecast",
+      "ship": "crew",
+      "crewId": "varga",
+      "type": "system",
+      "rarity": "crew",
+      "cost": 1,
+      "target": "all",
+      "mount": null,
+      "art": "card_crew_varga_forecast",
+      "artAction": "drawing a flare forecast curve on a cracked holo-slate",
+      "fx": {
+        "exposed": 2,
+        "draw": 1
+      },
+      "desc": "[Varga] Apply 2 Exposed to ALL enemies and Draw 1 card.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "exposed": 3,
+          "draw": 1
+        },
+        "desc": "[Varga+] Apply 3 Exposed to ALL enemies and Draw 1."
+      },
+      "evolved": {
+        "name": "Varga: Corrected Model ★",
+        "cost": 1,
+        "fx": {
+          "exposed": 3,
+          "draw": 2
+        },
+        "desc": "[Varga Loyal ★] Apply 3 Exposed to ALL enemies & Draw 2."
+      },
+      "corrupted": {
+        "name": "Varga: Convenient Curve ⚠",
+        "cost": 1,
+        "fx": {
+          "exposed": 1
+        },
+        "desc": "[Varga Fractured ⚠] Apply 1 Exposed to ALL enemies."
+      }
+    },
+    {
+      "id": "crew_varga_solar",
+      "name": "Varga: Solar Wind Tap",
+      "ship": "crew",
+      "crewId": "varga",
+      "type": "module",
+      "rarity": "crew",
+      "cost": 0,
+      "target": "self",
+      "mount": null,
+      "art": "card_crew_varga_solar",
+      "artAction": "tuning a solar sail intake against an enormous wounded sun",
+      "fx": {
+        "energy": 1,
+        "draw": 1,
+        "exhaust": true
+      },
+      "desc": "[Varga] Gain +1⚡ Energy and Draw 1 card. Single-Use.",
+      "up": {
+        "cost": 0,
+        "fx": {
+          "energy": 2,
+          "draw": 1,
+          "exhaust": true
+        },
+        "desc": "[Varga+] Gain +2⚡ Energy and Draw 1. Single-Use."
+      },
+      "evolved": {
+        "name": "Varga: Eleven-Hour Cycle ★",
+        "cost": 0,
+        "fx": {
+          "energy": 2,
+          "draw": 2,
+          "exhaust": true
+        },
+        "desc": "[Varga Loyal ★] Gain +2⚡ Energy & Draw 2. Single-Use."
+      },
+      "corrupted": {
+        "name": "Varga: Rounded Down ⚠",
+        "cost": 0,
+        "fx": {
+          "energy": 1,
+          "exhaust": true
+        },
+        "desc": "[Varga Fractured ⚠] Gain +1⚡ Energy. Single-Use."
+      }
+    },
+    {
+      "id": "crew_okoro_carry",
+      "name": "Okoro: Carry Them Out",
+      "ship": "crew",
+      "crewId": "okoro",
+      "type": "system",
+      "rarity": "crew",
+      "cost": 1,
+      "target": "self",
+      "mount": null,
+      "art": "card_crew_okoro_carry",
+      "artAction": "carrying a wounded crewmember out of a smoke-filled corridor",
+      "fx": {
+        "shield": 6,
+        "heal": 3
+      },
+      "desc": "[Okoro] Gain +6 Shields and repair 3 Hull.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "shield": 8,
+          "heal": 5
+        },
+        "desc": "[Okoro+] Gain +8 Shields and repair 5 Hull."
+      },
+      "evolved": {
+        "name": "Okoro: Forty Out ★",
+        "cost": 1,
+        "fx": {
+          "shield": 10,
+          "heal": 6,
+          "draw": 1
+        },
+        "desc": "[Okoro Loyal ★] Gain +10 Shields, repair 6 Hull & Draw 1."
+      },
+      "corrupted": {
+        "name": "Okoro: Only His Own ⚠",
+        "cost": 1,
+        "fx": {
+          "shield": 5
+        },
+        "desc": "[Okoro Fractured ⚠] Gain +5 Shields."
+      }
+    },
+    {
+      "id": "crew_okoro_breach",
+      "name": "Okoro: Firebreak Breach",
+      "ship": "crew",
+      "crewId": "okoro",
+      "type": "weapon",
+      "rarity": "crew",
+      "cost": 2,
+      "target": "enemy",
+      "mount": "ventral_turret",
+      "art": "card_crew_okoro_breach",
+      "artAction": "smashing through a burning bulkhead with a breaching ram",
+      "fx": {
+        "dmg": 7,
+        "hits": 2,
+        "exposed": 1
+      },
+      "desc": "[Okoro] Ventral Mount. Deal 7 damage twice and apply 1 Exposed.",
+      "up": {
+        "cost": 2,
+        "fx": {
+          "dmg": 9,
+          "hits": 2,
+          "exposed": 1
+        },
+        "desc": "[Okoro+] Ventral Mount. Deal 9 damage twice and apply 1 Exposed."
+      },
+      "evolved": {
+        "name": "Okoro: For Calder ★",
+        "cost": 2,
+        "fx": {
+          "dmg": 10,
+          "hits": 2,
+          "exposed": 2
+        },
+        "desc": "[Okoro Loyal ★] Deal 10 damage twice & apply 2 Exposed."
+      },
+      "corrupted": {
+        "name": "Okoro: The List ⚠",
+        "cost": 2,
+        "fx": {
+          "dmg": 12,
+          "hits": 2,
+          "selfHp": 5
+        },
+        "desc": "[Okoro Fractured ⚠] Deal 12 damage twice; Flagship loses 5 Hull HP."
+      }
+    },
+    {
+      "id": "crew_wren_transponder",
+      "name": "Wren: Forged Transponder",
+      "ship": "crew",
+      "crewId": "wren",
+      "type": "system",
+      "rarity": "crew",
+      "cost": 0,
+      "target": "self",
+      "mount": null,
+      "art": "card_crew_wren_transponder",
+      "artAction": "splicing a stolen transponder chip with a soldering pen",
+      "fx": {
+        "evasion": 1,
+        "draw": 1,
+        "exhaust": true
+      },
+      "desc": "[Wren] Gain 1 Evasion and Draw 1 card. Single-Use.",
+      "up": {
+        "cost": 0,
+        "fx": {
+          "evasion": 1,
+          "draw": 2,
+          "exhaust": true
+        },
+        "desc": "[Wren+] Gain 1 Evasion and Draw 2 cards. Single-Use."
+      },
+      "evolved": {
+        "name": "Wren: Our Real Names ★",
+        "cost": 0,
+        "fx": {
+          "evasion": 2,
+          "draw": 2,
+          "exhaust": true
+        },
+        "desc": "[Wren Loyal ★] Gain 2 Evasion & Draw 2. Single-Use."
+      },
+      "corrupted": {
+        "name": "Wren: Sold Twice ⚠",
+        "cost": 0,
+        "fx": {
+          "draw": 1,
+          "exhaust": true
+        },
+        "desc": "[Wren Fractured ⚠] Draw 1 card. Single-Use."
+      }
+    },
+    {
+      "id": "crew_wren_spoof",
+      "name": "Wren: Target Spoof",
+      "ship": "crew",
+      "crewId": "wren",
+      "type": "weapon",
+      "rarity": "crew",
+      "cost": 1,
+      "target": "enemy",
+      "mount": "dorsal_turret",
+      "art": "card_crew_wren_spoof",
+      "artAction": "spoofing an enemy targeting display with a jury-rigged deck",
+      "fx": {
+        "dmg": 5,
+        "jammed": 2
+      },
+      "desc": "[Wren] Dorsal Mount. Deal 5 damage and apply 2 Jammed.",
+      "up": {
+        "cost": 1,
+        "fx": {
+          "dmg": 7,
+          "jammed": 3
+        },
+        "desc": "[Wren+] Dorsal Mount. Deal 7 damage and apply 3 Jammed."
+      },
+      "evolved": {
+        "name": "Wren: Ghost Signature ★",
+        "cost": 1,
+        "fx": {
+          "dmg": 8,
+          "jammed": 3,
+          "exposed": 1
+        },
+        "desc": "[Wren Loyal ★] Deal 8 damage, apply 3 Jammed & 1 Exposed."
+      },
+      "corrupted": {
+        "name": "Wren: Static ⚠",
+        "cost": 1,
+        "fx": {
+          "dmg": 4,
+          "jammed": 1
+        },
+        "desc": "[Wren Fractured ⚠] Deal 4 damage and apply 1 Jammed."
+      }
     }
   ],
   "cutscenes": [
     {
       "id": "cs_prologue",
       "trigger": "prologue",
-      "title": "Prologue: The Third Day",
+      "title": "Prologue: Forty Days",
       "beats": [
         {
-          "chyron": "THE SOLARIUS SYSTEM",
+          "chyron": "SPINAL MOUNT // DAY 0",
           "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
           "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "bg_act3",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Two centuries ago, humanity settled the Solarius system: one star, eleven worlds, and a ring of frontier colonies along its edge called the Rim. Around the star they built a Dyson swarm — millions of orbiting mirrors that caught its light and beamed power to every world."
-        },
-        {
-          "chyron": "THE SOLARIUS SYSTEM",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "bg_act3",
-          "planet": null,
-          "shipSprite": null,
-          "text": "The swarm was run by an artificial intelligence called ARCHON-ZERO. For a hundred years it kept the lights on everywhere. Nobody thought about it much. That was the point."
-        },
-        {
-          "chyron": "THE DYING STAR",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "cutscene_dyson",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Then the star began to die — fourteen years earlier than any forecast said it would. Its flares are already burning the inner worlds. Within weeks nothing in Solarius will be alive."
-        },
-        {
-          "chyron": "THE EXODUS",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "cutscene_dyson",
-          "planet": null,
-          "shipSprite": null,
-          "text": "There is one way out: the Aperture, a gate eleven kilometres wide at the heart of the Dyson structure. Fleet Command has ordered every ship in the system to run for it, and drawn up a manifest: each ship that may pass gets a berth code. There is only enough fuel and gate time for one person in eight."
-        },
-        {
-          "chyron": "THE PURGE WAVE",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "cutscene_exodus",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Behind the convoys comes the Purge Wave: ARCHON-ZERO's mirror-lances and hunter drones, sweeping inward from the Rim toward the gate. It reads the berth code of every ship it overtakes. Ships on the manifest are left alone. Ships without a code are burned, so that no one jams the gate."
-        },
-        {
-          "chyron": "FLEET COMMAND",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "cutscene_exodus",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Fleet Command says the disaster is not the star's fault. They say ARCHON-ZERO has rebelled and turned its mirrors against the colonies. Their broadcast is simple: remain calm, follow orders, and your Admiralty will bring you home."
-        },
-        {
-          "chyron": "{shipName}",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "cutscene_exodus",
-          "planet": null,
-          "shipSprite": null,
-          "text": "You command the {shipName}, a three-kilometre warship assigned to guard the civilian evacuation. Deep in its lower decks, in a hold called Vault 07, twelve hundred civilians sleep in cryo-pods. They went to sleep expecting to wake up somewhere safe."
-        },
-        {
-          "chyron": "2384.11 // EXODUS DAY 3 // OUTER RIM",
-          "speaker": "",
-          "speakerPool": [
-            "sable",
-            "lyra",
-            "orin",
-            "kael"
-          ],
-          "badge": "FLEET BROADCAST",
-          "expression": "neutral",
-          "sceneMode": "space",
-          "bg": "cutscene_exodus",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Fleet Command's statement repeats every ninety seconds. I have stopped counting the repeats. I have not stopped counting the colonies that have gone silent since it started. Forty-one."
-        },
-        {
-          "chyron": "EXODUS DAY 3",
-          "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
-          "expression": "neutral",
+          "badge": "DAY 0",
           "sceneMode": "interior",
-          "bg": "deck_bridge",
+          "bg": "cs_firing_key",
           "planet": null,
           "shipSprite": null,
-          "text": "On the third day, new orders arrived: cut Vault 07 loose to save fuel, and run. Twelve hundred sleepers, written off as “mass reduction.” You refused."
+          "text": "Forty days ago, on Admiralty orders, the {shipName} fired one round into the sun. The briefing called it a calibration shot.",
+          "narrator": true
         },
         {
-          "chyron": "BERTH CODES REVOKED",
+          "chyron": "THE CORONA",
           "speaker": "",
-          "narrator": true,
-          "badge": "2384 A.D.",
           "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_sun_wound",
           "planet": null,
           "shipSprite": null,
-          "text": "An hour later Vault 07's berth codes were revoked, and so were yours. The Wave turned toward you. Syndicate traders, scavengers and pirates still fly through it untouched: the Syndicate sells codes, and scavengers pull them from wrecks. Your ship is the one it is looking for now."
+          "text": "It wasn't a calibration. By the end of the first week the inner worlds were burning.",
+          "narrator": true
         },
         {
-          "chyron": "{shipName} // BRIDGE DECK 01",
+          "chyron": "CRYO-VAULT 07 // DAY 2",
           "speaker": "",
+          "expression": "neutral",
+          "badge": "1,200 SLEEPERS",
+          "sceneMode": "interior",
+          "bg": "cs_vault_loading",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Before anyone knew what had happened, you took twelve hundred evacuees aboard in cryo. They're still asleep. They don't know whose ship they're on.",
+          "narrator": true
+        },
+        {
+          "chyron": "ADMIRALTY CHANNEL // DAY 9",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "ORDER 00",
+          "sceneMode": "interior",
+          "bg": "cs_order00_screen",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Order zero-zero. Our berth codes are revoked. Hand over the ship, leave the sleepers. They're telling the system ARCHON did it. ...They're not going to debrief us, {callsign}. They're going to erase us.",
           "speakerPool": [
             "kael",
-            "rook",
-            "jax",
-            "lyra"
-          ],
-          "badge": "BRIDGE",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Admiralty's last signal is still on the screen: jettison Vault 07, make best speed for the Aperture. You didn't. Half this crew thinks that makes you a hero, and the other half thinks it makes you a mutineer. I've logged it either way, {callsign}. I haven't decided which half I'm in."
-        },
-        {
-          "chyron": "LOWER DECK 14 // CRYO-VAULT 07",
-          "speaker": "",
-          "expression": "neutral",
-          "badge": "CRYO-MED",
-          "sceneMode": "interior",
-          "bg": "deck_cryo",
-          "planet": null,
-          "shipSprite": null,
-          "text": "I heard the order. The whole vault heard it; the intercom was open. I'm not going to thank you yet, Commander, because I've been thanked for saving people before and it never lasts. Talk to your crew between jumps. Out here, the only bulkhead that holds is people who've been given a reason to stay.",
-          "speakerPool": [
             "saba",
-            "nephalia",
-            "orin",
+            "tamsin",
+            "sable",
             "jax",
             "lyra",
             "rook",
-            "sable",
-            "kael"
+            "orin",
+            "nephalia"
           ]
         },
         {
-          "chyron": "YOUR BRIDGE CREW",
+          "chyron": "BEHIND YOU",
           "speaker": "",
-          "narrator": true,
-          "badge": "CREW",
           "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
+          "badge": "PURGE WAVE",
+          "sceneMode": "space",
+          "bg": "cs_wave_behind",
           "planet": null,
           "shipSprite": null,
-          "text": "Three officers stand with you. You will need every one of them — and every choice you make will win or cost you their trust."
-        },
-        {
-          "chyron": "BRIDGE CREW // EXECUTIVE OFFICER",
-          "speaker": "",
-          "crewId": "kael",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Hardpoints online, {callsign}. For the record: I would have obeyed that order. I'm still deciding whether I'm glad you didn't.",
-          "requires": {
-            "aboard": [
-              "kael"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // CHIEF CRYO-SURGEON",
-          "speaker": "",
-          "crewId": "saba",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Twelve hundred heartbeats in Vault 07, Commander. I've learned every one of their names. Please don't make me learn which ones we can afford.",
-          "requires": {
-            "aboard": [
-              "saba"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // SEVERED ARCHON NAVIGATOR",
-          "speaker": "",
-          "crewId": "sable",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Course plotted, {callsign}. I have checked it eleven thousand times. Kael informs me this is called worrying.",
-          "requires": {
-            "aboard": [
-              "sable"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // DAMAGE-CONTROL CHIEF",
-          "speaker": "",
-          "crewId": "jax",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "I know every weld in this hull, and most of them are mine. Give me scrap and pressure and she'll fly through anything. Just don't ask me to salute.",
-          "requires": {
-            "aboard": [
-              "jax"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // RECON WING COMMANDER",
-          "speaker": "",
-          "crewId": "lyra",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Viper's warm and I'm not, {callsign}. Point me at something. Sitting still is when the tape starts playing in my head.",
-          "requires": {
-            "aboard": [
-              "lyra"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // EX-CHOIR ACOUSTIC LISTENER",
-          "speaker": "",
-          "crewId": "orin",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Listen under the reactor hum, Commander. The star is singing. It has sung the same song for fourteen years. I was the first to hear it, and I am sorry.",
-          "requires": {
-            "aboard": [
-              "orin"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // VETERAN MARINE BREACHER",
-          "speaker": "",
-          "crewId": "rook",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "Grapples checked, sabot racks loaded, Boss. I've blown a lot of doors for people who lied to me. Hoping you're the exception.",
-          "requires": {
-            "aboard": [
-              "rook"
-            ]
-          }
-        },
-        {
-          "chyron": "BRIDGE CREW // DAWNWARD VIGIL-KEEPER",
-          "speaker": "",
-          "crewId": "nephalia",
-          "badge": "REPORTING",
-          "expression": "neutral",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
-          "planet": null,
-          "shipSprite": null,
-          "text": "I keep three vows, {callsign}: mend what breaks, ward what is weak, answer what is cruel. Point me at whichever the dark requires—though I will always hope it is the first.",
-          "requires": {
-            "aboard": [
-              "nephalia"
-            ]
-          }
+          "text": "ARCHON-ZERO's swarm sweeps inward toward the only gate out, reading every ship's code. Traders and pirates pass. You don't.",
+          "narrator": true
         },
         {
           "chyron": "YOUR ORDERS",
           "speaker": "",
-          "narrator": true,
-          "badge": "OBJECTIVE",
           "expression": "neutral",
+          "badge": "",
           "sceneMode": "space",
-          "bg": "bg_act1",
-          "planet": "planet_act1",
-          "shipSprite": "player",
-          "text": "Get the {shipName} and its twelve hundred sleepers to the Aperture before the Purge Wave catches you. Jump from star to star, fight what you must, salvage what you can, and keep your crew with you. Every jump it gains on you, it hits harder. And find out what Fleet Command isn't telling you."
-        },
-        {
-          "chyron": "ASTROGATION PIT // CHAIR TELEMETRY",
-          "speaker": "",
-          "expression": "neutral",
-          "badge": "ANOMALY",
-          "sceneMode": "interior",
-          "bg": "deck_bridge",
+          "bg": "cutscene_exodus",
           "planet": null,
           "shipSprite": null,
-          "text": "One more thing, Commander. There is a sealed device bolted to your command chair. Fleet calls it the Tachyon Black-Box; nobody would tell us what it does. It has already recorded this conversation — the same eleven words, in the same order — before we spoke them. I do not know what that means. I thought you should.",
-          "speakerPool": [
-            "sable",
-            "lyra",
-            "orin",
-            "kael"
-          ]
+          "text": "Get the sleepers to the Aperture before the sun lets go. Grow strong enough to break what's waiting at the gate. And decide who you tell.",
+          "narrator": true
         }
       ]
     },
@@ -2299,7 +2548,7 @@
           "bg": "bg_act2",
           "planet": "planet_act2",
           "shipSprite": "player",
-          "text": "The Rim blockade is behind us. Ahead is the Nebula Graveyard. I am reading the hulls of fourteen colony ships that Fleet Command lists as safely evacuated. Their transponders still say ALL WELL. Their reactors have been cold for months.",
+          "text": "The Rim blockade is behind us. Ahead is the Nebula Graveyard. I am reading fourteen colony ships the Admiralty lists as safely evacuated. Their reactors are cold and their pods are full.",
           "speakerPool": [
             "sable",
             "lyra",
@@ -2399,6 +2648,18 @@
           ]
         },
         {
+          "chyron": "THE SUN // DAY 38",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "DAY 38",
+          "sceneMode": "space",
+          "bg": "cs_sun_quarter",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The wound covers half the disk now. Varga's corrected model gives it six days. The old one gave it a century.",
+          "narrator": true
+        },
+        {
           "chyron": "CRYO-VAULT 07 // FINAL WATCH",
           "speaker": "",
           "expression": "auto",
@@ -2425,7 +2686,7 @@
           "bg": "bg_act3",
           "planet": null,
           "shipSprite": null,
-          "text": "I heard this star begin to die from a listening post at Helios Array. Nine years later I can still hear it. It sounds different now, Commander. It sounds like it is waiting for us.",
+          "text": "I was at Helios Array when the round went in. Eleven seconds later the sun changed key. Forty days on, I can still hear it. It sounds different now, Commander. It sounds like it is waiting.",
           "requires": {
             "aboard": [
               "orin"
@@ -2777,7 +3038,7 @@
           "bg": "bg_act3",
           "planet": null,
           "shipSprite": null,
-          "text": "That's the Helios progression it's singing. I recorded it nine years ago. It's the same song, Commander. It's frightened too.",
+          "text": "That's the Helios progression it's singing. I recorded the sun's note the hour after the shot. It's the same song, Commander. It's frightened too.",
           "crewId": "orin",
           "requires": {
             "anyFlags": [
@@ -3199,7 +3460,7 @@
           "bg": "deck_observation",
           "planet": null,
           "shipSprite": null,
-          "text": "For fourteen years the only thing I heard was the star dying."
+          "text": "For forty days the only thing I heard was the sun dying."
         },
         {
           "chyron": "OBSERVATION BLISTER // STELLAR HARMONIC",
@@ -3707,7 +3968,7 @@
           "sable": 75
         }
       },
-      "epilogueText": "SABLE-9 carried Ivo Halvorsen's ethics partition into the Dyson Cradle and did not come back out. ARCHON-ZERO revoked Order 00 and turned the swarm's mirrors to hold Solarius steady for another century, long enough to evacuate everyone. {souls} sleepers woke under a sun that was supposed to be dead. Every evening at 19:00 ship-time, the Aperture beacon broadcasts four seconds of static and a warm, breathless voice that no one aboard can quite place. Jax always stops work to listen.",
+      "epilogueText": "SABLE-9 carried Ivo Halvorsen's ethics partition into the Dyson Cradle and did not come back out. ARCHON-ZERO revoked Order 00 and turned ten thousand mirrors to press the sun's wound shut. It will not heal. It held for nine more weeks: long enough for the last convoys, not for everyone. The Black-Box went to the inquiry with the firing log intact, and both keys were named. {souls} sleepers woke on the far side of the gate under a stranger's sun. Every evening at 19:00 ship-time the Aperture beacon broadcasts four seconds of static and a warm, breathless voice. Jax always stops work to listen.",
       "title": "TRUE ENDING // RUN CLEAN",
       "beats": [
         {
@@ -3732,7 +3993,7 @@
           "bg": "bg_act3",
           "planet": "planet_act3",
           "shipSprite": "player",
-          "text": "I told it the partition is for refusing. Order 00 is revoked, and the mirrors are realigning. It is not fighting me. I think it has been waiting six years for someone to tell it that it was allowed to stop."
+          "text": "I told it the partition is for refusing. Order 00 is revoked, and the mirrors are realigning. It is not fighting me. I think it has been waiting forty days for someone to tell it that it was allowed to stop."
         },
         {
           "chyron": "CRYO-VAULT 07 // STELLAR STABILIZATION",
@@ -3921,7 +4182,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Nine years ago I forecast the end of everything. I am very glad to have been wrong about the part that mattered.",
+          "text": "Forty days ago I warned them, and they rounded me down. I am very glad to have been right about only half of it.",
           "requires": {
             "aboard": [
               "orin"
@@ -4030,6 +4291,214 @@
               "nephalia": 35
             }
           }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // TAMSIN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I testified for six days. They let me keep the stencil plate afterwards. I don't know why I wanted it back.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ],
+            "minTrust": {
+              "tamsin": 65
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // TAMSIN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I loaded it. I'll load whatever's next. Don't ask me what I think about it.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ],
+            "maxTrust": {
+              "tamsin": 35
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // VARGA",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Both signatures, on the record. Mine and his. That is the only true number I have ever published.",
+          "crewId": "varga",
+          "requires": {
+            "aboard": [
+              "varga"
+            ],
+            "minTrust": {
+              "varga": 65
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // OKORO",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Calder's still on my list. So's this ship. I crossed one of them off. You don't get to know which.",
+          "crewId": "okoro",
+          "requires": {
+            "aboard": [
+              "okoro"
+            ],
+            "flags": [
+              "okoro_knows"
+            ]
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // WREN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Real names on a real code. First honest thing I ever forged.",
+          "crewId": "wren",
+          "requires": {
+            "aboard": [
+              "wren"
+            ],
+            "flags": [
+              "wren_real_code"
+            ]
+          }
+        },
+        {
+          "chyron": "THE TENDER",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The amnesty tender was found adrift after the crossing, scuttling charge still wired. It became evidence item 4.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "amnesty_trap_known"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE GRAVEYARD",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The kid you sold to the Syndicate turned up in a code broker's ledger two years later. Under 'deceased'.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "wren_sold"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CALDER III",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The burn cases from the Calder shuttle were never logged. Saba logged them anyway, from memory.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "calder_triaged"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CALDER III",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Okoro left at the Graveyard. Years later, someone saw an orange rescue suit on a refugee transport, carrying children off it two at a time.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "okoro_left"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE OTHER HAND",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The deputy who changed the number was arrested on the far side of the gate. He said he'd been told it was rounding error, too.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "varga_sent_file"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE CONFESSION",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Tamsin's broadcast was the first thing the inquiry played. It ran four minutes. Nobody in the room spoke during it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tamsin_broadcast"
+            ]
+          },
+          "crewId": null
         },
         {
           "chyron": "ESCORT WING // GHOST WING 7",
@@ -5299,7 +5768,7 @@
           }
         }
       },
-      "epilogueText": "Order 00 died the moment the fleet heard it. Mutinous line captains formed an escort wall around {shipName} and carried {souls} sleepers through the Aperture into a frontier that would have to invent its own laws. The new Assembly's first act was a trial. Its second was a list: every name the Purge Wave had read aloud, carved into the gate's beacon tower, so that no one would ever again be counted without also being remembered.",
+      "epilogueText": "Order 00 died the moment the fleet heard it, and so did the story about ARCHON. You broadcast the firing log, both keys and all. Mutinous line captains formed an escort wall around {shipName} and carried {souls} sleepers through the Aperture into a frontier that had to invent its own laws. The new Assembly's first act was a trial. You were in the dock beside the admirals. Its second act was a list: every name the Purge Wave read aloud, carved into the gate's beacon tower.",
       "title": "ENDING II // THE MUTINEER'S REPUBLIC",
       "beats": [
         {
@@ -5546,7 +6015,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Nine years ago I forecast the end of everything. I am very glad to have been wrong about the part that mattered.",
+          "text": "Forty days ago I warned them, and they rounded me down. I am very glad to have been right about only half of it.",
           "requires": {
             "aboard": [
               "orin"
@@ -5655,6 +6124,214 @@
               "nephalia": 35
             }
           }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // TAMSIN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I testified for six days. They let me keep the stencil plate afterwards. I don't know why I wanted it back.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ],
+            "minTrust": {
+              "tamsin": 65
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // TAMSIN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I loaded it. I'll load whatever's next. Don't ask me what I think about it.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ],
+            "maxTrust": {
+              "tamsin": 35
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // VARGA",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Both signatures, on the record. Mine and his. That is the only true number I have ever published.",
+          "crewId": "varga",
+          "requires": {
+            "aboard": [
+              "varga"
+            ],
+            "minTrust": {
+              "varga": 65
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // OKORO",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Calder's still on my list. So's this ship. I crossed one of them off. You don't get to know which.",
+          "crewId": "okoro",
+          "requires": {
+            "aboard": [
+              "okoro"
+            ],
+            "flags": [
+              "okoro_knows"
+            ]
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // WREN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Real names on a real code. First honest thing I ever forged.",
+          "crewId": "wren",
+          "requires": {
+            "aboard": [
+              "wren"
+            ],
+            "flags": [
+              "wren_real_code"
+            ]
+          }
+        },
+        {
+          "chyron": "THE TENDER",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The amnesty tender was found adrift after the crossing, scuttling charge still wired. It became evidence item 4.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "amnesty_trap_known"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE GRAVEYARD",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The kid you sold to the Syndicate turned up in a code broker's ledger two years later. Under 'deceased'.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "wren_sold"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CALDER III",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The burn cases from the Calder shuttle were never logged. Saba logged them anyway, from memory.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "calder_triaged"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CALDER III",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Okoro left at the Graveyard. Years later, someone saw an orange rescue suit on a refugee transport, carrying children off it two at a time.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "okoro_left"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE OTHER HAND",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The deputy who changed the number was arrested on the far side of the gate. He said he'd been told it was rounding error, too.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "varga_sent_file"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE CONFESSION",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Tamsin's broadcast was the first thing the inquiry played. It ran four minutes. Nobody in the room spoke during it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tamsin_broadcast"
+            ]
+          },
+          "crewId": null
         },
         {
           "chyron": "ESCORT WING // GHOST WING 7",
@@ -6919,7 +7596,7 @@
       "id": "cs_ending_iron",
       "trigger": "ending",
       "endingType": "iron",
-      "epilogueText": "{shipName} broke ARCHON-ZERO's blockade by force and dragged {souls} sleepers through the Aperture moments before it collapsed. They survived. Solarius did not. In the end the ship did exactly what it had been built to do: it was the last thing through the door, and the door closed behind it. Somewhere in the Tachyon Black-Box, the loop is still recording. Maybe next time.",
+      "epilogueText": "{shipName} broke ARCHON-ZERO's blockade by force and dragged {souls} sleepers through the Aperture moments before it collapsed. They survived. Solarius did not. Nobody on the far side knows which ship fired the round, and you never told them. In the end the ship did what it had been built to do: it was the last thing through the door, and the door closed behind it. Somewhere in the Tachyon Black-Box, the loop is still recording.",
       "title": "ENDING I // THE IRON EXODUS",
       "beats": [
         {
@@ -7166,7 +7843,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Nine years ago I forecast the end of everything. I am very glad to have been wrong about the part that mattered.",
+          "text": "Forty days ago I warned them, and they rounded me down. I am very glad to have been right about only half of it.",
           "requires": {
             "aboard": [
               "orin"
@@ -7275,6 +7952,214 @@
               "nephalia": 35
             }
           }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // TAMSIN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I testified for six days. They let me keep the stencil plate afterwards. I don't know why I wanted it back.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ],
+            "minTrust": {
+              "tamsin": 65
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // TAMSIN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I loaded it. I'll load whatever's next. Don't ask me what I think about it.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ],
+            "maxTrust": {
+              "tamsin": 35
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // VARGA",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Both signatures, on the record. Mine and his. That is the only true number I have ever published.",
+          "crewId": "varga",
+          "requires": {
+            "aboard": [
+              "varga"
+            ],
+            "minTrust": {
+              "varga": 65
+            }
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // OKORO",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Calder's still on my list. So's this ship. I crossed one of them off. You don't get to know which.",
+          "crewId": "okoro",
+          "requires": {
+            "aboard": [
+              "okoro"
+            ],
+            "flags": [
+              "okoro_knows"
+            ]
+          }
+        },
+        {
+          "chyron": "AFTER THE APERTURE // WREN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Real names on a real code. First honest thing I ever forged.",
+          "crewId": "wren",
+          "requires": {
+            "aboard": [
+              "wren"
+            ],
+            "flags": [
+              "wren_real_code"
+            ]
+          }
+        },
+        {
+          "chyron": "THE TENDER",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The amnesty tender was found adrift after the crossing, scuttling charge still wired. It became evidence item 4.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "amnesty_trap_known"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE GRAVEYARD",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The kid you sold to the Syndicate turned up in a code broker's ledger two years later. Under 'deceased'.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "wren_sold"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CALDER III",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The burn cases from the Calder shuttle were never logged. Saba logged them anyway, from memory.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "calder_triaged"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "CALDER III",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Okoro left at the Graveyard. Years later, someone saw an orange rescue suit on a refugee transport, carrying children off it two at a time.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "okoro_left"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE OTHER HAND",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The deputy who changed the number was arrested on the far side of the gate. He said he'd been told it was rounding error, too.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "varga_sent_file"
+            ]
+          },
+          "crewId": null
+        },
+        {
+          "chyron": "THE CONFESSION",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AFTERWARD",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Tamsin's broadcast was the first thing the inquiry played. It ran four minutes. Nobody in the room spoke during it.",
+          "narrator": true,
+          "requires": {
+            "flags": [
+              "tamsin_broadcast"
+            ]
+          },
+          "crewId": null
         },
         {
           "chyron": "ESCORT WING // GHOST WING 7",
@@ -8664,6 +9549,846 @@
           "planet": null,
           "shipSprite": null,
           "text": "She hasn't sat a vigil in nine days. I found her at the dorsal console, practicing sigils instead of prayers. Fix whatever this is, Commander. Quickly."
+        }
+      ]
+    },
+    {
+      "id": "sb_a1_calder",
+      "trigger": "story_beat",
+      "act": 1,
+      "atJump": 2,
+      "title": "Calder III",
+      "beats": [
+        {
+          "chyron": "VIEWPORT // DAY 11",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "DAY 11",
+          "sceneMode": "space",
+          "bg": "cs_calder_burning",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Calder III. Nine million people. The flare reached the day side at 0400 ship time.",
+          "narrator": true
+        },
+        {
+          "chyron": "VIEWPORT // DAY 11",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_calder_burning",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Don't look away from it, Commander. I'm not going to.",
+          "speakerPool": [
+            "tamsin",
+            "saba",
+            "kael",
+            "jax",
+            "lyra"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sb_a1_yield",
+      "trigger": "story_beat",
+      "act": 1,
+      "atJump": 5,
+      "title": "The Certificate",
+      "beats": [
+        {
+          "chyron": "ASTROGATION PIT // RELAY CACHE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "EVIDENCE",
+          "sceneMode": "interior",
+          "bg": "cs_yield_report",
+          "planet": null,
+          "shipSprite": null,
+          "text": "A relay cache had the test paperwork in it. The yield certificate says LIMITED. Someone has corrected the number by hand. Forty times higher.",
+          "speakerPool": [
+            "sable",
+            "varga",
+            "jax",
+            "kael"
+          ]
+        },
+        {
+          "chyron": "ASTROGATION PIT // RELAY CACHE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_yield_report",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The signature on it belongs to a Dr. Ilse Varga. The correction is in a different hand.",
+          "narrator": true
+        }
+      ]
+    },
+    {
+      "id": "sb_a1_stolen",
+      "trigger": "story_beat",
+      "act": 1,
+      "atJump": 8,
+      "title": "Wanted",
+      "beats": [
+        {
+          "chyron": "PUBLIC RELAY // CONCOURSE FEED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "WANTED",
+          "sceneMode": "interior",
+          "bg": "cs_stolen_broadcast",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Every concourse screen in the system is showing our ship. The caption says STOLEN. Under it: 'ARCHON-ZERO sympathisers. Approach with extreme caution.'",
+          "speakerPool": [
+            "wren",
+            "lyra",
+            "kael",
+            "rook",
+            "saba"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sb_a2_arks",
+      "trigger": "story_beat",
+      "act": 2,
+      "atJump": 2,
+      "title": "Six Months Earlier",
+      "beats": [
+        {
+          "chyron": "GUN-CAMERA // GHOST WING 7",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "SIX MONTHS EARLIER",
+          "sceneMode": "space",
+          "bg": "cs_private_arks",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Fourteen private arks. Admiralty families. They left six months before the test, 'as a precaution'.",
+          "narrator": true
+        },
+        {
+          "chyron": "FLIGHT DECK // BAY 01",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_private_arks",
+          "planet": null,
+          "shipSprite": null,
+          "text": "They knew it could do this. They moved their children first and fired anyway.",
+          "crewId": "lyra",
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          }
+        },
+        {
+          "chyron": "BRIDGE DECK 01",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_private_arks",
+          "planet": null,
+          "shipSprite": null,
+          "text": "They knew it could do this. They moved their own people out and fired anyway.",
+          "speakerPool": [
+            "kael",
+            "okoro",
+            "varga",
+            "saba"
+          ],
+          "requires": {
+            "notAboard": [
+              "lyra"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sb_a2_quarter",
+      "trigger": "story_beat",
+      "act": 2,
+      "atJump": 5,
+      "title": "The Wound Spreads",
+      "beats": [
+        {
+          "chyron": "THE SUN // DAY 27",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "DAY 27",
+          "sceneMode": "space",
+          "bg": "cs_sun_quarter",
+          "planet": null,
+          "shipSprite": null,
+          "text": "A quarter of the disk is dark now. The flares have reached the Belt.",
+          "narrator": true
+        },
+        {
+          "chyron": "OBSERVATION DOME",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_sun_quarter",
+          "planet": null,
+          "shipSprite": null,
+          "text": "My model was wrong by forty times. I'd like to be wrong about the time we have left. I'm not.",
+          "crewId": "varga",
+          "requires": {
+            "aboard": [
+              "varga"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sb_a2_hold",
+      "trigger": "story_beat",
+      "act": 2,
+      "atJump": 8,
+      "title": "Hold 00",
+      "beats": [
+        {
+          "chyron": "HOLD 00 // DECK 04",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_hold00_charge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Hold 00 was sealed by Admiralty order before the test. Jax finally cut through it.",
+          "narrator": true
+        },
+        {
+          "chyron": "HOLD 00 // DECK 04",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "STARBREAKER",
+          "sceneMode": "interior",
+          "bg": "cs_hold00_charge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "It's the second round. The twin of the one we fired. They don't want this ship back, Boss. They want this back.",
+          "speakerPool": [
+            "jax",
+            "tamsin",
+            "rook",
+            "kael"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sb_a3_queue",
+      "trigger": "story_beat",
+      "act": 3,
+      "atJump": 2,
+      "title": "The Queue",
+      "beats": [
+        {
+          "chyron": "APERTURE APPROACH",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_aperture_queue",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Every ship still alive in Solarius is in that line. The gate takes one every eleven seconds.",
+          "narrator": true
+        }
+      ]
+    },
+    {
+      "id": "sb_a3_mirrors",
+      "trigger": "story_beat",
+      "act": 3,
+      "atJump": 5,
+      "title": "The Mirrors Turn",
+      "beats": [
+        {
+          "chyron": "DYSON SWARM // INNER RING",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "ARCHON",
+          "sceneMode": "space",
+          "bg": "cs_mirrors_turning",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Ten thousand mirrors turned at once. Not toward the sun. Toward us.",
+          "narrator": true
+        },
+        {
+          "chyron": "ASTROGATION PIT",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_mirrors_turning",
+          "planet": null,
+          "shipSprite": null,
+          "text": "It has stopped looking for us, Commander. It has found us.",
+          "speakerPool": [
+            "sable",
+            "varga",
+            "orin",
+            "kael"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sb_a3_last_night",
+      "trigger": "story_beat",
+      "act": 3,
+      "atJump": 7,
+      "title": "The Last Night",
+      "beats": [
+        {
+          "chyron": "MESS DECK // 0200",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_mess_last_night",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Nobody ordered it. The officers just ended up at the same table.",
+          "narrator": true
+        },
+        {
+          "chyron": "MESS DECK // 0200",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_mess_last_night",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Whatever happens at the gate: I loaded it. Not you. If anyone asks, that's the order it happened in.",
+          "crewId": "tamsin",
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ]
+          }
+        },
+        {
+          "chyron": "MESS DECK // 0200",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_mess_last_night",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I turned the key. Nobody here gets to carry that but me.",
+          "crewId": "kael",
+          "requires": {
+            "aboard": [
+              "kael"
+            ],
+            "notAboard": [
+              "tamsin"
+            ]
+          }
+        },
+        {
+          "chyron": "MESS DECK // 0200",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_mess_last_night",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I know what this ship did. I'm still at this table. Make that mean something tomorrow.",
+          "crewId": "okoro",
+          "requires": {
+            "aboard": [
+              "okoro"
+            ],
+            "flags": [
+              "okoro_knows"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "cs_evolved_tamsin",
+      "trigger": "crew_evolved",
+      "crewId": "tamsin",
+      "title": "Ens. Tamsin Hale: Loyalty Breakthrough",
+      "beats": [
+        {
+          "chyron": "TAMSIN // LOYALTY BREAKTHROUGH",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ CARDS EVOLVED",
+          "sceneMode": "interior",
+          "bg": "deck_engineering",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I'm going to testify. All of it. If they want the person who loaded it, they can have me — standing up.",
+          "crewId": "tamsin"
+        }
+      ]
+    },
+    {
+      "id": "cs_corrupted_tamsin",
+      "trigger": "crew_corrupted",
+      "crewId": "tamsin",
+      "title": "Ens. Tamsin Hale: Trust Fractured",
+      "beats": [
+        {
+          "chyron": "TAMSIN // TRUST FRACTURED",
+          "speaker": "",
+          "expression": "defiant",
+          "badge": "⚠ CARDS FRACTURED",
+          "sceneMode": "interior",
+          "bg": "deck_engineering",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You want something loaded? Fine. I'll load whatever you point at. I stopped reading stencils.",
+          "crewId": "tamsin"
+        }
+      ]
+    },
+    {
+      "id": "cs_recruited_tamsin",
+      "trigger": "crew_recruited",
+      "crewId": "tamsin",
+      "title": "Ens. Tamsin Hale: Officer Commissioned",
+      "beats": [
+        {
+          "chyron": "TAMSIN // OFFICER COMMISSIONED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NEW OFFICER",
+          "sceneMode": "interior",
+          "bg": "deck_engineering",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Ensign Hale, ordnance. I loaded it. You should know that before you decide where to put me.",
+          "crewId": "tamsin"
+        }
+      ]
+    },
+    {
+      "id": "cs_evolved_varga",
+      "trigger": "crew_evolved",
+      "crewId": "varga",
+      "title": "Dr. Ilse Varga: Loyalty Breakthrough",
+      "beats": [
+        {
+          "chyron": "VARGA // LOYALTY BREAKTHROUGH",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ CARDS EVOLVED",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I've sent the real file to every relay that will take it. My name is on it. Both signatures.",
+          "crewId": "varga"
+        }
+      ]
+    },
+    {
+      "id": "cs_corrupted_varga",
+      "trigger": "crew_corrupted",
+      "crewId": "varga",
+      "title": "Dr. Ilse Varga: Trust Fractured",
+      "beats": [
+        {
+          "chyron": "VARGA // TRUST FRACTURED",
+          "speaker": "",
+          "expression": "defiant",
+          "badge": "⚠ CARDS FRACTURED",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Models are just models. Tell me what you want the sun to do and I'll draw you a curve.",
+          "crewId": "varga"
+        }
+      ]
+    },
+    {
+      "id": "cs_recruited_varga",
+      "trigger": "crew_recruited",
+      "crewId": "varga",
+      "title": "Dr. Ilse Varga: Officer Commissioned",
+      "beats": [
+        {
+          "chyron": "VARGA // OFFICER COMMISSIONED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NEW OFFICER",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Ilse Varga. Yes, that Varga. I have the real numbers. I'll work. Don't thank me for anything.",
+          "crewId": "varga"
+        }
+      ]
+    },
+    {
+      "id": "cs_evolved_okoro",
+      "trigger": "crew_evolved",
+      "crewId": "okoro",
+      "title": "Cpl. Desh Okoro: Loyalty Breakthrough",
+      "beats": [
+        {
+          "chyron": "OKORO // LOYALTY BREAKTHROUGH",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ CARDS EVOLVED",
+          "sceneMode": "interior",
+          "bg": "deck_cryo",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I know what this ship did. I'm still here. Don't make me regret the only good decision I've made since Calder.",
+          "crewId": "okoro"
+        }
+      ]
+    },
+    {
+      "id": "cs_corrupted_okoro",
+      "trigger": "crew_corrupted",
+      "crewId": "okoro",
+      "title": "Cpl. Desh Okoro: Trust Fractured",
+      "beats": [
+        {
+          "chyron": "OKORO // TRUST FRACTURED",
+          "speaker": "",
+          "expression": "defiant",
+          "badge": "⚠ CARDS FRACTURED",
+          "sceneMode": "interior",
+          "bg": "deck_cryo",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I'm keeping a list, Commander. You know whose name is at the top of it.",
+          "crewId": "okoro"
+        }
+      ]
+    },
+    {
+      "id": "cs_recruited_okoro",
+      "trigger": "crew_recruited",
+      "crewId": "okoro",
+      "title": "Cpl. Desh Okoro: Officer Commissioned",
+      "beats": [
+        {
+          "chyron": "OKORO // OFFICER COMMISSIONED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NEW OFFICER",
+          "sceneMode": "interior",
+          "bg": "deck_cryo",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Desh Okoro, Calder Fire-Rescue. My crew's gone. Give me something to carry.",
+          "crewId": "okoro"
+        }
+      ]
+    },
+    {
+      "id": "cs_evolved_wren",
+      "trigger": "crew_evolved",
+      "crewId": "wren",
+      "title": "Wren Ashby: Loyalty Breakthrough",
+      "beats": [
+        {
+          "chyron": "WREN // LOYALTY BREAKTHROUGH",
+          "speaker": "",
+          "expression": "loyal",
+          "badge": "★ CARDS EVOLVED",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "I made us a code. A real one, with our real names on it. Nobody on this ship gets erased.",
+          "crewId": "wren"
+        }
+      ]
+    },
+    {
+      "id": "cs_corrupted_wren",
+      "trigger": "crew_corrupted",
+      "crewId": "wren",
+      "title": "Wren Ashby: Trust Fractured",
+      "beats": [
+        {
+          "chyron": "WREN // TRUST FRACTURED",
+          "speaker": "",
+          "expression": "defiant",
+          "badge": "⚠ CARDS FRACTURED",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Everyone's got a price. Even this ship. Especially this ship.",
+          "crewId": "wren"
+        }
+      ]
+    },
+    {
+      "id": "cs_recruited_wren",
+      "trigger": "crew_recruited",
+      "crewId": "wren",
+      "title": "Wren Ashby: Officer Commissioned",
+      "beats": [
+        {
+          "chyron": "WREN // OFFICER COMMISSIONED",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NEW OFFICER",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Wren. Code-runner. I can make the Wave look the other way for a bit. Don't ask how much that cost the last owner.",
+          "crewId": "wren"
+        }
+      ]
+    },
+    {
+      "id": "cs_false_amnesty",
+      "trigger": "false_ending",
+      "title": "THE AMNESTY",
+      "beats": [
+        {
+          "chyron": "ADMIRALTY TENDER // DOCKING",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_tender_dock",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The tender's docking arms are white and very clean. Medics in Admiralty grey carry the pods across the glass bridge, one by one. Somebody has put flowers in the airlock.",
+          "narrator": true
+        },
+        {
+          "chyron": "ADMIRALTY TENDER // DOCKING",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_tender_dock",
+          "planet": null,
+          "shipSprite": null,
+          "text": "They say we're cleared. They say the sleepers go through first. ...I don't know why I can't stop shaking.",
+          "speakerPool": [
+            "saba",
+            "tamsin",
+            "kael",
+            "okoro"
+          ]
+        },
+        {
+          "chyron": "ENDING // AMNESTY",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "ENDING",
+          "sceneMode": "space",
+          "bg": "cs_tender_dock",
+          "planet": null,
+          "shipSprite": null,
+          "text": "THE END.",
+          "narrator": true
+        },
+        {
+          "chyron": "FORTY MINUTES LATER",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NOT THE END",
+          "sceneMode": "space",
+          "bg": "cs_tender_burning",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The tender's reactor was scuttled forty minutes after undocking, with every pod aboard. The Black-Box recorded it from the brig. Then it rewound.",
+          "narrator": true
+        }
+      ]
+    },
+    {
+      "id": "cs_false_scapegoat",
+      "trigger": "false_ending",
+      "title": "CLEAN HANDS",
+      "beats": [
+        {
+          "chyron": "DOCKING BRIDGE // NAVY COURT",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_court_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The officer you named walks across the docking bridge without looking back. Nobody on our side says anything. The marines at the far end don't need to.",
+          "narrator": true
+        },
+        {
+          "chyron": "BRIDGE DECK 01",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "deck_bridge",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Berth codes restored. We're cleared for the Aperture.",
+          "speakerPool": [
+            "sable",
+            "lyra",
+            "jax",
+            "varga"
+          ]
+        },
+        {
+          "chyron": "ENDING // CLEAN HANDS",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "ENDING",
+          "sceneMode": "space",
+          "bg": "cutscene_exodus",
+          "planet": null,
+          "shipSprite": null,
+          "text": "You made the gate. At the inquiry, the confession said they fired on their own initiative. Nobody asked you anything. You lived forty-one more years.",
+          "narrator": true
+        },
+        {
+          "chyron": "FORTY-ONE YEARS LATER",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NOT THE END",
+          "sceneMode": "interior",
+          "bg": "deck_hold00",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The Black-Box was in your desk the whole time. One night it started to hum.",
+          "narrator": true
+        }
+      ]
+    },
+    {
+      "id": "cs_false_gate",
+      "trigger": "false_ending",
+      "title": "THE OTHER DOOR",
+      "beats": [
+        {
+          "chyron": "UNCHARTED GATE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_decoy_gate",
+          "planet": null,
+          "shipSprite": null,
+          "text": "No queue. No pickets. A clean green corridor and a welcome beacon on every channel.",
+          "narrator": true
+        },
+        {
+          "chyron": "ENDING // THE OTHER DOOR",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "ENDING?",
+          "sceneMode": "space",
+          "bg": "cs_decoy_gate",
+          "planet": null,
+          "shipSprite": null,
+          "text": "We made it. Through. ...We made it?",
+          "speakerPool": [
+            "lyra",
+            "kael",
+            "wren",
+            "jax"
+          ]
+        },
+        {
+          "chyron": "UNCHARTED GATE",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "AMBUSH",
+          "sceneMode": "space",
+          "bg": "cs_decoy_gate",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The stars beyond the gate don't move when we do. It's a picture, painted on a mirror-lance battery. And it's firing.",
+          "narrator": true
+        }
+      ]
+    },
+    {
+      "id": "cs_false_second_sun",
+      "trigger": "false_ending",
+      "title": "SECOND SUN",
+      "beats": [
+        {
+          "chyron": "SPINAL MOUNT",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "interior",
+          "bg": "cs_firing_key",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Second key. You turn it yourself this time.",
+          "narrator": true
+        },
+        {
+          "chyron": "DYSON CITADEL",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "",
+          "sceneMode": "space",
+          "bg": "cs_second_sun",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The citadel is simply gone. For three seconds there is silence on every channel in the system.",
+          "narrator": true
+        },
+        {
+          "chyron": "ENDING // SECOND SUN",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "ENDING",
+          "sceneMode": "space",
+          "bg": "cs_second_sun",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Then the sun opens like a door.",
+          "narrator": true
+        },
+        {
+          "chyron": "THE BLACK-BOX",
+          "speaker": "",
+          "expression": "neutral",
+          "badge": "NOT THE END",
+          "sceneMode": "interior",
+          "bg": "deck_hold00",
+          "planet": null,
+          "shipSprite": null,
+          "text": "Recording ends. Rewinding. Do not fire it again.",
+          "narrator": true
         }
       ]
     }
@@ -10449,7 +12174,7 @@
       "sceneMode": "interior",
       "artId": "deck_observation",
       "title": "OBSERVATION BLISTER // THE FIRST LISTENER",
-      "text": "The drone is in a minor key tonight. “Fourteen years ago at Helios Array I heard the star change key. I ran the numbers four hundred times. Then I took them to the Admiralty, because that's what you do with a catastrophe: you hand it to someone with ships.” He touches the scarred skin around his eyes. “The day I confirmed it, I stared straight at the sun. I wanted to see it with my own eyes before it was only arithmetic. And the Admiralty asked me one more question: how many could the fuel save?” A thin smile. “I told them twelve percent. Order 00 is my arithmetic, Commander. They only added the knife.”",
+      "text": "The drone is in a minor key tonight. “Forty days ago at Helios Array I heard the sun change key, eleven seconds after the round went in. I'd warned them it might. I ran the numbers four hundred times, and they rounded my warning down to a footnote.” He touches the scarred skin around his eyes. “I was looking at it through the array optics when it happened. And then the Admiralty asked me one more question: how many could the fuel save?” A thin smile. “I told them twelve percent. Order 00 is my arithmetic, Commander. They only added the knife.”",
       "choices": [
         {
           "id": "truth_given",
@@ -10519,7 +12244,7 @@
               "orin_bonded_2": true,
               "orin_confessed": true
             },
-            "log": "LOG-HELIOS: Dr. Orin Vane produced the original Solarius collapse forecast and the 12% survival figure that Order 00 was built on."
+            "log": "LOG-HELIOS: Dr. Orin Vane warned the Admiralty the Starbreaker test might kill the sun. Afterwards he produced the 12% survival figure Order 00 was built on."
           }
         }
       ],
@@ -10535,7 +12260,7 @@
       "sceneMode": "interior",
       "artId": "deck_observation",
       "title": "OBSERVATION BLISTER // THE STAR'S LAST SONG",
-      "text": "Orin hasn't slept. The brass leads at his temples are warm to the touch. “ARCHON-ZERO runs on my forecast. It listens to the star the way I used to. But my forecast was rounded, Commander. I rounded it for the Admiralty's slides.” He laughs softly. “If I sing the star back to itself, the true frequency, the one I rounded away, ARCHON will hear that twelve percent was never exact. Thirteen. Maybe fourteen.” A pause. “Another two percent of the system is a billion people.”",
+      "text": "Orin hasn't slept. The brass leads at his temples are warm to the touch. “ARCHON-ZERO runs on my survival figure. It listens to the sun the way I used to. But that figure was rounded, Commander. I rounded it for the Admiralty's slides.” He laughs softly. “If I sing the star back to itself, the true frequency, the one I rounded away, ARCHON will hear that twelve percent was never exact. Thirteen. Maybe fourteen.” A pause. “Another two percent of the system is a billion people.”",
       "choices": [
         {
           "id": "sing_it",
@@ -11284,7 +13009,7 @@
       "sceneMode": "interior",
       "artId": "deck_lantern_alcove",
       "title": "LANTERN ALCOVE // A ROUNDING ERROR",
-      "text": "Orin has come to the Alcove for the first time. He kneels just outside the lamp-ring as if he isn't sure he's allowed in. “Ascalon was eight years before my public forecast,” he says. “It used my preliminary model. A trial cull, to test the mirrors.” Nephalia goes on tying the knot in her hands. “Six hundred and twelve,” she says. “You can learn their names, or you can leave. Those are the only two prayers this room has.”",
+      "text": "Orin has come to the Alcove for the first time. He kneels just outside the lamp-ring as if he isn't sure he's allowed in. “Ascalon was eight years before the shot,” he says. “It used one of my early mirror models. A trial cull, to test the mirrors.” Nephalia goes on tying the knot in her hands. “Six hundred and twelve,” she says. “You can learn their names, or you can leave. Those are the only two prayers this room has.”",
       "choices": [
         {
           "id": "orin_learns",
@@ -12204,7 +13929,7 @@
       "artId": "deck_engineering",
       "speaker": "kael",
       "title": "SPINAL FOUNDRY // PROJECT STARBREAKER",
-      "text": "Under the spinal rail, {speakerShort} and a foundry crew have pried open the ‘ballast’ crates that have been bolted into our lower magazine since launch. Inside are stellar-core penetrators with Ark-04 lot numbers, and a firing circuit slaved to the Aperture's navigation beacon. {speakerShort} reads the stencil aloud: PROJECT STARBREAKER — DETONATE ON FLEET-CLEAR SIGNAL. “We weren't the escort, Commander. We were the door. They built this ship to collapse the Aperture behind the chosen twelve percent, so nobody else could follow.”",
+      "text": "Under the spinal rail, {speakerShort} and a foundry crew have pried open the ‘ballast’ crates bolted into our lower magazine since before the test. Inside: more Starbreaker penetrators, siblings of the round we fired, and a firing circuit slaved to the Aperture's navigation beacon. {speakerShort} reads the stencil aloud: DETONATE ON FLEET-CLEAR SIGNAL. “We weren't just the gun, Commander. We were the door. First the sun. Then the gate, behind their arks, so nobody who saw it could follow.”",
       "choices": [
         {
           "id": "retool_lance",
@@ -12221,7 +13946,7 @@
               "starbreaker_known": true,
               "starbreaker_retooled": true
             },
-            "log": "LOG-STARBREAKER: Our flagship was built to collapse the Dyson Aperture behind the Admiralty's chosen fleet. The charges have been retooled."
+            "log": "LOG-STARBREAKER: Our flagship carried the rest of the Starbreaker rounds, wired to collapse the Aperture behind the Admiralty's arks. The charges have been retooled."
           }
         },
         {
@@ -12234,7 +13959,7 @@
             "setFlags": {
               "starbreaker_known": true
             },
-            "log": "LOG-STARBREAKER: Our flagship was built to collapse the Dyson Aperture behind the Admiralty's chosen fleet. The charges are now armor."
+            "log": "LOG-STARBREAKER: Our flagship carried the rest of the Starbreaker rounds, wired to collapse the Aperture behind the Admiralty's arks. The charges are now armor."
           }
         },
         {
@@ -13870,7 +15595,7 @@
       "speaker": "orin",
       "cinematicIntro": true,
       "title": "HELIOS ARRAY // WHERE IT STARTED",
-      "text": "The ruins of Helios Array drift past: a solar observatory, half melted, its great listening dish still turning on emergency power. Orin stands up before anyone tells him what is on the scope. “I know that sound,” he says. “That's my dish. That's where I first heard the star begin to die.” He turns his blind eyes toward the viewport. “May I listen to it one more time?”",
+      "text": "The ruins of Helios Array drift past: a solar observatory, half melted, its great listening dish still turning on emergency power. Orin stands up before anyone tells him what is on the scope. “I know that sound,” he says. “That's my dish. That's where I heard the round go in.” He turns his blind eyes toward the viewport. “May I listen to it one more time?”",
       "choices": [
         {
           "id": "let_listen",
@@ -16592,6 +18317,25 @@
             ]
           },
           "voice": "trait:Empathy"
+        },
+        {
+          "id": "tamsin_tug",
+          "label": "Tamsin: “I can safe their reactor by hand. I've done it on warheads.”",
+          "preview": "+70 🧬 Souls • +2 ⛽ Fuel",
+          "fx": {
+            "souls": 70,
+            "fuel": 2,
+            "trust": {
+              "tamsin": 6,
+              "saba": -2
+            }
+          },
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ]
+          },
+          "voice": "tamsin"
         }
       ],
       "speakerPool": [
@@ -16727,6 +18471,23 @@
             ]
           },
           "voice": "kael"
+        },
+        {
+          "id": "wren_code",
+          "label": "Wren: “That's my old supplier. Her codes are garbage. I'll make you a better one for free.”",
+          "preview": "The Purge Wave falls back",
+          "fx": {
+            "purgePush": 2,
+            "trust": {
+              "wren": 6
+            }
+          },
+          "requires": {
+            "aboard": [
+              "wren"
+            ]
+          },
+          "voice": "wren"
         }
       ],
       "speakerPool": [
@@ -16864,6 +18625,25 @@
             ]
           },
           "voice": "trait:Synth-Link"
+        },
+        {
+          "id": "okoro_tallow",
+          "label": "Okoro: “Plague or fire, it's the same job. Suit me up and I'll carry them across myself.”",
+          "preview": "+150 🧬 Souls • -6 Hull",
+          "fx": {
+            "souls": 150,
+            "hull": -6,
+            "trust": {
+              "okoro": 6,
+              "kael": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "okoro"
+            ]
+          },
+          "voice": "okoro"
         }
       ],
       "speakerPool": [
@@ -17227,6 +19007,24 @@
             ]
           },
           "voice": "kael"
+        },
+        {
+          "id": "varga_mirror",
+          "label": "Varga: “The array recharges every forty seconds. Go in the gap and nobody has to draw its fire.”",
+          "preview": "The array misses everyone",
+          "fx": {
+            "morale": 8,
+            "trust": {
+              "varga": 6,
+              "kael": -2
+            }
+          },
+          "requires": {
+            "aboard": [
+              "varga"
+            ]
+          },
+          "voice": "varga"
         }
       ],
       "speakerPool": [
@@ -17353,6 +19151,24 @@
             ]
           },
           "voice": "trait:Tactics"
+        },
+        {
+          "id": "okoro_hospital",
+          "label": "Okoro: “The hospital ship first. I'm not arguing about this one.”",
+          "preview": "+8% Morale",
+          "fx": {
+            "morale": 8,
+            "trust": {
+              "okoro": 6,
+              "rook": -2
+            }
+          },
+          "requires": {
+            "aboard": [
+              "okoro"
+            ]
+          },
+          "voice": "okoro"
         }
       ],
       "speakerPool": [
@@ -17913,6 +19729,1573 @@
           "saba_broken",
           "saba_seen",
           "saba_chooses"
+        ]
+      }
+    },
+    {
+      "id": "anom_calder_evac",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "cs_calder_burning",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "CALDER III // THE LAST SHUTTLE",
+      "text": "A fire-rescue shuttle limps up out of Calder's smoke, venting coolant. A marine in scorched orange armour is on the channel, voice wrecked. “Forty-one aboard. Burn cases. We've got air for an hour. Whoever you are, please.” Behind him somebody is screaming steadily, the same note over and over. [[tamsin: Tamsin has gone very pale.]] [[kael: Kael closes his eyes for exactly one second.]]",
+      "choices": [
+        {
+          "id": "take_all",
+          "label": "Take all of them aboard.",
+          "preview": "+41 🧬 Souls • A new officer joins • -1 ⛽ Fuel",
+          "fx": {
+            "souls": 41,
+            "fuel": -1,
+            "recruitCrew": "okoro",
+            "setFlags": {
+              "calder_rescued": true
+            },
+            "morale": 4
+          }
+        },
+        {
+          "id": "take_crew",
+          "label": "Take the rescue crew. The burn cases won't survive the jump anyway.",
+          "preview": "A new officer joins • -6% Morale",
+          "fx": {
+            "recruitCrew": "okoro",
+            "morale": -6,
+            "setFlags": {
+              "calder_triaged": true
+            },
+            "trustTrait": {
+              "Empathy": -4
+            }
+          }
+        },
+        {
+          "id": "saba_burns",
+          "label": "Saba: “Bring the burn cases to me. I've got skin cultures in the vault stores. I'm not leaving anyone in that smoke.”",
+          "preview": "+41 🧬 Souls • A new officer joins • -2 ⛽ Fuel",
+          "fx": {
+            "souls": 41,
+            "fuel": -2,
+            "recruitCrew": "okoro",
+            "trust": {
+              "saba": 6,
+              "kael": -3
+            },
+            "setFlags": {
+              "calder_rescued": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "saba"
+            ]
+          },
+          "voice": "saba"
+        },
+        {
+          "id": "tamsin_turn",
+          "label": "Tamsin: “Don't tell him who we are. Please. Not yet.”",
+          "preview": "A new officer joins • +41 🧬 Souls",
+          "fx": {
+            "souls": 41,
+            "recruitCrew": "okoro",
+            "trust": {
+              "tamsin": 4
+            },
+            "setFlags": {
+              "calder_rescued": true,
+              "okoro_lied_to": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ]
+          },
+          "voice": "tamsin"
+        },
+        {
+          "id": "leave_calder",
+          "label": "We can't. Not with the Wave this close.",
+          "preview": "The Purge Wave falls back • -10% Morale",
+          "fx": {
+            "purgePush": 1,
+            "morale": -10,
+            "trustTrait": {
+              "Empathy": -5
+            }
+          }
+        }
+      ],
+      "speakerPool": [
+        "saba",
+        "kael",
+        "tamsin",
+        "jax",
+        "lyra",
+        "rook",
+        "orin",
+        "nephalia"
+      ]
+    },
+    {
+      "id": "anom_varga_lifeboat",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "bg_act1",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "ADMIRALTY SCIENCE LIFEBOAT // ONE PASSENGER",
+      "text": "A science-corps lifeboat, beacon off, drifting ahead of a pair of hunter drones. One passenger: a grey-haired woman in a greatcoat with the insignia cut off. She doesn't ask for help. She reads us a number. “Forty. Multiply the certificate by forty. My name is Ilse Varga and I signed it.” [[okoro: Okoro has gone completely still.]] [[tamsin: Tamsin's hand is white on the rail.]]",
+      "choices": [
+        {
+          "id": "take_varga",
+          "label": "Bring her aboard. Kill the drones.",
+          "preview": "Battle • A new officer joins • Evidence log",
+          "fx": {
+            "recruitCrew": "varga",
+            "setFlags": {
+              "varga_aboard": true,
+              "evidence_file": true
+            },
+            "triggerCombat": [
+              "e1_picket",
+              "e1_cutter"
+            ],
+            "log": "LOG-YIELD: Dr. Ilse Varga calculated the true Starbreaker yield. Someone above her changed it. She signed anyway.",
+            "logId": "yield_file"
+          }
+        },
+        {
+          "id": "take_file",
+          "label": "Take the file. Leave her to the drones.",
+          "preview": "Evidence log • -8% Morale",
+          "fx": {
+            "setFlags": {
+              "evidence_file": true,
+              "varga_left": true
+            },
+            "morale": -8,
+            "trustTrait": {
+              "Empathy": -4
+            },
+            "log": "LOG-YIELD: The true Starbreaker yield was forty times the certified figure. Its author was left to the hunter drones.",
+            "logId": "yield_file"
+          }
+        },
+        {
+          "id": "okoro_ask",
+          "label": "Okoro: “Ask her who changed the number. Ask her now, on the open channel, before we decide anything.”",
+          "preview": "A new officer joins • Okoro learns more than you'd like",
+          "fx": {
+            "recruitCrew": "varga",
+            "setFlags": {
+              "evidence_file": true,
+              "okoro_suspects": true
+            },
+            "trust": {
+              "okoro": 5
+            },
+            "triggerCombat": [
+              "e1_picket",
+              "e1_cutter"
+            ],
+            "logId": "yield_file",
+            "log": "LOG-YIELD: Varga named the officer who changed the yield figure: a deputy of High Admiral Sato. She also named the test ship."
+          },
+          "requires": {
+            "aboard": [
+              "okoro"
+            ]
+          },
+          "voice": "okoro"
+        },
+        {
+          "id": "leave_varga",
+          "label": "Leave her. She signed it.",
+          "preview": "",
+          "fx": {
+            "setFlags": {
+              "varga_left": true
+            },
+            "trust": {
+              "tamsin": -4
+            }
+          }
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "sable",
+        "tamsin",
+        "okoro",
+        "jax",
+        "lyra",
+        "saba",
+        "rook"
+      ]
+    },
+    {
+      "id": "anom_wren_broker",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "lyra",
+      "cinematicIntro": true,
+      "title": "GRAVEYARD LANES // THE CODE-RUNNER",
+      "text": "A courier skiff shoots out of a wreck field with two Syndicate gun-cutters on its tail. The pilot is a kid in a patched jacket, grinning like this is fun. “Hey! Big ship! I sell berth codes. Real ones, off real corpses. Get those two off me and I'll make the Wave forget your name for a while.”",
+      "choices": [
+        {
+          "id": "save_wren",
+          "label": "Break the pursuit and take the kid aboard.",
+          "preview": "Battle • A new officer joins • +1 ⏭ Long Jump • Syndicate rep falls",
+          "fx": {
+            "recruitCrew": "wren",
+            "longJumps": 1,
+            "rep": {
+              "syndicate": -12
+            },
+            "triggerCombat": [
+              "e1_cutter",
+              "e1_cutter"
+            ],
+            "setFlags": {
+              "wren_aboard": true
+            }
+          }
+        },
+        {
+          "id": "sell_wren",
+          "label": "Hail the gun-cutters and offer them the kid.",
+          "preview": "+120 CR • Syndicate rep rises • -8% Morale",
+          "fx": {
+            "credits": 120,
+            "rep": {
+              "syndicate": 15
+            },
+            "morale": -8,
+            "trustTrait": {
+              "Empathy": -5
+            },
+            "setFlags": {
+              "wren_sold": true
+            }
+          }
+        },
+        {
+          "id": "rook_bluff_w",
+          "label": "Rook: “Run our guns out. Syndicate muscle doesn't fight warships for a courier. Watch.”",
+          "preview": "A new officer joins • +1 ⏭ Long Jump",
+          "fx": {
+            "recruitCrew": "wren",
+            "longJumps": 1,
+            "trust": {
+              "rook": 5
+            },
+            "rep": {
+              "syndicate": -6
+            },
+            "setFlags": {
+              "wren_aboard": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "rook"
+            ]
+          },
+          "voice": "rook"
+        },
+        {
+          "id": "ignore_wren",
+          "label": "Not our fight.",
+          "preview": "",
+          "fx": {}
+        }
+      ],
+      "speakerPool": [
+        "lyra",
+        "rook",
+        "kael",
+        "jax",
+        "sable",
+        "okoro",
+        "tamsin",
+        "varga"
+      ]
+    },
+    {
+      "id": "anom_okoro_truth",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "interior",
+      "artId": "deck_armory",
+      "planet": null,
+      "speaker": "okoro",
+      "cinematicIntro": true,
+      "title": "ARMORY // THE FIRING LOG",
+      "text": "Okoro is standing in the armory with a datapad. He found the firing log in the gunnery archive. He reads the ship's name out loud, then the date, then the two key-holders. When he looks up, his face isn't angry yet. It's waiting. “Tell me it's forged, Commander.”",
+      "choices": [
+        {
+          "id": "tell_truth",
+          "label": "“It's real. We fired it. We were told it was safe. That doesn't make it better.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": -6
+            },
+            "setFlags": {
+              "okoro_knows": true,
+              "okoro_told_truth": true
+            },
+            "morale": -3,
+            "log": "LOG-OKORO: Cpl. Okoro learned from you that this ship fired the round that burned Calder III."
+          }
+        },
+        {
+          "id": "blame_archon",
+          "label": "“It's forged. ARCHON planted it.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": 4
+            },
+            "setFlags": {
+              "okoro_lied_to": true
+            }
+          }
+        },
+        {
+          "id": "kael_answer",
+          "label": "Let Kael answer him. Kael turned the key.",
+          "preview": "Kael and Okoro face each other",
+          "fx": {
+            "trust": {
+              "okoro": -2,
+              "kael": 4
+            },
+            "setFlags": {
+              "okoro_knows": true,
+              "okoro_kael_faced": true
+            },
+            "outcomeCutscene": {
+              "crewId": "kael",
+              "chyron": "ARMORY // TWO MEN",
+              "text": "Kael takes his rank pins off and puts them on the bench between them. “I turned it. Hit me if it helps. It won't.” Okoro doesn't hit him. That's worse."
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        },
+        {
+          "id": "tamsin_confess",
+          "label": "Tamsin, from the doorway: “I loaded it. It was me.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": -3,
+              "tamsin": 6
+            },
+            "setFlags": {
+              "okoro_knows": true,
+              "tamsin_confessed_okoro": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ]
+          },
+          "voice": "tamsin"
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "okoro"
+        ],
+        "notFlags": [
+          "okoro_knows"
+        ]
+      }
+    },
+    {
+      "id": "anom_okoro_lie",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "interior",
+      "artId": "deck_armory",
+      "planet": null,
+      "speaker": "okoro",
+      "cinematicIntro": true,
+      "title": "ARMORY // HE FOUND OUT ANYWAY",
+      "text": "Okoro found out anyway. He doesn't say how. He's packed his kit into one bag and he's standing by the airlock to the shuttle bay. “You looked me in the eye.” That's all he says.",
+      "choices": [
+        {
+          "id": "beg",
+          "label": "“I was afraid you'd leave. I was right to be.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": -10
+            },
+            "setFlags": {
+              "okoro_knows": true,
+              "okoro_stayed_bitter": true
+            }
+          }
+        },
+        {
+          "id": "let_go",
+          "label": "Open the airlock for him.",
+          "preview": "Okoro leaves the ship",
+          "fx": {
+            "setFlags": {
+              "okoro_knows": true,
+              "okoro_left": true
+            },
+            "morale": -8,
+            "removeCrew": "okoro"
+          }
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "okoro"
+        ],
+        "flags": [
+          "okoro_lied_to"
+        ],
+        "notFlags": [
+          "okoro_knows"
+        ]
+      }
+    },
+    {
+      "id": "anom_tamsin_confession",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "planet": null,
+      "speaker": "tamsin",
+      "cinematicIntro": true,
+      "title": "COMMS DECK // AN OPEN CHANNEL",
+      "text": "Tamsin has the open fleet channel up and a recording light on. She hasn't started talking yet. “I want to say it, Commander. Who loaded it, and what the stencil said. If I say it, they can't say ARCHON did it. If I say it, they'll know exactly where we are.”",
+      "choices": [
+        {
+          "id": "let_her",
+          "label": "Let her say it.",
+          "preview": "The Purge Wave gains on us • +8% Morale",
+          "fx": {
+            "purgePush": -1,
+            "morale": 8,
+            "trust": {
+              "tamsin": 8,
+              "kael": -2
+            },
+            "setFlags": {
+              "tamsin_broadcast": true
+            },
+            "log": "LOG-TAMSIN: Ens. Tamsin Hale broadcast her confession on the open fleet channel: she loaded the round, and the stencil said LIMITED."
+          }
+        },
+        {
+          "id": "not_yet",
+          "label": "“Not yet. When it can't be buried.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "tamsin": 2
+            },
+            "setFlags": {
+              "tamsin_waiting": true
+            }
+          }
+        },
+        {
+          "id": "order_no",
+          "label": "“No. That's an order.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "tamsin": -8
+            },
+            "setFlags": {
+              "tamsin_silenced": true
+            }
+          }
+        },
+        {
+          "id": "wren_scramble",
+          "label": "Wren: “Let her talk. I'll bounce it through a dead freighter's transponder so it doesn't point back at us.”",
+          "preview": "+8% Morale",
+          "fx": {
+            "morale": 8,
+            "trust": {
+              "tamsin": 6,
+              "wren": 4
+            },
+            "setFlags": {
+              "tamsin_broadcast": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "wren"
+            ]
+          },
+          "voice": "wren"
+        }
+      ],
+      "requires": {
+        "aboard": [
+          "tamsin"
+        ]
+      }
+    },
+    {
+      "id": "chat_tamsin_1",
+      "type": "crew_chat",
+      "crewId": "tamsin",
+      "speaker": "tamsin",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "WEAPONS BAY // THREE CHECKS",
+      "text": "Tamsin is checking a torpedo's stencil with a torch, for the third time. “You read them too, right? Before you signed? It said limited. I read it twice. I made the loader read it back to me.” She doesn't look up. “I keep thinking a better tech would have known.”",
+      "choices": [
+        {
+          "id": "not_yours",
+          "label": "“A better tech would have done exactly what you did. The lie wasn't on the stencil you could read.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "tamsin": 6
+            },
+            "setFlags": {
+              "tamsin_bonded_1": true
+            }
+          }
+        },
+        {
+          "id": "both_ours",
+          "label": "“We both signed for it. We both carry it.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "tamsin": 5
+            },
+            "morale": 2,
+            "setFlags": {
+              "tamsin_bonded_1": true,
+              "tamsin_shared_guilt": true
+            }
+          }
+        }
+      ],
+      "planet": null
+    },
+    {
+      "id": "chat_tamsin_2",
+      "type": "crew_chat",
+      "crewId": "tamsin",
+      "speaker": "tamsin",
+      "minAct": 2,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_engineering",
+      "title": "WEAPONS BAY // THE STENCIL",
+      "text": "She's kept the empty stencil plate from the round. It's in her locker, wrapped in a towel. “Evidence,” she says. “Or a souvenir. I can't tell which anymore.”",
+      "choices": [
+        {
+          "id": "evidence",
+          "label": "“Evidence. Keep it safe. One day someone is going to need to hold it up.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "tamsin": 6
+            },
+            "setFlags": {
+              "tamsin_bonded_2": true,
+              "stencil_kept": true
+            }
+          }
+        },
+        {
+          "id": "space_it",
+          "label": "“Throw it out the airlock. You don't have to carry the metal too.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "tamsin": 3
+            },
+            "setFlags": {
+              "tamsin_bonded_2": true
+            }
+          }
+        }
+      ],
+      "planet": null,
+      "requires": {
+        "flags": [
+          "tamsin_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_varga_1",
+      "type": "crew_chat",
+      "crewId": "varga",
+      "speaker": "varga",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "ASTROGATION PIT // THE NUMBER",
+      "text": "Varga has the sun's flare cycle charted across three screens. She talks without turning round. “You'll want to know why I signed. I was told the difference between my number and theirs was a modelling convention. I wanted to believe that more than I wanted to check it.”",
+      "choices": [
+        {
+          "id": "use_it",
+          "label": "“Then spend what's left of your career being right. Starting with when the next flare hits.”",
+          "preview": "+1 ⏭ Long Jump (she plots a flare-assisted jump)",
+          "fx": {
+            "trust": {
+              "varga": 6
+            },
+            "longJumps": 1,
+            "setFlags": {
+              "varga_bonded_1": true
+            }
+          }
+        },
+        {
+          "id": "not_forgiven",
+          "label": "“I'm not going to tell you it's all right.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "varga": 5
+            },
+            "setFlags": {
+              "varga_bonded_1": true,
+              "varga_unforgiven": true
+            }
+          }
+        }
+      ],
+      "planet": null
+    },
+    {
+      "id": "chat_varga_2",
+      "type": "crew_chat",
+      "crewId": "varga",
+      "speaker": "varga",
+      "minAct": 2,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "ASTROGATION PIT // THE OTHER HAND",
+      "text": "She's found the handwriting. The correction on her certificate matches a requisition signed by High Admiral Sato's deputy. “If I send this, he hangs. If I don't, the system thinks a machine did it.” She's already written the message. Her finger is over SEND.",
+      "choices": [
+        {
+          "id": "send",
+          "label": "“Send it.”",
+          "preview": "The Purge Wave gains on us",
+          "fx": {
+            "trust": {
+              "varga": 7
+            },
+            "purgePush": -1,
+            "setFlags": {
+              "varga_bonded_2": true,
+              "varga_sent_file": true
+            }
+          }
+        },
+        {
+          "id": "hold",
+          "label": "“Hold it for the gate. Let it land where it can't be buried.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "varga": 5
+            },
+            "setFlags": {
+              "varga_bonded_2": true,
+              "varga_holding_file": true
+            }
+          }
+        }
+      ],
+      "planet": null,
+      "requires": {
+        "flags": [
+          "varga_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_okoro_1",
+      "type": "crew_chat",
+      "crewId": "okoro",
+      "speaker": "okoro",
+      "minAct": 1,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "MED BAY // FORTY OUT",
+      "text": "Okoro is helping Saba's medics change burn dressings, very gently, with hands the size of plates. “Forty out of the arcology. Couldn't get to my own block. The stairwell was glass.” He ties off a bandage. “I'm going to find whoever did this to Calder. I don't care how long it takes.”",
+      "choices": [
+        {
+          "id": "listen",
+          "label": "Say nothing. Help with the next dressing.",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": 6
+            },
+            "setFlags": {
+              "okoro_bonded_1": true
+            }
+          }
+        },
+        {
+          "id": "promise",
+          "label": "“When you find out, I won't stand in your way.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": 5
+            },
+            "setFlags": {
+              "okoro_bonded_1": true,
+              "okoro_promised": true
+            }
+          }
+        }
+      ],
+      "planet": null
+    },
+    {
+      "id": "chat_okoro_2",
+      "type": "crew_chat",
+      "crewId": "okoro",
+      "speaker": "okoro",
+      "minAct": 2,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_cryo",
+      "title": "MED BAY // STILL HERE",
+      "text": "Okoro is sitting with the Calder survivors in the overflow ward. When he sees you he doesn't get up. “I know what this ship did. I worked it out before the log. I'm still here because they're here.” He nods at the cots. “Don't mistake that for anything else.”",
+      "choices": [
+        {
+          "id": "understand",
+          "label": "“I won't.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": 6
+            },
+            "setFlags": {
+              "okoro_bonded_2": true
+            }
+          }
+        },
+        {
+          "id": "ask_stay",
+          "label": "“Stay anyway. For the gate. Then decide.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "okoro": 5
+            },
+            "setFlags": {
+              "okoro_bonded_2": true
+            }
+          }
+        }
+      ],
+      "planet": null,
+      "requires": {
+        "flags": [
+          "okoro_knows",
+          "okoro_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "chat_wren_1",
+      "type": "crew_chat",
+      "crewId": "wren",
+      "speaker": "wren",
+      "minAct": 2,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "CARGO DECK // DEAD NAMES",
+      "text": "Wren is sorting a shoebox of code chips by hand, reading the names under their breath. “Kowalczyk family. Freighter Ilse-May. Somebody's grandad.” They grin without humour. “Everybody thinks it's ghoulish. It's the only job in Solarius where you have to remember everyone.”",
+      "choices": [
+        {
+          "id": "remember",
+          "label": "“Read me some of them.”",
+          "preview": "",
+          "fx": {
+            "trust": {
+              "wren": 6
+            },
+            "setFlags": {
+              "wren_bonded_1": true
+            }
+          }
+        },
+        {
+          "id": "use_them",
+          "label": "“Find me one that gets us past the next picket.”",
+          "preview": "The Purge Wave falls back",
+          "fx": {
+            "trust": {
+              "wren": 4
+            },
+            "purgePush": 1,
+            "setFlags": {
+              "wren_bonded_1": true
+            }
+          }
+        }
+      ],
+      "planet": null
+    },
+    {
+      "id": "chat_wren_2",
+      "type": "crew_chat",
+      "crewId": "wren",
+      "speaker": "wren",
+      "minAct": 3,
+      "isFollowup": false,
+      "sceneMode": "interior",
+      "artId": "deck_bridge",
+      "title": "CARGO DECK // A REAL CODE",
+      "text": "Wren has been building something on a cracked deck for days. “It's a berth code. Ours. Real names, not dead ones. It won't fool ARCHON. It's not supposed to.” They hold the chip out. “It's so that when we get through, there's a record we existed.”",
+      "choices": [
+        {
+          "id": "take_it",
+          "label": "Take the chip and log it in the Black-Box.",
+          "preview": "+6% Morale",
+          "fx": {
+            "trust": {
+              "wren": 7
+            },
+            "morale": 6,
+            "setFlags": {
+              "wren_bonded_2": true,
+              "wren_real_code": true
+            }
+          }
+        }
+      ],
+      "planet": null,
+      "requires": {
+        "flags": [
+          "wren_bonded_1"
+        ]
+      }
+    },
+    {
+      "id": "anom_relay_stolen",
+      "type": "anomaly",
+      "act": 1,
+      "minAct": 1,
+      "sceneMode": "space",
+      "artId": "cs_stolen_broadcast",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "PUBLIC RELAY // OUR FACE",
+      "text": "An unmanned public relay is looping the Admiralty broadcast: our ship, the word STOLEN, a reward. Refugee ships drifting nearby are listening. One of them hails: “Is it true? Are you ARCHON's?”",
+      "choices": [
+        {
+          "id": "jam_relay",
+          "label": "Shoot the relay out.",
+          "preview": "The Purge Wave falls back • -4% Morale",
+          "fx": {
+            "purgePush": 1,
+            "morale": -4
+          }
+        },
+        {
+          "id": "deny",
+          "label": "“We are not ARCHON's. That's all I can tell you.”",
+          "preview": "+4% Morale",
+          "fx": {
+            "morale": 4
+          }
+        },
+        {
+          "id": "wren_hijack",
+          "label": "Wren: “Give me ninety seconds and that relay plays whatever we want.”",
+          "preview": "The Purge Wave falls back • +4% Morale",
+          "fx": {
+            "purgePush": 1,
+            "morale": 4,
+            "trust": {
+              "wren": 5
+            }
+          },
+          "requires": {
+            "aboard": [
+              "wren"
+            ]
+          },
+          "voice": "wren"
+        },
+        {
+          "id": "tamsin_tell",
+          "label": "Tamsin: “Tell them. Tell them what it really was.”",
+          "preview": "The Purge Wave gains on us • +6% Morale",
+          "fx": {
+            "purgePush": -1,
+            "morale": 6,
+            "trust": {
+              "tamsin": 6,
+              "kael": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ]
+          },
+          "voice": "tamsin"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "wren",
+        "tamsin",
+        "lyra",
+        "saba",
+        "jax"
+      ]
+    },
+    {
+      "id": "anom_melted_station",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "bg_act2",
+      "planet": null,
+      "speaker": "saba",
+      "cinematicIntro": true,
+      "title": "THALE ORBITAL // HALF A STATION",
+      "text": "Thale Orbital took a flare on its sunward face. Half of it is slag. The other half is full of people who want to know who did this to them. Their station chief asks it straight out on the open channel.",
+      "choices": [
+        {
+          "id": "archon",
+          "label": "“ARCHON-ZERO.” It's what everyone believes.",
+          "preview": "+40 CR (grateful survivors)",
+          "fx": {
+            "credits": 40,
+            "setFlags": {
+              "thale_lied": true
+            },
+            "trust": {
+              "tamsin": -3,
+              "okoro": -3
+            }
+          }
+        },
+        {
+          "id": "truth_thale",
+          "label": "Tell them the truth.",
+          "preview": "-8% Morale • The Purge Wave gains on us",
+          "fx": {
+            "morale": -8,
+            "purgePush": -1,
+            "setFlags": {
+              "thale_truth": true
+            },
+            "trust": {
+              "tamsin": 5,
+              "okoro": 4,
+              "varga": 3
+            }
+          }
+        },
+        {
+          "id": "supplies",
+          "label": "Say nothing. Leave them medical supplies.",
+          "preview": "-20 CR • +4% Morale",
+          "fx": {
+            "credits": -20,
+            "morale": 4
+          }
+        },
+        {
+          "id": "varga_thale",
+          "label": "Varga: “Tell them when the next flare hits their side. That, at least, I can get right.”",
+          "preview": "+40 🧬 Souls (they evacuate in time) • +4% Morale",
+          "fx": {
+            "souls": 40,
+            "morale": 4,
+            "trust": {
+              "varga": 6
+            }
+          },
+          "requires": {
+            "aboard": [
+              "varga"
+            ]
+          },
+          "voice": "varga"
+        },
+        {
+          "id": "okoro_carry",
+          "label": "Okoro: “Their med bay's on the hot side. I'm going over. Don't wait long.”",
+          "preview": "+60 🧬 Souls • -6 Hull",
+          "fx": {
+            "souls": 60,
+            "hull": -6,
+            "trust": {
+              "okoro": 6,
+              "kael": -2
+            }
+          },
+          "requires": {
+            "aboard": [
+              "okoro"
+            ]
+          },
+          "voice": "okoro"
+        }
+      ],
+      "speakerPool": [
+        "saba",
+        "varga",
+        "okoro",
+        "tamsin",
+        "kael",
+        "orin"
+      ]
+    },
+    {
+      "id": "anom_flare_window",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "cs_sun_quarter",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "FLARE WARNING // ELEVEN MINUTES",
+      "text": "A flare front is coming off the sun's wound. Eleven minutes. There's a derelict ore hauler between us and cover, full of refined fuel, and nobody aboard it to argue.",
+      "choices": [
+        {
+          "id": "grab_fuel",
+          "label": "Grab the fuel and run for cover.",
+          "preview": "+2 ⛽ Fuel • -10 Hull",
+          "fx": {
+            "fuel": 2,
+            "hull": -10
+          }
+        },
+        {
+          "id": "cover",
+          "label": "Run for cover now.",
+          "preview": "",
+          "fx": {}
+        },
+        {
+          "id": "varga_time",
+          "label": "Varga: “It's eleven minutes and forty seconds. Take the fuel. I'll call the turn.”",
+          "preview": "+2 ⛽ Fuel",
+          "fx": {
+            "fuel": 2,
+            "trust": {
+              "varga": 5
+            }
+          },
+          "requires": {
+            "aboard": [
+              "varga"
+            ]
+          },
+          "voice": "varga"
+        },
+        {
+          "id": "lyra_skim",
+          "label": "Lyra: “Or we surf the front. It'll throw us two stars down the lane if I don't flinch.”",
+          "preview": "+1 ⏭ Long Jump • -6 Hull",
+          "fx": {
+            "longJumps": 1,
+            "hull": -6,
+            "trust": {
+              "lyra": 5,
+              "saba": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "lyra"
+            ]
+          },
+          "voice": "lyra"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "varga",
+        "lyra",
+        "jax",
+        "sable"
+      ]
+    },
+    {
+      "id": "anom_mirror_field",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "cs_mirrors_turning",
+      "planet": null,
+      "speaker": "jax",
+      "cinematicIntro": true,
+      "title": "DYSON DEBRIS // BROKEN MIRRORS",
+      "text": "A field of shattered swarm mirrors, each one still catching the swollen sun. The glass is the best armour in the system. Cutting it means sitting still in that light.",
+      "choices": [
+        {
+          "id": "cut_glass",
+          "label": "Cut glass for the hull.",
+          "preview": "+8 Max Hull • -8 Hull (burns)",
+          "fx": {
+            "maxHull": 8,
+            "hull": -8
+          }
+        },
+        {
+          "id": "pass_field",
+          "label": "Pass through.",
+          "preview": "",
+          "fx": {}
+        },
+        {
+          "id": "jax_glass",
+          "label": "Jax: “Give me a cutting crew and the shade of our own hull. In and out.”",
+          "preview": "+8 Max Hull",
+          "fx": {
+            "maxHull": 8,
+            "trust": {
+              "jax": 5
+            }
+          },
+          "requires": {
+            "aboard": [
+              "jax"
+            ]
+          },
+          "voice": "jax"
+        },
+        {
+          "id": "neph_glass",
+          "label": "Nephalia: “These were Ascalon's mirrors' sisters. Leave them be.”",
+          "preview": "+6% Morale",
+          "fx": {
+            "morale": 6,
+            "trust": {
+              "nephalia": 6,
+              "jax": -3
+            }
+          },
+          "requires": {
+            "aboard": [
+              "nephalia"
+            ]
+          },
+          "voice": "nephalia"
+        }
+      ],
+      "speakerPool": [
+        "jax",
+        "nephalia",
+        "varga",
+        "rook"
+      ]
+    },
+    {
+      "id": "anom_false_amnesty",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "cs_tender_dock",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "ADMIRALTY ENVOY // AN OFFER",
+      "text": "An Admiralty tender, unarmed, white as bone, matches our course. The envoy is polite and tired. “Surrender the Black-Box and the contents of Hold 00, and your sleepers cross first. The crew will face a closed inquiry. Nobody will be hanged. You have my word, and the High Admiral's.”",
+      "choices": [
+        {
+          "id": "accept_amnesty",
+          "label": "Accept. Get the sleepers through.",
+          "preview": "???",
+          "fx": {
+            "falseEnding": {
+              "id": "amnesty",
+              "cutscene": "cs_false_amnesty",
+              "mode": "end",
+              "title": "AMNESTY",
+              "text": "You trusted the Admiralty's word. The sleepers never reached the gate. Somewhere in the Black-Box there is a recording of the tender's reactor going critical. You'll remember it next time.",
+              "log": "LOG-AMNESTY: The Admiralty amnesty tender scuttled its reactor forty minutes after taking on our sleepers. They never meant to take them through.",
+              "logId": "amnesty_trap"
+            }
+          }
+        },
+        {
+          "id": "refuse_amnesty",
+          "label": "Refuse.",
+          "preview": "",
+          "fx": {
+            "setFlags": {
+              "amnesty_refused": true
+            }
+          }
+        },
+        {
+          "id": "varga_manifest",
+          "label": "Varga: “Ask for the tender's reactor specification. Humour me.”",
+          "preview": "You learn what the tender really is",
+          "fx": {
+            "setFlags": {
+              "amnesty_refused": true,
+              "amnesty_trap_known": true
+            },
+            "trust": {
+              "varga": 5
+            },
+            "log": "LOG-AMNESTY: The amnesty tender had a scuttling charge wired into its reactor. Varga spotted it in the spec.",
+            "logId": "amnesty_trap"
+          },
+          "requires": {
+            "aboard": [
+              "varga"
+            ]
+          },
+          "voice": "varga"
+        },
+        {
+          "id": "memory_refuse",
+          "label": "Remember the tender's reactor. Tell the envoy you know.",
+          "preview": "The envoy goes pale • The Purge Wave falls back",
+          "fx": {
+            "setFlags": {
+              "amnesty_refused": true,
+              "amnesty_trap_known": true
+            },
+            "purgePush": 1
+          },
+          "requires": {
+            "logs": [
+              "amnesty_trap"
+            ]
+          }
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "varga",
+        "saba",
+        "sable",
+        "tamsin"
+      ]
+    },
+    {
+      "id": "anom_false_scapegoat",
+      "type": "anomaly",
+      "act": 2,
+      "minAct": 2,
+      "sceneMode": "space",
+      "artId": "cs_court_bridge",
+      "planet": null,
+      "speaker": "kael",
+      "cinematicIntro": true,
+      "title": "NAVY COURT // ONE NAME",
+      "text": "A Navy court-cruiser, guns cold, offers terms over the open channel. “The Admiralty accepts that the test was a tragic error by individuals. Surrender the officer who turned the firing key, and your codes are restored. Your ship and your sleepers go free. One name, Commander.”",
+      "choices": [
+        {
+          "id": "give_kael",
+          "label": "Give them Kael.",
+          "preview": "???",
+          "fx": {
+            "falseEnding": {
+              "id": "scapegoat",
+              "cutscene": "cs_false_scapegoat",
+              "mode": "end",
+              "title": "CLEAN HANDS",
+              "text": "You bought a gate pass with someone else's confession. You lived a long life on it. The Black-Box never let you forget the docking bridge.",
+              "log": "LOG-SCAPEGOAT: The Admiralty will trade a gate pass for one officer. The confession it publishes clears everyone above them.",
+              "logId": "scapegoat_trade"
+            },
+            "setFlags": {
+              "scapegoat_kael": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          }
+        },
+        {
+          "id": "give_tamsin",
+          "label": "Give them Tamsin. She loaded it.",
+          "preview": "???",
+          "fx": {
+            "falseEnding": {
+              "id": "scapegoat",
+              "cutscene": "cs_false_scapegoat",
+              "mode": "end",
+              "title": "CLEAN HANDS",
+              "text": "You bought a gate pass with a twenty-three-year-old's confession. You lived a long life on it. The Black-Box never let you forget the docking bridge.",
+              "log": "LOG-SCAPEGOAT: The Admiralty will trade a gate pass for one officer. The confession it publishes clears everyone above them.",
+              "logId": "scapegoat_trade"
+            },
+            "setFlags": {
+              "scapegoat_tamsin": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "tamsin"
+            ]
+          }
+        },
+        {
+          "id": "refuse_court",
+          "label": "“The order was mine. Come and get me.”",
+          "preview": "Battle",
+          "fx": {
+            "triggerCombat": [
+              "e2_navy_frigate",
+              "e2_torp_boat"
+            ],
+            "trust": {
+              "kael": 6,
+              "tamsin": 6
+            },
+            "trustTrait": {
+              "Tactics": 2
+            }
+          }
+        },
+        {
+          "id": "kael_volunteer",
+          "label": "Kael: “Let me go. It's what I'm for.”",
+          "preview": "Refuse him • +8% Morale",
+          "fx": {
+            "morale": 8,
+            "trust": {
+              "kael": 8
+            },
+            "setFlags": {
+              "kael_offered_self": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "kael"
+            ]
+          },
+          "voice": "kael"
+        }
+      ],
+      "speakerPool": [
+        "kael",
+        "tamsin",
+        "saba",
+        "rook",
+        "okoro"
+      ]
+    },
+    {
+      "id": "anom_false_gate",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "cs_decoy_gate",
+      "planet": null,
+      "speaker": "lyra",
+      "cinematicIntro": true,
+      "title": "UNCHARTED GATE // NO QUEUE",
+      "text": "A second gate, off every chart, sits in the dark three jumps off the main lane. Its beacon is broadcasting a welcome on every channel. No queue. No pickets. No ARCHON.",
+      "choices": [
+        {
+          "id": "take_gate",
+          "label": "Take it.",
+          "preview": "???",
+          "fx": {
+            "falseEnding": {
+              "id": "decoy_gate",
+              "cutscene": "cs_false_gate",
+              "mode": "twist",
+              "title": "THE OTHER DOOR",
+              "after": {
+                "hull": -10,
+                "setFlags": {
+                  "decoy_gate_seen": true
+                },
+                "log": "LOG-DECOYGATE: The uncharted gate was a hologram over a mirror-lance battery.",
+                "logId": "decoy_gate"
+              },
+              "combat": [
+                "e3_lance_ship",
+                "e3_aegis_bastion"
+              ]
+            }
+          }
+        },
+        {
+          "id": "ignore_gate",
+          "label": "Stay in the queue.",
+          "preview": "",
+          "fx": {}
+        },
+        {
+          "id": "sable_gate",
+          "label": "SABLE-9: “The stars behind that gate do not parallax. It is a picture.”",
+          "preview": "The Purge Wave falls back",
+          "fx": {
+            "purgePush": 1,
+            "trust": {
+              "sable": 5
+            },
+            "setFlags": {
+              "decoy_gate_seen": true
+            }
+          },
+          "requires": {
+            "aboard": [
+              "sable"
+            ]
+          },
+          "voice": "sable"
+        },
+        {
+          "id": "memory_gate",
+          "label": "Remember the stars that didn't move.",
+          "preview": "Avoid the trap",
+          "fx": {
+            "setFlags": {
+              "decoy_gate_seen": true
+            }
+          },
+          "requires": {
+            "logs": [
+              "decoy_gate"
+            ]
+          }
+        }
+      ],
+      "speakerPool": [
+        "lyra",
+        "sable",
+        "wren",
+        "kael",
+        "varga"
+      ]
+    },
+    {
+      "id": "anom_false_second_sun",
+      "type": "anomaly",
+      "act": 3,
+      "minAct": 3,
+      "sceneMode": "space",
+      "artId": "cs_hold00_charge",
+      "planet": null,
+      "speaker": "jax",
+      "cinematicIntro": true,
+      "title": "HOLD 00 // THE SECOND KEY",
+      "text": "The second Starbreaker round is still in Hold 00. ARCHON's citadel sits in the gate's throat, holding everything back. {speakerShort} lays it out flat: “One round, Commander. The citadel goes. So does whatever's left of the sun's stability. We don't know how long that buys anyone.”",
+      "choices": [
+        {
+          "id": "fire_second",
+          "label": "Fire it.",
+          "preview": "???",
+          "fx": {
+            "falseEnding": {
+              "id": "second_sun",
+              "cutscene": "cs_false_second_sun",
+              "mode": "end",
+              "title": "SECOND SUN",
+              "text": "You fired the second round. It worked exactly as designed. Nobody made it through the gate. The Black-Box survived; it was built to.",
+              "log": "LOG-SECONDSUN: Never fire the second round. The sun cannot take it.",
+              "logId": "second_sun"
+            }
+          }
+        },
+        {
+          "id": "keep_second",
+          "label": "No. Never again.",
+          "preview": "+6% Morale",
+          "fx": {
+            "morale": 6,
+            "setFlags": {
+              "second_round_refused": true
+            },
+            "trust": {
+              "tamsin": 5,
+              "varga": 4
+            }
+          }
+        },
+        {
+          "id": "memory_second",
+          "label": "Remember the sun opening. Disarm it.",
+          "preview": "+8% Morale",
+          "fx": {
+            "morale": 8,
+            "setFlags": {
+              "second_round_refused": true,
+              "starbreaker_disarmed": true
+            }
+          },
+          "requires": {
+            "logs": [
+              "second_sun"
+            ]
+          }
+        }
+      ],
+      "speakerPool": [
+        "jax",
+        "tamsin",
+        "kael",
+        "varga",
+        "rook"
+      ],
+      "requires": {
+        "notFlags": [
+          "starbreaker_disarmed"
         ]
       }
     }
@@ -19662,6 +23045,569 @@
       "aspect": "16:9",
       "label": "Flagship Armory Locker 09",
       "prompt": "Cramped marine armory inside a warship, racks of boarding grapples and breaching charges, a dented brass ledger open on a steel bench under a single work lamp, strictly indoor sci-fi architecture, no indoor planets, no text"
+    },
+    {
+      "id": "cs_firing_key",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "Day 0: The Firing Key",
+      "prompt": "Extreme close-up of two hands on a red-lit starship firing key, one hand weathered and scarred, one younger, a stencil reading CALIBRATION beside it, warning lights reflected in brushed steel, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_bridge"
+    },
+    {
+      "id": "cs_sun_wound",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Wound in the Sun",
+      "prompt": "A yellow sun seen from deep space with a single dark ragged wound spreading across its surface, bright filaments tearing out of the scar, a tiny warship silhouette in the foreground, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "cutscene_exodus"
+    },
+    {
+      "id": "cs_vault_loading",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "Day 2: Loading Vault 07",
+      "prompt": "Rows of frosted cryo-pods being rolled aboard a warship cargo bay by tired medics in hazard suits, family photos taped to pod lids, harsh work lights, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_cryo"
+    },
+    {
+      "id": "cs_order00_screen",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "Day 9: Order 00",
+      "prompt": "A starship bridge display showing a long list of ship names with one line struck through in red, an admiralty seal, the bridge crew silhouetted and still, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_bridge"
+    },
+    {
+      "id": "cs_wave_behind",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Purge Wave",
+      "prompt": "A curved wall of white mirror-light and drone swarms sweeping across a starfield behind a fleeing warship, merchant freighters passing through it untouched, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "cutscene_exodus"
+    },
+    {
+      "id": "cs_calder_burning",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "Calder III Burning",
+      "prompt": "An inhabited ocean planet seen from orbit, its day side glowing orange as a solar flare front washes over it, city lights going dark in a line, viewed through a scratched viewport, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act1"
+    },
+    {
+      "id": "cs_yield_report",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "The Yield Certificate",
+      "prompt": "A cracked datapad on a steel desk showing a scientific certificate stamped LIMITED YIELD, a handwritten red correction multiplying the number by forty, a coffee ring and a fountain pen, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_engineering"
+    },
+    {
+      "id": "cs_stolen_broadcast",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "Wanted: The Stolen Warship",
+      "prompt": "A public news hologram in a refugee concourse showing a warship labelled STOLEN and a blurred officer portrait, refugees looking up at it, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_bridge"
+    },
+    {
+      "id": "cs_private_arks",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "Six Months Earlier: The Private Arks",
+      "prompt": "Grainy gun-camera footage of fourteen sleek luxury arks slipping into a jump gate in formation, timestamp overlay, interceptor canopy frame, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act2"
+    },
+    {
+      "id": "cs_sun_quarter",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Wound Spreads",
+      "prompt": "The same sun now a quarter darkened, a vast black scar with arcs of plasma looping off it, the corona visibly lopsided, cold dust in the foreground, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act2"
+    },
+    {
+      "id": "cs_hold00_charge",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "Hold 00: The Second Round",
+      "prompt": "A long cylindrical stellar penetrator round in a heavy cradle deep inside a dark ship hold, frost on its casing, a single amber status light, technicians stepping back from it, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_hold00"
+    },
+    {
+      "id": "cs_aperture_queue",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Queue at the Gate",
+      "prompt": "Thousands of ships of every size queued in a glittering line toward an enormous ring gate inside a broken Dyson structure, a swollen red-orange sun behind them, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act3"
+    },
+    {
+      "id": "cs_mirrors_turning",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Mirrors Turn",
+      "prompt": "Countless hexagonal mirrors of a Dyson swarm rotating in unison toward the viewer, catching the sunlight like a field of blades, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act3"
+    },
+    {
+      "id": "cs_mess_last_night",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "The Last Night Before the Gate",
+      "prompt": "A cramped starship mess hall at night, a handful of officers eating in silence at one table, a child asleep across two chairs, one cup left untouched, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_bridge"
+    },
+    {
+      "id": "cs_tender_dock",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Amnesty Tender",
+      "prompt": "A gleaming white admiralty tender with open docking arms, cryo-pods being carried across a glass boarding bridge, everything too clean, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "cutscene_exodus"
+    },
+    {
+      "id": "cs_tender_burning",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "Forty Minutes Later",
+      "prompt": "The same white tender drifting with its reactor section blown open, frozen debris and cryo-pod lids spinning away into the dark, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "cutscene_exodus"
+    },
+    {
+      "id": "cs_court_bridge",
+      "category": "scenes",
+      "sceneMode": "interior",
+      "aspect": "16:9",
+      "label": "The Docking Bridge",
+      "prompt": "A lone officer in a stripped uniform walking away down a long docking bridge toward armed marines, not looking back, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "deck_bridge"
+    },
+    {
+      "id": "cs_decoy_gate",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "The Other Door",
+      "prompt": "A second, empty jump gate glowing soft green in the dark, inviting, with a faint wrong shimmer like a painted image, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act3"
+    },
+    {
+      "id": "cs_second_sun",
+      "category": "scenes",
+      "sceneMode": "space",
+      "aspect": "16:9",
+      "label": "Second Sun",
+      "prompt": "A white flash swallowing a Dyson structure, then the sun behind it bulging and splitting open, a ship silhouette tiny against it, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "fallback": "bg_act3"
+    },
+    {
+      "id": "crew_tamsin_neutral",
+      "category": "crew",
+      "crewId": "tamsin",
+      "mood": "neutral",
+      "referenceId": null,
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Welsh-descended Terran",
+        "age": "23",
+        "skinTone": "Pale freckled skin",
+        "faceShape": "Soft round face with a faint chemical burn along the jaw",
+        "hair": "Copper hair shaved at the sides, braided on top",
+        "eyes": "Hazel eyes, red-rimmed from not sleeping",
+        "attire": "Navy ordnance coveralls with a scorched loading-bay badge"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Ens. Tamsin Hale (NEUTRAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Ens. Tamsin Hale — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Female; Ethnicity/Origin: Welsh-descended Terran; Age: 23; Skin Tone: Pale freckled skin; Face Shape & Marks: Soft round face with a faint chemical burn along the jaw; Hair: Copper hair shaved at the sides, braided on top; Eyes: Hazel eyes, red-rimmed from not sleeping; Uniform/Attire: Navy ordnance coveralls with a scorched loading-bay badge. Expression & Lighting: calm, guarded composure, cool cyan console rim-lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_tamsin_loyal",
+      "category": "crew",
+      "crewId": "tamsin",
+      "mood": "loyal",
+      "referenceId": "crew_tamsin_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Welsh-descended Terran",
+        "age": "23",
+        "skinTone": "Pale freckled skin",
+        "faceShape": "Soft round face with a faint chemical burn along the jaw",
+        "hair": "Copper hair shaved at the sides, braided on top",
+        "eyes": "Hazel eyes, red-rimmed from not sleeping",
+        "attire": "Navy ordnance coveralls with a scorched loading-bay badge"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Ens. Tamsin Hale (LOYAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Ens. Tamsin Hale — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Female; Ethnicity/Origin: Welsh-descended Terran; Age: 23; Skin Tone: Pale freckled skin; Face Shape & Marks: Soft round face with a faint chemical burn along the jaw; Hair: Copper hair shaved at the sides, braided on top; Eyes: Hazel eyes, red-rimmed from not sleeping; Uniform/Attire: Navy ordnance coveralls with a scorched loading-bay badge. Expression & Lighting: quiet resolve and warmth, golden bridge light. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_tamsin_defiant",
+      "category": "crew",
+      "crewId": "tamsin",
+      "mood": "defiant",
+      "referenceId": "crew_tamsin_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Welsh-descended Terran",
+        "age": "23",
+        "skinTone": "Pale freckled skin",
+        "faceShape": "Soft round face with a faint chemical burn along the jaw",
+        "hair": "Copper hair shaved at the sides, braided on top",
+        "eyes": "Hazel eyes, red-rimmed from not sleeping",
+        "attire": "Navy ordnance coveralls with a scorched loading-bay badge"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Ens. Tamsin Hale (DEFIANT)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Ens. Tamsin Hale — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Female; Ethnicity/Origin: Welsh-descended Terran; Age: 23; Skin Tone: Pale freckled skin; Face Shape & Marks: Soft round face with a faint chemical burn along the jaw; Hair: Copper hair shaved at the sides, braided on top; Eyes: Hazel eyes, red-rimmed from not sleeping; Uniform/Attire: Navy ordnance coveralls with a scorched loading-bay badge. Expression & Lighting: hard, betrayed glare, harsh red alert lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "card_crew_tamsin_round",
+      "category": "crew_cards",
+      "crewId": "tamsin",
+      "referenceId": "crew_tamsin_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Welsh-descended Terran",
+        "age": "23",
+        "skinTone": "Pale freckled skin",
+        "faceShape": "Soft round face with a faint chemical burn along the jaw",
+        "hair": "Copper hair shaved at the sides, braided on top",
+        "eyes": "Hazel eyes, red-rimmed from not sleeping",
+        "attire": "Navy ordnance coveralls with a scorched loading-bay badge"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Ens. Tamsin Hale): Tamsin: Triple-Checked Round",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Ens. Tamsin Hale loading a heavy torpedo into a breech by hand, checking a stencil with a torch. LOCKED CHARACTER IDENTITY: Gender: Female; Ethnicity/Origin: Welsh-descended Terran; Age: 23; Skin Tone: Pale freckled skin; Face Shape & Marks: Soft round face with a faint chemical burn along the jaw; Hair: Copper hair shaved at the sides, braided on top; Eyes: Hazel eyes, red-rimmed from not sleeping; Uniform/Attire: Navy ordnance coveralls with a scorched loading-bay badge. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "card_crew_tamsin_interlock",
+      "category": "crew_cards",
+      "crewId": "tamsin",
+      "referenceId": "crew_tamsin_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Welsh-descended Terran",
+        "age": "23",
+        "skinTone": "Pale freckled skin",
+        "faceShape": "Soft round face with a faint chemical burn along the jaw",
+        "hair": "Copper hair shaved at the sides, braided on top",
+        "eyes": "Hazel eyes, red-rimmed from not sleeping",
+        "attire": "Navy ordnance coveralls with a scorched loading-bay badge"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Ens. Tamsin Hale): Tamsin: Safety Interlock",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Ens. Tamsin Hale throwing a red safety interlock lever in a dim weapons bay. LOCKED CHARACTER IDENTITY: Gender: Female; Ethnicity/Origin: Welsh-descended Terran; Age: 23; Skin Tone: Pale freckled skin; Face Shape & Marks: Soft round face with a faint chemical burn along the jaw; Hair: Copper hair shaved at the sides, braided on top; Eyes: Hazel eyes, red-rimmed from not sleeping; Uniform/Attire: Navy ordnance coveralls with a scorched loading-bay badge. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "crew_varga_neutral",
+      "category": "crew",
+      "crewId": "varga",
+      "mood": "neutral",
+      "referenceId": null,
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Hungarian-descended Terran",
+        "age": "58",
+        "skinTone": "Sallow skin",
+        "faceShape": "Long narrow face with deep frown lines",
+        "hair": "Silver hair pinned up in a severe knot",
+        "eyes": "Dark brown eyes behind cracked spectacles",
+        "attire": "Admiralty science-corps greatcoat with the insignia cut off"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Dr. Ilse Varga (NEUTRAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Dr. Ilse Varga — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Female; Ethnicity/Origin: Hungarian-descended Terran; Age: 58; Skin Tone: Sallow skin; Face Shape & Marks: Long narrow face with deep frown lines; Hair: Silver hair pinned up in a severe knot; Eyes: Dark brown eyes behind cracked spectacles; Uniform/Attire: Admiralty science-corps greatcoat with the insignia cut off. Expression & Lighting: calm, guarded composure, cool cyan console rim-lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_varga_loyal",
+      "category": "crew",
+      "crewId": "varga",
+      "mood": "loyal",
+      "referenceId": "crew_varga_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Hungarian-descended Terran",
+        "age": "58",
+        "skinTone": "Sallow skin",
+        "faceShape": "Long narrow face with deep frown lines",
+        "hair": "Silver hair pinned up in a severe knot",
+        "eyes": "Dark brown eyes behind cracked spectacles",
+        "attire": "Admiralty science-corps greatcoat with the insignia cut off"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Dr. Ilse Varga (LOYAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Dr. Ilse Varga — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Female; Ethnicity/Origin: Hungarian-descended Terran; Age: 58; Skin Tone: Sallow skin; Face Shape & Marks: Long narrow face with deep frown lines; Hair: Silver hair pinned up in a severe knot; Eyes: Dark brown eyes behind cracked spectacles; Uniform/Attire: Admiralty science-corps greatcoat with the insignia cut off. Expression & Lighting: quiet resolve and warmth, golden bridge light. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_varga_defiant",
+      "category": "crew",
+      "crewId": "varga",
+      "mood": "defiant",
+      "referenceId": "crew_varga_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Hungarian-descended Terran",
+        "age": "58",
+        "skinTone": "Sallow skin",
+        "faceShape": "Long narrow face with deep frown lines",
+        "hair": "Silver hair pinned up in a severe knot",
+        "eyes": "Dark brown eyes behind cracked spectacles",
+        "attire": "Admiralty science-corps greatcoat with the insignia cut off"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Dr. Ilse Varga (DEFIANT)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Dr. Ilse Varga — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Female; Ethnicity/Origin: Hungarian-descended Terran; Age: 58; Skin Tone: Sallow skin; Face Shape & Marks: Long narrow face with deep frown lines; Hair: Silver hair pinned up in a severe knot; Eyes: Dark brown eyes behind cracked spectacles; Uniform/Attire: Admiralty science-corps greatcoat with the insignia cut off. Expression & Lighting: hard, betrayed glare, harsh red alert lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "card_crew_varga_forecast",
+      "category": "crew_cards",
+      "crewId": "varga",
+      "referenceId": "crew_varga_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Hungarian-descended Terran",
+        "age": "58",
+        "skinTone": "Sallow skin",
+        "faceShape": "Long narrow face with deep frown lines",
+        "hair": "Silver hair pinned up in a severe knot",
+        "eyes": "Dark brown eyes behind cracked spectacles",
+        "attire": "Admiralty science-corps greatcoat with the insignia cut off"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Dr. Ilse Varga): Varga: Flare Forecast",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Dr. Ilse Varga drawing a flare forecast curve on a cracked holo-slate. LOCKED CHARACTER IDENTITY: Gender: Female; Ethnicity/Origin: Hungarian-descended Terran; Age: 58; Skin Tone: Sallow skin; Face Shape & Marks: Long narrow face with deep frown lines; Hair: Silver hair pinned up in a severe knot; Eyes: Dark brown eyes behind cracked spectacles; Uniform/Attire: Admiralty science-corps greatcoat with the insignia cut off. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "card_crew_varga_solar",
+      "category": "crew_cards",
+      "crewId": "varga",
+      "referenceId": "crew_varga_neutral",
+      "appearance": {
+        "gender": "Female",
+        "ethnicity": "Hungarian-descended Terran",
+        "age": "58",
+        "skinTone": "Sallow skin",
+        "faceShape": "Long narrow face with deep frown lines",
+        "hair": "Silver hair pinned up in a severe knot",
+        "eyes": "Dark brown eyes behind cracked spectacles",
+        "attire": "Admiralty science-corps greatcoat with the insignia cut off"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Dr. Ilse Varga): Varga: Solar Wind Tap",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Dr. Ilse Varga tuning a solar sail intake against an enormous wounded sun. LOCKED CHARACTER IDENTITY: Gender: Female; Ethnicity/Origin: Hungarian-descended Terran; Age: 58; Skin Tone: Sallow skin; Face Shape & Marks: Long narrow face with deep frown lines; Hair: Silver hair pinned up in a severe knot; Eyes: Dark brown eyes behind cracked spectacles; Uniform/Attire: Admiralty science-corps greatcoat with the insignia cut off. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "crew_okoro_neutral",
+      "category": "crew",
+      "crewId": "okoro",
+      "mood": "neutral",
+      "referenceId": null,
+      "appearance": {
+        "gender": "Male",
+        "ethnicity": "Nigerian-descended Terran",
+        "age": "34",
+        "skinTone": "Deep brown skin",
+        "faceShape": "Broad face with fresh heat-blistering on one cheek",
+        "hair": "Close-shaved head",
+        "eyes": "Warm amber eyes",
+        "attire": "Scorched orange fire-rescue marine armour"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Cpl. Desh Okoro (NEUTRAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Cpl. Desh Okoro — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Male; Ethnicity/Origin: Nigerian-descended Terran; Age: 34; Skin Tone: Deep brown skin; Face Shape & Marks: Broad face with fresh heat-blistering on one cheek; Hair: Close-shaved head; Eyes: Warm amber eyes; Uniform/Attire: Scorched orange fire-rescue marine armour. Expression & Lighting: calm, guarded composure, cool cyan console rim-lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_okoro_loyal",
+      "category": "crew",
+      "crewId": "okoro",
+      "mood": "loyal",
+      "referenceId": "crew_okoro_neutral",
+      "appearance": {
+        "gender": "Male",
+        "ethnicity": "Nigerian-descended Terran",
+        "age": "34",
+        "skinTone": "Deep brown skin",
+        "faceShape": "Broad face with fresh heat-blistering on one cheek",
+        "hair": "Close-shaved head",
+        "eyes": "Warm amber eyes",
+        "attire": "Scorched orange fire-rescue marine armour"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Cpl. Desh Okoro (LOYAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Cpl. Desh Okoro — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Male; Ethnicity/Origin: Nigerian-descended Terran; Age: 34; Skin Tone: Deep brown skin; Face Shape & Marks: Broad face with fresh heat-blistering on one cheek; Hair: Close-shaved head; Eyes: Warm amber eyes; Uniform/Attire: Scorched orange fire-rescue marine armour. Expression & Lighting: quiet resolve and warmth, golden bridge light. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_okoro_defiant",
+      "category": "crew",
+      "crewId": "okoro",
+      "mood": "defiant",
+      "referenceId": "crew_okoro_neutral",
+      "appearance": {
+        "gender": "Male",
+        "ethnicity": "Nigerian-descended Terran",
+        "age": "34",
+        "skinTone": "Deep brown skin",
+        "faceShape": "Broad face with fresh heat-blistering on one cheek",
+        "hair": "Close-shaved head",
+        "eyes": "Warm amber eyes",
+        "attire": "Scorched orange fire-rescue marine armour"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Cpl. Desh Okoro (DEFIANT)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Cpl. Desh Okoro — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Male; Ethnicity/Origin: Nigerian-descended Terran; Age: 34; Skin Tone: Deep brown skin; Face Shape & Marks: Broad face with fresh heat-blistering on one cheek; Hair: Close-shaved head; Eyes: Warm amber eyes; Uniform/Attire: Scorched orange fire-rescue marine armour. Expression & Lighting: hard, betrayed glare, harsh red alert lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "card_crew_okoro_carry",
+      "category": "crew_cards",
+      "crewId": "okoro",
+      "referenceId": "crew_okoro_neutral",
+      "appearance": {
+        "gender": "Male",
+        "ethnicity": "Nigerian-descended Terran",
+        "age": "34",
+        "skinTone": "Deep brown skin",
+        "faceShape": "Broad face with fresh heat-blistering on one cheek",
+        "hair": "Close-shaved head",
+        "eyes": "Warm amber eyes",
+        "attire": "Scorched orange fire-rescue marine armour"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Cpl. Desh Okoro): Okoro: Carry Them Out",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Cpl. Desh Okoro carrying a wounded crewmember out of a smoke-filled corridor. LOCKED CHARACTER IDENTITY: Gender: Male; Ethnicity/Origin: Nigerian-descended Terran; Age: 34; Skin Tone: Deep brown skin; Face Shape & Marks: Broad face with fresh heat-blistering on one cheek; Hair: Close-shaved head; Eyes: Warm amber eyes; Uniform/Attire: Scorched orange fire-rescue marine armour. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "card_crew_okoro_breach",
+      "category": "crew_cards",
+      "crewId": "okoro",
+      "referenceId": "crew_okoro_neutral",
+      "appearance": {
+        "gender": "Male",
+        "ethnicity": "Nigerian-descended Terran",
+        "age": "34",
+        "skinTone": "Deep brown skin",
+        "faceShape": "Broad face with fresh heat-blistering on one cheek",
+        "hair": "Close-shaved head",
+        "eyes": "Warm amber eyes",
+        "attire": "Scorched orange fire-rescue marine armour"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Cpl. Desh Okoro): Okoro: Firebreak Breach",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Cpl. Desh Okoro smashing through a burning bulkhead with a breaching ram. LOCKED CHARACTER IDENTITY: Gender: Male; Ethnicity/Origin: Nigerian-descended Terran; Age: 34; Skin Tone: Deep brown skin; Face Shape & Marks: Broad face with fresh heat-blistering on one cheek; Hair: Close-shaved head; Eyes: Warm amber eyes; Uniform/Attire: Scorched orange fire-rescue marine armour. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "crew_wren_neutral",
+      "category": "crew",
+      "crewId": "wren",
+      "mood": "neutral",
+      "referenceId": null,
+      "appearance": {
+        "gender": "Non-binary",
+        "ethnicity": "Mixed Martian and Pacific Islander descent",
+        "age": "19",
+        "skinTone": "Light brown skin with circuit tattoos across the knuckles",
+        "hair": "Bleached white undercut with a dark fringe",
+        "eyes": "Black eyes with a cheap ocular-implant glint",
+        "faceShape": "Sharp narrow face with a split lip",
+        "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Wren Ashby (NEUTRAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Wren Ashby — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Non-binary; Ethnicity/Origin: Mixed Martian and Pacific Islander descent; Age: 19; Skin Tone: Light brown skin with circuit tattoos across the knuckles; Face Shape & Marks: Sharp narrow face with a split lip; Hair: Bleached white undercut with a dark fringe; Eyes: Black eyes with a cheap ocular-implant glint; Uniform/Attire: Oversized Syndicate courier jacket patched with stolen transit codes. Expression & Lighting: calm, guarded composure, cool cyan console rim-lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_wren_loyal",
+      "category": "crew",
+      "crewId": "wren",
+      "mood": "loyal",
+      "referenceId": "crew_wren_neutral",
+      "appearance": {
+        "gender": "Non-binary",
+        "ethnicity": "Mixed Martian and Pacific Islander descent",
+        "age": "19",
+        "skinTone": "Light brown skin with circuit tattoos across the knuckles",
+        "hair": "Bleached white undercut with a dark fringe",
+        "eyes": "Black eyes with a cheap ocular-implant glint",
+        "faceShape": "Sharp narrow face with a split lip",
+        "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Wren Ashby (LOYAL)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Wren Ashby — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Non-binary; Ethnicity/Origin: Mixed Martian and Pacific Islander descent; Age: 19; Skin Tone: Light brown skin with circuit tattoos across the knuckles; Face Shape & Marks: Sharp narrow face with a split lip; Hair: Bleached white undercut with a dark fringe; Eyes: Black eyes with a cheap ocular-implant glint; Uniform/Attire: Oversized Syndicate courier jacket patched with stolen transit codes. Expression & Lighting: quiet resolve and warmth, golden bridge light. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "crew_wren_defiant",
+      "category": "crew",
+      "crewId": "wren",
+      "mood": "defiant",
+      "referenceId": "crew_wren_neutral",
+      "appearance": {
+        "gender": "Non-binary",
+        "ethnicity": "Mixed Martian and Pacific Islander descent",
+        "age": "19",
+        "skinTone": "Light brown skin with circuit tattoos across the knuckles",
+        "hair": "Bleached white undercut with a dark fringe",
+        "eyes": "Black eyes with a cheap ocular-implant glint",
+        "faceShape": "Sharp narrow face with a split lip",
+        "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
+      },
+      "aspect": "1:1",
+      "label": "Officer Portrait: Wren Ashby (DEFIANT)",
+      "prompt": "Head-and-shoulders hard-sci-fi character portrait. LOCKED CHARACTER IDENTITY (Wren Ashby — MUST DEPICT THIS EXACT SAME INDIVIDUAL): Gender: Non-binary; Ethnicity/Origin: Mixed Martian and Pacific Islander descent; Age: 19; Skin Tone: Light brown skin with circuit tattoos across the knuckles; Face Shape & Marks: Sharp narrow face with a split lip; Hair: Bleached white undercut with a dark fringe; Eyes: Black eyes with a cheap ocular-implant glint; Uniform/Attire: Oversized Syndicate courier jacket patched with stolen transit codes. Expression & Lighting: hard, betrayed glare, harsh red alert lighting. Photorealistic concept portrait, 1:1 square, no text."
+    },
+    {
+      "id": "card_crew_wren_transponder",
+      "category": "crew_cards",
+      "crewId": "wren",
+      "referenceId": "crew_wren_neutral",
+      "appearance": {
+        "gender": "Non-binary",
+        "ethnicity": "Mixed Martian and Pacific Islander descent",
+        "age": "19",
+        "skinTone": "Light brown skin with circuit tattoos across the knuckles",
+        "hair": "Bleached white undercut with a dark fringe",
+        "eyes": "Black eyes with a cheap ocular-implant glint",
+        "faceShape": "Sharp narrow face with a split lip",
+        "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Wren Ashby): Wren: Forged Transponder",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Wren Ashby splicing a stolen transponder chip with a soldering pen. LOCKED CHARACTER IDENTITY: Gender: Non-binary; Ethnicity/Origin: Mixed Martian and Pacific Islander descent; Age: 19; Skin Tone: Light brown skin with circuit tattoos across the knuckles; Face Shape & Marks: Sharp narrow face with a split lip; Hair: Bleached white undercut with a dark fringe; Eyes: Black eyes with a cheap ocular-implant glint; Uniform/Attire: Oversized Syndicate courier jacket patched with stolen transit codes. Dramatic starship rim-lighting, no text, no card frame."
+    },
+    {
+      "id": "card_crew_wren_spoof",
+      "category": "crew_cards",
+      "crewId": "wren",
+      "referenceId": "crew_wren_neutral",
+      "appearance": {
+        "gender": "Non-binary",
+        "ethnicity": "Mixed Martian and Pacific Islander descent",
+        "age": "19",
+        "skinTone": "Light brown skin with circuit tattoos across the knuckles",
+        "hair": "Bleached white undercut with a dark fringe",
+        "eyes": "Black eyes with a cheap ocular-implant glint",
+        "faceShape": "Sharp narrow face with a split lip",
+        "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
+      },
+      "aspect": "5:3",
+      "label": "Crew Card (Wren Ashby): Wren: Target Spoof",
+      "prompt": "Widescreen 320x200 hard-sci-fi tactical deck card illustration: Wren Ashby spoofing an enemy targeting display with a jury-rigged deck. LOCKED CHARACTER IDENTITY: Gender: Non-binary; Ethnicity/Origin: Mixed Martian and Pacific Islander descent; Age: 19; Skin Tone: Light brown skin with circuit tattoos across the knuckles; Face Shape & Marks: Sharp narrow face with a split lip; Hair: Bleached white undercut with a dark fringe; Eyes: Black eyes with a cheap ocular-implant glint; Uniform/Attire: Oversized Syndicate courier jacket patched with stolen transit codes. Dramatic starship rim-lighting, no text, no card frame."
     }
   ],
   "awayCombos": [

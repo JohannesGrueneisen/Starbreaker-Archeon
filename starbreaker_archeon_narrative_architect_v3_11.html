@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.10.4 (game build 3.10.4, 2026-12-20)
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.11.0 (game build 3.11.0, 2026-12-20)
+     v3.11.0: story_beat (mid-act) and false_ending cutscene triggers with their fields; co-author rules for pacing, show-don't-tell images, false endings, removeCrew.
      v3.10.4: co-author rules know the neglect flags ({id}_ignored, {id}_ignored_twice, neglected_<id>).
      v3.10.0: understands crew-voiced options (choice.voice, requires.trait / anyTrait / minCredits, fx.trustTrait),
               [[?flag: …]] lines, and fx.purgePush / fx.longJumps; co-author rules cover crew-conflict crises.
@@ -10,7 +11,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.10.4 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.11.0 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -2261,7 +2262,7 @@
 
     const vis = s.cutscenes.filter(cs => {
       if (State.csFilter === 'all') return true;
-      if (State.csFilter === 'story') return ['prologue', 'act_2_intro', 'act_3_intro', 'boss_intro', 'custom'].includes(cs.trigger);
+      if (State.csFilter === 'story') return ['prologue', 'act_2_intro', 'act_3_intro', 'story_beat', 'boss_intro', 'false_ending', 'custom'].includes(cs.trigger);
       return cs.trigger === State.csFilter;
     });
     if (!vis.some(cs => cs.id === State.selCsId) && vis.length) {
@@ -2308,11 +2309,18 @@
           <div><label class="fld">Cutscene ID</label><input data-cs-fld="id" value="${esc(cs.id)}"></div>
           <div><label class="fld">Trigger Hook</label>
             <select data-cs-fld="trigger">
-              ${['prologue','act_2_intro','act_3_intro','boss_intro','crew_evolved','crew_corrupted','crew_recruited','ending','custom'].map(t => `<option value="${t}" ${cs.trigger === t ? 'selected' : ''}>${t}</option>`).join('')}
+              ${['prologue','act_2_intro','act_3_intro','story_beat','boss_intro','crew_evolved','crew_corrupted','crew_recruited','ending','false_ending','custom'].map(t => `<option value="${t}" ${cs.trigger === t ? 'selected' : ''}>${t}</option>`).join('')}
             </select>
           </div>
           <div><label class="fld">Cutscene Title</label><input data-cs-fld="title" value="${esc(cs.title)}"></div>
         </div>
+        ${cs.trigger === 'story_beat' ? `
+        <div class="grid grid-cols-2 gap-2.5 p-2.5 rounded-xl bg-sky-950/30 border border-sky-500/50">
+          <div><label class="fld">Act (1–3)</label><input data-cs-fld="act" value="${esc(cs.act || 1)}"></div>
+          <div><label class="fld">Plays after jump # in that act</label><input data-cs-fld="atJump" value="${esc(cs.atJump || 0)}"></div>
+          <div class="col-span-2 text-[11px] text-sky-200">Mid-act story scene: plays once, after a jump, before the next encounter (at most one per jump). Use beat requires for crew-specific lines.</div>
+        </div>` : ''}
+        ${cs.trigger === 'false_ending' ? `<div class="text-[11px] text-violet-200 p-2 rounded-xl bg-violet-950/30 border border-violet-500/50">False ending scene: played by a choice whose fx has <code>falseEnding: {id, cutscene: '${esc(cs.id)}', mode: 'end' | 'twist', title, text, log, logId, after, combat}</code>.</div>` : ''}
 
         ${isCrewHook ? `
         <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-400/60 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
@@ -3200,6 +3208,9 @@ CREW-AWARE WRITING (the player drafts only 3 of the officers each run — never 
 - Choices that only make sense with someone aboard get requires:{aboard:[id]}; give a notAboard alternative when the scene would otherwise lose its option.
 - CREW CONFLICT (v3.10): in shared crises, add 2-4 extra options that only exist because a certain officer is aboard (requires:{aboard:[id]}, "voice":"id") or someone with a trait is aboard (requires:{trait:["Empathy"]}, "voice":"trait:Empathy", and write {by_Empathy} for that officer's short name). Write the label in their voice ("Kael: “Fuel first…”"). Each voiced option should please its officer and cost someone with the opposite instinct: fx.trust {kael:6, saba:-5} or fx.trustTrait {"Empathy":-5} (lands on every aboard officer with that trait). Kael is practical, Saba and Nephalia protect lives in front of them, SABLE-9 reasons in probabilities, Jax fixes things, Lyra flies too close, Orin listens and forgives, Rook solves things with force and keeps a ledger.
 - Lines that depend on an earlier choice go in a flag block: [[?flag_name: shown if set]] [[?!flag_name: shown if not set]]. Pay off old flags this way instead of leaving them unread.
+- Story pacing (v3.11): put story in mid-act scenes (cutscene trigger "story_beat" with act + atJump) instead of one long prologue; keep the prologue to about six beats. Show, don't tell: give important beats their own image (add an artRequests entry with category "scenes", a concrete visual prompt, and a "fallback" art id that already exists).
+- False endings (v3.11): a choice fx.falseEnding {id, cutscene, mode:'end'|'twist', title, text, log, logId, after, combat} plays a scene that looks like the finale, then either ends the run with a twist reveal (Black-Box rewind, +3 echoes the first time) or springs a trap and continues. Pair with a requires.logs option that lets the player avoid it next loop.
+- fx.removeCrew: id makes an officer leave for good (their cards leave the deck).
 - Neglect flags (v3.10.4): the game sets {id}_ignored and {id}_ignored_twice when the player lets an officer's talk request lapse, and neglected_<interiorNodeId> when a deck incident is left too long. React to them with [[?kael_ignored: …]] lines or requires.flags.
 - Purge Wave tools: fx.purgePush:n pushes the wave back n jumps (negative = it gains on you); fx.longJumps:n grants Long Jump charges. requires.minCredits gates options that cost credits.
 - requires may also use anyFlags:[...] (at least one was set), and logs:[...] / notLogs:[...]: Black-Box memory that survives Tachyon loops. A logs entry matches a fx.logId recorded earlier, or any archived log text containing that phrase. Use logs to reward players who remember a past timeline (e.g. a better option after a loop where they made the bad call). Give the log-granting choice "logId":"short_id" next to its "log" text.
