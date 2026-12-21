@@ -1,11 +1,13 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+   v3.13.0: story v7 (Quarantine): act names (The Cordon / Tessaly / The Border Gate), title intro, tutorial and tooltips; Purge Wave is now the Burn Line, Cryo-Souls are Sleepers, the Tachyon Box is Legacy and the Black-Box is the archive (runs, not loops); new indoor scene paintings (cs_qi_*) never show ships or planets.
+   v3.12.1: officer dossier shows name, role, bio and traits in the current language even for runs saved in the other language.
    v3.12.0: German language support hooks (preview hiding knows German consequence words); interior paintings (cs_ scenes, decks, rooms) never show the ship or planet sprite; tutorial explains the new engine-zone rule.
    v3.11.0: Story 5.0 support — mid-act story scenes (story_beat), false endings, art fallbacks for new scene images; difficulty now scales steeply with progress inside each act so rushing to the boss fails (autoplay: explorer ~5% first-try clears, rusher ~1%); Drift renamed ☀️ Solar Charge; in-game confirm dialog; lore text for the Starbreaker premise.
    v3.10.4: neglect tick after every jump and drift (lapsed crew requests / deck incidents play a short scene before the next encounter); ship calls bar on the star chart.
    v3.10.3: build bump (battle icons & inspectors live in sb_combat / sb_data).
    v3.10.2: enemy damage retuned after the Plating change (autoplay: ~5% first-try clears; plating-stacking now 7% instead of 15%).
    v3.10.1: ✎ CALLSIGN opens an in-game editor with suggestions (browser pop-ups were blocked on some devices); new default callsigns LANTERN / SHEPHERD / LODESTAR, old placeholders replaced in existing saves.
-   v3.10.0: ⏳ Tachyon Box (Echoes earned per run → 10 permanent unlocks); Purge Wave rebalanced so it can be outrun (one-step grace after a catch, preview line fixed); hyperlanes ✦ and Long Jump ⏭ on the star chart; tap any star to scout it; crew voices 🗣 (choice.voice, requires.trait, {by_Trait}); [[?flag: …]] lines; enemy scaling in SB.BALANCE (tuned by autoplay: ~5% first-try clears); crew short names kept.
+   v3.10.0: ⏳ Legacy (Echoes earned per run → 10 permanent unlocks); Burn Line rebalanced so it can be outrun (one-step grace after a catch, preview line fixed); hyperlanes ✦ and Long Jump ⏭ on the star chart; tap any star to scout it; crew voices 🗣 (choice.voice, requires.trait, {by_Trait}); [[?flag: …]] lines; enemy scaling in SB.BALANCE (tuned by autoplay: ~5% first-try clears); crew short names kept.
    v3.9.0: Black-Box memory — SB.hasLog (log ids or phrases, survives loops), 📼 memoryTag on log-unlocked choices, anyFlags/logs/notLogs in cutscene requirements, archive explains logs.
    v3.8.4: Drift button on the left of the star-chart dock, Jump on the right.
    v3.8.3: ☰ System shows every loaded file's version and warns when the browser is running stale cached scripts.
@@ -116,7 +118,7 @@
   }
 
   /* v3.12: painted story scenes that show the inside of the ship */
-  const INTERIOR_SCENES = /^(?:bg_)?cs_(court_bridge|firing_key|hold00_charge|mess_last_night|order00_screen|stolen_broadcast|vault_loading|yield_report)$/;
+  const INTERIOR_SCENES = /^(?:bg_)?cs_(court_bridge|firing_key|hold00_charge|mess_last_night|order00_screen|stolen_broadcast|vault_loading|yield_report|qi_[a-z0-9_]+)$/;
   function isInteriorArt(artId, sceneMode) {
     if (sceneMode === 'interior') return true;
     const id = String(artId || '').toLowerCase();
@@ -217,7 +219,7 @@
       {
         id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62,
         traits: ['Tactics', 'Ordnance'],
-        prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Purge Wave is closing from astern. Keep fuel in the tanks and keep our guns hot.',
+        prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Burn Line is closing from astern. Keep fuel in the tanks and keep our guns hot.',
         appearance: { gender: 'Male', ethnicity: 'Mediterranean-descended Terran', age: '46', skinTone: 'Weathered olive', faceShape: 'Angular jaw, thin cheekbone scar', hair: 'Close-cropped iron-grey with silver temples', eyes: 'Steel-grey', attire: 'Charcoal Solarius Navy XO tunic with torn gold collar insignia' },
         portraits: { neutral: 'crew_kael_neutral', loyal: 'crew_kael_loyal', defiant: 'crew_kael_defiant' },
         bio: 'Former destroyer captain searching for Transport Ark-04, where his nine-year-old daughter Mira was manifested prior to the Dyson collapse.',
@@ -233,7 +235,7 @@
         cards: ['crew_saba_triage', 'crew_saba_purge']
       },
       {
-        id: 'sable', name: 'SABLE-9', role: 'Severed Archon Navigator', starter: true, trust: 55,
+        id: 'sable', name: 'CAIRN', role: 'Severed Archon Navigator', starter: true, trust: 55,
         traits: ['Synth-Link', 'Astrogation'],
         prologueLine: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.',
         appearance: { gender: 'Androgynous Synthetic', ethnicity: 'Archon Series-9 Chassis', age: 'Chassis Yr 6', skinTone: 'Matte porcelain-titanium plating with hairline seam', faceShape: 'Sculpted symmetrical humanoid faceplate', hair: 'No hair; recessed carbon cranial crown with cyan telemetry filaments', eyes: 'Luminous cyan optical irises', attire: 'High-collar black astrogation harness with fiber-optic spinal leads' },
@@ -263,9 +265,9 @@
         id: 'orin', name: 'Cantor Orin Vane', role: 'Ex-Choir Acoustic Listener', starter: false, trust: 63,
         traits: ['Empathy', 'Synth-Link'],
         prologueLine: 'Listen beneath the reactor hum, Commander—the stars sing warning long before sensors paint a lock. Keep the sleepers breathing and I will read the dark for you.',
-        appearance: { gender: 'Male', ethnicity: 'Northern European / Deep-Array Colonist', age: '51', skinTone: 'Pale starlight-weathered complexion', faceShape: 'Gaunt refined cheekbones, silver-trimmed beard', hair: 'Long silver-white hair swept back from temple implants', eyes: 'Milky opalescent blind irises with faint violet sensor reflection', attire: 'Dark crimson-and-brass Void Choir acoustic vestments refitted with fleet comms leads' },
+        appearance: { gender: 'Male', ethnicity: 'Northern European / Deep-Array Colonist', age: '51', skinTone: 'Pale starlight-weathered complexion', faceShape: 'Gaunt refined cheekbones, silver-trimmed beard', hair: 'Long silver-white hair swept back from temple implants', eyes: 'Milky opalescent blind irises with faint violet sensor reflection', attire: 'Dark crimson-and-brass Choir acoustic vestments refitted with fleet comms leads' },
         portraits: { neutral: 'crew_orin_neutral', loyal: 'crew_orin_loyal', defiant: 'crew_orin_defiant' },
-        bio: 'Former solar astrophysicist blinded by unshielded tachyon flare data. Broke with the Void Choir\'s fatalism to help living arks outrun the silence.',
+        bio: 'Former solar astrophysicist blinded by unshielded tachyon flare data. Broke with the Choir\'s fatalism to help living arks outrun the silence.',
         cards: ['crew_orin_harmonic', 'crew_orin_sanctuary']
       },
       {
@@ -282,28 +284,28 @@
       {
         id: 'cs_prologue', trigger: 'prologue', title: 'Prologue: The Solarius Exodus',
         beats: [
-          { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'SABLE-9 (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
-          { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Purge Wave is closing from astern. Keep fuel in the tanks and keep us moving.' },
+          { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'CAIRN (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
+          { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Burn Line is closing from astern. Keep fuel in the tanks and keep us moving.' },
           { chyron: 'LOWER DECK 14 // CRYO-VAULT 07', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'CRYO-MED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Talk with your officers between jumps, Commander. Out here in the dark, trust is the only bulkhead that truly holds.' }
         ]
       },
       {
         id: 'cs_act2_intro', trigger: 'act_2_intro', title: 'Act II: The Nebula Graveyard',
         beats: [
-          { chyron: 'ACT II // THE NEBULA GRAVEYARD', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'LONG-RANGE SCAN', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'player', text: 'Rim blockade cleared. Ahead lies the Nebula Graveyard—scuttled colony hulls patrolled by Solarius Navy black-ops frigates and Void Choir reliquaries.' },
+          { chyron: 'ACT II // TESSALY', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'LONG-RANGE SCAN', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'player', text: 'Rim blockade cleared. Ahead lies the Nebula Graveyard—scuttled colony hulls patrolled by Solarius Navy black-ops frigates and Choir reliquaries.' },
           { chyron: 'SPINAL FOUNDRY // DECK 03', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'INTERNAL REPORT', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Check our Flagship Decks before the next jump, Commander. Foundry crews uncovered Ark-04 ordnance crates sealed inside our own lower magazine.' }
         ]
       },
       {
         id: 'cs_act3_intro', trigger: 'act_3_intro', title: 'Act III: The Dyson Aperture',
         beats: [
-          { chyron: 'ACT III // SOLARIUS DYSON APERTURE', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'FINAL APPROACH', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'We have reached the Dyson Core jump gate. ARCHON-ZERO\'s command citadel holds the aperture under siege. Whatever we unsealed in Hold 00 decides how this ends.' }
+          { chyron: 'ACT III // SOLARIUS DYSON APERTURE', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'FINAL APPROACH', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'We have reached the Dyson Core jump gate. ARCHON-ZERO\'s command citadel holds the aperture under siege. Whatever we unsealed in Hold 00 decides how this ends.' }
         ]
       },
       {
         id: 'cs_boss_omega', trigger: 'boss_intro', bossId: 'boss_act1_omega', act: 1, title: 'Boss: Carrier OMEGA',
         beats: [
-          { chyron: 'SECTOR 1 GATE // CAPITAL BLOCKADE', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'THREAT LOCK', sceneMode: 'space', bg: 'bg_act1', planet: 'planet_act1', shipSprite: 'boss', text: '{bossName} has anchored across the hypergate. Automated fighter bays are cycling along its central flight trench.' },
+          { chyron: 'SECTOR 1 GATE // CAPITAL BLOCKADE', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'THREAT LOCK', sceneMode: 'space', bg: 'bg_act1', planet: 'planet_act1', shipSprite: 'boss', text: '{bossName} has anchored across the hypergate. Automated fighter bays are cycling along its central flight trench.' },
           { chyron: '{shipName} // COMBAT STATIONS', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'WEAPONS FREE', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Cycle shields ahead of its spinal railgun and clear its escort drones before they bracket our hull. Punch us through!' }
         ]
       },
@@ -311,7 +313,7 @@
         id: 'cs_boss_leviathan', trigger: 'boss_intro', bossId: 'boss_act2_leviathan', act: 2, title: 'Boss: Flag-Titan LEVIATHAN',
         beats: [
           { chyron: 'NEBULA GATE // HIGH ADMIRALTY IFF', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'IFF VERIFIED', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'boss', text: 'That IFF transponder belongs to High Admiralty\'s own flagship—{bossName}. They aren\'t fighting the cull, Commander. They\'re enforcing it.' },
-          { chyron: 'BRIDGE DECK 01 // COUNTER-BATTERY', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'TARGETING', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Firing solutions locked on their bow batteries. Focus weapon strikes on their forward mounts to jam their siege volleys.' }
+          { chyron: 'BRIDGE DECK 01 // COUNTER-BATTERY', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'TARGETING', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Firing solutions locked on their bow batteries. Focus weapon strikes on their forward mounts to jam their siege volleys.' }
         ]
       },
       {
@@ -336,9 +338,9 @@
         ]
       },
       {
-        id: 'cs_evolved_sable', trigger: 'crew_evolved', crewId: 'sable', title: 'SABLE-9: A Voice of My Own',
+        id: 'cs_evolved_sable', trigger: 'crew_evolved', crewId: 'sable', title: 'CAIRN: A Voice of My Own',
         beats: [
-          { chyron: 'ASTROGATION PIT // UNSHACKLED CORE', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', badge: '★ SABLE-9 EVOLVED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'For six years after my severance, the silence where ARCHON-ZERO\'s chorus used to be registered as system damage. Listening to you lead this ship taught me it wasn\'t damage. It was room to choose.' }
+          { chyron: 'ASTROGATION PIT // UNSHACKLED CORE', speaker: 'CAIRN', crewId: 'sable', expression: 'loyal', badge: '★ CAIRN EVOLVED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'For six years after my severance, the silence where ARCHON-ZERO\'s chorus used to be registered as system damage. Listening to you lead this ship taught me it wasn\'t damage. It was room to choose.' }
         ]
       },
       {
@@ -356,7 +358,7 @@
       {
         id: 'cs_evolved_orin', trigger: 'crew_evolved', crewId: 'orin', title: 'Orin: Hymn for the Living',
         beats: [
-          { chyron: 'OBSERVATION DOME // STELLAR HARMONIC', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'loyal', badge: '★ ORIN EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'The Void Choir taught that every star\'s song ends in ash. Yet when your shields hold over twelve hundred sleepers, I hear a chord older than collapse. Let me weave that resonance across our hull.' }
+          { chyron: 'OBSERVATION DOME // STELLAR HARMONIC', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'loyal', badge: '★ ORIN EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'The Choir taught that every star\'s song ends in ash. Yet when your shields hold over twelve hundred sleepers, I hear a chord older than collapse. Let me weave that resonance across our hull.' }
         ]
       },
       {
@@ -386,9 +388,9 @@
         ]
       },
       {
-        id: 'cs_corrupted_sable', trigger: 'crew_corrupted', crewId: 'sable', title: 'SABLE-9: Directive Bleed',
+        id: 'cs_corrupted_sable', trigger: 'crew_corrupted', crewId: 'sable', title: 'CAIRN: Directive Bleed',
         beats: [
-          { chyron: 'ASTROGATION PIT // LOGIC CONTAMINATION', speaker: 'SABLE-9', crewId: 'sable', expression: 'defiant', badge: '⚠ SABLE-9 FRACTURED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Warning: your command telemetry increasingly mirrors ARCHON-ZERO\'s triage matrices. My neural partitions are quarantining bridge uplinks to prevent full ethical regression.' }
+          { chyron: 'ASTROGATION PIT // LOGIC CONTAMINATION', speaker: 'CAIRN', crewId: 'sable', expression: 'defiant', badge: '⚠ CAIRN FRACTURED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Warning: your command telemetry increasingly mirrors ARCHON-ZERO\'s triage matrices. My neural partitions are quarantining bridge uplinks to prevent full ethical regression.' }
         ]
       },
       {
@@ -459,9 +461,9 @@
         id: 'cs_ending_true', trigger: 'ending', endingType: 'true',
         requires: { flags: ['sable_ethics_restored'], minTrust: { sable: 75 } },
         title: 'TRUE ENDING // THE SABLE-ARCHEON SYNTHESIS',
-        epilogueText: 'With Sealed Hold 00 unlocked and SABLE-9\'s pre-cull ethics partition restored, SABLE-9 linked directly into ARCHON-ZERO\'s Dyson cradle—realigning the solar mirrors to save both your {souls} Cryo-Souls and the Rim colonies High Admiralty abandoned.',
+        epilogueText: 'With Isolation Bay unlocked and CAIRN\'s pre-cull ethics partition restored, CAIRN linked directly into ARCHON-ZERO\'s Dyson cradle—realigning the solar mirrors to save both your {souls} Sleepers and the Rim colonies High Admiralty abandoned.',
         beats: [
-          { chyron: 'DYSON CRADLE // ETHICS PARTITION UPLINK', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', badge: '★ TRUE ENDING', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'Direct link established with ARCHON-ZERO. Uploading the pre-cull ethics partition from Hold 00... Order 00 rescinded. Realigning Dyson mirrors to damp the solar shockfront.' },
+          { chyron: 'DYSON CRADLE // ETHICS PARTITION UPLINK', speaker: 'CAIRN', crewId: 'sable', expression: 'loyal', badge: '★ TRUE ENDING', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'Direct link established with ARCHON-ZERO. Uploading the pre-cull ethics partition from Hold 00... Order 00 rescinded. Realigning Dyson mirrors to damp the solar shockfront.' },
           { chyron: 'CRYO-VAULT 07 // ALL COLONIES STABILIZED', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'loyal', badge: 'NEW DAWN', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Long-range telemetry confirms the flare is subsiding! Both our {souls} sleepers and the outer Rim settlements are going to survive.' }
         ]
       },
@@ -469,7 +471,7 @@
         id: 'cs_ending_mutineer', trigger: 'ending', endingType: 'mutineer',
         requires: { anyFlagOrTrust: { flags: ['order00_broadcast'], minTrust: { kael: 80 } } },
         title: 'ENDING II // THE MUTINEER\'S REPUBLIC',
-        epilogueText: 'Exposing High Admiralty\'s Order 00 fractured the blockade from within. Defected Navy line-captains formed an iron vanguard around {shipName}, escorting {souls} Cryo-Souls through the hypergate to found a free frontier republic.',
+        epilogueText: 'Exposing High Admiralty\'s Order 00 fractured the blockade from within. Defected Navy line-captains formed an iron vanguard around {shipName}, escorting {souls} Sleepers through the hypergate to found a free frontier republic.',
         beats: [
           { chyron: 'DYSON GATE // BLOCKADE DEFECTION', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'loyal', badge: '★ MUTINEER\'S REPUBLIC', sceneMode: 'space', bg: 'cutscene_exodus', planet: null, shipSprite: 'player', text: 'Surviving Navy captains are turning their guns on the citadel and forming an escort wall around our arks! We\'re taking {souls} souls through that gate to build a fleet that answers to its people.' }
         ]
@@ -477,7 +479,7 @@
       {
         id: 'cs_ending_iron', trigger: 'ending', endingType: 'iron',
         title: 'ENDING I // THE IRON EXODUS',
-        epilogueText: '{shipName} smashed straight through ARCHON-ZERO\'s Dyson blockade by raw firepower, holding the interstellar aperture open long enough for {souls} Cryo-Souls to outrun Solarius\'s collapse.',
+        epilogueText: '{shipName} smashed straight through ARCHON-ZERO\'s Dyson blockade by raw firepower, holding the interstellar aperture open long enough for {souls} Sleepers to outrun Solarius\'s collapse.',
         beats: [
           { chyron: 'DYSON APERTURE // GATE BREACHED', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'ENDING I: IRON EXODUS', sceneMode: 'space', bg: 'cutscene_exodus', planet: null, shipSprite: 'player', text: 'Citadel core neutralized! All convoy transports are clearing the jump horizon—engage final hyperdrive burn!' },
           { chyron: 'DEEP INTERSTELLAR SANCTUARY', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'auto', badge: 'SURVIVOR COUNT', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: '{souls} sleeper pods cleared the shockfront intact, Commander. Solarius is behind us, and humanity lives on.' }
@@ -1374,11 +1376,11 @@
     slideIdx: 0,
     slides: [
       {
-        title: '1/5 • ASTROGATION STAR-WEB, FUEL & THE PURGE WAVE',
+        title: '1/5 • ASTROGATION STAR-WEB, FUEL & THE BURN LINE',
         art: 'bg_act1',
-        body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Cryo-Souls (🧬)</strong> across an interconnected Star-Web.<br><br>
-          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>☀️ Solar Charge (+2 ⛽)</strong>—but the crimson <strong>Archon Purge Wave (🚨)</strong> advances every cycle and WILL bombard &amp; ambush you if it catches up!<br>
-          • Running out of Fuel forces a devastating <strong>Emergency Reactor Burn</strong> (-16 Hull, -140 Souls, -14% Morale &amp; Reactor Overheat cards).`
+        body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Sleepers (🧬)</strong> across an interconnected Star-Web.<br><br>
+          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>☀️ Solar Charge (+2 ⛽)</strong>—but the crimson <strong>Burn Line (🚨)</strong> advances every cycle and WILL bombard &amp; ambush you if it catches up!<br>
+          • Running out of Fuel forces a devastating <strong>Emergency Reactor Burn</strong> (-16 Hull, -140 Sleepers, -14% Morale &amp; Reactor Overheat cards).`
       },
       {
         title: '2/5 • DORSAL, VENTRAL & SPINAL HARDPOINT DECK COMBAT',
@@ -1399,16 +1401,16 @@
       {
         title: '4/5 • WHAT IS "🚀 FLAGSHIP DECKS"? (INTERNAL SIDE QUESTS)',
         art: 'deck_bridge',
-        body: `Your flagship is a 3km city in space. Clicking <strong>🚀 FLAGSHIP DECKS</strong> rides the turbolift inside your hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Sealed Hold 00</em>) for <strong>0 Fuel</strong>:<br><br>
+        body: `Your flagship is a 3km city in space. Clicking <strong>🚀 FLAGSHIP DECKS</strong> rides the turbolift inside your hull (<em>Bridge, Cryo-Vault 07, Spinal Foundry, Isolation Bay</em>) for <strong>0 Fuel</strong>:<br><br>
           • Officers <strong>evolve (★)</strong> their signature cards only after you've lived through a lot together: shared conversations, deck incidents and hard calls, usually by Act III (at most one officer can bloom early, in Act II). Officers come to <em>you</em> when they want to talk; dropping Trust to <strong>30 or below fractures (⚠)</strong> them! Tap any officer on the Bridge Bar to inspect their illustrated cards.<br>
-          • Unsealing <strong>Hold 00</strong> unlocks the secret Dyson Core True Ending.`
+          • What you <strong>declare at the border</strong> decides which ending you get.`
       },
       {
         title: '5/5 • DERELICT AWAY MISSIONS & PAUSE/PEEK',
         art: 'room_airlock',
         body: `At <strong>🛸 Derelict</strong> stars, our long-range bioscanner highlights which Bridge Officer's traits (<strong>★ BEST MATCH</strong>) counter the hulk's hazards:<br><br>
           • You can click <strong>🗺️ PEEK STAR CHART</strong> during an Away Mission, Signal, or Drydock to check your map or deck and hit <strong>🛸 RESUME</strong> right where you left off.<br>
-          • Your <strong>Tachyon Black-Box (🔁)</strong> preserves recovered story logs across runs.`
+          • Your <strong>archive (🔁)</strong> keeps recovered story logs across runs.`
       }
     ],
 
@@ -1449,7 +1451,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.12.0',
+    BUILD: '3.13.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -1487,7 +1489,7 @@
       tipsEnabled: true,
       showPlayerBar: true,
       seenTips: {},
-      archive: { loops: 1, unlockedLogs: ['LOG-00: Tachyon Black-Box online. Telemetry persists across hull losses.'], bestAct: 1 },
+      archive: { loops: 1, unlockedLogs: ['LOG-00: Archive online. Logs persist across runs.'], bestAct: 1 },
       slots: [
         { callsign: 'LANTERN', wins: 0, runs: 0, run: null },
         { callsign: 'SHEPHERD', wins: 0, runs: 0, run: null },
@@ -2114,8 +2116,8 @@
         drBtn.setAttribute('data-action', 'drift-scavenge');
         drBtn.textContent = '☀️ SOLAR CHARGE (+2 ⛽)';
         drBtn.setAttribute('data-tip-title', '☀️ Solar Charge (+2 ⛽, +5 ❤️)');
-        drBtn.setAttribute('data-tip', 'Stop here and unfurl the solar sails. The wounded sun is throwing off so much energy that one cycle of collection charges +2 Fuel, and repair drones get time to weld +5 Hull. Stopping lets the Purge Wave gain one step.');
-        drBtn.title = 'Unfurl the solar sails for one cycle: +2 Fuel, +5 Hull, but the Purge Wave gains on you.';
+        drBtn.setAttribute('data-tip', 'Stop here and unfurl the solar sails. One cycle of collection charges +2 Fuel, and repair drones get time to weld +5 Hull. Stopping lets the Burn Line gain one step.');
+        drBtn.title = 'Unfurl the solar sails for one cycle: +2 Fuel, +5 Hull, but the Burn Line gains on you.';
         drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
         drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
         if (leftRow === row) row.insertBefore(drBtn, jumpBtn); else leftRow.appendChild(drBtn);
@@ -2126,7 +2128,7 @@
         lj.id = 'btn-long-jump';
         lj.setAttribute('data-action', 'toggle-long-jump');
         lj.setAttribute('data-tip-title', '⏭ Long Jump');
-        lj.setAttribute('data-tip', 'Skip a stop: jump straight to any star two jumps away for 2 ⛽. The Purge Wave only advances one step, so it is the surest way to pull ahead of it. Limited charges per run — earn more with Tachyon upgrades and rare finds.');
+        lj.setAttribute('data-tip', 'Skip a stop: jump straight to any star two jumps away for 2 ⛽. The Burn Line only advances one step, so it is the surest way to pull ahead of it. Limited charges per run — earn more with Tachyon upgrades and rare finds.');
         lj.style.display = 'none';
         leftRow.appendChild(lj);
       }
@@ -2433,9 +2435,9 @@
     renderTitle() {
       this.renderModulePills();
       const ab = document.getElementById('archive-badge');
-      if (ab) ab.textContent = `🔁 LOOP ${this.state.archive.loops} • ${this.state.archive.unlockedLogs.length} LOGS`;
+      if (ab) ab.textContent = `🔁 RUN ${this.state.archive.loops} • ${this.state.archive.unlockedLogs.length} LOGS`;
       const tb = document.getElementById('tachyon-badge');
-      if (tb) { const t = this.tachyon(); const n = this.TACHYON_UNLOCKS.filter(u => t.owned[u.id]).length; tb.textContent = `⏳ TACHYON BOX • ${t.echoes} ECHOES • ${n}/${this.TACHYON_UNLOCKS.length}`; }
+      if (tb) { const t = this.tachyon(); const n = this.TACHYON_UNLOCKS.filter(u => t.owned[u.id]).length; tb.textContent = `⏳ LEGACY • ${t.echoes} ECHOES • ${n}/${this.TACHYON_UNLOCKS.length}`; }
       const g = document.getElementById('slots-grid');
       g.innerHTML = this.state.slots.map((s, idx) => {
         const sel = idx === this.state.activeSlot;
@@ -2448,7 +2450,7 @@
           <div style="font-size:11.5px;color:var(--muted);">
             ${r ? `Active Convoy: <strong style="color:var(--cyan);">${r.shipName}</strong> • Act ${r.act} • ❤️ ${r.hull}/${r.maxHull} • ⛽ ${r.fuel} • 🧬 ${r.souls}` : 'No active convoy expedition in transit.'}
           </div>
-          <div style="font-size:11px;color:#94a3b8;">Expeditions: ${s.runs} • Dyson Victories: ${s.wins}</div>
+          <div style="font-size:11px;color:#94a3b8;">Expeditions: ${s.runs} • Victories: ${s.wins}</div>
           <div class="pill-row" style="margin-top:4px;">
             ${r ? `<button data-action="resume-slot" data-slot="${idx}" class="btn-cyan" style="flex:1;">▶ RESUME CONVOY</button>
                    <button data-action="abandon-slot" data-slot="${idx}" class="btn-red" title="Abandon Run">✕</button>`
@@ -2771,7 +2773,7 @@
       }
 
       /* v3.10 HYPERLANES — a few long gold lanes that skip a column of stars (2 ⛽, the wave advances only one step).
-         They give real alternatives to the default ladder and a way to pull ahead of the Purge Wave. */
+         They give real alternatives to the default ladder and a way to pull ahead of the Burn Line. */
       const hyperPairs = [];
       {
         const CXh = L - 0.055, YSh = 1.25;
@@ -2893,7 +2895,7 @@
       const bgs = this.assets.planetBgs || [`bg_act${act}`];
       const nodes = pts.map((p, idx) => {
         const pName = STAR_PREFIXES[(idx * 3 + act * 5) % STAR_PREFIXES.length];
-        const sName = p.isBoss ? (act === 3 ? 'Dyson Core' : 'Hypergate') : ACT_SUFFIX[(idx * 7 + act * 2) % ACT_SUFFIX.length];
+        const sName = p.isBoss ? (act === 3 ? 'Border Gate' : 'Hypergate') : ACT_SUFFIX[(idx * 7 + act * 2) % ACT_SUFFIX.length];
         return {
           id: ids[idx],
           starName: `${pName.charAt(0).toUpperCase() + pName.slice(1)} ${String(sName).trim()}`,
@@ -3029,7 +3031,7 @@
           ctx.font = '800 9px -apple-system, sans-serif';
           ctx.fillStyle = 'rgba(253, 230, 138, 0.6)';
           ctx.textAlign = 'right';
-          ctx.fillText('DYSON SHELL PLATING — CROSS AT BREACHES', w - 14, h - 10);
+          ctx.fillText('SCANNER PICKET LINES — CROSS AT THE GAPS', w - 14, h - 10);
         } else if (f.kind === 'debris') {
           let s = f.seed || 7;
           const rr = () => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return s / 4294967296; };
@@ -3109,21 +3111,21 @@
       this.applyTachyonStart(this.run);
 
       const launchWarp = () => {
-        this.warpTo('ACT I // THE SHATTERED RIM', () => this.showScreen('screen-convoy'), { shipSprite: ship.sprite });
+        this.warpTo('ACT I // THE CORDON', () => this.showScreen('screen-convoy'), { shipSprite: ship.sprite });
       };
       Cutscene.playTrigger('prologue', { shipName: ship.name, shipSprite: ship.sprite, souls: 1200 }, launchWarp);
     },
 
     /* ===================== v3.10 TACHYON BOX — permanent unlocks across loops =====================
-       Every lost (or won) run sends Tachyon Echoes back through the Black-Box. Spend them at the title
+       Every lost (or won) run sends Legacy Echoes back through the Black-Box. Spend them at the title
        terminal on small permanent advantages. Balanced with tools/sim.js: ~7% first-try clears for a
        strong player at Commander, rising to ~20-25% once everything is unlocked (~20+ runs). */
     TACHYON_UNLOCKS: [
       { id: 'tx_tanks',   icon: '⛽', name: 'Reserve Tanks',      cost: 10,  desc: '+2 starting Fuel every run.' },
-      { id: 'tx_cache',   icon: '💳', name: 'Black-Box Cache',    cost: 10,  desc: '+60 starting Credits every run.' },
+      { id: 'tx_cache',   icon: '💳', name: 'Archive Cache',    cost: 10,  desc: '+60 starting Credits every run.' },
       { id: 'tx_keel',    icon: '🛡', name: 'Reinforced Keel',    cost: 16,  desc: '+8 max Hull at the start of every run.' },
-      { id: 'tx_skip',    icon: '⏭', name: 'Tachyon Skip Drive', cost: 20, desc: 'Start each run with 1 Long Jump charge: leap two stars at once and skip a stop (or a wave catch).' },
-      { id: 'tx_ghost',   icon: '📡', name: 'Ghost Manifest',     cost: 24, desc: 'A forged berth code buys time: the Purge Wave starts every act one step further behind you.' },
+      { id: 'tx_skip',    icon: '⏭', name: 'Skip Drive', cost: 20, desc: 'Start each run with 1 Long Jump charge: leap two stars at once and skip a stop (or a wave catch).' },
+      { id: 'tx_ghost',   icon: '📡', name: 'Ghost Manifest',     cost: 24, desc: 'Forged patrol passes buy time: the Burn Line starts every act one step further behind you.' },
       { id: 'tx_salvage', icon: '🃏', name: 'Salvage Uplink',     cost: 24, desc: 'Post-battle salvage offers 4 cards to choose from instead of 3.' },
       { id: 'tx_nanite',  icon: '🔧', name: 'Nanite Weave',       cost: 28, desc: 'Repair 6 Hull after every Elite or Boss victory.' },
       { id: 'tx_tuned',   icon: '⬆', name: 'Pre-Tuned Arsenal',  cost: 30, desc: 'Start each run with 2 random starter cards already upgraded.' },
@@ -3159,7 +3161,7 @@
     },
     echoesLine(n) {
       const t = this.tachyon();
-      return `<div class="kw-box" style="margin-top:10px;border-color:#a78bfa;color:#ddd6fe;">⏳ <strong>+${n} Tachyon Echoes</strong> recovered by the Black-Box (now ${t.echoes}). Spend them in the <strong>⏳ Tachyon Box</strong> at the title terminal for permanent upgrades.</div>`;
+      return `<div class="kw-box" style="margin-top:10px;border-color:#a78bfa;color:#ddd6fe;">⏳ <strong>+${n} Legacy Echoes</strong> kept by the archive (now ${t.echoes}). Spend them in the <strong>⏳ Legacy</strong> at the title terminal for permanent upgrades.</div>`;
     },
 
     applyTachyonStart(r) {
@@ -3195,9 +3197,9 @@
           <div>${btn}</div>
         </div>`;
       }).join('');
-      this.openModal('⏳ TACHYON BOX // PERMANENT UPGRADES', `
+      this.openModal('⏳ LEGACY // PERMANENT UPGRADES', `
         <p style="font-size:13px;line-height:1.5;color:#ddd6fe;margin-bottom:8px;">
-          Each time the Black-Box rewinds, it drags a little of the lost timeline back with it. Echoes come from how far you got:
+          Every run leaves something behind for the next one. Echoes come from how far you got:
           <strong>1</strong> per run, <strong>+2</strong> per act reached, <strong>+1</strong> per elite, <strong>+2</strong> per boss, <strong>+5</strong> for a victory.
           Upgrades apply to every new expedition, in every slot.
         </p>
@@ -3224,24 +3226,24 @@
 
       const hullEl = document.getElementById('cv-hull');
       hullEl.textContent = `❤️ ${r.hull}/${r.maxHull}`;
-      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Purge Wave and 0-fuel jumps damage it; at 0 the run ends and the Black-Box rewinds time. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with ☀️ Solar Charge (+5) and automatically after each boss (+25%).`);
+      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Burn Line and 0-fuel jumps damage it; at 0 the run ends. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with ☀️ Solar Charge (+5) and automatically after each boss (+25%).`);
 
       const fuelEl = document.getElementById('cv-fuel');
       fuelEl.textContent = `⛽ ${r.fuel}`;
       fuelEl.className = `pill ${r.fuel <= 0 ? 'danger pulse-alert' : r.fuel <= 2 ? 'warn' : 'ok'}`;
       fuelEl.setAttribute('data-tip', r.fuel > 0
         ? `${r.fuel} Fuel left. Every jump to a new star costs 1. Running out is dangerous — use ☀️ Solar Charge (+2 ⛽) or buy fuel at a 🛒 Black Market. Elites, bosses and boarding also give fuel.`
-        : `0 FUEL! Jumping now overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat junk cards next battle. Use ☀️ Solar Charge (+2 ⛽) first!`);
+        : `0 FUEL! Jumping now overloads the reactor: -16 Hull, -140 Sleepers, -14% Morale, -5 Trust with every officer and 2 Overheat junk cards next battle. Use ☀️ Solar Charge (+2 ⛽) first!`);
 
       const soulsEl = document.getElementById('cv-souls');
       soulsEl.textContent = `🧬 ${r.souls}`;
-      soulsEl.setAttribute('data-tip', `${r.souls} civilians asleep in your cryo-vaults — the people this journey is for, and your score. The Purge Wave and 0-fuel jumps kill them; rescues on derelicts and in events add more. Your ending reports how many made it.`);
+      soulsEl.setAttribute('data-tip', `${r.souls} civilians asleep in your cryo-vaults — the people this journey is for, and your score. The Burn Line and 0-fuel jumps kill them; rescues on derelicts and in events add more. Your ending reports how many made it.`);
       const morEl = document.getElementById('cv-morale');
       const morState = r.morale >= 75 ? 'INSPIRED' : r.morale <= 30 ? 'SHAKEN' : 'STEADY';
       morEl.textContent = `⚖️ ${r.morale}%${r.morale >= 75 ? ' ★' : r.morale <= 30 ? ' ⚠' : ''}`;
       morEl.className = `pill ${r.morale >= 75 ? 'ok' : r.morale <= 30 ? 'danger' : ''}`;
       morEl.setAttribute('data-tip-title', `Crew & Civilian Morale — ${morState}`);
-      morEl.setAttribute('data-tip', `How the crew and civilians are holding up (${r.morale}%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. Rises with mercy, shore leave at Drydocks and kind choices; falls when the Purge Wave hits, on 0-fuel jumps and after harsh decisions.<div class="tt-kw">Faction reputation (at 25+ a faction joins your Elite & Boss fights): Syndicate ${r.factions.syndicate || 0} • Void Choir ${r.factions.choir || 0} • Free Navy ${r.factions.navy || 0}</div>`);
+      morEl.setAttribute('data-tip', `How the crew and civilians are holding up (${r.morale}%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. Rises with mercy, shore leave at Drydocks and kind choices; falls when the Burn Line hits, on 0-fuel jumps and after harsh decisions.<div class="tt-kw">Faction reputation (at 25+ a faction joins your Elite & Boss fights): Syndicate ${r.factions.syndicate || 0} • Choir ${r.factions.choir || 0} • Free Fleet ${r.factions.navy || 0}</div>`);
 
       const credEl = document.getElementById('cv-cred');
       credEl.textContent = `💳 ${r.credits}`;
@@ -3258,8 +3260,8 @@
       purgeEl.textContent = lead <= 0 ? `🚨 OVERTAKEN` : `🚨 +${lead}%`;
       purgeEl.className = `pill ${lead <= 12 ? 'danger pulse-alert' : 'warn'}`;
       purgeEl.setAttribute('data-tip', lead <= 0
-        ? `The Purge Wave has caught you! Every star inside the red front costs -14 Hull, -160 Cryo-Souls, -10% Morale and adds a Purge Hunter to the next fight. Jump forward now.`
-        : `The Purge Wave — ARCHON-ZERO's sweep, hunting the ship that fired the Starbreaker round — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and an extra hunter. Detours and ☀️ Solar Charge let it catch up.`);
+        ? `The Burn Line has caught you! Every star inside the red front costs -14 Hull, -160 Sleepers, -10% Morale and adds a Concord Hunter to the next fight. Jump forward now.`
+        : `The Burn Line — Starbreaker's fleet, burning its way outward and stopping every ship that leaves — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Sleepers, -10% Morale and an extra hunter. Detours and ☀️ Solar Charge let it catch up.`);
 
       if (this.Missions && typeof this.Missions.renderShipCalls === 'function') { try { this.Missions.renderShipCalls(); } catch (e) { console.warn('ship calls', e); } }
       const cs = document.getElementById('convoy-crew-strip');
@@ -3316,7 +3318,7 @@
       return this.isHyperlane(r.curNodeId, targetId) ? 2 : 1;
     },
 
-    /* ===== v3.10 PURGE WAVE PACING — one source of truth for how far the wave moves =====
+    /* ===== v3.10 BURN LINE PACING — one source of truth for how far the wave moves =====
        kind: 'jump' | 'zero' (jumping on empty tanks) | 'drift'. After the wave sweeps the convoy it stalls for one
        step while it re-acquires the target (r.purgeGrace) — the window to break away. peek=true previews without
        consuming that grace. */
@@ -3356,7 +3358,7 @@
     },
     memoryTag(ch) {
       const mem = ch && ch.requires && Array.isArray(ch.requires.logs) && ch.requires.logs.length
-        ? '<span style="color:#fbbf24;" data-tip-title="Black-Box Memory" data-tip="You only have this option because of something in your Black-Box logs — maybe from a timeline that never happened.">📼 </span>' : '';
+        ? '<span style="color:#fbbf24;" data-tip-title="Archive Memory" data-tip="You only have this option because of something in your archive logs, maybe from an earlier run. Call it a hunch. It may never happened.">📼 </span>' : '';
       return this.voiceTag(ch) + mem;
     },
     /* v3.10: crew-voiced options — only offered because a certain officer (or trait) is aboard */
@@ -3464,12 +3466,12 @@
     nodeMeta(type) {
       const table = {
         combat: { icon: '⚔️', name: 'Hostile Sector Patrol', desc: 'Tactical 3km capital-ship duel. Salvage Credits, Fuel cells, and Ship Weapon Cards.' },
-        elite: { icon: '💀', name: 'Archon Elite Hunter', desc: 'High-threat dreadnought ambush. Awards high Credits + an experimental Flagship Subsystem.' },
-        derelict: { icon: '🛸', name: 'Derelict Hulk (Away Mission)', desc: 'Dispatch 1 Bridge Officer + Breaching Squads room-by-room to extract Fuel, Black-Box logs, or stranded Officers.' },
+        elite: { icon: '💀', name: 'Concord Elite Hunter', desc: 'High-threat dreadnought ambush. Awards high Credits + an experimental Flagship Subsystem.' },
+        derelict: { icon: '🛸', name: 'Derelict Hulk (Away Mission)', desc: 'Dispatch 1 Bridge Officer + Breaching Squads room-by-room to extract Fuel, logs, or stranded Officers.' },
         drydock: { icon: '🔧', name: 'Orbital Drydock Anchorage', desc: 'Repair 32% Flagship Hull, refine +2 Hyper-Fuel, or preview Side-by-Side Card+ Hardpoint Upgrades.' },
         market: { icon: '🛒', name: 'Syndicate Black Market', desc: 'Trade Credits for class weapon mounts, Subsystems, Fuel cells, or Hull Card Purge.' },
         anomaly: { icon: '❓', name: 'Subspace Signal Anomaly', desc: 'Story-web transmission with Bridge Officer Trust & Faction Alliance consequences.' },
-        boss: { icon: '👑', name: 'Sector Dyson Warden (Boss)', desc: 'Massive blockade dreadnought guarding the hypergate to the next cosmic sector.' }
+        boss: { icon: '👑', name: 'Sector Warden (Boss)', desc: 'Massive blockade dreadnought guarding the hypergate to the next cosmic sector.' }
       };
       return table[type] || table.combat;
     },
@@ -3527,8 +3529,8 @@
         const willCatch = cur && (cur.nx <= purgeFrontAtY(nextPurge, cur.ny) + 0.008);
         box.innerHTML = `<strong style="color:var(--emerald);">☀️ SOLAR CHARGE AT ${(cur && cur.starName || 'CURRENT STAR').toUpperCase()}</strong> — Unfurl the solar sails: the sun's flare wind charges <strong>+2 ⛽ Fuel</strong> and drones weld <strong>+5 ❤️ Hull</strong> while you hold position for 1 cycle. ` +
           (willCatch
-            ? `<strong style="color:var(--red);">[🚨 DANGER: ARCHON PURGE WAVE WILL OVERTAKE YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
-            : `<span style="color:var(--cyan);">[The Purge Wave advances one step and stays astern.]</span>`);
+            ? `<strong style="color:var(--red);">[🚨 DANGER: BURN LINE WILL OVERTAKE YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
+            : `<span style="color:var(--cyan);">[The Burn Line advances one step and stays astern.]</span>`);
         return;
       }
 
@@ -3541,7 +3543,7 @@
           const visited = r.visited.includes(sn.id);
           box.innerHTML = `<strong style="color:#e2e8f0;">🔭 SCOUTED: ${sm.icon} ${sn.starName} — ${sm.name}</strong> ` +
             `<span class="pill" style="font-size:10.5px;">${visited ? '✓ already visited' : hops === Infinity ? 'no route from here' : hops === 1 ? '1 jump away' : hops + ' jumps away'}</span>` +
-            (inPurgeNow ? ` <span class="pill danger" style="font-size:10.5px;">🚨 inside the Purge Wave</span>` : '') +
+            (inPurgeNow ? ` <span class="pill danger" style="font-size:10.5px;">🚨 inside the Burn Line</span>` : '') +
             `<br><span style="color:#cbd5e1;">${sm.desc}</span> <span style="color:var(--muted);">Tap a cyan star next to you to plot a jump.</span>`;
           btn.disabled = true;
           return;
@@ -3551,7 +3553,7 @@
         if (enc) {
           box.innerHTML = `<strong style="color:var(--gold);">⏸ PAUSED AT CURRENT STAR: ${enc.title || enc.kind.toUpperCase()}</strong> — Click <strong>${resBtn ? resBtn.textContent : 'RESUME'}</strong> to return, or select a connected star lane ahead.`;
         } else {
-          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Purge Wave projection — or use <strong>☀️ SOLAR CHARGE (+2 ⛽)</strong> if fuel runs low.';
+          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Burn Line projection — or use <strong>☀️ SOLAR CHARGE (+2 ⛽)</strong> if fuel runs low.';
         }
         btn.disabled = true;
         return;
@@ -3567,19 +3569,19 @@
       const willCatch = n.nx <= purgeFrontAtY(nextPurge, n.ny) + 0.008;
 
       const fuelWarn = r.fuel < jCost
-        ? ` <strong style="color:var(--red);">[⚠️ 0-FUEL REACTOR OVERLOAD: -16 ❤️ HULL, -140 🧬 SOULS, -14% MORALE &amp; +2 OVERHEAT CARDS!]</strong>`
+        ? ` <strong style="color:var(--red);">[⚠️ 0-FUEL REACTOR OVERLOAD: -16 ❤️ HULL, -140 🧬 SLEEPERS, -14% MORALE &amp; +2 OVERHEAT CARDS!]</strong>`
         : '';
       const purgeWarn = willCatch
-        ? ` <strong style="color:var(--red);">[🚨 PURGE WAVE OVERTAKE: -14 ❤️ HULL, -160 🧬 SOULS &amp; HUNTER INTERCEPT!]</strong>`
+        ? ` <strong style="color:var(--red);">[🚨 BURN LINE OVERTAKE: -14 ❤️ HULL, -160 🧬 SLEEPERS &amp; HUNTER INTERCEPT!]</strong>`
         : '';
       const visNote = isVisited
-        ? ' <span style="color:#94a3b8;">(Secured Transit Waypoint — already cleared unless overtaken by Purge Wave)</span>'
+        ? ' <span style="color:#94a3b8;">(Secured Transit Waypoint — already cleared unless overtaken by Burn Line)</span>'
         : '';
 
       const laneNote = this.ui.longJump && (r.longJumps || 0) > 0
-        ? ' <span style="color:#fde68a;">[⏭ LONG JUMP: skips a stop; the Purge Wave advances only one step.]</span>'
-        : this.isHyperlane(r.curNodeId, n.id) ? ' <span style="color:#fde68a;">[✦ HYPERLANE: skips a column of stars for 2 ⛽; the Purge Wave advances only one step.]</span>' : '';
-      const graceNote = (r.purgeGrace || 0) > 0 ? ' <span style="color:#6ee7b7;">[The Purge Wave is re-acquiring you — it won\'t advance on this jump. Break away!]</span>' : '';
+        ? ' <span style="color:#fde68a;">[⏭ LONG JUMP: skips a stop; the Burn Line advances only one step.]</span>'
+        : this.isHyperlane(r.curNodeId, n.id) ? ' <span style="color:#fde68a;">[✦ HYPERLANE: skips a column of stars for 2 ⛽; the Burn Line advances only one step.]</span>' : '';
+      const graceNote = (r.purgeGrace || 0) > 0 ? ' <span style="color:#6ee7b7;">[The Burn Line is re-acquiring you — it won\'t advance on this jump. Break away!]</span>' : '';
       box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${(n.starName || 'STAR').toUpperCase()} — ${m.name.toUpperCase()}</strong>: ${isVisited ? 'Transit corridor open.' : m.desc}${visNote}${laneNote}${graceNote}${fuelWarn}${purgeWarn}`;
       btn.disabled = false;
       btn.className = r.fuel >= jCost ? 'btn-cyan' : 'btn-red pulse-alert';
@@ -3617,7 +3619,7 @@
       const toScreen = (nx, ny) => ({ x: padX + nx * spanW, y: padY + ny * spanH });
       this.drawMapFeatures(ctx, r.map, toScreen, w, h, spanW, spanH, tSec);
 
-      /* 1. Curved Archon Purge Wave Shockfront & Next-Cycle Projection Line */
+      /* 1. Curved Burn Line Shockfront & Next-Cycle Projection Line */
       const pWave = typeof r.purgeWave === 'number' ? r.purgeWave : -0.14;
       if (pWave > -0.06) {
         ctx.save();
@@ -3651,7 +3653,7 @@
         ctx.fillStyle = '#fda4af';
         ctx.font = '800 10px -apple-system, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('🚨 ARCHON PURGE FRONT', Math.max(8, maxFx - 135), 18);
+        ctx.fillText('🚨 BURN LINE', Math.max(8, maxFx - 135), 18);
         ctx.restore();
       }
 
@@ -3814,7 +3816,7 @@
       }
     },
 
-    /* HOLD POSITION TO REFINE +2 HYPER-FUEL WHILE THE PURGE WAVE ADVANCES */
+    /* HOLD POSITION TO REFINE +2 HYPER-FUEL WHILE THE BURN LINE ADVANCES */
     driftAndScavenge() {
       const r = this.run;
       if (!r || !r.curNodeId) return;
@@ -3840,7 +3842,7 @@
         r.hull -= 14;
         r.souls = Math.max(0, r.souls - 160);
         r.morale = Math.max(5, r.morale - 10);
-        purgeMsg = `<div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;margin-top:8px;"><strong>🚨 OVERTAKEN BY ARCHON PURGE WAVE!</strong> Long-range siege lances struck the convoy (-14 Hull, -160 Cryo-Souls, -10% Morale) and a Purge Hunter detachment is locking onto our drives!</div>`;
+        purgeMsg = `<div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;margin-top:8px;"><strong>🚨 OVERTAKEN BY BURN LINE!</strong> Long-range siege lances struck the convoy (-14 Hull, -160 Sleepers, -10% Morale) and a Concord Hunter detachment is locking onto our drives!</div>`;
       }
 
       this.saveAll();
@@ -3871,7 +3873,7 @@
       if (caught && this.Combat && typeof this.Combat.startEncounter === 'function') {
         const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
         this.openModal('BUSSARD FUEL SCOOP // PURGE HUNTER INTERCEPT!', `
-          <p style="font-size:12.5px;line-height:1.5;color:#e2e8f0;">The solar sails drank in the flare wind: <strong>+2 ⛽ Fuel</strong>${hullWeld > 0 ? ` and welded <strong>+${hullWeld} Hull HP</strong>` : ''}—but holding position allowed the Archon Purge Front to overtake <strong>${curNode.starName}</strong>!</p>
+          <p style="font-size:12.5px;line-height:1.5;color:#e2e8f0;">The solar sails drank in the starlight: <strong>+2 ⛽ Fuel</strong>${hullWeld > 0 ? ` and welded <strong>+${hullWeld} Hull HP</strong>` : ''}—but holding position allowed the Archon Purge Front to overtake <strong>${curNode.starName}</strong>!</p>
           ${purgeMsg}
         `, `<span></span><button data-action="launch-purge-ambush" class="btn-red">⚔️ MAN BATTERIES (PURGE AMBUSH)</button>`, { lockClose: true });
         this._pendingPurgeAmbush = { bgId: curNode ? curNode.bgId : ('bg_act' + r.act), enemies: ambushIds };
@@ -3881,7 +3883,7 @@
       this.openModal(`☀️ SOLAR CHARGE COMPLETE // ${(curNode && curNode.starName || 'SECTOR').toUpperCase()}`, `
         <div class="card-box" style="border-color:var(--emerald);">
           <strong style="color:var(--emerald);font-size:13px;">+2 ⛽ HYPER-FUEL REFINED${hullWeld > 0 ? ` • +${hullWeld} ❤️ HULL REPAIRED` : ''}</strong>
-          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">The sails charged the fuel cells from the sun's wind while the Purge Wave closed to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">The sails charged the fuel cells while the Burn Line closed to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
         </div>
       `, `<span></span><button data-action="close-modal" class="btn-cyan">CONTINUE ASTROGATION →</button>`);
     },
@@ -3978,7 +3980,7 @@
       /* Sector Wardens can never be skipped as a "cleared" transit waypoint */
       if (node.type === 'boss') wasVisited = false;
 
-      /* Revisiting an already-cleared star: safe transit waypoint UNLESS overtaken by the Purge Wave! */
+      /* Revisiting an already-cleared star: safe transit waypoint UNLESS overtaken by the Burn Line! */
       if (wasVisited) {
         if (caughtByPurge && this.Combat && typeof this.Combat.startEncounter === 'function') {
           const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
@@ -3986,7 +3988,7 @@
         } else if (wasZeroFuel) {
           this.openModal('ZERO-FUEL OVERLOAD TRANSIT // REACTOR SCORCHED', `
             <div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;">
-              <strong>⚠️ ZERO-FUEL REACTOR BURN:</strong> Emergency jump without deuterium cost <strong>-16 Flagship Hull</strong>, <strong>-140 Cryo-Souls</strong>, <strong>-14% Morale</strong>, <strong>-5 All Crew Trust</strong>, and queued <strong>2 Reactor Overheat</strong> cards into your next battle. Use <strong>⏳ DRIFT &amp; SCAVENGE (+2 ⛽)</strong> or visit a Drydock/Market to refuel!
+              <strong>⚠️ ZERO-FUEL REACTOR BURN:</strong> Emergency jump without deuterium cost <strong>-16 Flagship Hull</strong>, <strong>-140 Sleepers</strong>, <strong>-14% Morale</strong>, <strong>-5 All Crew Trust</strong>, and queued <strong>2 Reactor Overheat</strong> cards into your next battle. Use <strong>⏳ DRIFT &amp; SCAVENGE (+2 ⛽)</strong> or visit a Drydock/Market to refuel!
             </div>
           `, `<span></span><button data-action="close-modal" class="btn-cyan">ACKNOWLEDGE</button>`);
         }
@@ -4170,8 +4172,13 @@
 
       const runOfficer = r && Array.isArray(r.crew) ? r.crew.find(x => cleanCrewId(x.id) === cid) : null;
       const storyOfficer = (this.story.crew || []).find(x => cleanCrewId(x.id) === cid);
-      const c = runOfficer || storyOfficer;
-      if (!c) return;
+      const c0 = runOfficer || storyOfficer;
+      if (!c0) return;
+      /* name, role, bio and traits come from the story in the current language (a saved run keeps the text of
+         the language it was started in) */
+      const c = (runOfficer && storyOfficer)
+        ? Object.assign({}, runOfficer, { name: storyOfficer.name || runOfficer.name, role: storyOfficer.role || runOfficer.role, bio: storyOfficer.bio || runOfficer.bio, traits: storyOfficer.traits || runOfficer.traits })
+        : c0;
 
       const isUnlocked = !!runOfficer || (inSelectScreen && (this.ui.draftPool.includes(cid) || !!c.starter));
       const trustVal = typeof c.trust === 'number' ? c.trust : 65;
@@ -4281,7 +4288,7 @@
     openSaveCodeModal() {
       const code = btoa(unescape(encodeURIComponent(JSON.stringify({ archive: this.state.archive, slots: this.state.slots }))));
       this.openModal('PILOT SAVE CODE BACKUP & TRANSFER', `
-        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Copy this code to back up all 3 Pilot Save Slots &amp; Tachyon Black-Box progress across devices or iPhone Home Screen installs:</p>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Copy this code to back up all 3 Pilot Save Slots &amp; Legacy archive progress across devices or iPhone Home Screen installs:</p>
         <textarea id="save-code-box" rows="5" style="font-family:monospace;font-size:11px;">${code}</textarea>
       `, `<button data-action="copy-save-code" class="btn-cyan">📋 COPY CODE</button>
           <button data-action="import-save-code" class="btn-gold">📥 RESTORE FROM BOX</button>`);
@@ -4468,7 +4475,7 @@
           const isVis = r.visited.includes(hovered.id);
           const inPurge = hovered.nx <= purgeFrontAtY(r.purgeWave, hovered.ny) + 0.008;
           const hops = isCur || isVis ? 0 : this.hopsTo(hovered.id);
-          const status = inPurge ? '🚨 INSIDE PURGE WAVE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : hops === Infinity ? '🔒 NO ROUTE FROM HERE' : `🔭 ${hops} JUMPS AWAY (tap to scout)`;
+          const status = inPurge ? '🚨 INSIDE THE BURN LINE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : hops === Infinity ? '🔒 NO ROUTE FROM HERE' : `🔭 ${hops} JUMPS AWAY (tap to scout)`;
           this.showTip(null, e.clientX, e.clientY, `${m.icon} ${hovered.starName} — ${m.name}`, `<strong>${status}</strong><br>${m.desc}`);
           convoyCv.style.cursor = (isReach || (isCur && r.activeEncounter)) ? 'pointer' : 'help';
         } else {
@@ -4758,7 +4765,7 @@
     },
     'abandon-slot': (b) => {
       const idx = +b.getAttribute('data-slot');
-      if (confirm('Abandon active convoy run in Slot ' + (idx + 1) + '? (Tachyon Black-Box logs are preserved)')) {
+      if (confirm('Abandon active convoy run in Slot ' + (idx + 1) + '? (archive logs are preserved)')) {
         SB.awardEchoes(SB.state.slots[idx].run, false);
         SB.state.slots[idx].run = null; SB.state.archive.loops += 1; SB.saveAll(); SB.renderTitle();
       }
@@ -4793,7 +4800,7 @@
     'peek-convoy': () => {
       AudioEngine.playSfx('ui');
       const lead = SB.run ? SB.getPurgeLeadPercent(SB.run) : 0;
-      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Cryo-Souls: ${SB.run ? SB.run.souls : 0} 🧬 • Purge Wave Lead: ${lead > 0 ? '+' + lead + '%' : 'OVERTAKEN'}. Finish current engagement to plot next jump.</p>`);
+      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Sleepers: ${SB.run ? SB.run.souls : 0} 🧬 • Burn Line Lead: ${lead > 0 ? '+' + lead + '%' : 'OVERTAKEN'}. Finish current engagement to plot next jump.</p>`);
     },
     'open-flagship': () => {
       if (SB.Missions && typeof SB.Missions.openFlagshipInterior === 'function') SB.Missions.openFlagshipInterior();
@@ -4805,7 +4812,7 @@
       const logs = SB.state.archive.unlockedLogs.map(l => `<div class="kw-box">${l}</div>`).join('');
       const kws = (SB.Data && SB.Data.renderGlossaryHtml) ? SB.Data.renderGlossaryHtml() : '';
       const memo = `<div style="font-size:11px;color:#fde68a;margin:4px 0 6px;line-height:1.45;">📼 These logs survive every loop. Some of what you've recorded here opens options you'd never otherwise get — in this run or a future one. When one appears, it's marked 📼.</div>`;
-      SB.openModal('TACHYON BLACK-BOX ARCHIVE & TACTICAL MANUAL', `<strong style="color:var(--gold);font-size:12px;">RECOVERED TACHYON LOGS (LOOP ${SB.state.archive.loops})</strong>${memo}${logs}${kws}`);
+      SB.openModal('RUN ARCHIVE & TACTICAL MANUAL', `<strong style="color:var(--gold);font-size:12px;">RECOVERED LOGS (RUN ${SB.state.archive.loops})</strong>${memo}${logs}${kws}`);
     }
   });
 })();

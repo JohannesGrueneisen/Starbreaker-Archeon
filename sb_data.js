@@ -1,10 +1,11 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+   v3.13.0: glossary rewritten for story v7 (Burn Line, Sleepers, Clean Papers, Legacy Echoes, Starbreaker, archive, hunches); enemies are Concord blockade, Consortium security, Syndicate and Choir escorts (bosses VIGIL, LEDGER, STARBREAKER); renamed Concord/Consortium items and CAIRN cards.
    v3.12.0: syncStoryData calls SB.afterStorySync (German card text is applied after effects are parsed from English); glossary: engine zone 60%, Crippled at 12% Hull, Boarding explains scuttle risk; Boarding Grapples cripple at 18% and cut scuttle risk.
    v3.11.0: Plating renamed Shield Regen (🔋); card cost audit (Rolling Broadside 2⚡, Choir Beam 2⚡, Siege Torpedo 2⚡, Entropy Beam, Recovery Dock, Coolant Vent, Jax Scrap Rig trimmed); officer card offers rotate; Vanguard Deflector 8; glossary: Starbreaker, Threat rises, Solar Charge.
    v3.10.3: STATUS_ICONS (one icon per status; Jammed is now 📵, Plating 🔩); new 🔣 Battle Icons glossary section.
    v3.10.2: Plating keyword explains the cap (8) and wear; Autoloader built-in Plating 3; Twin Flak 5×2, Capacitor Bank 8 shields, Rolling Broadside 8 dmg / 5 shields.
-   v3.10.0: enemyScale() (per-act HP/damage from SB.BALANCE); ship balance (Vanguard 96 hull, 7-shield Deflector, 7-damage PDC, Autoloader +2 Plating; Spectre cloak 2 shields + Evasion, 3 cloaks); Evasion fades each turn; manual: Purge Wave lore, Berth Codes, Hyperlanes, Long Jump, Tachyon Echoes, Crew Voices.
-   v3.9.0: manual entry for Black-Box Logs 📼.
+   v3.10.0: enemyScale() (per-act HP/damage from SB.BALANCE); ship balance (Vanguard 96 hull, 7-shield Deflector, 7-damage PDC, Autoloader +2 Plating; Spectre cloak 2 shields + Evasion, 3 cloaks); Evasion fades each turn; manual: Burn Line lore, Berth Codes, Hyperlanes, Long Jump, Legacy Echoes, Crew Voices.
+   v3.9.0: manual entry for Archive Logs 📼.
    v3.8.0: Trust manual/keyword entries rewritten for earned loyalty.
    v3.7.0: Trust manual/keyword entries explain bonds and the one-talk-at-a-time rule.
    v3.5.0: new recruits guarantee a welcome-aboard salvage pick (no instant cards); manual entry updated.
@@ -53,7 +54,7 @@
     'Dual-Arc': 'Fires synchronized volleys from BOTH upper Dorsal and lower Ventral turret mounts.',
     'Hangar Bay': 'Slides open armored carrier blast doors to launch or command autonomous squadron craft.',
     'Draw': 'Pulls additional cards from your Draw Pile into your active hand (reshuffling Discard if needed).',
-    'Hull': 'Structural hit points of a warship. If Flagship Hull reaches 0, the Tachyon Black-Box rewinds the loop.',
+    'Hull': 'Structural hit points of a warship. If Flagship Hull reaches 0, the run ends.',
     'Energy': 'Reactor Energy (⚡) pays for cards. Refills to full (normally 3) at the start of every turn; unspent Energy is lost unless a card says otherwise.',
     'Overheat': 'Junk status card that clogs your hand. Spend 1⚡ to vent it (removes it for this battle). Added by 0-fuel jumps, some enemy attacks and risky cards.',
     'Thorns': 'Counter-damage: every time an enemy hits you, it takes this much damage back.',
@@ -90,30 +91,30 @@
       'Enemy intent badge': 'The badge above each enemy says what it will do on its turn: ⚔ 12 = attack for 12 (x2 = twice), 🛡 = shields up, 🚀 = launches a drone.'
     } },
     { title: '🚀 Convoy & Resources (top bar on the Star Chart)', items: {
-      'Hull ❤️': 'Your flagship\'s health. Enemies, the Purge Wave and 0-fuel jumps damage it. If it reaches 0 the run ends (see Tachyon Loops). Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Solar Charge (+5) and automatically (+25%) after each boss.',
-      'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Cryo-Souls, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Solar Charge (+2).',
-      'Cryo-Souls 🧬': 'The sleeping civilians you are carrying — the people this whole journey is for. The Purge Wave and 0-fuel jumps kill them; rescues add more. Your ending tells you how many made it, so treat it as your score.',
-      'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Purge Wave hits, on 0-fuel jumps and after harsh decisions.',
+      'Hull ❤️': 'Your flagship\'s health. Enemies, the Burn Line and 0-fuel jumps damage it. If it reaches 0 the run ends. Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Solar Charge (+5) and automatically (+25%) after each boss.',
+      'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Sleepers, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Solar Charge (+2).',
+      'Sleepers 🧬': 'The people asleep in your vault: tested-clean civilians you are carrying to Haven, plus anyone you rescue on the way (untested). The Burn Line and 0-fuel jumps kill them; rescues add more. Your ending tells you how many made it, so treat it as your score.',
+      'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Burn Line hits, on 0-fuel jumps and after harsh decisions.',
       'Credits 💳': 'Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel, or to remove cards you don\'t want. Earned from battles, boarding, salvage and events.',
       'Sector 🌌': 'Which Act you are in (1–3) and how far across that Act\'s star chart you have travelled. Beat the 👑 Sector Warden at the far end to move to the next Act.',
-      'Purge Wave 🚨': 'ARCHON-ZERO executing Order 00: a front of mirror-lances and hunter drones sweeping inward toward the Aperture, destroying every ship without a berth code. Your codes were revoked on Day 9 because your ship fired the Starbreaker round and the Admiralty wants no witnesses, so it is hunting you. It advances every jump (faster on 0-fuel jumps); detours and Solar Charge let it catch up. If it reaches your star: -14 Hull, -160 Cryo-Souls, -10% Morale and a Purge Hunter fight. After it sweeps you it stalls for one jump while it re-acquires you — that is your window to break away. Push it back with ✦ hyperlanes, ⏭ Long Jumps, 📡 Ion Baffles (markets), a drydock Signal Scrub, and some story choices.',
-      'Berth Codes': 'The Aperture evacuation runs on a manifest: every ship with a berth code is allowed through, and ARCHON\'s Purge Wave leaves it alone. The Syndicate sells codes, raiders pull them from wrecks, and Navy ships carry their own — which is why merchants and pirates go about their business while the wave rolls past them. Your codes were revoked the day you refused Order 00 and kept the ship and its sleepers.',
-      'Hyperlane ✦': 'A long gold lane on the star chart that skips over a column of stars. Costs 2 ⛽ instead of 1, but the Purge Wave only advances one step — the best way to pull ahead of it on the map.',
-      'Long Jump ⏭': 'Skip a stop: jump to any star exactly two jumps away for 2 ⛽ while the Purge Wave advances only one step. Limited charges per run: the ⏳ Tachyon Skip Drive upgrade, a Tachyon Skip Coil at some Black Markets, and a few salvaged jump cores.',
-      'Tachyon Echoes ⏳': 'Earned every time a run ends — 1 per run, +2 per act reached, +1 per elite, +2 per boss, +5 for a victory. Spend them in the ⏳ Tachyon Box on the title screen for permanent upgrades: more fuel, hull, Long Jumps, a head start on the Purge Wave and more. Most first runs end in failure; each one makes the next one stronger.',
+      'Burn Line 🚨': 'Starbreaker\'s fleet, sterilising Solarius under the Cordon Law and burning its way outward one station at a time. Any ship leaving a sealed system is treated as a carrier, so it is hunting you. It advances every jump (faster on 0-fuel jumps); detours and Solar Charge let it gain, Hyperlanes and Long Jumps pull you ahead. If it reaches your star: -14 Hull, -160 Sleepers, -10% Morale and a Concord Hunter joins the next fight.',
+      'Clean Papers': 'Certificates saying a ship\'s passengers scanned clean. Haven checks them at the border; the Concord checks the blood. The Syndicate sells forged ones, and the freighter that broke the blockade on Day -2 was flying on them.',
+      'Hyperlane ✦': 'A long gold lane on the star chart that skips over a column of stars. Costs 2 ⛽ instead of 1, but the Burn Line only advances one step — the best way to pull ahead of it on the map.',
+      'Long Jump ⏭': 'Skip a stop: jump to any star exactly two jumps away for 2 ⛽ while the Burn Line advances only one step. Limited charges per run: the ⏳ Skip Drive upgrade, a Skip Coil at some Black Markets, and a few salvaged jump cores.',
+      'Legacy Echoes ⏳': 'Earned every time a run ends: 1 per run, +2 per act reached, +1 per elite, +2 per boss, +5 for a victory. Spend them in ⏳ Legacy on the title screen for permanent upgrades: more fuel, hull, Long Jumps, a head start on the Burn Line and more. Most first runs end in failure; each one makes the next one stronger.',
       'Crew Voices 🗣': 'Some choices only appear because a particular officer (or someone with a particular trait) is aboard. Taking one sides with them, and an officer who sees it differently will remember. Different crews see different options in the same crisis.',
-      'Starbreaker': 'The Admiralty\'s star-killer weapon. Forty days ago your ship fired one round into Solarius\'s sun as a \'calibration test\'. The sun is now coming apart from the inside. A second round sits in Hold 00.',
+      'Starbreaker': 'The Concord\'s sterilisation dreadnought. Under the Cordon Law it burns any world with the Bloom on it, and it is burning Solarius now. It waits at the border gate, scanning every ship that tries to leave.',
       'Threat rises': 'Enemies get tougher the deeper you push into each act, and again in each new act. Rushing straight for the boss leaves you too weak for it: take detours, fight, upgrade and recruit to keep up.',
-      'Solar Charge ☀️': 'Stop for one cycle instead of jumping and unfurl the solar sails. The wounded sun is throwing off so much energy that you charge +2 Fuel while drones weld +5 Hull. The Purge Wave gains on you while you sit still.',
-      'Faction Reputation': 'Your standing with the Rim Syndicate, the Void Choir and the Free Navy. At 25+ a faction sends a ship to strike every enemy (12 damage) and shield you (+10) at the start of Elite and Boss battles. Showing mercy when boarding raises it; scuttling ships lowers it.'
+      'Solar Charge ☀️': 'Stop for one cycle instead of jumping and unfurl the solar sails: you charge +2 Fuel while drones weld +5 Hull. The Burn Line gains on you while you sit still.',
+      'Faction Reputation': 'Your standing with the Syndicate, the Choir and the Free Fleet. At 25+ a faction sends a ship to strike every enemy (12 damage) and shield you (+10) at the start of Elite and Boss battles. Showing mercy when boarding raises it; scuttling ships lowers it.'
     } },
     { title: '👥 Crew', items: {
       'Bridge Officers': 'You pick 3 of 5 officers at the start of a run, and can rescue more on derelicts. Each has two traits, a personal story, crew talks on the Flagship Decks and signature cards.',
-      'Black-Box Logs 📼': 'Records the Tachyon Black-Box keeps across every loop: discoveries, confessions, things you witnessed. They are knowledge, not flavour. Some choices and events only exist if a particular log is in your archive, even one from a timeline that ended. Those options are marked 📼.',
+      'Archive Logs 📼': 'Records your archive keeps across every run: discoveries, confessions, things you witnessed. Some choices and events only exist if a particular log is in your archive, even one from an earlier run. Those options are marked 📼 and read as hunches.',
       'Trust': 'Each officer\'s faith in you (0–100), shaped by your choices — choices never tell you how someone will take them. Trust only grows as far as your shared history allows: every finished conversation, deck incident, personal event or hard call you go through with an officer is a shared moment. Evolving ★ takes many of them and usually happens in Act III; at most one officer can bloom early, in Act II, and every officer already ★ makes the next one take longer. Officers come to you when they want to talk, and not often. At 30 or less their cards Fracture ⚠.',
       'Signature Cards 👤': 'Officers\' personal cards. They are not in your starting deck: after each battle the salvage offers one from an officer aboard (marked 👤), alongside the normal picks. Newly recruited officers bring no cards on arrival — instead, the very next salvage is guaranteed to offer one of theirs.',
       'Traits': 'Each officer\'s specialities (Tactics, Ordnance, Cryo-Med, Empathy, Synth-Link, Astrogation, Engineering, Salvage, Ward-Craft). Away-mission orders marked with a trait need an officer who has it.',
-      'Flagship Decks 🚀': 'Walk your own ship between jumps (free, no Fuel). Talk with officers, resolve shipboard incidents and uncover what is sealed in your keel.'
+      'Flagship Decks 🚀': 'Walk your own ship between jumps (free, no Fuel). Talk with officers, resolve shipboard incidents and check on the people in the isolation bay.'
     } },
     { title: '⚔️ Combat Basics', items: {
       'Energy ⚡': 'Pays for cards. Refills to full (normally 3) at the start of each of your turns. Unspent Energy is lost unless a card says it carries over.',
@@ -136,7 +137,7 @@
       '🛒 Black Market': 'Buy cards, subsystems and fuel; remove cards you don\'t want.',
       '❓ Signal': 'A story event: a distress call, a discovery or a hard choice.',
       '👑 Sector Warden': 'The boss at the end of each Act. Beating it repairs 25% hull, gives +2 fuel and opens the next Act.',
-      'Lanes & Jumps': 'You can only jump along lit lanes to connected stars. Already-cleared stars can be crossed safely unless the Purge Wave has reached them.'
+      'Lanes & Jumps': 'You can only jump along lit lanes to connected stars. Already-cleared stars can be crossed safely unless the Burn Line has reached them.'
     } },
     { title: '🛸 Away Missions', items: {
       'Squad Integrity': 'Your boarding team\'s health. Risky orders cost Integrity; at 0 the team is evacuated (-7 Hull, -8% Morale, trust loss) but keeps what it found.',
@@ -145,11 +146,11 @@
       'Forked Routes': 'Many wrecks branch. Hidden routes appear with the Hull Schematics perk or the right combo; the room map shows unexplored rooms as ?.',
       'Emergency Extraction': 'Leave at any time and keep everything recovered so far.'
     } },
-    { title: '🔁 Story & Tachyon Loops', items: {
-      'Tachyon Black-Box': 'The sealed device on your command chair. When your flagship is destroyed it sends what you learned back in time: you start a new run (a new Loop) but keep your recovered logs.',
-      'Tachyon Logs': 'Story evidence recovered from wrecks, boarding and choices. Logs carry over between loops and are listed at the top of this archive.',
-      'Loops': 'Some choices only appear on a second or later loop, once you remember what happened before.',
-      'Endings': 'Where you end up depends on what you uncovered, who you trusted and what you chose to broadcast. Officers aboard with high or low trust get their own final words.'
+    { title: '🔁 Story & Runs', items: {
+      'The Archive': 'Everything your crews have learned across runs. When a run ends, the logs you recovered stay for the next one.',
+      'Archive Logs': 'Story evidence recovered from wrecks, boarding and choices. Logs carry over between runs and are listed at the top of this archive.',
+      'Hunches': 'Some choices only appear on a later run, once you know something you have no way of knowing. They are marked [HUNCH].',
+      'Endings': 'Where you end up depends on what you uncovered, who you trusted and what you declared at the border. Officers aboard with high or low trust get their own final words.'
     } }
   ];
 
@@ -326,9 +327,9 @@
     horizon_gyro: { id: 'horizon_gyro', name: 'Singularity Stabilizer', icon: '🌀', tier: 'uncommon', price: 160, desc: 'Whenever you switch or exit Stances, gain +4 Shields.' },
     salvage_beacon: { id: 'salvage_beacon', name: 'Exodus Salvage Transponder', icon: '📡', tier: 'common', price: 120, desc: 'Gain +18 extra Credits after every combat victory and +1 Fuel at Bosses.' },
     emergency_thrusters: { id: 'emergency_thrusters', name: 'Emergency Maneuver Jets', icon: '💨', tier: 'uncommon', price: 155, desc: 'The first time your Hull takes unshielded damage each battle, gain +8 Shields & +1 Evasion.' },
-    admiralty_cipher: { id: 'admiralty_cipher', name: 'Admiralty Targeting Cipher', icon: '🎯', tier: 'elite', price: 195, desc: 'Turn 1 of every battle: Apply 2 Exposed and 1 Jammed to ALL enemy ships.' },
+    admiralty_cipher: { id: 'admiralty_cipher', name: 'Concord Targeting Cipher', icon: '🎯', tier: 'elite', price: 195, desc: 'Turn 1 of every battle: Apply 2 Exposed and 1 Jammed to ALL enemy ships.' },
     void_siphon: { id: 'void_siphon', name: 'Dark-Matter Hull Siphon', icon: '🩸', tier: 'elite', price: 190, desc: 'Repair +4 Flagship Hull HP after every victorious battle.' },
-    dyson_core_shard: { id: 'dyson_core_shard', name: 'Solarius Dyson Core', icon: '☀️', tier: 'boss', price: 260, desc: 'Gain +1⚡ Max Reactor Energy every turn!' },
+    dyson_core_shard: { id: 'dyson_core_shard', name: 'Starbreaker Reactor Core', icon: '☀️', tier: 'boss', price: 260, desc: 'Gain +1⚡ Max Reactor Energy every turn!' },
     fuel_scoop: { id: 'fuel_scoop', name: 'Bussard Hydrogen Scoop', icon: '⛽', tier: 'common', price: 130, desc: 'Every 3 victorious battles refines +1 Hyper-Fuel for the Exodus Convoy.' }
   };
 
@@ -880,20 +881,20 @@
       corrupted: { name: 'Saba: Exhausted Watch ⚠', fx: { shield: 3 }, desc: '[Saba Fractured ⚠] Gain +3 Shields (no card draw).' }
     },
     crew_sable_hack: {
-      id: 'crew_sable_hack', crewId: 'sable', name: 'SABLE-9: Sub-Mind Spoof', ship: 'crew', type: 'system', rarity: 'crew',
+      id: 'crew_sable_hack', crewId: 'sable', name: 'CAIRN: Sub-Mind Spoof', ship: 'crew', type: 'system', rarity: 'crew',
       cost: 1, target: 'enemy', art: 'card_crew_sable_hack', mount: null, sfx: 'emp', vfx: 'ion_arc',
-      fx: { jammed: 2, exposed: 1, draw: 1 }, desc: '[SABLE-9] Apply 2 Jammed, 1 Exposed & Draw 1 card.',
-      up: { fx: { jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE-9+] Apply 3 Jammed, 2 Exposed & Draw 1 card.' },
-      evolved: { name: 'SABLE-9: Ethics Override ★', cost: 0, fx: { stripShield: true, jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE Loyal ★] 0⚡: Strip enemy Shields, 3 Jammed, 2 Exposed & Draw 1!' },
-      corrupted: { name: 'SABLE-9: Archon Feedback ⚠', fx: { jammed: 1, selfHp: 3 }, desc: '[SABLE Fractured ⚠] Telemetry glitch: Apply 1 Jammed, lose 3 Hull HP.' }
+      fx: { jammed: 2, exposed: 1, draw: 1 }, desc: '[CAIRN] Apply 2 Jammed, 1 Exposed & Draw 1 card.',
+      up: { fx: { jammed: 3, exposed: 2, draw: 1 }, desc: '[CAIRN+] Apply 3 Jammed, 2 Exposed & Draw 1 card.' },
+      evolved: { name: 'CAIRN: Open Channel ★', cost: 0, fx: { stripShield: true, jammed: 3, exposed: 2, draw: 1 }, desc: '[CAIRN Loyal ★] 0⚡: Strip enemy Shields, 3 Jammed, 2 Exposed & Draw 1!' },
+      corrupted: { name: 'CAIRN: Static Burst ⚠', fx: { jammed: 1, selfHp: 3 }, desc: '[CAIRN Fractured ⚠] Telemetry glitch: Apply 1 Jammed, lose 3 Hull HP.' }
     },
     crew_sable_lock: {
-      id: 'crew_sable_lock', crewId: 'sable', name: 'SABLE-9: Vector Lock', ship: 'crew', type: 'weapon', rarity: 'crew',
+      id: 'crew_sable_lock', crewId: 'sable', name: 'CAIRN: Vector Lock', ship: 'crew', type: 'weapon', rarity: 'crew',
       cost: 1, target: 'enemy', art: 'card_crew_sable_lock', mount: 'ventral_turret', sfx: 'plasma', vfx: 'beam',
-      fx: { dmg: 7, energyOnExposed: 1 }, desc: '[SABLE-9] Ventral Mount. Deal 7 damage. If target is Exposed, refund +1⚡ Energy.',
-      up: { fx: { dmg: 10, energyOnExposed: 1 }, desc: '[SABLE-9+] Ventral Mount. Deal 10 damage. If target is Exposed, refund +1⚡ Energy.' },
-      evolved: { name: 'SABLE-9: Omniscient Vector ★', fx: { dmg: 12, energy: 1, draw: 1 }, desc: '[SABLE Loyal ★] Deal 12 damage, gain +1⚡ Energy & Draw 1 card.' },
-      corrupted: { name: 'SABLE-9: Desynced Shot ⚠', fx: { dmg: 4 }, desc: '[SABLE Fractured ⚠] Firing solution desynced: Deal 4 damage.' }
+      fx: { dmg: 7, energyOnExposed: 1 }, desc: '[CAIRN] Ventral Mount. Deal 7 damage. If target is Exposed, refund +1⚡ Energy.',
+      up: { fx: { dmg: 10, energyOnExposed: 1 }, desc: '[CAIRN+] Ventral Mount. Deal 10 damage. If target is Exposed, refund +1⚡ Energy.' },
+      evolved: { name: 'CAIRN: Omniscient Vector ★', fx: { dmg: 12, energy: 1, draw: 1 }, desc: '[CAIRN Loyal ★] Deal 12 damage, gain +1⚡ Energy & Draw 1 card.' },
+      corrupted: { name: 'CAIRN: Desynced Shot ⚠', fx: { dmg: 4 }, desc: '[CAIRN Fractured ⚠] Firing solution desynced: Deal 4 damage.' }
     },
     crew_jax_weld: {
       id: 'crew_jax_weld', crewId: 'jax', name: 'Jax: Hot-Weld Patch', ship: 'crew', type: 'system', rarity: 'crew',
@@ -974,13 +975,13 @@
       up: { fx: { dmg: 15, burn: 6 }, desc: '[Boarding Trophy+] Spinal Mount. Deal 15 AoE damage & 6 Plasma Burn.' }
     },
     cap_navy_torp: {
-      id: 'cap_navy_torp', name: 'Admiralty Siege Torpedo', ship: 'neutral', type: 'weapon', rarity: 'special',
+      id: 'cap_navy_torp', name: 'Consortium Siege Torpedo', ship: 'neutral', type: 'weapon', rarity: 'special',
       cost: 2, target: 'enemy', art: 'card_missile', mount: 'torpedo_bay', sfx: 'torpedo', vfx: 'torpedo',
       fx: { stripShield: true, dmg: 15, exposed: 2 }, desc: '[Boarding Trophy] Torpedo Bay. Strip target Shields, deal 15 dmg & 2 Exposed.',
       up: { fx: { stripShield: true, dmg: 20, exposed: 3 }, desc: '[Boarding Trophy+] Torpedo Bay. Strip target Shields, deal 20 dmg & 3 Exposed.' }
     },
     cap_archon_drone: {
-      id: 'cap_archon_drone', name: 'Hijacked Archon Bay', ship: 'neutral', type: 'system', rarity: 'special',
+      id: 'cap_archon_drone', name: 'Hijacked Concord Drone Bay', ship: 'neutral', type: 'system', rarity: 'special',
       cost: 1, target: 'self', art: 'card_bomber', mount: 'hangar_bay', sfx: 'hangar', vfx: 'hangar_launch',
       fx: { launch: ['bomber', 'viper'], exhaust: true }, desc: '[Boarding Trophy] Deploy 1 Ion Heavy Bomber & 1 Viper Fighter! Single-Use.',
       up: { cost: 0, fx: { launch: ['bomber', 'viper'], exhaust: true }, desc: '[Boarding Trophy+] 0⚡: Deploy 1 Ion Heavy Bomber & 1 Viper Fighter! Single-Use.' }
@@ -1000,7 +1001,7 @@
       up: { fx: { stripShield: true, dmg: 8, jammed: 3, exhaust: true }, desc: 'Torpedo Bay. Shatter ALL enemy Shields, deal 8 AoE dmg & 3 Jammed. Single-Use.' }
     },
     n_flux_cell: {
-      id: 'n_flux_cell', name: 'Tachyon Flux Cell', ship: 'neutral', type: 'system', rarity: 'uncommon',
+      id: 'n_flux_cell', name: 'Lance Power Cell', ship: 'neutral', type: 'system', rarity: 'uncommon',
       cost: 0, target: 'self', art: 'card_reactor', mount: null, sfx: 'confirm', vfx: 'buff',
       fx: { energy: 2, exhaust: true }, desc: 'Surge +2⚡ Reactor Energy immediately. Single-Use.',
       up: { fx: { energy: 2, draw: 1, exhaust: true }, desc: 'Surge +2⚡ Reactor Energy and Draw 1 card. Single-Use.' }
@@ -1601,7 +1602,7 @@
       moves: [{ name: 'Plasma Spark', intent: 'attack', dmg: 5, burn: 2, sfx: 'plasma', vfx: 'beam' }]
     },
     dr_archon_node: {
-      id: 'dr_archon_node', name: 'Archon Sentinel Node', faction: 'archon', sprite: 'fighter_enemy',
+      id: 'dr_archon_node', name: 'Concord Sentinel Drone', faction: 'archon', sprite: 'fighter_enemy',
       scale: 0.50, slot: 'front', hp: 11, isDrone: true,
       moves: [
         { name: 'Grid Shield', intent: 'defend', allyShield: 8, dmg: 5, sfx: 'shieldUp', vfx: 'beam' },
@@ -1627,7 +1628,7 @@
       ]
     },
     e1_picket: {
-      id: 'e1_picket', name: 'Automated Rim Picket', faction: 'archon', sprite: 'enemy_raider',
+      id: 'e1_picket', name: 'Concord Automated Picket', faction: 'archon', sprite: 'enemy_raider',
       scale: 0.74, slot: 'front', hp: 19, captureCard: 'cap_archon_drone',
       moves: [
         { name: 'Target Sweep', intent: 'debuff', dmg: 4, exposed: 1, sfx: 'emp', vfx: 'ion_arc' },
@@ -1670,7 +1671,7 @@
       ]
     },
     boss_act1_omega: {
-      id: 'boss_act1_omega', name: 'Dreadnought Carrier OMEGA', faction: 'archon', sprite: 'boss_omega',
+      id: 'boss_act1_omega', name: 'Picket Carrier VIGIL', faction: 'archon', sprite: 'boss_omega',
       scale: 1.54, slot: 'back', hp: 98, isCarrier: true, isBoss: true, maxSpawns: 2, captureCard: 'cap_archon_drone',
       moves: [
         { name: 'Aegis Citadel', intent: 'defend', shield: 12, dmg: 7, sfx: 'shieldUp', vfx: 'tracer' },
@@ -1682,7 +1683,7 @@
 
     /* Act 2 — The Nebula Graveyard */
     e2_weaver: {
-      id: 'e2_weaver', name: 'Void Choir Beam-Weaver', faction: 'choir', sprite: 'enemy_weaver',
+      id: 'e2_weaver', name: 'Choir Escort Beam-Weaver', faction: 'choir', sprite: 'enemy_weaver',
       scale: 0.96, slot: 'mid', hp: 46, captureCard: 'cap_choir_lance',
       moves: [
         { name: 'Thermal Beam', intent: 'attack', dmg: 9, burn: 3, sfx: 'plasma', vfx: 'beam' },
@@ -1706,7 +1707,7 @@
       ]
     },
     e2_hive_carrier: {
-      id: 'e2_hive_carrier', name: 'Choir Reliquary Carrier', faction: 'choir', sprite: 'enemy_carrier',
+      id: 'e2_hive_carrier', name: 'Choir Escort Carrier', faction: 'choir', sprite: 'enemy_carrier',
       scale: 1.30, slot: 'back', hp: 64, isCarrier: true, maxSpawns: 2, captureCard: 'cap_choir_lance',
       moves: [
         { name: 'Release Phase-Wisp', intent: 'spawn', spawn: 'dr_choir_wisp', shield: 9, cd: 3, sfx: 'hangar', vfx: 'hangar_launch' },
@@ -1715,7 +1716,7 @@
       ]
     },
     e2_elite_inquisitor: {
-      id: 'e2_elite_inquisitor', name: 'Choir Cathedral Dreadnought', faction: 'choir', sprite: 'enemy_elite',
+      id: 'e2_elite_inquisitor', name: 'Choir Zealot Dreadnought', faction: 'choir', sprite: 'enemy_elite',
       scale: 1.36, slot: 'mid', hp: 96, captureCard: 'cap_choir_lance',
       moves: [
         { name: 'Solar Purge', intent: 'attack', dmg: 12, burn: 4, sfx: 'plasma', vfx: 'beam' },
@@ -1724,7 +1725,7 @@
       ]
     },
     boss_act2_leviathan: {
-      id: 'boss_act2_leviathan', name: 'Admiralty Flag-Titan LEVIATHAN', faction: 'navy', sprite: 'boss_leviathan',
+      id: 'boss_act2_leviathan', name: 'Consortium Cruiser LEDGER', faction: 'navy', sprite: 'boss_leviathan',
       scale: 1.56, slot: 'back', hp: 148, isCarrier: true, isBoss: true, maxSpawns: 2, captureCard: 'cap_navy_torp',
       moves: [
         { name: 'Cull Directive Salvo', intent: 'attack', dmg: 8, hits: 2, sfx: 'torpedo', vfx: 'torpedo' },
@@ -1736,7 +1737,7 @@
 
     /* Act 3 — The Dyson Core */
     e3_lance_ship: {
-      id: 'e3_lance_ship', name: 'Archon Spinal Annihilator', faction: 'archon', sprite: 'enemy_cruiser',
+      id: 'e3_lance_ship', name: 'Concord Lance Ship', faction: 'archon', sprite: 'enemy_cruiser',
       scale: 1.12, slot: 'mid', hp: 68, captureCard: 'cap_archon_drone',
       moves: [
         { name: 'Capacitor Charge', intent: 'buff', shield: 12, power: 3, sfx: 'shieldUp', vfx: 'shield' },
@@ -1744,7 +1745,7 @@
       ]
     },
     e3_aegis_bastion: {
-      id: 'e3_aegis_bastion', name: 'Dyson Shield Bastion', faction: 'archon', sprite: 'enemy_carrier',
+      id: 'e3_aegis_bastion', name: 'Concord Shield Bastion', faction: 'archon', sprite: 'enemy_carrier',
       scale: 1.18, slot: 'front', hp: 76, captureCard: 'cap_archon_drone',
       moves: [
         { name: 'Citadel Dome', intent: 'defend', allyShield: 14, dmg: 9, sfx: 'shieldUp', vfx: 'tracer' },
@@ -1752,7 +1753,7 @@
       ]
     },
     e3_elite_carrier: {
-      id: 'e3_elite_carrier', name: 'Archon Carrier-Core', faction: 'archon', sprite: 'enemy_elite',
+      id: 'e3_elite_carrier', name: 'Concord Hunter Carrier', faction: 'archon', sprite: 'enemy_elite',
       scale: 1.38, slot: 'back', hp: 122, isCarrier: true, maxSpawns: 2, captureCard: 'cap_archon_drone',
       moves: [
         { name: 'Fabricate Sentinel', intent: 'spawn', spawn: 'dr_archon_node', shield: 14, cd: 3, sfx: 'hangar', vfx: 'hangar_launch' },
@@ -1761,13 +1762,13 @@
       ]
     },
     boss_act3_archon: {
-      id: 'boss_act3_archon', name: 'ARCHON-ZERO // DYSON APEX', faction: 'archon', sprite: 'boss_archon',
+      id: 'boss_act3_archon', name: 'STARBREAKER // STERILISATION DREADNOUGHT', faction: 'archon', sprite: 'boss_archon',
       scale: 1.60, slot: 'back', hp: 215, isCarrier: true, isBoss: true, maxSpawns: 2, captureCard: 'cap_archon_drone',
       moves: [
         { name: 'Solarius Cull Protocol', intent: 'debuff', dmg: 12, burn: 3, jammed: 1, sfx: 'plasma', vfx: 'beam' },
-        { name: 'Launch Dyson Sentinel', intent: 'spawn', spawn: 'dr_archon_node', shield: 18, cd: 3, sfx: 'hangar', vfx: 'hangar_launch' },
+        { name: 'Launch Sentinel Drones', intent: 'spawn', spawn: 'dr_archon_node', shield: 18, cd: 3, sfx: 'hangar', vfx: 'hangar_launch' },
         { name: 'Stellar Spinal Lance', intent: 'attack', dmg: 22, sfx: 'railgun', vfx: 'rail' },
-        { name: 'Tachyon Singularity', intent: 'attack', dmg: 8, hits: 3, power: 2, sfx: 'torpedo', vfx: 'torpedo' }
+        { name: 'Lance Barrage', intent: 'attack', dmg: 8, hits: 3, power: 2, sfx: 'torpedo', vfx: 'torpedo' }
       ]
     }
   };
@@ -2035,7 +2036,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.12.0',
+    VERSION: '3.13.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

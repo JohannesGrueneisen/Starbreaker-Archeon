@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+   v3.13.0: battle text for story v7: Burn Line ambush banner, faction names (Syndicate, Choir, Free Fleet, Concord), boarding and boss logs, victory screen.
    v3.12.0: engine-zone shots deal 60% damage; drives only fail at 12% Hull (18% with Grapples, +8% for cripple cards, which no longer disable a healthy ship); boarding has a scuttle risk that destroys the prize and damages you.
    v3.11.0: player low-left / enemies high-right so labels never overlap; every enemy shows a CORE reticle (escorts add WEAPONS); card cost badge keeps its ⚡; skipping salvage asks first; Shield Regen naming.
    v3.10.3: Jammed icon 📵 (⚡ is only Energy); Plating 🔩 and Exposed 🎯 match everywhere; morale pill always shows ★/⚖️/⚠ + %; tap your flagship or a squadron craft for the same info panel as enemies; status lines and the keyword pop-up show icon + current value + an icon legend.
@@ -215,7 +216,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.12.0',
+    VERSION: '3.13.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -500,14 +501,14 @@
       try {
         this.showPhaseBanner(
           this.nodeType === 'boss' ? '👑 SECTOR WARDEN ENGAGEMENT' : this.nodeType === 'elite' ? '💀 ELITE HUNTER INTERCEPT' : '⚔️ TACTICAL ENGAGEMENT // TURN 1',
-          caughtByPurge ? '🚨 ARCHON PURGE WAVE AMBUSH!' : '3KM HARDPOINT TELEMETRY ONLINE',
+          caughtByPurge ? '🚨 BURN LINE AMBUSH!' : '3KM HARDPOINT TELEMETRY ONLINE',
           caughtByPurge ? '#f43f5e' : (this.nodeType === 'boss' ? '#fbbf24' : '#38bdf8')
         );
         await wait(340);
         const r = SB.run;
         if (!r || !this.active) return;
 
-        if (caughtByPurge) this.addPopup(220, 90, '🚨 PURGE WAVE HUNTER!', '#f43f5e');
+        if (caughtByPurge) this.addPopup(220, 90, '🚨 BURN LINE HUNTER!', '#f43f5e');
         if (injectedOverheats > 0) this.addPopup(200, 114, `🔥 +${injectedOverheats} OVERHEAT (0-FUEL BURN)`, '#fb923c');
 
         if (r.subsystems.includes('cryo_capacitor')) { this.energy += 1; this.addPopup(150, 120, '+1⚡ CRYO', '#fbbf24'); }
@@ -1317,7 +1318,7 @@
       this.boardingTargetUid = uid;
       const trophy = SB.Data.getCard(enemy.captureCard, SB.run);
       const ch = this.boardingChoice || 'trophy';
-      const facName = enemy.faction === 'syndicate' ? 'Rim Syndicate' : enemy.faction === 'choir' ? 'Void Choir' : enemy.faction === 'navy' ? 'Solarius Navy' : 'Archon Matrix';
+      const facName = enemy.faction === 'syndicate' ? 'Syndicate' : enemy.faction === 'choir' ? 'Choir' : enemy.faction === 'navy' ? 'Free Fleet' : 'Concord';
 
       SB.openModal(`CRIPPLED WARSHIP HAIL // ${enemy.name.toUpperCase()}`, `
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.45;margin-bottom:10px;">
@@ -1334,7 +1335,7 @@
         </button>
         <button class="choice-btn ${ch === 'ruthless' ? 'selected' : ''}" data-action="pick-boarding" data-choice="ruthless">
           <strong style="color:var(--red);">💀 3. STRIP REACTOR CORE &amp; SCUTTLE HULL</strong>
-          <span style="font-size:11.5px;color:#cbd5e1;">Plunder <strong>+48 Credits</strong>, <strong>+1 ⛽ Hyper-Fuel</strong> &amp; recover an encrypted <strong>Tachyon Black-Box Log</strong>. (${facName} will remember this.)</span>
+          <span style="font-size:11.5px;color:#cbd5e1;">Plunder <strong>+48 Credits</strong>, <strong>+1 ⛽ Hyper-Fuel</strong> &amp; recover an encrypted <strong>Archive Log</strong>. (${facName} will remember this.)</span>
         </button>
         ${ch === 'trophy' ? `<div class="kw-box"><strong>Trophy Card Preview — ${trophy.name} (${trophy.cost}⚡):</strong> ${trophy.desc}</div>${SB.Data.renderKeywordBox(trophy.desc)}` : ''}
       `, `
@@ -1396,7 +1397,7 @@
         const m2 = this.modifyOfficerTrust('kael', 4);
         if (m1) milestoneQueue.push(m1);
         if (m2) milestoneQueue.push(m2);
-        this.unlockBlackBoxLog(`LOG-0${SB.state.archive.unlockedLogs.length}: Scuttled ${enemy.name} nav-core confirms Admiralty Ark-04 hauled Dyson culling warheads rather than civilian pods.`);
+        this.unlockBlackBoxLog(`LOG-0${SB.state.archive.unlockedLogs.length}: ${enemy.name}'s nav-core holds the Concord burn schedule for the next forty days.`);
       }
 
       this.enemies = this.enemies.filter(e => e.uid !== enemy.uid);
@@ -1599,12 +1600,12 @@
           const storyLog = resolved && resolved.cutscene && (resolved.cutscene.log || resolved.cutscene.unlockArchiveEntry);
           this.unlockBlackBoxLog(storyLog || (clearedAct === 1
             ? 'LOG-ACT1: Carrier OMEGA nav-core decoded — Solarius stellar instability was projected 14 years before evacuation.'
-            : 'LOG-ACT2: Flag-Titan LEVIATHAN Admiralty seal verified — Order 00 authorized ARCHON-ZERO to cull non-ark colonies.'));
+            : 'LOG-ACT2: The Ledger\'s files show the Consortium board ordered Dr. Varga silenced.'));
           SB.saveAll();
 
           const actTitle = (resolved && resolved.title)
             ? resolved.title.toUpperCase()
-            : (r.act === 2 ? 'ACT II // THE NEBULA GRAVEYARD' : 'ACT III // THE SOLARIUS DYSON CORE');
+            : (r.act === 2 ? 'ACT II // TESSALY' : 'ACT III // THE BORDER GATE');
           const enterNextAct = () => SB.warpTo(`HYPERGATE BREACHED // ${actTitle}`, () => SB.showScreen('screen-convoy'), { shipSprite: r.sprite });
 
           if (typeof SB.playActCutscene === 'function') SB.playActCutscene(r.act, enterNextAct);
@@ -1614,7 +1615,7 @@
           const slot = SB.state.slots[SB.state.activeSlot];
           slot.wins += 1;
           r._victoryEchoes = SB.awardEchoes ? SB.awardEchoes(r, true) : 0;
-          this.unlockBlackBoxLog('LOG-OMEGA: ARCHON-ZERO Dyson Core overridden. Surviving cryo-souls guided beyond the Solarius shockfront.');
+          this.unlockBlackBoxLog('LOG-GATE: Starbreaker\'s guns broken at the border gate. The sleepers crossed.');
           if (SB.Missions && typeof SB.Missions.openVictoryEpilogue === 'function') {
             SB.Missions.openVictoryEpilogue();
           } else {
@@ -1623,9 +1624,9 @@
             const shipSprite = r.sprite;
             const showEndModal = (res) => {
               const title = (res && res.title) || 'SOLARIUS EXODUS COMPLETE';
-              const body = (res && res.epilogueText) || `${shipName} shattered ARCHON-ZERO's blockade and guided <strong>${soulsSaved} Cryo-Souls</strong> into deep interstellar sanctuary.`;
+              const body = (res && res.epilogueText) || `${shipName} broke Starbreaker's guns and took <strong>${soulsSaved} sleepers</strong> through the border gate.`;
               SB.run = null;
-              SB.openModal('DYSON CORE LIBERATED // EXODUS VICTORY', `
+              SB.openModal('THROUGH THE BORDER GATE // EXODUS VICTORY', `
                 <h3 style="color:var(--gold);margin-bottom:8px;">${title}</h3>
                 <p style="font-size:13px;line-height:1.5;color:#e2e8f0;">${body}</p>
               `, `<button data-action="defeat-reset" class="btn-gold">RETURN TO COMMAND PROFILES</button>`, { lockClose: true });
@@ -1646,13 +1647,13 @@
       this.active = false;
       this.busy = false;
       SB.Audio.playSfx('explode');
-      this.unlockBlackBoxLog(`LOG-LOOP-${SB.state.archive.loops}: Hull lost in Act ${SB.run ? SB.run.act : 1}. Tachyon Black-Box transmitting logs across temporal horizon.`);
+      this.unlockBlackBoxLog(`LOG-LOOP-${SB.state.archive.loops}: Hull lost in Act ${SB.run ? SB.run.act : 1}. The archive keeps what you learned.`);
       const echoes = SB.awardEchoes ? SB.awardEchoes(SB.run, false) : 0;
       SB.state.archive.loops += 1;
       SB.run = null;
       SB.openModal('FLAGSHIP HULL BREACHED // TACHYON BLACK-BOX REWIND', `
         <p style="font-size:13px;line-height:1.5;color:#fecdd3;">
-          Catastrophic reactor containment failure. Moments before disintegration, your Flagship's <strong>Tachyon Black-Box</strong> transmits all recovered archive logs back across the temporal horizon to Loop <strong>#${SB.state.archive.loops}</strong>.
+          Catastrophic reactor containment failure. Moments before disintegration, your Flagship's <strong>Legacy archive</strong> transmits all recovered archive logs back across the temporal horizon to Loop <strong>#${SB.state.archive.loops}</strong>.
         </p>
         ${echoes && SB.echoesLine ? SB.echoesLine(echoes) : ''}
       `, `<button data-action="defeat-reset" class="btn-gold">🔁 RE-EMERGE AT TITLE TERMINAL</button>`, { lockClose: true });

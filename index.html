@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.12.0 (game build 3.12.0, 2026-12-21)
+<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.13.0 (game build 3.13.0, 2026-12-21)
+     v3.13.0: story v7 title intro and tooltips (Burn Line, Sleepers, Legacy); build label + cache-busters.
+     v3.12.1: cache-busters.
      v3.12.0: language selector (English / Deutsch) in Settings and on the title screen; loads sb_lang_de.js + sb_i18n.js.
      v3.11.0: card cost badge never squeezed; build label + cache-busters.
      v3.10.4: ship calls bar on the star chart.
      v3.10.3: build label + cache-busters.
      v3.10.2: build label + cache-busters.
      v3.10.1: build label + cache-busters.
-     v3.10.0: ⏳ Tachyon Box button on the title; larger combat HUD pills; build label + cache-busters.
+     v3.10.0: ⏳ Legacy button on the title; larger combat HUD pills; build label + cache-busters.
      v3.9.0: build label + cache-busters.
      v3.8.4: star-chart dock grid — Drift on the left, Jump on the right (stays split on narrow screens).
      v3.8.3: scripts load with ?v=<build> so browsers can't run stale cached game code.
@@ -426,11 +428,11 @@ input[type="text"], textarea {
       <div class="hero-banner">
         <div>
           <div class="title-h1">STARBREAKER: <span>ARCHEON</span></div>
-          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.12.0</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.13.0</span></div>
         </div>
         <div class="pill-row">
-          <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Purge Wave.">🎓 GUIDE</button>
-          <button data-action="open-save-code" data-tip-title="Backup Save Code" data-tip="Export or import all 3 Pilot Slots and Tachyon Black-Box logs.">📋 SAVE</button>
+          <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Burn Line.">🎓 GUIDE</button>
+          <button data-action="open-save-code" data-tip-title="Backup Save Code" data-tip="Export or import all 3 Pilot Slots and archive logs.">📋 SAVE</button>
           <button data-action="open-settings" class="btn-cyan" data-tip-title="System & JSON Packs" data-tip="Audio mixer, HUD settings, and Story/Asset JSON pack loader.">☰ SYSTEM</button>
           <button data-action="toggle-fullscreen" class="icon-btn" data-tip-title="Fullscreen" data-tip="Toggle fullscreen display.">⛶</button>
         </div>
@@ -438,11 +440,11 @@ input[type="text"], textarea {
 
       <div class="card-box">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:5px;">
-          <strong style="font-size:11.5px;color:var(--cyan);letter-spacing:0.08em;">TACHYON BLACK-BOX TELEMETRY</strong>
+          <strong style="font-size:11.5px;color:var(--cyan);letter-spacing:0.08em;">EXODUS TELEMETRY</strong>
           <div id="module-pills" class="pill-row"></div>
         </div>
         <p style="font-size:12.5px;line-height:1.46;color:#cbd5e1;">
-          <strong>2384 A.D. — SOLARIUS DYSON COLLAPSE:</strong> Escort humanity's surviving cryo-arks ahead of the <em>Archeon Purge Wave</em>. Command a 3-kilometer hardpoint-rigged flagship, bond with your Bridge Officers across deep personal conversations, and preserve cross-loop truths inside your Tachyon Black Box.
+          <strong>THE SOLARIUS QUARANTINE:</strong> Carry 1,200 tested-clean sleepers through the Concord blockade, ahead of the <em>Burn Line</em>. Command a 3-kilometer hardpoint-rigged flagship, bond with your Bridge Officers across deep personal conversations, and keep what you learn in your archive from one run to the next.
         </p>
       </div>
 
@@ -450,8 +452,8 @@ input[type="text"], textarea {
         <strong style="font-size:12px;letter-spacing:0.1em;color:var(--cyan);">PILOT COMMAND PROFILES</strong>
         <div class="pill-row">
           <button data-action="replay-prologue" style="font-size:11px;padding:4px 9px;">🎬 PROLOGUE</button>
-          <span id="archive-badge" class="pill ok" data-tip-title="Tachyon Loop Archive" data-tip="Story logs recovered across runs persist permanently even when a flagship is lost.">🔁 LOOP 1 • 0 LOGS</span>
-          <button id="tachyon-badge" data-action="open-tachyon" class="btn-gold" style="font-size:12px;padding:4px 10px;" data-tip-title="⏳ Tachyon Box" data-tip="Permanent upgrades bought with Tachyon Echoes, earned every time a run ends. They apply to every new expedition.">⏳ TACHYON BOX</button>
+          <span id="archive-badge" class="pill ok" data-tip-title="Run Archive" data-tip="Story logs recovered across runs persist permanently even when a flagship is lost.">🔁 LOOP 1 • 0 LOGS</span>
+          <button id="tachyon-badge" data-action="open-tachyon" class="btn-gold" style="font-size:12px;padding:4px 10px;" data-tip-title="⏳ Legacy" data-tip="Permanent upgrades bought with Legacy Echoes, earned every time a run ends. They apply to every new expedition.">⏳ TACHYON BOX</button>
         </div>
       </div>
       <div id="slots-grid" class="grid-3"></div>
@@ -491,17 +493,17 @@ input[type="text"], textarea {
     <div class="hud-row scroll-x">
       <div class="pill-row">
         <span id="cv-hull" class="pill ok" data-tip-title="Flagship Hull Integrity" data-tip="Structural hit points of your 3km Flagship. Repair at Orbital Drydocks, Flagship Decks, or via Hull repair cards.">❤️ 80/80</span>
-        <span id="cv-fuel" class="pill warn" data-tip-title="Hyper-Deuterium Fuel" data-tip="Each Star-Web jump burns 1 Fuel. Jumping at 0 Fuel triggers a brutal Reactor Overload (-16 Hull, -140 Souls, +2 Overheat cards). Use Drift & Scavenge (+2 Fuel) if low.">⛽ 7</span>
-        <span id="cv-souls" class="pill" data-tip-title="Cryo-Souls Escorted" data-tip="Surviving humanity asleep in Vault 07 & tow-arks. Protect them from the Purge Wave and rescue more from derelicts.">🧬 1,200</span>
+        <span id="cv-fuel" class="pill warn" data-tip-title="Hyper-Deuterium Fuel" data-tip="Each Star-Web jump burns 1 Fuel. Jumping at 0 Fuel triggers a brutal Reactor Overload (-16 Hull, -140 Sleepers, +2 Overheat cards). Use Drift & Scavenge (+2 Fuel) if low.">⛽ 7</span>
+        <span id="cv-souls" class="pill" data-tip-title="Sleepers Aboard" data-tip="Surviving humanity asleep in Vault 07 & tow-arks. Protect them from the Burn Line and rescue more from derelicts.">🧬 1,200</span>
         <span id="cv-morale" class="pill" data-tip-title="Convoy & Crew Morale" data-tip="Fleet cohesion across lower decks and civilian tow-arks.">⚖️ 75%</span>
         <span id="cv-cred" class="pill" data-tip-title=" Fleet Credits" data-tip="Currency used at Syndicate Black Markets and lower-deck engineering projects.">💳 100</span>
         <span id="cv-sector" class="pill" data-tip-title="Sector Progress" data-tip="Current Cosmic Act (1-3) and distance toward the Sector Warden Hypergate.">🌌 1 • 0%</span>
-        <span id="cv-purge" class="pill danger" data-tip-title="Archeon Purge Wave" data-tip="Lead percentage ahead of the crimson Purge Shockfront. Detours or ☀️ Solar Charge let the wave catch up, triggering bombardment & hunter ambushes!">🚨 +21%</span>
+        <span id="cv-purge" class="pill danger" data-tip-title="Burn Line" data-tip="Lead percentage ahead of the crimson Burn Line. Detours or ☀️ Solar Charge let the wave catch up, triggering bombardment & hunter ambushes!">🚨 +21%</span>
       </div>
       <div class="pill-row">
         <button data-action="open-flagship" class="btn-gold" data-tip-title="Flagship Decks & Crew Quarters" data-tip="0-Fuel Turbolift inside your ship: talk with Bridge Officers, explore backstories, resolve deck incidents & evolve crew cards.">🚀 DECKS</button>
         <button data-action="open-deck" class="icon-btn" data-tip-title="Master Deck" data-tip="Inspect all cards & mounted hardpoints currently installed on your Flagship.">📦</button>
-        <button class="icon-btn" data-action="open-glossary" data-tip-title="Map Legend & Tachyon Archive" data-tip="⚔️ Patrol • 💀 Elite • 🛸 Derelict (Away Team) • 🔧 Drydock • 🛒 Black Market • ❓ Signal • 👑 Boss. Click to open full Archive & Keyword Manual.">?</button>
+        <button class="icon-btn" data-action="open-glossary" data-tip-title="Map Legend & Run Archive" data-tip="⚔️ Patrol • 💀 Elite • 🛸 Derelict (Away Team) • 🔧 Drydock • 🛒 Black Market • ❓ Signal • 👑 Boss. Click to open full Archive & Keyword Manual.">?</button>
         <button data-action="toggle-music" id="btn-music-cv" class="icon-btn" data-tip-title="Toggle Music" data-tip="Mute or unmute adaptive synth soundtrack & foley.">🎵</button>
         <button data-action="open-settings" class="btn-cyan icon-btn" data-tip-title="Command Menu" data-tip="Save & Exit to Main Menu, Audio Mixer, Tutorial & JSON Packs.">☰</button>
       </div>
@@ -521,7 +523,7 @@ input[type="text"], textarea {
       <button data-action="map-zoom" data-zoom="in" data-tip-title="Zoom In" data-tip="Spread the stars out for a closer look. Drag or scroll to move around.">＋</button>
       <button data-action="map-zoom" data-zoom="ship" data-tip-title="Find My Ship" data-tip="Scroll the chart back to your flagship.">🎯</button>
     </div>
-    <canvas id="map-minimap" class="map-overlay" width="210" height="72" data-tip-title="Star-Chart Minimap" data-tip="The whole act at a glance. The white box is what's on screen; tap anywhere here to jump there. Red = the Purge Wave, cyan = your ship, gold = the boss."></canvas>
+    <canvas id="map-minimap" class="map-overlay" width="210" height="72" data-tip-title="Star-Chart Minimap" data-tip="The whole act at a glance. The white box is what's on screen; tap anywhere here to jump there. Red = the Burn Line, cyan = your ship, gold = the boss."></canvas>
   </div>
 
   <div class="preview-dock convoy-dock">
@@ -540,14 +542,14 @@ input[type="text"], textarea {
   <div id="zone1-hud" class="top-hud">
     <div class="hud-row scroll-x">
       <div class="pill-row">
-        <span id="cb-hull" class="pill ok" data-tip-title="Flagship Hull ❤️" data-tip="Your ship's health. Enemy hits drain Shields first, then Hull. At 0 the run ends and the Tachyon Black-Box rewinds time.">❤️ 80/80</span>
+        <span id="cb-hull" class="pill ok" data-tip-title="Flagship Hull ❤️" data-tip="Your ship's health. Enemy hits drain Shields first, then Hull. At 0 the run ends and the Legacy archive rewinds time.">❤️ 80/80</span>
         <span id="cb-cred" class="pill" data-tip-title="Credits 💳" data-tip="Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel. You earn more by winning this fight.">💳 100</span>
-        <span id="cb-convoy" class="pill warn" data-tip-title="Fuel ⛽ & Cryo-Souls 🧬" data-tip="Fuel: each jump on the star chart costs 1. Cryo-Souls: the sleeping civilians you are protecting — your score. Check the ? manual for details.">⛽ 7 • 🧬 1200</span>
+        <span id="cb-convoy" class="pill warn" data-tip-title="Fuel ⛽ & Sleepers 🧬" data-tip="Fuel: each jump on the star chart costs 1. Sleepers: the sleeping civilians you are protecting — your score. Check the ? manual for details.">⛽ 7 • 🧬 1200</span>
         <span id="cb-sector" class="pill" data-tip-title="Act" data-tip="Which of the 3 Acts you are in. Each Act ends with a 👑 Sector Warden boss.">ACT 1</span>
         <div id="cb-subsys-row" class="pill-row" style="margin-left:4px;"></div>
       </div>
       <div class="pill-row">
-        <button data-action="peek-convoy" class="icon-btn" data-tip-title="Convoy Telemetry" data-tip="Check Fuel, Souls, and Purge Wave lead.">🗺️</button>
+        <button data-action="peek-convoy" class="icon-btn" data-tip-title="Convoy Telemetry" data-tip="Check Fuel, Sleepers and Burn Line lead.">🗺️</button>
         <button data-action="open-deck" id="cb-deck-btn" class="icon-btn" data-tip-title="Your Deck 📦" data-tip="Every card you own. New cards come from battle salvage, Black Markets, events and your officers.">📦</button>
         <button data-action="open-glossary" class="icon-btn" data-tip-title="Manual & Archive ?" data-tip="Plain-English explanations of every resource, status effect and keyword, plus the story logs you've recovered.">?</button>
         <button data-action="toggle-music" id="btn-music-cb" class="icon-btn" data-tip-title="Toggle Audio" data-tip="Mute or unmute soundtrack & weapon foley.">🎵</button>
@@ -600,13 +602,13 @@ window.addEventListener('unhandledrejection', function(e) {
   if (b) { b.style.display = 'block'; b.textContent = 'Async Notice: ' + (e.reason && e.reason.message ? e.reason.message : e.reason); }
 });
 </script>
-<script>window.SB_EXPECTED_BUILD = '3.12.0'; /* bump with every release: forces fresh scripts */</script>
-<script src="sb_core.js?v=3.12.0"></script>
-<script src="sb_data.js?v=3.12.0"></script>
-<script src="sb_combat.js?v=3.12.0"></script>
-<script src="sb_missions.js?v=3.12.0"></script>
-<script src="sb_lang_de.js?v=3.12.0"></script>
-<script src="sb_i18n.js?v=3.12.0"></script>
+<script>window.SB_EXPECTED_BUILD = '3.13.0'; /* bump with every release: forces fresh scripts */</script>
+<script src="sb_core.js?v=3.13.0"></script>
+<script src="sb_data.js?v=3.13.0"></script>
+<script src="sb_combat.js?v=3.13.0"></script>
+<script src="sb_missions.js?v=3.13.0"></script>
+<script src="sb_lang_de.js?v=3.13.0"></script>
+<script src="sb_i18n.js?v=3.13.0"></script>
 <script>
 window.addEventListener('DOMContentLoaded', function() {
   if (window.SB && typeof SB.boot === 'function') SB.boot();

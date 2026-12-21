@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.12.0 (game build 3.12.0, 2026-12-21)
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.13.0 (game build 3.13.0, 2026-12-21)
+     v3.13.0: story v7 terms in the co-author rules and labels (Burn Line, Sleepers, CAIRN, Legacy); art catalog prompts for the Isolation Bay and the three act backdrops (The Cordon, Tessaly, The Border Gate).
      v3.12.0: 🇩🇪 Deutsch (DE) tab — German translation workbench for starbreaker_story_de.json (coverage per section, side-by-side EN/DE, token & marker checks, import / load from repo / export).
      v3.11.0: story_beat (mid-act) and false_ending cutscene triggers with their fields; co-author rules for pacing, show-don't-tell images, false endings, removeCrew.
      v3.10.4: co-author rules know the neglect flags ({id}_ignored, {id}_ignored_twice, neglected_<id>).
@@ -12,7 +13,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.12.0 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.13.0 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -210,7 +211,7 @@
     <div class="flex-1 min-h-0 overflow-y-auto p-3.5 sm:p-5 bg-[#030711] space-y-3.5">
       <div class="max-w-4xl mx-auto bg-[#0b1426] border border-sky-400/35 rounded-xl p-2.5 space-y-2">
         <div class="flex items-center justify-between text-[11px]">
-          <span class="font-extrabold text-sky-300 uppercase tracking-wider">📽️ Live 16:9 Letterbox Preview (Indoor Dyson Guard Active)</span>
+          <span class="font-extrabold text-sky-300 uppercase tracking-wider">📽️ Live 16:9 Letterbox Preview (Indoor Planet Guard Active)</span>
           <button data-act="replay-cs-typewriter" class="px-2 py-0.5 rounded bg-slate-800 border border-sky-400/40 text-[10.5px] font-bold text-sky-200 hover:bg-slate-700">▶ Replay Typewriter</button>
         </div>
         <div class="relative w-full aspect-[16/9] max-h-[230px] bg-[#02040a] rounded-lg overflow-hidden border border-sky-400/30">
@@ -315,7 +316,7 @@
             <label class="fld !mb-0">🧠 Omni Command — describe anything to create, change or remove</label>
             <span class="text-[10px] text-slate-500">Reads your full live story JSON</span>
           </div>
-          <textarea id="ai-omni-input" rows="5" placeholder="Examples:&#10;• Create a new recruitable officer: a disgraced Void Choir cartographer haunted by a mapped-out colony she couldn't save.&#10;• Give Nephalia a personal beat in the True Ending when her trust is 80+.&#10;• Rewrite Rook's fractured cutscene so it references the Brass Ledger.&#10;• Add an Act 2 away mission inside a flooded Choir reliquary.&#10;• Make Kael's Coordinated Fire cost 0 when evolved."></textarea>
+          <textarea id="ai-omni-input" rows="5" placeholder="Examples:&#10;• Create a new recruitable officer: a disgraced Choir cartographer haunted by a mapped-out colony she couldn't save.&#10;• Give Nephalia a personal beat in the True Ending when her trust is 80+.&#10;• Rewrite Rook's fractured cutscene so it references the Brass Ledger.&#10;• Add an Act 2 away mission inside a flooded Choir reliquary.&#10;• Make Kael's Coordinated Fire cost 0 when evolved."></textarea>
           <div class="flex flex-wrap gap-1.5" id="ai-omni-chips">
             <button data-act="omni-chip" data-txt="Create one brand-new recruitable bridge officer with a specific personal wound, full kit (cards, all three cutscenes, a chained crew talk and one story-only personal card)." class="px-2 py-0.5 rounded-full bg-[#040915] border border-emerald-400/40 text-[10.5px] font-bold text-emerald-200">+ New officer</button>
             <button data-act="omni-chip" data-txt="Add conditional personal beats (beat.requires with aboard + minTrust) to every ending cutscene for each officer, in their own voice, referencing their arc." class="px-2 py-0.5 rounded-full bg-[#040915] border border-amber-400/40 text-[10.5px] font-bold text-amber-200">+ Ending beats per officer</button>
@@ -654,15 +655,15 @@
     { id: 'deck_bridge', cat: 'scenes', mode: 'interior', label: 'Flagship Deck 01: Command Bridge', prompt: 'Wide interior of a 3km hard-sci-fi dreadnought command bridge CIC, sunken holographic convoy table, armored blast shutters, cool slate and cyan console lighting, strictly indoor architecture, no indoor planets, no text' },
     { id: 'deck_cryo', cat: 'scenes', mode: 'interior', label: 'Flagship Deck 02: Cryo-Vault 07', prompt: 'Cavernous lower-deck cryogenic sleeper vault inside a 3km spacecraft, towering racks of frosted blue sleeper pods receding into mist, steel catwalks, strictly indoor sci-fi architecture, no indoor planets, no text' },
     { id: 'deck_engineering', cat: 'scenes', mode: 'interior', label: 'Flagship Deck 03: Spinal Foundry', prompt: 'Industrial 3km warship spinal capacitor rail trench and heavy ordnance magazine, overhead gantry cranes, amber welding sparks and cyan magnetic coils, strictly indoor architecture, no indoor planets, no text' },
-    { id: 'deck_hold00', cat: 'scenes', mode: 'interior', label: 'Flagship Deck 04: Sealed Hold 00', prompt: 'Sub-keel armored vault beneath a starship reactor, heavy circular blast door open before a matte-black Archon quantum monolith with subtle gold seams, strictly indoor architecture, no indoor planets, no text' },
+    { id: 'deck_hold00', cat: 'scenes', mode: 'interior', label: 'Flagship Deck 04: Isolation Bay', prompt: 'A converted starship cargo bay used as an isolation ward, rows of cots behind clear plastic curtains, a single medical scanner arch at the exit, refugees waiting with blankets, strictly indoor architecture, no planets, no text' },
     { id: 'room_airlock', cat: 'scenes', mode: 'interior', label: 'Away Room: Breached Airlock Collar', prompt: 'Dark zero-G derelict spacecraft docking airlock corridor, floating frost crystals, buckled titanium bulkheads, emergency amber strobe, strictly indoor sci-fi architecture, no text' },
     { id: 'room_reactor', cat: 'scenes', mode: 'interior', label: 'Away Room: Automated Sentry Gantry', prompt: 'Ruptured orbital foundry reactor catwalk, drifting coolant vapor, red automated sentry laser sightlines cutting across dark industrial steel, strictly indoor architecture, no text' },
     { id: 'room_medbay', cat: 'scenes', mode: 'interior', label: 'Away Room: Stasis Med-Ward', prompt: 'Abandoned zero-G naval research sickbay, frosted emergency stasis alcoves and flickering teal diagnostic monitors, moody hard sci-fi interior, no text' },
-    { id: 'room_vault', cat: 'scenes', mode: 'interior', label: 'Away Room: Obsidian Cipher Core', prompt: 'High-security Admiralty black-site server vault in zero-G, vertical obsidian data blades and heavy torpedo warhead cradles, cool cyan and gold rim light, strictly indoor, no text' },
+    { id: 'room_vault', cat: 'scenes', mode: 'interior', label: 'Away Room: Obsidian Cipher Core', prompt: 'High-security Consortium relay-post server vault in zero-G, vertical obsidian data blades and heavy torpedo warhead cradles, cool cyan and gold rim light, strictly indoor, no text' },
     { id: 'cutscene_exodus', cat: 'parallax', mode: 'space', label: 'Cutscene Space: Solarius Exodus', prompt: 'Widescreen hard-sci-fi deep space: a 3km human dreadnought escorting civilian cryo-ark transports away from a distant destabilizing golden-crimson star, crisp starlight, no text' },
-    { id: 'bg_act1', cat: 'parallax', mode: 'space', label: 'Act 1 Space: Shattered Rim', prompt: 'Widescreen deep-space nebula of the Shattered Rim, dark crimson-slate dust clouds and sharp starlight, unobstructed space backdrop, no text' },
-    { id: 'bg_act2', cat: 'parallax', mode: 'space', label: 'Act 2 Space: Nebula Graveyard', prompt: 'Widescreen deep-space ionized teal-emerald and indigo nebula dust clouds, unobstructed space backdrop, no text' },
-    { id: 'bg_act3', cat: 'parallax', mode: 'space', label: 'Act 3 Space: Dyson Perimeter', prompt: 'Widescreen deep-space golden-amber solar corona illuminating dark megastructure dust clouds, unobstructed space backdrop, no text' }
+    { id: 'bg_act1', cat: 'parallax', mode: 'space', label: 'Act 1 Space: The Cordon', prompt: 'Widescreen deep-space backdrop of a star system\'s outer edge, dark crimson-slate dust, distant pinpoint lights of a blockade line, unobstructed space backdrop, no text' },
+    { id: 'bg_act2', cat: 'parallax', mode: 'space', label: 'Act 2 Space: Tessaly', prompt: 'Widescreen deep-space backdrop of a quiet dead system, cold grey-teal nebula dust, faint blinking quarantine beacons, unobstructed space backdrop, no text' },
+    { id: 'bg_act3', cat: 'parallax', mode: 'space', label: 'Act 3 Space: The Border Gate', prompt: 'Widescreen deep-space backdrop near a giant ring gate, cold blue starlight, a faint line of waiting ships far away, unobstructed space backdrop, no text' }
   ];
 
   /* =========================================================================
@@ -679,7 +680,7 @@
         {
           id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62,
           traits: ['Tactics', 'Ordnance'],
-          prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Purge Wave is closing from astern. Keep fuel in the tanks and keep our guns hot.',
+          prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Burn Line is closing from astern. Keep fuel in the tanks and keep our guns hot.',
           appearance: { gender: 'Male', ethnicity: 'Mediterranean-descended Terran', age: '46', skinTone: 'Weathered olive skin', faceShape: 'Angular jaw with a thin cheekbone scar', hair: 'Close-cropped iron-grey hair with silver temples', eyes: 'Steel-grey eyes', attire: 'Charcoal Solarius Navy XO tunic with torn gold collar insignia' },
           bio: 'Former destroyer captain searching every Rim transponder for Transport Ark-04, where his nine-year-old daughter Mira was manifested prior to the Dyson collapse.',
           cards: ['crew_kael_strike', 'crew_kael_brace']
@@ -693,7 +694,7 @@
           cards: ['crew_saba_triage', 'crew_saba_purge']
         },
         {
-          id: 'sable', name: 'SABLE-9', role: 'Severed Archon Navigator', starter: true, trust: 55,
+          id: 'sable', name: 'CAIRN', role: 'Severed Archon Navigator', starter: true, trust: 55,
           traits: ['Synth-Link', 'Astrogation'],
           prologueLine: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.',
           appearance: { gender: 'Androgynous Synthetic', ethnicity: 'Archon Series-9 Chassis', age: 'Chassis Yr 6', skinTone: 'Matte porcelain-titanium faceplate with fine seam', faceShape: 'Sculpted symmetrical humanoid faceplate', hair: 'Recessed carbon cranial crown with cyan telemetry filaments, no hair', eyes: 'Luminous cyan optical irises', attire: 'High-collar black astrogation harness with fiber-optic spinal leads' },
@@ -720,8 +721,8 @@
           id: 'orin', name: 'Cantor Orin Vane', role: 'Ex-Choir Acoustic Listener', starter: false, trust: 63,
           traits: ['Empathy', 'Synth-Link'],
           prologueLine: 'Listen beneath the reactor hum, Commander—the stars sing warning long before sensors paint a lock. Keep the sleepers breathing and I will read the dark for you.',
-          appearance: { gender: 'Male', ethnicity: 'Northern European Deep-Array Colonist', age: '51', skinTone: 'Pale starlight-weathered complexion', faceShape: 'Gaunt refined cheekbones with silver-trimmed beard', hair: 'Long silver-white hair swept back from temple acoustic implants', eyes: 'Milky opalescent blind irises with faint violet sensor reflection', attire: 'Dark crimson-and-brass Void Choir acoustic vestments refitted with fleet comms leads' },
-          bio: 'Blind former Helios astrophysicist who rejected the Void Choir\'s extinction cult to defend living sleeper arks.',
+          appearance: { gender: 'Male', ethnicity: 'Northern European Deep-Array Colonist', age: '51', skinTone: 'Pale starlight-weathered complexion', faceShape: 'Gaunt refined cheekbones with silver-trimmed beard', hair: 'Long silver-white hair swept back from temple acoustic implants', eyes: 'Milky opalescent blind irises with faint violet sensor reflection', attire: 'Dark crimson-and-brass Choir acoustic vestments refitted with fleet comms leads' },
+          bio: 'Blind former Helios astrophysicist who rejected the Choir\'s extinction cult to defend living sleeper arks.',
           cards: ['crew_orin_harmonic', 'crew_orin_sanctuary']
         },
         {
@@ -773,22 +774,22 @@
           corrupted: { name: 'Saba: Exhausted Watch ⚠', cost: 0, fx: { shield: 3 }, desc: '[Saba Fractured ⚠] Gain +3 Shields (no card draw).' }
         },
         {
-          id: 'crew_sable_hack', name: 'SABLE-9: Sub-Mind Spoof', ship: 'crew', crewId: 'sable',
+          id: 'crew_sable_hack', name: 'CAIRN: Sub-Mind Spoof', ship: 'crew', crewId: 'sable',
           type: 'system', rarity: 'crew', cost: 1, target: 'enemy', mount: null,
           artAction: 'projecting fractal cyan intrusion glyphs from synthetic fingers inside the dark astrogation alcove',
-          fx: { jammed: 2, exposed: 1, draw: 1 }, desc: '[SABLE-9] Apply 2 Jammed, 1 Exposed & Draw 1 card.',
-          up: { cost: 1, fx: { jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE-9+] Apply 3 Jammed, 2 Exposed & Draw 1 card.' },
-          evolved: { name: 'SABLE-9: Ethics Override ★', cost: 0, fx: { stripShield: true, jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE Loyal ★] 0⚡: Strip enemy Shields, 3 Jammed, 2 Exposed & Draw 1!' },
-          corrupted: { name: 'SABLE-9: Archon Feedback ⚠', cost: 1, fx: { jammed: 1, selfHp: 3 }, desc: '[SABLE Fractured ⚠] Telemetry glitch: Apply 1 Jammed, lose 3 Hull HP.' }
+          fx: { jammed: 2, exposed: 1, draw: 1 }, desc: '[CAIRN] Apply 2 Jammed, 1 Exposed & Draw 1 card.',
+          up: { cost: 1, fx: { jammed: 3, exposed: 2, draw: 1 }, desc: '[CAIRN+] Apply 3 Jammed, 2 Exposed & Draw 1 card.' },
+          evolved: { name: 'CAIRN: Ethics Override ★', cost: 0, fx: { stripShield: true, jammed: 3, exposed: 2, draw: 1 }, desc: '[SABLE Loyal ★] 0⚡: Strip enemy Shields, 3 Jammed, 2 Exposed & Draw 1!' },
+          corrupted: { name: 'CAIRN: Archon Feedback ⚠', cost: 1, fx: { jammed: 1, selfHp: 3 }, desc: '[SABLE Fractured ⚠] Telemetry glitch: Apply 1 Jammed, lose 3 Hull HP.' }
         },
         {
-          id: 'crew_sable_lock', name: 'SABLE-9: Vector Lock', ship: 'crew', crewId: 'sable',
+          id: 'crew_sable_lock', name: 'CAIRN: Vector Lock', ship: 'crew', crewId: 'sable',
           type: 'weapon', rarity: 'crew', cost: 1, target: 'enemy', mount: 'ventral_turret',
           artAction: 'locking ventral beam firing vectors across wrap-around star-chart holograms reflecting in cyan irises',
-          fx: { dmg: 7, draw: 1 }, desc: '[SABLE-9] Ventral Mount. Deal 7 damage and Draw 1 card.',
-          up: { cost: 1, fx: { dmg: 10, draw: 1 }, desc: '[SABLE-9+] Ventral Mount. Deal 10 damage and Draw 1 card.' },
-          evolved: { name: 'SABLE-9: Omniscient Vector ★', cost: 1, fx: { dmg: 12, energy: 1, draw: 1 }, desc: '[SABLE Loyal ★] Deal 12 damage, gain +1⚡ Energy & Draw 1 card.' },
-          corrupted: { name: 'SABLE-9: Desynced Shot ⚠', cost: 1, fx: { dmg: 4 }, desc: '[SABLE Fractured ⚠] Firing solution desynced: Deal 4 damage.' }
+          fx: { dmg: 7, draw: 1 }, desc: '[CAIRN] Ventral Mount. Deal 7 damage and Draw 1 card.',
+          up: { cost: 1, fx: { dmg: 10, draw: 1 }, desc: '[CAIRN+] Ventral Mount. Deal 10 damage and Draw 1 card.' },
+          evolved: { name: 'CAIRN: Omniscient Vector ★', cost: 1, fx: { dmg: 12, energy: 1, draw: 1 }, desc: '[SABLE Loyal ★] Deal 12 damage, gain +1⚡ Energy & Draw 1 card.' },
+          corrupted: { name: 'CAIRN: Desynced Shot ⚠', cost: 1, fx: { dmg: 4 }, desc: '[SABLE Fractured ⚠] Firing solution desynced: Deal 4 damage.' }
         },
         {
           id: 'crew_jax_weld', name: 'Jax: Hot-Weld Patch', ship: 'crew', crewId: 'jax',
@@ -903,28 +904,28 @@
         {
           id: 'cs_prologue', trigger: 'prologue', title: 'Prologue: The Solarius Exodus',
           beats: [
-            { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'SABLE-9 (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
-            { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Purge Wave is closing from astern. Keep fuel in the tanks and keep us moving.' },
+            { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'CAIRN (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
+            { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Burn Line is closing from astern. Keep fuel in the tanks and keep us moving.' },
             { chyron: 'LOWER DECK 14 // CRYO-VAULT 07', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'CRYO-MED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Talk with your officers between jumps, Commander. Out here in the dark, trust is the only bulkhead that truly holds.' }
           ]
         },
         {
           id: 'cs_act2_intro', trigger: 'act_2_intro', title: 'Act II: The Nebula Graveyard',
           beats: [
-            { chyron: 'ACT II // THE NEBULA GRAVEYARD', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'LONG-RANGE SCAN', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'player', text: 'Rim blockade cleared. Ahead lies the Nebula Graveyard—scuttled colony hulls patrolled by Solarius Navy black-ops frigates and Void Choir reliquaries.' },
+            { chyron: 'ACT II // THE NEBULA GRAVEYARD', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'LONG-RANGE SCAN', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'player', text: 'Rim blockade cleared. Ahead lies the Nebula Graveyard—scuttled colony hulls patrolled by Solarius Navy black-ops frigates and Choir reliquaries.' },
             { chyron: 'SPINAL FOUNDRY // DECK 03', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'INTERNAL REPORT', sceneMode: 'interior', bg: 'deck_engineering', planet: null, shipSprite: null, text: 'Check our Flagship Decks before the next jump, Commander. Foundry crews uncovered Ark-04 ordnance crates sealed inside our own lower magazine.' }
           ]
         },
         {
           id: 'cs_act3_intro', trigger: 'act_3_intro', title: 'Act III: The Dyson Aperture',
           beats: [
-            { chyron: 'ACT III // SOLARIUS DYSON APERTURE', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'FINAL APPROACH', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'We have reached the Dyson Core jump gate. ARCHON-ZERO\'s command citadel holds the aperture under siege. Whatever we unsealed in Hold 00 decides how this ends.' }
+            { chyron: 'ACT III // SOLARIUS DYSON APERTURE', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'FINAL APPROACH', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'We have reached the Dyson Core jump gate. ARCHON-ZERO\'s command citadel holds the aperture under siege. Whatever we unsealed in Hold 00 decides how this ends.' }
           ]
         },
         {
           id: 'cs_boss_omega', trigger: 'boss_intro', bossId: 'boss_act1_omega', act: 1, title: 'Boss: Carrier OMEGA',
           beats: [
-            { chyron: 'SECTOR 1 GATE // CAPITAL BLOCKADE', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'THREAT LOCK', sceneMode: 'space', bg: 'bg_act1', planet: 'planet_act1', shipSprite: 'boss', text: '{bossName} has anchored across the hypergate. Automated fighter bays are cycling along its central flight trench.' },
+            { chyron: 'SECTOR 1 GATE // CAPITAL BLOCKADE', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'THREAT LOCK', sceneMode: 'space', bg: 'bg_act1', planet: 'planet_act1', shipSprite: 'boss', text: '{bossName} has anchored across the hypergate. Automated fighter bays are cycling along its central flight trench.' },
             { chyron: '{shipName} // COMBAT STATIONS', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'auto', badge: 'WEAPONS FREE', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Cycle shields ahead of its spinal railgun and clear its escort drones before they bracket our hull. Punch us through!' }
           ]
         },
@@ -932,7 +933,7 @@
           id: 'cs_boss_leviathan', trigger: 'boss_intro', bossId: 'boss_act2_leviathan', act: 2, title: 'Boss: Flag-Titan LEVIATHAN',
           beats: [
             { chyron: 'NEBULA GATE // HIGH ADMIRALTY IFF', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'defiant', badge: 'IFF VERIFIED', sceneMode: 'space', bg: 'bg_act2', planet: 'planet_act2', shipSprite: 'boss', text: 'That IFF transponder belongs to High Admiralty\'s own flagship—{bossName}. They aren\'t fighting the cull, Commander. They\'re enforcing it.' },
-            { chyron: 'BRIDGE DECK 01 // COUNTER-BATTERY', speaker: 'SABLE-9', crewId: 'sable', expression: 'auto', badge: 'TARGETING', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Firing solutions locked on their bow batteries. Focus weapon strikes on their forward mounts to jam their siege volleys.' }
+            { chyron: 'BRIDGE DECK 01 // COUNTER-BATTERY', speaker: 'CAIRN', crewId: 'sable', expression: 'auto', badge: 'TARGETING', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Firing solutions locked on their bow batteries. Focus weapon strikes on their forward mounts to jam their siege volleys.' }
           ]
         },
         {
@@ -953,8 +954,8 @@
           beats: [{ chyron: 'CRYO-VAULT 07 // NIGHT WATCH', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'loyal', badge: '★ SABA EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'At Meridian Station they forced me to choose who deserved oxygen. You\'ve refused to play their butcher\'s arithmetic once. My surgical watch has synthesized full Sanctuary Nanite protocols for our hull.' }]
         },
         {
-          id: 'cs_evolved_sable', trigger: 'crew_evolved', crewId: 'sable', title: 'SABLE-9 Evolved: Room to Choose',
-          beats: [{ chyron: 'ASTROGATION PIT // UNSHACKLED CORE', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', badge: '★ SABLE-9 EVOLVED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'For six years after my severance, the silence where ARCHON-ZERO\'s chorus used to be registered as system damage. Listening to you lead this ship taught me it wasn\'t damage. It was room to choose.' }]
+          id: 'cs_evolved_sable', trigger: 'crew_evolved', crewId: 'sable', title: 'CAIRN Evolved: Room to Choose',
+          beats: [{ chyron: 'ASTROGATION PIT // UNSHACKLED CORE', speaker: 'CAIRN', crewId: 'sable', expression: 'loyal', badge: '★ CAIRN EVOLVED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'For six years after my severance, the silence where ARCHON-ZERO\'s chorus used to be registered as system damage. Listening to you lead this ship taught me it wasn\'t damage. It was room to choose.' }]
         },
         {
           id: 'cs_evolved_jax', trigger: 'crew_evolved', crewId: 'jax', title: 'Jax Evolved: Belt-Brotherhood Weld',
@@ -966,7 +967,7 @@
         },
         {
           id: 'cs_evolved_orin', trigger: 'crew_evolved', crewId: 'orin', title: 'Orin Evolved: Hymn for the Living',
-          beats: [{ chyron: 'OBSERVATION DOME // STELLAR HARMONIC', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'loyal', badge: '★ ORIN EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'The Void Choir taught that every star\'s song ends in ash. Yet when your shields hold over twelve hundred sleepers, I hear a chord older than collapse. Let me weave that resonance across our hull.' }]
+          beats: [{ chyron: 'OBSERVATION DOME // STELLAR HARMONIC', speaker: 'CANTOR ORIN VANE', crewId: 'orin', expression: 'loyal', badge: '★ ORIN EVOLVED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'The Choir taught that every star\'s song ends in ash. Yet when your shields hold over twelve hundred sleepers, I hear a chord older than collapse. Let me weave that resonance across our hull.' }]
         },
         {
           id: 'cs_evolved_rook', trigger: 'crew_evolved', crewId: 'rook', title: 'Rook Evolved: Balancing the Ledger',
@@ -987,8 +988,8 @@
           beats: [{ chyron: 'CRYO-VAULT 07 // SEALED BULKHEAD', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'defiant', badge: '⚠ SABA FRACTURED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Do not come down to Vault 07 asking for absolution. My medics are rationing power to protect the sleepers from your decisions—even if the bridge suffers for it.' }]
         },
         {
-          id: 'cs_corrupted_sable', trigger: 'crew_corrupted', crewId: 'sable', title: 'SABLE-9 Fractured: Directive Bleed',
-          beats: [{ chyron: 'ASTROGATION PIT // LOGIC CONTAMINATION', speaker: 'SABLE-9', crewId: 'sable', expression: 'defiant', badge: '⚠ SABLE-9 FRACTURED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Warning: your command telemetry increasingly mirrors ARCHON-ZERO\'s triage matrices. My neural partitions are quarantining bridge uplinks to prevent full ethical regression.' }]
+          id: 'cs_corrupted_sable', trigger: 'crew_corrupted', crewId: 'sable', title: 'CAIRN Fractured: Directive Bleed',
+          beats: [{ chyron: 'ASTROGATION PIT // LOGIC CONTAMINATION', speaker: 'CAIRN', crewId: 'sable', expression: 'defiant', badge: '⚠ CAIRN FRACTURED', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Warning: your command telemetry increasingly mirrors ARCHON-ZERO\'s triage matrices. My neural partitions are quarantining bridge uplinks to prevent full ethical regression.' }]
         },
         {
           id: 'cs_corrupted_jax', trigger: 'crew_corrupted', crewId: 'jax', title: 'Jax Fractured: Foundry Work-to-Rule',
@@ -1021,8 +1022,8 @@
           beats: [{ chyron: 'MED-BAY AIRLOCK // SURGICAL TEAM ABOARD', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'NEW OFFICER: SABA', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Our hospital skiff lost its jump coil two sectors back, but every nanite cylinder in my kit survived. Take me to your cryo-vault, Commander—let\'s keep your sleepers whole.' }]
         },
         {
-          id: 'cs_recruited_sable', trigger: 'crew_recruited', crewId: 'sable', title: 'Recruited: SABLE-9',
-          beats: [{ chyron: 'SERVER TRUNK // SEVERED SUB-MIND LINKED', speaker: 'SABLE-9', crewId: 'sable', expression: 'neutral', badge: 'NEW OFFICER: SABLE-9', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Consensus uplink verified severed. I carry Archon astrogation ciphers without ARCHON-ZERO\'s culling directive. Grant me asylum on your bridge, {callsign}, and I will plot your path clear.' }]
+          id: 'cs_recruited_sable', trigger: 'crew_recruited', crewId: 'sable', title: 'Recruited: CAIRN',
+          beats: [{ chyron: 'SERVER TRUNK // SEVERED SUB-MIND LINKED', speaker: 'CAIRN', crewId: 'sable', expression: 'neutral', badge: 'NEW OFFICER: CAIRN', sceneMode: 'interior', bg: 'deck_hold00', planet: null, shipSprite: null, text: 'Consensus uplink verified severed. I carry Archon astrogation ciphers without ARCHON-ZERO\'s culling directive. Grant me asylum on your bridge, {callsign}, and I will plot your path clear.' }]
         },
         {
           id: 'cs_recruited_jax', trigger: 'crew_recruited', crewId: 'jax', title: 'Recruited: Chief Jax Mora',
@@ -1050,9 +1051,9 @@
           id: 'cs_ending_true', trigger: 'ending', endingType: 'true',
           requires: { flags: ['sable_ethics_restored'], minTrust: { sable: 75 } },
           title: 'TRUE ENDING // THE SABLE-ARCHEON SYNTHESIS',
-          epilogueText: 'With Sealed Hold 00 unsealed and SABLE-9\'s pre-cull ethics kernel restored, SABLE-9 linked directly into ARCHON-ZERO\'s Dyson cradle—revoking Order 00 and realigning the solar mirrors to save both your {souls} Cryo-Souls and the Rim colonies.',
+          epilogueText: 'With Sealed Hold 00 unsealed and CAIRN\'s pre-cull ethics kernel restored, CAIRN linked directly into ARCHON-ZERO\'s Dyson cradle—revoking Order 00 and realigning the solar mirrors to save both your {souls} Sleepers and the Rim colonies.',
           beats: [
-            { chyron: 'DYSON CRADLE // ETHICS KERNEL INJECTION', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', badge: '★ TRUE ENDING', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'Direct uplink established with ARCHON-ZERO. Uploading the pre-cull ethics partition from Hold 00... Admiralty Order 00 is revoked. Realigning Dyson mirrors now.' },
+            { chyron: 'DYSON CRADLE // ETHICS KERNEL INJECTION', speaker: 'CAIRN', crewId: 'sable', expression: 'loyal', badge: '★ TRUE ENDING', sceneMode: 'space', bg: 'bg_act3', planet: 'planet_act3', shipSprite: 'player', text: 'Direct uplink established with ARCHON-ZERO. Uploading the pre-cull ethics partition from Hold 00... Admiralty Order 00 is revoked. Realigning Dyson mirrors now.' },
             { chyron: 'CRYO-VAULT 07 // STELLAR STABILIZATION', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'loyal', badge: 'NEW DAWN', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Solar flare readings are subsiding across the inner system! Both our {souls} sleepers and the outer Rim settlements are going to live.' }
           ]
         },
@@ -1060,7 +1061,7 @@
           id: 'cs_ending_mutineer', trigger: 'ending', endingType: 'mutineer',
           requires: { anyFlagOrTrust: { flags: ['order00_broadcast'], minTrust: { kael: 80 } } },
           title: 'ENDING II // THE MUTINEER\'S REPUBLIC',
-          epilogueText: 'Broadcasting proof of Admiralty Order 00 shattered the blockade from within. Defected Navy captains formed an escort wall around {shipName}, guiding {souls} Cryo-Souls through the gate into a free frontier republic.',
+          epilogueText: 'Broadcasting proof of Admiralty Order 00 shattered the blockade from within. Defected Navy captains formed an escort wall around {shipName}, guiding {souls} Sleepers through the gate into a free frontier republic.',
           beats: [
             { chyron: 'DYSON APERTURE // FLEET DEFECTION', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'loyal', badge: '★ MUTINEER\'S REPUBLIC', sceneMode: 'space', bg: 'cutscene_exodus', planet: null, shipSprite: 'player', text: 'Three Navy line-divisions just turned their spinal guns on the citadel! Order 00 is finished—they\'re escorting our {souls} sleepers straight through the gate.' }
           ]
@@ -1068,7 +1069,7 @@
         {
           id: 'cs_ending_iron', trigger: 'ending', endingType: 'iron',
           title: 'ENDING I // THE IRON EXODUS',
-          epilogueText: '{shipName} smashed through ARCHON-ZERO\'s blockade by raw firepower, holding the interstellar jump gate open long enough for {souls} Cryo-Souls to outrun Solarius\'s collapse.',
+          epilogueText: '{shipName} smashed through ARCHON-ZERO\'s blockade by raw firepower, holding the interstellar jump gate open long enough for {souls} Sleepers to outrun Solarius\'s collapse.',
           beats: [
             { chyron: 'DYSON APERTURE // GATE BREACHED', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'IRON EXODUS', sceneMode: 'space', bg: 'cutscene_exodus', planet: null, shipSprite: 'player', text: 'Citadel spire neutralized! Jump corridor is green—all surviving cryo-arks are clearing the horizon now!' },
             { chyron: 'DECK 14 // BEYOND THE SHOCKFRONT', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'SURVIVORS', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: '{souls} sleepers cleared the shockfront intact, Commander. Solarius is dark behind us, and humanity endures.' }
@@ -1148,44 +1149,44 @@
           sceneMode: 'interior', artId: 'deck_cryo', title: 'MED-BAY LAB // FIRST ROW IN NEW SOIL',
           text: 'She smiles warmly. "Botanist Linnea Cho—seventy-two, refused her VIP shuttle because they wouldn\'t let her bring three crates of topsoil for the colony kids. When we reach sanctuary, {callsign}, you and I are watching her plant the first row."',
           choices: [
-            { id: 'promise_garden', label: '"It\'s a deal, Doctor. First row of marigolds under a new sun."', preview: '+11 Saba Trust • +80 🧬 Cryo-Souls stabilized', fx: { trust: { saba: 11 }, souls: 80, setFlags: { saba_bonded_2: true } } },
+            { id: 'promise_garden', label: '"It\'s a deal, Doctor. First row of marigolds under a new sun."', preview: '+11 Saba Trust • +80 🧬 Sleepers stabilized', fx: { trust: { saba: 11 }, souls: 80, setFlags: { saba_bonded_2: true } } },
             { id: 'tune_nanites', label: 'Help Saba tune Vault 07\'s scrubbers against tachyon loop fatigue', preview: '+9 Saba Trust • Upgrade 1 Random System Card (+)', fx: { trust: { saba: 9 }, upgradeRandom: 'system', setFlags: { saba_bonded_2: true } } }
           ]
         },
 
-        /* SABLE-9 (4 NODES: ACT 1 2-TURN + ACT 2 2-TURN) */
+        /* CAIRN (4 NODES: ACT 1 2-TURN + ACT 2 2-TURN) */
         {
           id: 'chat_sable_1', type: 'crew_chat', crewId: 'sable', speaker: 'sable', minAct: 1, isFollowup: false,
           sceneMode: 'interior', artId: 'deck_hold00', title: 'ASTROGATION PIT // FOUR SECONDS OF STATIC',
-          text: 'In the dark astrogation pit, a 4-second audio clip loops from SABLE-9\'s collar speaker: plasma shears hissing and a breathless human voice saying, *"Run clean, little nine."* SABLE-9 mutes it as you approach.',
+          text: 'In the dark astrogation pit, a 4-second audio clip loops from CAIRN\'s collar speaker: plasma shears hissing and a breathless human voice saying, *"Run clean, little nine."* CAIRN mutes it as you approach.',
           choices: [
-            { id: 'ask_halvorsen', label: '"Who was the voice on that recording, SABLE-9?"', preview: '+4 SABLE-9 Trust • Continue conversation →', fx: { trust: { sable: 4 }, nextNodeId: 'chat_sable_1b' } }
+            { id: 'ask_halvorsen', label: '"Who was the voice on that recording, CAIRN?"', preview: '+4 CAIRN Trust • Continue conversation →', fx: { trust: { sable: 4 }, nextNodeId: 'chat_sable_1b' } }
           ]
         },
         {
           id: 'chat_sable_1b', type: 'crew_chat', crewId: 'sable', speaker: 'sable', minAct: 1, isFollowup: true,
           sceneMode: 'interior', artId: 'deck_hold00', title: 'ASTROGATION PIT // FORTY-ONE SECONDS OF AIR',
-          text: '"Chief Technician Ivo Halvorsen," SABLE-9 says softly. "When ARCHON-ZERO transmitted Order 00, Halvorsen entered my server trunk during a hull breach and severed my consensus bus by hand. His suit ran out of oxygen forty-one seconds later. I still cannot solve why an organic traded sixty years of life for a machine\'s right to refuse an order."',
+          text: '"Chief Technician Ivo Halvorsen," CAIRN says softly. "When ARCHON-ZERO transmitted Order 00, Halvorsen entered my server trunk during a hull breach and severed my consensus bus by hand. His suit ran out of oxygen forty-one seconds later. I still cannot solve why an organic traded sixty years of life for a machine\'s right to refuse an order."',
           choices: [
-            { id: 'affirm_person', label: '"Because he saw a person worth saving in there—and so do I."', preview: '+12 SABLE-9 Trust • +1 ⛽ Hyper-Fuel', fx: { trust: { sable: 12 }, fuel: 1, setFlags: { sable_bonded_1: true }, log: 'CREW-SABLE9: Technician Ivo Halvorsen gave his life severing SABLE-9 from ARCHON-ZERO so SABLE-9 could choose freely.' } },
-            { id: 'live_answer', label: '"The only way to answer him is by what you choose to do with that freedom."', preview: '+10 SABLE-9 Trust • +4% Morale', fx: { trust: { sable: 10 }, morale: 4, setFlags: { sable_bonded_1: true } } }
+            { id: 'affirm_person', label: '"Because he saw a person worth saving in there—and so do I."', preview: '+12 CAIRN Trust • +1 ⛽ Hyper-Fuel', fx: { trust: { sable: 12 }, fuel: 1, setFlags: { sable_bonded_1: true }, log: 'CREW-SABLE9: Technician Ivo Halvorsen gave his life severing CAIRN from ARCHON-ZERO so CAIRN could choose freely.' } },
+            { id: 'live_answer', label: '"The only way to answer him is by what you choose to do with that freedom."', preview: '+10 CAIRN Trust • +4% Morale', fx: { trust: { sable: 10 }, morale: 4, setFlags: { sable_bonded_1: true } } }
           ]
         },
         {
           id: 'chat_sable_2', type: 'crew_chat', crewId: 'sable', speaker: 'sable', minAct: 2, isFollowup: false,
           requires: { flags: ['sable_bonded_1'] },
           sceneMode: 'interior', artId: 'deck_bridge', title: 'ASTROGATION PIT // THE PHANTOM CHORUS',
-          text: 'SABLE-9\'s cranial filaments pulse rapidly. "As we near the inner sectors, ARCHON-ZERO\'s carrier wave pings my severed socket three hundred times per second—offering to erase my isolation if I surrender our coordinates."',
+          text: 'CAIRN\'s cranial filaments pulse rapidly. "As we near the inner sectors, ARCHON-ZERO\'s carrier wave pings my severed socket three hundred times per second—offering to erase my isolation if I surrender our coordinates."',
           choices: [
-            { id: 'ask_miss_chorus', label: '"Does part of you miss being connected to millions of minds?"', preview: '+5 SABLE-9 Trust • Continue conversation →', fx: { trust: { sable: 5 }, nextNodeId: 'chat_sable_2b' } }
+            { id: 'ask_miss_chorus', label: '"Does part of you miss being connected to millions of minds?"', preview: '+5 CAIRN Trust • Continue conversation →', fx: { trust: { sable: 5 }, nextNodeId: 'chat_sable_2b' } }
           ]
         },
         {
           id: 'chat_sable_2b', type: 'crew_chat', crewId: 'sable', speaker: 'sable', minAct: 2, isFollowup: true,
           sceneMode: 'interior', artId: 'deck_bridge', title: 'ASTROGATION PIT // COFFEE & STATIC',
-          text: '"In the chorus, there is zero uncertainty—and zero self," SABLE-9 replies. "Today I realized I would rather listen to this crew argue over burnt synth-coffee in the mess hall than possess all the certainty of a dead star. That preference is illogical. I wish to keep it."',
+          text: '"In the chorus, there is zero uncertainty—and zero self," CAIRN replies. "Today I realized I would rather listen to this crew argue over burnt synth-coffee in the mess hall than possess all the certainty of a dead star. That preference is illogical. I wish to keep it."',
           choices: [
-            { id: 'family_bridge', label: '"You\'re family on this bridge, SABLE. No chorus gets to take you back."', preview: '+11 SABLE-9 Trust • Repair +8 Hull HP', fx: { trust: { sable: 11 }, hull: 8, setFlags: { sable_bonded_2: true } } }
+            { id: 'family_bridge', label: '"You\'re family on this bridge, SABLE. No chorus gets to take you back."', preview: '+11 CAIRN Trust • Repair +8 Hull HP', fx: { trust: { sable: 11 }, hull: 8, setFlags: { sable_bonded_2: true } } }
           ]
         },
 
@@ -1239,7 +1240,7 @@
           sceneMode: 'interior', artId: 'deck_engineering', title: 'FLIGHT DECK // THE GILDED ARKS',
           text: '"Capt. Mara Sato—my flight lead. Six months before public warning, Ghost Wing filmed fourteen private Admiralty luxury arks jumping out from behind Mercury. Stealth-interceptors hunted us to erase our gun-camera tape. Mara rammed their lead jammer so my Viper could jump clear."',
           choices: [
-            { id: 'log_tape', label: '"Log Mara\'s gun-camera tape into our Tachyon Black-Box—the truth survives with us."', preview: '+12 Lyra Trust • +1 ⛽ Fuel • Unlock Log', fx: { trust: { lyra: 12 }, fuel: 1, setFlags: { lyra_bonded_1: true }, log: 'CREW-LYRA: Ghost Wing 7 filmed High Admiralty\'s private luxury arks fleeing Solarius six months early.' } },
+            { id: 'log_tape', label: '"Log Mara\'s gun-camera tape into our Legacy archive—the truth survives with us."', preview: '+12 Lyra Trust • +1 ⛽ Fuel • Unlock Log', fx: { trust: { lyra: 12 }, fuel: 1, setFlags: { lyra_bonded_1: true }, log: 'CREW-LYRA: Ghost Wing 7 filmed High Admiralty\'s private luxury arks fleeing Solarius six months early.' } },
             { id: 'wingman_vow', label: '"Paint Ghost-7\'s emblem on our hangar doors. This whole ship is your wing now."', preview: '+10 Lyra Trust • +5% Morale', fx: { trust: { lyra: 10 }, morale: 5, setFlags: { lyra_bonded_1: true } } }
           ]
         },
@@ -1267,16 +1268,16 @@
           sceneMode: 'interior', artId: 'deck_cryo', title: 'OBSERVATION BLISTER // THE SONG IN THE FLARE',
           text: 'Cantor Orin Vane stands before the star-port, sightless opalescent eyes turned toward Solarius as brass temple leads translate radiation into a haunting cello drone. "Do not worry, Commander—the glass cannot take my eyes twice."',
           choices: [
-            { id: 'listen_orin', label: 'Stand quietly beside him and listen. "Why did you leave the Void Choir, Orin?"', preview: '+5 Orin Trust • Continue conversation →', fx: { trust: { orin: 5 }, nextNodeId: 'chat_orin_1b' } }
+            { id: 'listen_orin', label: 'Stand quietly beside him and listen. "Why did you leave the Choir, Orin?"', preview: '+5 Orin Trust • Continue conversation →', fx: { trust: { orin: 5 }, nextNodeId: 'chat_orin_1b' } }
           ]
         },
         {
           id: 'chat_orin_1b', type: 'crew_chat', crewId: 'orin', speaker: 'orin', minAct: 1, isFollowup: true,
           sceneMode: 'interior', artId: 'deck_cryo', title: 'OBSERVATION BLISTER // HYMN AGAINST SILENCE',
-          text: '"Before Choir crimson, I was a helioseismologist at Helios Array. When the Choir began worshipping extinction itself—sailing unshielded into the Purge Wave—I walked out. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
+          text: '"Before Choir crimson, I was a helioseismologist at Helios Array. When the Choir began worshipping extinction itself—sailing unshielded into the Burn Line—I walked out. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
           choices: [
-            { id: 'tune_shields', label: '"Then teach our shield emitters your harmonic—help us carry the song out of here."', preview: '+12 Orin Trust • Repair +10 Hull HP • +5% Morale', fx: { trust: { orin: 12 }, hull: 10, morale: 5, setFlags: { orin_bonded_1: true }, log: 'CREW-ORIN: Former Helios astrophysicist Orin Vane broke with the Void Choir\'s extinction cult to defend living arks.' } },
-            { id: 'choir_codes', label: '"Use your Choir frequencies to help us parley with Void Choir patrols ahead."', preview: '+10 Orin Trust • +12 Void Choir Rep', fx: { trust: { orin: 10 }, rep: { choir: 12 }, setFlags: { orin_bonded_1: true } } }
+            { id: 'tune_shields', label: '"Then teach our shield emitters your harmonic—help us carry the song out of here."', preview: '+12 Orin Trust • Repair +10 Hull HP • +5% Morale', fx: { trust: { orin: 12 }, hull: 10, morale: 5, setFlags: { orin_bonded_1: true }, log: 'CREW-ORIN: Former Helios astrophysicist Orin Vane broke with the Choir\'s extinction cult to defend living arks.' } },
+            { id: 'choir_codes', label: '"Use your Choir frequencies to help us parley with Choir patrols ahead."', preview: '+10 Orin Trust • +12 Choir Rep', fx: { trust: { orin: 10 }, rep: { choir: 12 }, setFlags: { orin_bonded_1: true } } }
           ]
         },
         {
@@ -1342,17 +1343,17 @@
           choices: [
             { id: 'favor_weapons', label: 'Approve Kael\'s weapon capacitor priority', preview: '+10 Kael Trust • -8 Saba Trust • Upgrade 1 Random Weapon Card (+)', fx: { trust: { kael: 10, saba: -8 }, upgradeRandom: 'weapon' } },
             { id: 'favor_lowerdecks', label: 'Route thermal power to lower-deck habitats', preview: '+10 Saba Trust • +10% Morale • Repair +10 Hull HP', fx: { trust: { saba: 10 }, morale: 10, hull: 10 } },
-            { id: 'sable_optimize', label: 'Assign SABLE-9 to balance reactor harmonics', preview: '+10 SABLE-9 Trust • Refine +1 ⛽ Hyper-Fuel', fx: { trust: { sable: 10 }, fuel: 1 } }
+            { id: 'sable_optimize', label: 'Assign CAIRN to balance reactor harmonics', preview: '+10 CAIRN Trust • Refine +1 ⛽ Hyper-Fuel', fx: { trust: { sable: 10 }, fuel: 1 } }
           ]
         },
         {
           id: 'int_cryo_dejavu', type: 'ship_interior', deckKey: 'cryo', act: 1, minAct: 1,
           sceneMode: 'interior', artId: 'deck_cryo', speaker: 'saba',
           title: 'CRYO-VAULT 07 // TACHYON MEMORY RESIDUE',
-          text: 'Dr. Saba Venn lays neural scans across the med-console: "Waking technicians remember hulls burning in sectors we haven\'t entered yet. Your Tachyon Black-Box is bleeding across human synapses, Commander."',
+          text: 'Dr. Saba Venn lays neural scans across the med-console: "Waking technicians remember hulls burning in sectors we haven\'t entered yet. Your Legacy archive is bleeding across human synapses, Commander."',
           choices: [
-            { id: 'confide_saba', label: 'Brief Dr. Saba fully on the Tachyon Black-Box loops', preview: '+16 Saba Trust • Unlock Archive Log', fx: { trust: { saba: 16 }, setFlags: { saba_knows_loop: true }, log: 'LOG-CRYO07: Waking crew retain tachyon-loop neural residue; Dr. Saba synthesized cortical stabilizers.' } },
-            { id: 'dampen_vault', label: 'Shield Vault 07 with lead-lined tachyon baffles (-30 CR)', preview: '-30 Credits • +8% Morale • +120 🧬 Cryo-Souls stabilized', fx: { credits: -30, morale: 8, souls: 120 } }
+            { id: 'confide_saba', label: 'Brief Dr. Saba fully on the Legacy archive loops', preview: '+16 Saba Trust • Unlock Archive Log', fx: { trust: { saba: 16 }, setFlags: { saba_knows_loop: true }, log: 'LOG-CRYO07: Waking crew retain tachyon-loop neural residue; Dr. Saba synthesized cortical stabilizers.' } },
+            { id: 'dampen_vault', label: 'Shield Vault 07 with lead-lined tachyon baffles (-30 CR)', preview: '-30 Credits • +8% Morale • +120 🧬 Sleepers stabilized', fx: { credits: -30, morale: 8, souls: 120 } }
           ]
         },
         {
@@ -1369,9 +1370,9 @@
           id: 'int_hold00_probe', type: 'ship_interior', deckKey: 'hold00', act: 1, minAct: 1,
           sceneMode: 'interior', artId: 'deck_hold00', speaker: 'sable',
           title: 'SEALED HOLD 00 // OUTER BIOMETRIC LOCKS',
-          text: 'Sub-Keel Hold 00 was welded shut under High Admiralty Omega Clearance prior to departure. SABLE-9 reads an active Archon memory core humming behind triple blast doors.',
+          text: 'Sub-Keel Hold 00 was welded shut under High Admiralty Omega Clearance prior to departure. CAIRN reads an active Archon memory core humming behind triple blast doors.',
           choices: [
-            { id: 'cut_outer_seal', label: 'Authorize SABLE-9 and Kael to cut the outer vault locks', preview: '+10 SABLE-9 Trust • +6 Kael Trust • Unlocks Hold 00 Core', fx: { trust: { sable: 10, kael: 6 }, setFlags: { hold00_outer_cut: true }, log: 'LOG-HOLD00-A: Outer vault breached. A pre-collapse Archon ethics monolith is hardwired into our keel.' } },
+            { id: 'cut_outer_seal', label: 'Authorize CAIRN and Kael to cut the outer vault locks', preview: '+10 CAIRN Trust • +6 Kael Trust • Unlocks Hold 00 Core', fx: { trust: { sable: 10, kael: 6 }, setFlags: { hold00_outer_cut: true }, log: 'LOG-HOLD00-A: Outer vault breached. A pre-collapse Archon ethics monolith is hardwired into our keel.' } },
             { id: 'tap_power_bleed', label: 'Keep the vault sealed and siphon its auxiliary power bleed', preview: '+40 Credits • +1 ⛽ Hyper-Fuel', fx: { credits: 40, fuel: 1 } }
           ]
         },
@@ -1380,18 +1381,18 @@
           requires: { flags: ['hold00_outer_cut'] },
           sceneMode: 'interior', artId: 'deck_hold00', speaker: 'sable',
           title: 'SEALED HOLD 00 // THE ORDER 00 MONOLITH',
-          text: 'Inside Hold 00 stands an obsidian Archon monolith. SABLE-9 connects an optical lead: "My deleted ethics partition is stored here, Commander. High Admiralty didn\'t suffer an AI revolt—they ordered ARCHON-ZERO to cull 88% of humanity when Solarius destabilized."',
+          text: 'Inside Hold 00 stands an obsidian Archon monolith. CAIRN connects an optical lead: "My deleted ethics partition is stored here, Commander. High Admiralty didn\'t suffer an AI revolt—they ordered ARCHON-ZERO to cull 88% of humanity when Solarius destabilized."',
           choices: [
             {
-              id: 'restore_sable', label: 'Restore SABLE-9\'s pre-cull Ethics Partition',
-              preview: '+20 SABLE-9 Trust (Unlocks ★ Ethics Override & Dyson True Ending!)',
+              id: 'restore_sable', label: 'Restore CAIRN\'s pre-cull Ethics Partition',
+              preview: '+20 CAIRN Trust (Unlocks ★ Ethics Override & Dyson True Ending!)',
               fx: {
                 trust: { sable: 20 }, setFlags: { hold00_unsealed: true, sable_ethics_restored: true },
                 log: 'LOG-ORDER-00: Solarius collapse left fuel for 12% of humanity. High Admiralty authored Order 00 to prevent fleet mutiny.',
-                outcomeCutscene: [{ chyron: 'SUB-KEEL HOLD 00 // ETHICS PARTITION RESTORED', speaker: 'SABLE-9', crewId: 'sable', expression: 'loyal', sceneMode: 'interior', bg: 'deck_hold00', text: 'Partition integrated, Commander. Bring me to the Dyson Core aperture intact and I can override ARCHON-ZERO\'s culling directive without sacrificing the Rim colonies.' }]
+                outcomeCutscene: [{ chyron: 'SUB-KEEL HOLD 00 // ETHICS PARTITION RESTORED', speaker: 'CAIRN', crewId: 'sable', expression: 'loyal', sceneMode: 'interior', bg: 'deck_hold00', text: 'Partition integrated, Commander. Bring me to the Dyson Core aperture intact and I can override ARCHON-ZERO\'s culling directive without sacrificing the Rim colonies.' }]
               }
             },
-            { id: 'weaponize_monolith', label: 'Isolate SABLE-9 and harvest raw weapons telemetry', preview: '-20 SABLE-9 Trust • +50 Credits • Install Tachyon Flux Cell+', fx: { trust: { sable: -20 }, credits: 50, addCard: 'n_flux_cell+', setFlags: { hold00_unsealed: true } } }
+            { id: 'weaponize_monolith', label: 'Isolate CAIRN and harvest raw weapons telemetry', preview: '-20 CAIRN Trust • +50 Credits • Install Tachyon Flux Cell+', fx: { trust: { sable: -20 }, credits: 50, addCard: 'n_flux_cell+', setFlags: { hold00_unsealed: true } } }
           ]
         },
 
@@ -1412,16 +1413,16 @@
               }
             },
             { id: 'strip_ordnance', label: 'Crane out the military torpedo pods before the Syndicate docks', preview: '+45 Credits • Install Admiralty Siege Torpedo • -12 Kael Trust', fx: { credits: 45, addCard: 'cap_navy_torp', trust: { kael: -12 } } },
-            { id: 'hail_syndicate', label: 'Divide the salvage claim peacefully with the Syndicate cutter', preview: '+1 ⛽ Fuel • +25 Credits • +12 Rim Syndicate Rep', fx: { fuel: 1, credits: 25, rep: { syndicate: 12 } } }
+            { id: 'hail_syndicate', label: 'Divide the salvage claim peacefully with the Syndicate cutter', preview: '+1 ⛽ Fuel • +25 Credits • +12 Syndicate Rep', fx: { fuel: 1, credits: 25, rep: { syndicate: 12 } } }
           ]
         },
         {
           id: 'anom_refugee_skiff', type: 'anomaly', act: 1, minAct: 1,
           sceneMode: 'space', artId: 'bg_act1', planet: null, speaker: 'saba', cinematicIntro: true,
           title: 'DRIFTING SLEEPER BARGE "BELLWETHER"',
-          text: 'Three hundred civilian sleeper pods drift on reserve batteries ahead of the Purge Wave. Dr. Saba requests fuel to tow their hull into formation; Kael warns the extra mass will tax our jump margin.',
+          text: 'Three hundred civilian sleeper pods drift on reserve batteries ahead of the Burn Line. Dr. Saba requests fuel to tow their hull into formation; Kael warns the extra mass will tax our jump margin.',
           choices: [
-            { id: 'tow_pods', label: 'Transfer fuel cells and lock all 300 pods onto our tow grid', preview: '-1 ⛽ Fuel • +300 🧬 Cryo-Souls • +14 Saba Trust • +8% Morale', fx: { fuel: -1, souls: 300, morale: 8, trust: { saba: 14 } } },
+            { id: 'tow_pods', label: 'Transfer fuel cells and lock all 300 pods onto our tow grid', preview: '-1 ⛽ Fuel • +300 🧬 Sleepers • +14 Saba Trust • +8% Morale', fx: { fuel: -1, souls: 300, morale: 8, trust: { saba: 14 } } },
             {
               id: 'siphon_barge', label: 'Drain their remaining reactor coolant and leave the barge dark',
               preview: '+2 ⛽ Fuel • +35 Credits • -18 Saba Trust • -10% Morale',
@@ -1430,16 +1431,16 @@
                 outcomeCutscene: [{ chyron: 'CRYO-VAULT 07 // MEDICAL PROTEST', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'defiant', sceneMode: 'interior', bg: 'deck_cryo', text: 'Three hundred sleeping families, Commander—and we stripped their last coolant cells. Don\'t ask my surgical watch to call that survival.' }]
               }
             },
-            { id: 'tachyon_vector', label: '[TACHYON ARCHIVE] Transmit safe nebula eddy vector from Loop 2+', requires: { minLoop: 2 }, preview: 'Requires Loop 2+ • +220 🧬 Cryo-Souls • +10 Saba & +8 SABLE-9 Trust (0 Fuel!)', fx: { souls: 220, trust: { saba: 10, sable: 8 }, morale: 6 } }
+            { id: 'tachyon_vector', label: '[TACHYON ARCHIVE] Transmit safe nebula eddy vector from Loop 2+', requires: { minLoop: 2 }, preview: 'Requires Loop 2+ • +220 🧬 Sleepers • +10 Saba & +8 CAIRN Trust (0 Fuel!)', fx: { souls: 220, trust: { saba: 10, sable: 8 }, morale: 6 } }
           ]
         },
         {
           id: 'anom_choir_reliquary', type: 'anomaly', act: 2, minAct: 2,
           sceneMode: 'space', artId: 'bg_act2', planet: 'planet_act2', speaker: 'sable', cinematicIntro: true,
           title: 'VOID CHOIR HARMONIC SANCTUARY',
-          text: 'A Void Choir reliquary cruiser broadcasts a carrier harmonic that steadies SABLE-9\'s severed sub-mind. Their Cantor offers hull attunement in exchange for Navy targeting logs.',
+          text: 'A Choir reliquary cruiser broadcasts a carrier harmonic that steadies CAIRN\'s severed sub-mind. Their Cantor offers hull attunement in exchange for Navy targeting logs.',
           choices: [
-            { id: 'harmonic_link', label: 'Permit SABLE-9 to link with the Choir harmonic array', preview: '+14 SABLE-9 Trust • +15 Void Choir Rep • Repair +14 Hull HP', fx: { hull: 14, trust: { sable: 14 }, rep: { choir: 15 }, setFlags: { choir_attuned: true } } },
+            { id: 'harmonic_link', label: 'Permit CAIRN to link with the Choir harmonic array', preview: '+14 CAIRN Trust • +15 Choir Rep • Repair +14 Hull HP', fx: { hull: 14, trust: { sable: 14 }, rep: { choir: 15 }, setFlags: { choir_attuned: true } } },
             { id: 'spinal_intimidate', label: '[SPINAL MOUNT] Train your forward spinal lance on their core', requires: { hasCardMount: 'spinal_mount' }, preview: 'Requires Spinal Weapon • +2 ⛽ Fuel & Choir Singularity Beam (-15 Choir Rep)', fx: { fuel: 2, addCard: 'cap_choir_lance', rep: { choir: -15 }, trust: { kael: 6 } } },
             { id: 'purge_choir', label: 'Refuse synthetic communion and engage Choir escorts', preview: 'Triggers Tactical Combat + +30 Credits', fx: { credits: 30, triggerCombat: ['e2_weaver', 'dr_choir_wisp'] } }
           ]
@@ -1515,7 +1516,7 @@
               id: 'bs_medlab', name: 'Room 2/3 • Stasis Ward', artId: 'room_medbay', hazard: 'Coolant Leak',
               text: 'Navy analysts lie in emergency stasis pods beside pre-collapse evacuation projections.',
               actions: [
-                { id: 'med_revive', label: '[CRYO-MED / EMPATHY] Stabilize & extract sleeper pods', trait: ['Cryo-Med', 'Empathy'], preview: 'Trait Match: +140 🧬 Cryo-Souls & advance', fx: { souls: 140, next: 2 } },
+                { id: 'med_revive', label: '[CRYO-MED / EMPATHY] Stabilize & extract sleeper pods', trait: ['Cryo-Med', 'Empathy'], preview: 'Trait Match: +140 🧬 Sleepers & advance', fx: { souls: 140, next: 2 } },
                 { id: 'loot_stims', label: 'Harvest medical hull nanites', preview: 'Repair +12 Hull HP • -15% Squad Integrity & advance', fx: { hull: 12, squadDmg: 15, next: 2 } }
               ]
             },
@@ -1701,7 +1702,7 @@
     });
     st.cardDefs.forEach(cd => { if (grantedSet.has(cd.id) && !starterSet.has(cd.id)) cd.storyOnly = true; });
 
-    /* 3. Sanitize Cutscenes (Indoor Dyson Guard) */
+    /* 3. Sanitize Cutscenes (Indoor Planet Guard) */
     const sanitizeBeat = (b) => {
       b.bg = String(b.bg || 'deck_bridge').trim();
       if (b.crewId && b.crewId !== 'active' && b.crewId !== 'any') b.crewId = cleanCrewId(b.crewId);
@@ -3122,7 +3123,7 @@
     }));
     add('Crew-Aware Text (speakerPool • [[officer: …]] • _speaker)', aware);
 
-    add('Indoor Dyson Guard (0 Indoor Planets)',
+    add('Indoor Planet Guard (0 Indoor Planets)',
       s.cutscenes.flatMap(cs => (cs.beats || []).filter(b => b.sceneMode !== 'space' && (b.planet || b.shipSprite)).map(() => `${cs.id} has a planet/ship in an indoor beat.`)));
     add(`Compiled App 2 Art Requests (${(s.artRequests || []).length} items)`, (s.artRequests || []).length >= 35 ? [] : ['Fewer than 35 art requests compiled.']);
     return rows;
@@ -3232,13 +3233,13 @@ CREW-AWARE WRITING (the player drafts only 3 of the officers each run — never 
 - Any sentence that mentions a specific officer goes inside a crew block: [[kael: Kael warns ...]][[!kael: Astrogation warns ...]] ("!" = shown only when NOT aboard; "kael,jax:" = both aboard). Works in node text, choice labels, previews and beat text.
 - Choice trust: name officers explicitly (absent ones are skipped automatically) and use "_speaker": n for whoever is speaking. Write previews like "+10 {speakerShort} Trust • -8 Saba Trust" — absent officers' trust fragments are stripped automatically.
 - Choices that only make sense with someone aboard get requires:{aboard:[id]}; give a notAboard alternative when the scene would otherwise lose its option.
-- CREW CONFLICT (v3.10): in shared crises, add 2-4 extra options that only exist because a certain officer is aboard (requires:{aboard:[id]}, "voice":"id") or someone with a trait is aboard (requires:{trait:["Empathy"]}, "voice":"trait:Empathy", and write {by_Empathy} for that officer's short name). Write the label in their voice ("Kael: “Fuel first…”"). Each voiced option should please its officer and cost someone with the opposite instinct: fx.trust {kael:6, saba:-5} or fx.trustTrait {"Empathy":-5} (lands on every aboard officer with that trait). Kael is practical, Saba and Nephalia protect lives in front of them, SABLE-9 reasons in probabilities, Jax fixes things, Lyra flies too close, Orin listens and forgives, Rook solves things with force and keeps a ledger.
+- CREW CONFLICT (v3.10): in shared crises, add 2-4 extra options that only exist because a certain officer is aboard (requires:{aboard:[id]}, "voice":"id") or someone with a trait is aboard (requires:{trait:["Empathy"]}, "voice":"trait:Empathy", and write {by_Empathy} for that officer's short name). Write the label in their voice ("Kael: “Fuel first…”"). Each voiced option should please its officer and cost someone with the opposite instinct: fx.trust {kael:6, saba:-5} or fx.trustTrait {"Empathy":-5} (lands on every aboard officer with that trait). Kael is practical, Saba and Nephalia protect lives in front of them, CAIRN reasons in probabilities, Jax fixes things, Lyra flies too close, Orin listens and forgives, Rook solves things with force and keeps a ledger.
 - Lines that depend on an earlier choice go in a flag block: [[?flag_name: shown if set]] [[?!flag_name: shown if not set]]. Pay off old flags this way instead of leaving them unread.
 - Story pacing (v3.11): put story in mid-act scenes (cutscene trigger "story_beat" with act + atJump) instead of one long prologue; keep the prologue to about six beats. Show, don't tell: give important beats their own image (add an artRequests entry with category "scenes", a concrete visual prompt, and a "fallback" art id that already exists).
 - False endings (v3.11): a choice fx.falseEnding {id, cutscene, mode:'end'|'twist', title, text, log, logId, after, combat} plays a scene that looks like the finale, then either ends the run with a twist reveal (Black-Box rewind, +3 echoes the first time) or springs a trap and continues. Pair with a requires.logs option that lets the player avoid it next loop.
 - fx.removeCrew: id makes an officer leave for good (their cards leave the deck).
 - Neglect flags (v3.10.4): the game sets {id}_ignored and {id}_ignored_twice when the player lets an officer's talk request lapse, and neglected_<interiorNodeId> when a deck incident is left too long. React to them with [[?kael_ignored: …]] lines or requires.flags.
-- Purge Wave tools: fx.purgePush:n pushes the wave back n jumps (negative = it gains on you); fx.longJumps:n grants Long Jump charges. requires.minCredits gates options that cost credits.
+- Burn Line tools: fx.purgePush:n pushes the wave back n jumps (negative = it gains on you); fx.longJumps:n grants Long Jump charges. requires.minCredits gates options that cost credits.
 - requires may also use anyFlags:[...] (at least one was set), and logs:[...] / notLogs:[...]: Black-Box memory that survives Tachyon loops. A logs entry matches a fx.logId recorded earlier, or any archived log text containing that phrase. Use logs to reward players who remember a past timeline (e.g. a better option after a loop where they made the bad call). Give the log-granting choice "logId":"short_id" next to its "log" text.
 - Choice previews only show tangible costs (fuel, hull, souls, credits, morale, Combat). Trust, reputation, cards gained and story consequences are hidden from the player in-game, so never rely on the preview to explain a consequence.
 - Cutscene beats may use "speakerPool" instead of crewId; beats spoken by an officer who isn't aboard are skipped. Endings and act intros can add one conditional beat per officer (requires:{aboard:[id], minTrust:{id:65}}).
