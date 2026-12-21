@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 5 sb_i18n.js — v3.12.0 (game build 3.12.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 5 sb_i18n.js — v3.13.2 (game build 3.13.2, 2026-12-21)
+   v3.13.2: records whether the story translation file loaded (version, officer text) or failed (HTTP status) for the title-screen pill.
+   v3.12.1: officer bios and roles of any length are registered for translation (older saves show German bios).
    v3.12.0: NEW. Language selector (English / Deutsch). How it works:
      • The choice lives in localStorage 'sb_lang' and the page reloads when it changes (clean and predictable).
      • Story text comes from starbreaker_story_de.json, an overlay keyed by ids; anything missing stays English.
@@ -145,7 +147,7 @@
       const cur = target[k];
       if (typeof v === 'string') {
         if (typeof cur === 'string' && v.trim()) {
-          if (cur.length < 90) SB.addTranslation(cur, v);
+          if (cur.length < 90 || k === 'bio' || k === 'role') SB.addTranslation(cur, v);
           target[k] = v; stats.n++;
         }
       } else if (cur && typeof cur === 'object') mergeText(cur, v, stats);
@@ -175,10 +177,15 @@
       if (storyDE && SB.story) overlayStory(SB.story, storyDE);
       return res;
     };
+    /* v3.13.2: the title screen shows whether the story translation file actually loaded, and which version */
+    SB.storyLangStatus = { state: 'loading', file: `starbreaker_story_${lang}.json` };
+    const showStatus = () => { try { if (typeof SB.renderModulePills === 'function') SB.renderModulePills(); } catch (_) {} };
     fetch(`./starbreaker_story_${lang}.json?v=${encodeURIComponent(SB.BUILD || '')}`, { cache: 'no-store' })
-      .then(r => (r.ok ? r.json() : null))
+      .then(r => { if (!r.ok) { SB.storyLangStatus = { state: 'missing', file: SB.storyLangStatus.file, http: r.status }; showStatus(); return null; } return r.json(); })
       .then(j => {
         if (!j) return;
+        SB.storyLangStatus = { state: 'ok', file: SB.storyLangStatus.file, version: j.version || '?', crew: !!(j.crew && Object.values(j.crew).some(c => c && c.bio)) };
+        showStatus();
         storyDE = j;
         SB.storyLangPack = j;
         if (SB.story) {
@@ -188,7 +195,7 @@
           if (typeof SB.renderTitle === 'function' && !document.getElementById('screen-title').classList.contains('hidden')) SB.renderTitle();
         }
       })
-      .catch(() => {});
+      .catch(() => { if (SB.storyLangStatus && SB.storyLangStatus.state === 'loading') { SB.storyLangStatus = { state: 'missing', file: SB.storyLangStatus.file, http: 'error' }; showStatus(); } });
   }
 
   /* ---------------- data overlays ---------------- */

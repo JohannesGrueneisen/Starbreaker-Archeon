@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.13.1 (game build 3.13.1, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.13.2 (game build 3.13.2, 2026-12-21)
+   v3.13.2: title screen shows a STORY DE pill: whether starbreaker_story_de.json loaded, and its version, or that it is missing.
    v3.13.1: build bump for the German officer files (starbreaker_story_de.json).
    v3.13.0: story v7 (Quarantine): act names (The Cordon / Tessaly / The Border Gate), title intro, tutorial and tooltips; Purge Wave is now the Burn Line, Cryo-Souls are Sleepers, the Tachyon Box is Legacy and the Black-Box is the archive (runs, not loops); new indoor scene paintings (cs_qi_*) never show ships or planets.
    v3.12.1: officer dossier shows name, role, bio and traits in the current language even for runs saved in the other language.
@@ -1452,7 +1453,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.13.1',
+    BUILD: '3.13.2',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -2430,7 +2431,17 @@
         tag(!!this.Missions.READY, 'MISSIONS'),
         tag(this.storyLoaded, this.storyLoaded ? `STORY (${this.story.cutscenes ? this.story.cutscenes.length : 0} SCENES)` : 'STORY (BUILT-IN v3.2)'),
         tag(this.assets.loadedPack, this.assets.loadedPack ? `ASSETS (${this.assets.loadedCount})` : 'ASSETS (2x FALLBACK)')
-      ].join('');
+      ].join('') + this.langPill();
+    },
+
+    /* v3.13.2: in a translated language, show whether the story translation file loaded (and its version) */
+    langPill() {
+      const st = this.storyLangStatus;
+      if (!st || !this.lang || this.lang === 'en') return '';
+      const L = String(this.lang).toUpperCase();
+      if (st.state === 'ok') return `<span class="pill ok" data-tip="${st.file} • ${st.version}">✅ STORY ${L} (${st.version}${st.crew ? '' : ', NO OFFICER TEXT'})</span>`;
+      if (st.state === 'missing') return `<span class="pill warn" data-tip="${st.file} could not be loaded (HTTP ${st.http}). Upload it next to index.html with exactly this name.">⚠️ ${st.file} MISSING</span>`;
+      return `<span class="pill warn">⏳ STORY ${L}</span>`;
     },
 
     renderTitle() {
