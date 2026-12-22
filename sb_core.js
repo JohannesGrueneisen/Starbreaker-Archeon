@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.13.2 (game build 3.13.2, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+   v3.15.0: build bump.
+   v3.14.0: the Burn Line is now the Hunter Fleet (a Concord squadron following your drive trail), explained in the intro, tutorial, tooltips and map; cutscene lines with a speaker pool never drop (any officer aboard speaks).
    v3.13.2: title screen shows a STORY DE pill: whether starbreaker_story_de.json loaded, and its version, or that it is missing.
    v3.13.1: build bump for the German officer files (starbreaker_story_de.json).
    v3.13.0: story v7 (Quarantine): act names (The Cordon / Tessaly / The Border Gate), title intro, tutorial and tooltips; Purge Wave is now the Burn Line, Cryo-Souls are Sleepers, the Tachyon Box is Legacy and the Black-Box is the archive (runs, not loops); new indoor scene paintings (cs_qi_*) never show ships or planets.
@@ -221,7 +223,7 @@
       {
         id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62,
         traits: ['Tactics', 'Ordnance'],
-        prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Burn Line is closing from astern. Keep fuel in the tanks and keep our guns hot.',
+        prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Hunter Fleet is closing from astern. Keep fuel in the tanks and keep our guns hot.',
         appearance: { gender: 'Male', ethnicity: 'Mediterranean-descended Terran', age: '46', skinTone: 'Weathered olive', faceShape: 'Angular jaw, thin cheekbone scar', hair: 'Close-cropped iron-grey with silver temples', eyes: 'Steel-grey', attire: 'Charcoal Solarius Navy XO tunic with torn gold collar insignia' },
         portraits: { neutral: 'crew_kael_neutral', loyal: 'crew_kael_loyal', defiant: 'crew_kael_defiant' },
         bio: 'Former destroyer captain searching for Transport Ark-04, where his nine-year-old daughter Mira was manifested prior to the Dyson collapse.',
@@ -287,7 +289,7 @@
         id: 'cs_prologue', trigger: 'prologue', title: 'Prologue: The Solarius Exodus',
         beats: [
           { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'CAIRN (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
-          { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Burn Line is closing from astern. Keep fuel in the tanks and keep us moving.' },
+          { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Hunter Fleet is closing from astern. Keep fuel in the tanks and keep us moving.' },
           { chyron: 'LOWER DECK 14 // CRYO-VAULT 07', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'CRYO-MED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Talk with your officers between jumps, Commander. Out here in the dark, trust is the only bulkhead that truly holds.' }
         ]
       },
@@ -1059,7 +1061,8 @@
         let b = b0;
         /* speakerPool: first listed officer who is actually aboard delivers the line */
         if (Array.isArray(b.speakerPool) && aboardIds) {
-          const pick = b.speakerPool.map(cleanCrewId).find(id => aboardIds.includes(id));
+          /* v3.14: never drop the line (it often carries the scene's context); fall back to any officer aboard */
+          const pick = b.speakerPool.map(cleanCrewId).find(id => aboardIds.includes(id)) || aboardIds.find(id => id && id !== 'player');
           if (!pick) return;
           const off = runRef.crew.find(c => cleanCrewId(c.id) === pick);
           b = Object.assign({}, b, { crewId: pick, speaker: b.speaker && !/\{speaker/.test(b.speaker) ? b.speaker : (off.name || pick).toUpperCase() });
@@ -1378,10 +1381,10 @@
     slideIdx: 0,
     slides: [
       {
-        title: '1/5 • ASTROGATION STAR-WEB, FUEL & THE BURN LINE',
+        title: '1/5 • ASTROGATION STAR-WEB, FUEL & THE HUNTER FLEET',
         art: 'bg_act1',
         body: `You command a <strong>3-kilometer Flagship</strong> escorting <strong>1,200 Sleepers (🧬)</strong> across an interconnected Star-Web.<br><br>
-          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>☀️ Solar Charge (+2 ⛽)</strong>—but the crimson <strong>Burn Line (🚨)</strong> advances every cycle and WILL bombard &amp; ambush you if it catches up!<br>
+          • Every hyperdrive jump burns <strong>1 Hyper-Fuel (⛽)</strong>. Lateral detours into salvage pockets let you grab Derelicts &amp; Drydocks, OR you can <strong>☀️ Solar Charge (+2 ⛽)</strong>—but the crimson <strong>Hunter Fleet (🚨)</strong>, a Concord squadron following your drive trail, gets closer every cycle and WILL open fire if it catches you!<br>
           • Running out of Fuel forces a devastating <strong>Emergency Reactor Burn</strong> (-16 Hull, -140 Sleepers, -14% Morale &amp; Reactor Overheat cards).`
       },
       {
@@ -1453,7 +1456,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.13.2',
+    BUILD: '3.15.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,
@@ -2118,8 +2121,8 @@
         drBtn.setAttribute('data-action', 'drift-scavenge');
         drBtn.textContent = '☀️ SOLAR CHARGE (+2 ⛽)';
         drBtn.setAttribute('data-tip-title', '☀️ Solar Charge (+2 ⛽, +5 ❤️)');
-        drBtn.setAttribute('data-tip', 'Stop here and unfurl the solar sails. One cycle of collection charges +2 Fuel, and repair drones get time to weld +5 Hull. Stopping lets the Burn Line gain one step.');
-        drBtn.title = 'Unfurl the solar sails for one cycle: +2 Fuel, +5 Hull, but the Burn Line gains on you.';
+        drBtn.setAttribute('data-tip', 'Stop here and unfurl the solar sails. One cycle of collection charges +2 Fuel, and repair drones get time to weld +5 Hull. Stopping lets the Hunter Fleet gain one step.');
+        drBtn.title = 'Unfurl the solar sails for one cycle: +2 Fuel, +5 Hull, but the Hunter Fleet gains on you.';
         drBtn.addEventListener('pointerenter', () => { this.ui.hoverDrift = true; this.updateNodePreview(); });
         drBtn.addEventListener('pointerleave', () => { this.ui.hoverDrift = false; this.updateNodePreview(); });
         if (leftRow === row) row.insertBefore(drBtn, jumpBtn); else leftRow.appendChild(drBtn);
@@ -2130,7 +2133,7 @@
         lj.id = 'btn-long-jump';
         lj.setAttribute('data-action', 'toggle-long-jump');
         lj.setAttribute('data-tip-title', '⏭ Long Jump');
-        lj.setAttribute('data-tip', 'Skip a stop: jump straight to any star two jumps away for 2 ⛽. The Burn Line only advances one step, so it is the surest way to pull ahead of it. Limited charges per run — earn more with Tachyon upgrades and rare finds.');
+        lj.setAttribute('data-tip', 'Skip a stop: jump straight to any star two jumps away for 2 ⛽. The Hunter Fleet only advances one step, so it is the surest way to pull ahead of it. Limited charges per run — earn more with Tachyon upgrades and rare finds.');
         lj.style.display = 'none';
         leftRow.appendChild(lj);
       }
@@ -2785,7 +2788,7 @@
       }
 
       /* v3.10 HYPERLANES — a few long gold lanes that skip a column of stars (2 ⛽, the wave advances only one step).
-         They give real alternatives to the default ladder and a way to pull ahead of the Burn Line. */
+         They give real alternatives to the default ladder and a way to pull ahead of the Hunter Fleet. */
       const hyperPairs = [];
       {
         const CXh = L - 0.055, YSh = 1.25;
@@ -3137,7 +3140,7 @@
       { id: 'tx_cache',   icon: '💳', name: 'Archive Cache',    cost: 10,  desc: '+60 starting Credits every run.' },
       { id: 'tx_keel',    icon: '🛡', name: 'Reinforced Keel',    cost: 16,  desc: '+8 max Hull at the start of every run.' },
       { id: 'tx_skip',    icon: '⏭', name: 'Skip Drive', cost: 20, desc: 'Start each run with 1 Long Jump charge: leap two stars at once and skip a stop (or a wave catch).' },
-      { id: 'tx_ghost',   icon: '📡', name: 'Ghost Manifest',     cost: 24, desc: 'Forged patrol passes buy time: the Burn Line starts every act one step further behind you.' },
+      { id: 'tx_ghost',   icon: '📡', name: 'Ghost Manifest',     cost: 24, desc: 'Forged patrol passes buy time: the Hunter Fleet starts every act one step further behind you.' },
       { id: 'tx_salvage', icon: '🃏', name: 'Salvage Uplink',     cost: 24, desc: 'Post-battle salvage offers 4 cards to choose from instead of 3.' },
       { id: 'tx_nanite',  icon: '🔧', name: 'Nanite Weave',       cost: 28, desc: 'Repair 6 Hull after every Elite or Boss victory.' },
       { id: 'tx_tuned',   icon: '⬆', name: 'Pre-Tuned Arsenal',  cost: 30, desc: 'Start each run with 2 random starter cards already upgraded.' },
@@ -3238,7 +3241,7 @@
 
       const hullEl = document.getElementById('cv-hull');
       hullEl.textContent = `❤️ ${r.hull}/${r.maxHull}`;
-      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Burn Line and 0-fuel jumps damage it; at 0 the run ends. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with ☀️ Solar Charge (+5) and automatically after each boss (+25%).`);
+      hullEl.setAttribute('data-tip', `Your flagship's health: ${r.hull}/${r.maxHull}. Enemies, the Hunter Fleet and 0-fuel jumps damage it; at 0 the run ends. Repair at 🔧 Drydocks (+32%), Flagship Deck events, with ☀️ Solar Charge (+5) and automatically after each boss (+25%).`);
 
       const fuelEl = document.getElementById('cv-fuel');
       fuelEl.textContent = `⛽ ${r.fuel}`;
@@ -3249,13 +3252,13 @@
 
       const soulsEl = document.getElementById('cv-souls');
       soulsEl.textContent = `🧬 ${r.souls}`;
-      soulsEl.setAttribute('data-tip', `${r.souls} civilians asleep in your cryo-vaults — the people this journey is for, and your score. The Burn Line and 0-fuel jumps kill them; rescues on derelicts and in events add more. Your ending reports how many made it.`);
+      soulsEl.setAttribute('data-tip', `${r.souls} civilians asleep in your cryo-vaults — the people this journey is for, and your score. The Hunter Fleet and 0-fuel jumps kill them; rescues on derelicts and in events add more. Your ending reports how many made it.`);
       const morEl = document.getElementById('cv-morale');
       const morState = r.morale >= 75 ? 'INSPIRED' : r.morale <= 30 ? 'SHAKEN' : 'STEADY';
       morEl.textContent = `⚖️ ${r.morale}%${r.morale >= 75 ? ' ★' : r.morale <= 30 ? ' ⚠' : ''}`;
       morEl.className = `pill ${r.morale >= 75 ? 'ok' : r.morale <= 30 ? 'danger' : ''}`;
       morEl.setAttribute('data-tip-title', `Crew & Civilian Morale — ${morState}`);
-      morEl.setAttribute('data-tip', `How the crew and civilians are holding up (${r.morale}%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. Rises with mercy, shore leave at Drydocks and kind choices; falls when the Burn Line hits, on 0-fuel jumps and after harsh decisions.<div class="tt-kw">Faction reputation (at 25+ a faction joins your Elite & Boss fights): Syndicate ${r.factions.syndicate || 0} • Choir ${r.factions.choir || 0} • Free Fleet ${r.factions.navy || 0}</div>`);
+      morEl.setAttribute('data-tip', `How the crew and civilians are holding up (${r.morale}%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. Rises with mercy, shore leave at Drydocks and kind choices; falls when the Hunter Fleet hits, on 0-fuel jumps and after harsh decisions.<div class="tt-kw">Faction reputation (at 25+ a faction joins your Elite & Boss fights): Syndicate ${r.factions.syndicate || 0} • Choir ${r.factions.choir || 0} • Free Fleet ${r.factions.navy || 0}</div>`);
 
       const credEl = document.getElementById('cv-cred');
       credEl.textContent = `💳 ${r.credits}`;
@@ -3272,8 +3275,8 @@
       purgeEl.textContent = lead <= 0 ? `🚨 OVERTAKEN` : `🚨 +${lead}%`;
       purgeEl.className = `pill ${lead <= 12 ? 'danger pulse-alert' : 'warn'}`;
       purgeEl.setAttribute('data-tip', lead <= 0
-        ? `The Burn Line has caught you! Every star inside the red front costs -14 Hull, -160 Sleepers, -10% Morale and adds a Concord Hunter to the next fight. Jump forward now.`
-        : `The Burn Line — Starbreaker's fleet, burning its way outward and stopping every ship that leaves — is ${lead}% behind you. It moves forward every jump (faster on 0-fuel jumps). If it reaches your star: -14 Hull, -160 Sleepers, -10% Morale and an extra hunter. Detours and ☀️ Solar Charge let it catch up.`);
+        ? `The Hunter Fleet has caught you! Every star inside the red front costs -14 Hull, -160 Sleepers, -10% Morale and adds a Concord Hunter to the next fight. Jump forward now.`
+        : `The Hunter Fleet, a Concord squadron that Starbreaker sent after you, is following your drive trail ${lead}% behind you. It jumps every time you do (faster on 0-fuel jumps). If it catches you: -14 Hull, -160 Sleepers, -10% Morale and an extra hunter. Detours and ☀️ Solar Charge let it catch up.`);
 
       if (this.Missions && typeof this.Missions.renderShipCalls === 'function') { try { this.Missions.renderShipCalls(); } catch (e) { console.warn('ship calls', e); } }
       const cs = document.getElementById('convoy-crew-strip');
@@ -3330,7 +3333,7 @@
       return this.isHyperlane(r.curNodeId, targetId) ? 2 : 1;
     },
 
-    /* ===== v3.10 BURN LINE PACING — one source of truth for how far the wave moves =====
+    /* ===== v3.10 HUNTER FLEET PACING — one source of truth for how far the wave moves =====
        kind: 'jump' | 'zero' (jumping on empty tanks) | 'drift'. After the wave sweeps the convoy it stalls for one
        step while it re-acquires the target (r.purgeGrace) — the window to break away. peek=true previews without
        consuming that grace. */
@@ -3541,8 +3544,8 @@
         const willCatch = cur && (cur.nx <= purgeFrontAtY(nextPurge, cur.ny) + 0.008);
         box.innerHTML = `<strong style="color:var(--emerald);">☀️ SOLAR CHARGE AT ${(cur && cur.starName || 'CURRENT STAR').toUpperCase()}</strong> — Unfurl the solar sails: the sun's flare wind charges <strong>+2 ⛽ Fuel</strong> and drones weld <strong>+5 ❤️ Hull</strong> while you hold position for 1 cycle. ` +
           (willCatch
-            ? `<strong style="color:var(--red);">[🚨 DANGER: BURN LINE WILL OVERTAKE YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
-            : `<span style="color:var(--cyan);">[The Burn Line advances one step and stays astern.]</span>`);
+            ? `<strong style="color:var(--red);">[🚨 DANGER: HUNTER FLEET WILL CATCH YOU (-14 ❤️, -160 🧬 &amp; HUNTER AMBUSH!)]</strong>`
+            : `<span style="color:var(--cyan);">[The Hunter Fleet advances one step and stays astern.]</span>`);
         return;
       }
 
@@ -3555,7 +3558,7 @@
           const visited = r.visited.includes(sn.id);
           box.innerHTML = `<strong style="color:#e2e8f0;">🔭 SCOUTED: ${sm.icon} ${sn.starName} — ${sm.name}</strong> ` +
             `<span class="pill" style="font-size:10.5px;">${visited ? '✓ already visited' : hops === Infinity ? 'no route from here' : hops === 1 ? '1 jump away' : hops + ' jumps away'}</span>` +
-            (inPurgeNow ? ` <span class="pill danger" style="font-size:10.5px;">🚨 inside the Burn Line</span>` : '') +
+            (inPurgeNow ? ` <span class="pill danger" style="font-size:10.5px;">🚨 inside the Hunter Fleet</span>` : '') +
             `<br><span style="color:#cbd5e1;">${sm.desc}</span> <span style="color:var(--muted);">Tap a cyan star next to you to plot a jump.</span>`;
           btn.disabled = true;
           return;
@@ -3565,7 +3568,7 @@
         if (enc) {
           box.innerHTML = `<strong style="color:var(--gold);">⏸ PAUSED AT CURRENT STAR: ${enc.title || enc.kind.toUpperCase()}</strong> — Click <strong>${resBtn ? resBtn.textContent : 'RESUME'}</strong> to return, or select a connected star lane ahead.`;
         } else {
-          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Burn Line projection — or use <strong>☀️ SOLAR CHARGE (+2 ⛽)</strong> if fuel runs low.';
+          box.innerHTML = 'Select any connected cyan beacon in the Star-Web to preview threat telemetry &amp; Hunter Fleet projection — or use <strong>☀️ SOLAR CHARGE (+2 ⛽)</strong> if fuel runs low.';
         }
         btn.disabled = true;
         return;
@@ -3584,16 +3587,16 @@
         ? ` <strong style="color:var(--red);">[⚠️ 0-FUEL REACTOR OVERLOAD: -16 ❤️ HULL, -140 🧬 SLEEPERS, -14% MORALE &amp; +2 OVERHEAT CARDS!]</strong>`
         : '';
       const purgeWarn = willCatch
-        ? ` <strong style="color:var(--red);">[🚨 BURN LINE OVERTAKE: -14 ❤️ HULL, -160 🧬 SLEEPERS &amp; HUNTER INTERCEPT!]</strong>`
+        ? ` <strong style="color:var(--red);">[🚨 HUNTER FLEET OVERTAKE: -14 ❤️ HULL, -160 🧬 SLEEPERS &amp; HUNTER INTERCEPT!]</strong>`
         : '';
       const visNote = isVisited
-        ? ' <span style="color:#94a3b8;">(Secured Transit Waypoint — already cleared unless overtaken by Burn Line)</span>'
+        ? ' <span style="color:#94a3b8;">(Secured Transit Waypoint — already cleared unless overtaken by Hunter Fleet)</span>'
         : '';
 
       const laneNote = this.ui.longJump && (r.longJumps || 0) > 0
-        ? ' <span style="color:#fde68a;">[⏭ LONG JUMP: skips a stop; the Burn Line advances only one step.]</span>'
-        : this.isHyperlane(r.curNodeId, n.id) ? ' <span style="color:#fde68a;">[✦ HYPERLANE: skips a column of stars for 2 ⛽; the Burn Line advances only one step.]</span>' : '';
-      const graceNote = (r.purgeGrace || 0) > 0 ? ' <span style="color:#6ee7b7;">[The Burn Line is re-acquiring you — it won\'t advance on this jump. Break away!]</span>' : '';
+        ? ' <span style="color:#fde68a;">[⏭ LONG JUMP: skips a stop; the Hunter Fleet advances only one step.]</span>'
+        : this.isHyperlane(r.curNodeId, n.id) ? ' <span style="color:#fde68a;">[✦ HYPERLANE: skips a column of stars for 2 ⛽; the Hunter Fleet advances only one step.]</span>' : '';
+      const graceNote = (r.purgeGrace || 0) > 0 ? ' <span style="color:#6ee7b7;">[The Hunter Fleet is re-acquiring you — it won\'t advance on this jump. Break away!]</span>' : '';
       box.innerHTML = `<strong style="color:var(--gold);">${m.icon} ${(n.starName || 'STAR').toUpperCase()} — ${m.name.toUpperCase()}</strong>: ${isVisited ? 'Transit corridor open.' : m.desc}${visNote}${laneNote}${graceNote}${fuelWarn}${purgeWarn}`;
       btn.disabled = false;
       btn.className = r.fuel >= jCost ? 'btn-cyan' : 'btn-red pulse-alert';
@@ -3631,7 +3634,7 @@
       const toScreen = (nx, ny) => ({ x: padX + nx * spanW, y: padY + ny * spanH });
       this.drawMapFeatures(ctx, r.map, toScreen, w, h, spanW, spanH, tSec);
 
-      /* 1. Curved Burn Line Shockfront & Next-Cycle Projection Line */
+      /* 1. Curved Hunter Fleet Shockfront & Next-Cycle Projection Line */
       const pWave = typeof r.purgeWave === 'number' ? r.purgeWave : -0.14;
       if (pWave > -0.06) {
         ctx.save();
@@ -3665,7 +3668,7 @@
         ctx.fillStyle = '#fda4af';
         ctx.font = '800 10px -apple-system, sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('🚨 BURN LINE', Math.max(8, maxFx - 135), 18);
+        ctx.fillText('🚨 HUNTER FLEET', Math.max(8, maxFx - 135), 18);
         ctx.restore();
       }
 
@@ -3828,7 +3831,7 @@
       }
     },
 
-    /* HOLD POSITION TO REFINE +2 HYPER-FUEL WHILE THE BURN LINE ADVANCES */
+    /* HOLD POSITION TO REFINE +2 HYPER-FUEL WHILE THE HUNTER FLEET ADVANCES */
     driftAndScavenge() {
       const r = this.run;
       if (!r || !r.curNodeId) return;
@@ -3854,7 +3857,7 @@
         r.hull -= 14;
         r.souls = Math.max(0, r.souls - 160);
         r.morale = Math.max(5, r.morale - 10);
-        purgeMsg = `<div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;margin-top:8px;"><strong>🚨 OVERTAKEN BY BURN LINE!</strong> Long-range siege lances struck the convoy (-14 Hull, -160 Sleepers, -10% Morale) and a Concord Hunter detachment is locking onto our drives!</div>`;
+        purgeMsg = `<div class="kw-box" style="border-left-color:var(--red);color:#fecdd3;margin-top:8px;"><strong>🚨 CAUGHT BY THE HUNTER FLEET!</strong> The hunter squadron caught up and opened fire on the convoy (-14 Hull, -160 Sleepers, -10% Morale) and a Concord Hunter detachment is locking onto our drives!</div>`;
       }
 
       this.saveAll();
@@ -3895,7 +3898,7 @@
       this.openModal(`☀️ SOLAR CHARGE COMPLETE // ${(curNode && curNode.starName || 'SECTOR').toUpperCase()}`, `
         <div class="card-box" style="border-color:var(--emerald);">
           <strong style="color:var(--emerald);font-size:13px;">+2 ⛽ HYPER-FUEL REFINED${hullWeld > 0 ? ` • +${hullWeld} ❤️ HULL REPAIRED` : ''}</strong>
-          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">The sails charged the fuel cells while the Burn Line closed to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
+          <p style="font-size:12.5px;color:#cbd5e1;margin-top:6px;line-height:1.48;">The sails charged the fuel cells while the Hunter Fleet closed to <strong>${this.getPurgeLeadPercent(r)}%</strong> astern.</p>
         </div>
       `, `<span></span><button data-action="close-modal" class="btn-cyan">CONTINUE ASTROGATION →</button>`);
     },
@@ -3992,7 +3995,7 @@
       /* Sector Wardens can never be skipped as a "cleared" transit waypoint */
       if (node.type === 'boss') wasVisited = false;
 
-      /* Revisiting an already-cleared star: safe transit waypoint UNLESS overtaken by the Burn Line! */
+      /* Revisiting an already-cleared star: safe transit waypoint UNLESS overtaken by the Hunter Fleet! */
       if (wasVisited) {
         if (caughtByPurge && this.Combat && typeof this.Combat.startEncounter === 'function') {
           const ambushIds = r.act >= 2 ? ['e2_navy_frigate', 'dr_archon_node'] : ['e1_picket', 'dr_archon_node'];
@@ -4487,7 +4490,7 @@
           const isVis = r.visited.includes(hovered.id);
           const inPurge = hovered.nx <= purgeFrontAtY(r.purgeWave, hovered.ny) + 0.008;
           const hops = isCur || isVis ? 0 : this.hopsTo(hovered.id);
-          const status = inPurge ? '🚨 INSIDE THE BURN LINE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : hops === Infinity ? '🔒 NO ROUTE FROM HERE' : `🔭 ${hops} JUMPS AWAY (tap to scout)`;
+          const status = inPurge ? '🚨 HUNTER FLEET HERE' : isCur ? '📍 CURRENT LOCATION' : isReach ? '⚡ REACHABLE (CLICK TO LOCK)' : isVis ? '✓ CLEARED WAYPOINT' : hops === Infinity ? '🔒 NO ROUTE FROM HERE' : `🔭 ${hops} JUMPS AWAY (tap to scout)`;
           this.showTip(null, e.clientX, e.clientY, `${m.icon} ${hovered.starName} — ${m.name}`, `<strong>${status}</strong><br>${m.desc}`);
           convoyCv.style.cursor = (isReach || (isCur && r.activeEncounter)) ? 'pointer' : 'help';
         } else {
@@ -4812,7 +4815,7 @@
     'peek-convoy': () => {
       AudioEngine.playSfx('ui');
       const lead = SB.run ? SB.getPurgeLeadPercent(SB.run) : 0;
-      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Sleepers: ${SB.run ? SB.run.souls : 0} 🧬 • Burn Line Lead: ${lead > 0 ? '+' + lead + '%' : 'OVERTAKEN'}. Finish current engagement to plot next jump.</p>`);
+      SB.openModal('SECTOR CONVOY TELEMETRY', `<p style="font-size:12.5px;line-height:1.5;">Act ${SB.run ? SB.run.act : 1} • Fuel: ${SB.run ? SB.run.fuel : 0} ⛽ • Sleepers: ${SB.run ? SB.run.souls : 0} 🧬 • Lead over Hunters: ${lead > 0 ? '+' + lead + '%' : 'OVERTAKEN'}. Finish current engagement to plot next jump.</p>`);
     },
     'open-flagship': () => {
       if (SB.Missions && typeof SB.Missions.openFlagshipInterior === 'function') SB.Missions.openFlagshipInterior();

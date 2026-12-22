@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+   v3.15.0: Automated Flight Foundry description says what it launches (Viper, then Aegis, then Bomber) and where to see it.
+   v3.14.0: glossary: Hunter Fleet replaces the Burn Line, with what it is and how to outrun it.
    v3.13.0: glossary rewritten for story v7 (Burn Line, Sleepers, Clean Papers, Legacy Echoes, Starbreaker, archive, hunches); enemies are Concord blockade, Consortium security, Syndicate and Choir escorts (bosses VIGIL, LEDGER, STARBREAKER); renamed Concord/Consortium items and CAIRN cards.
    v3.12.0: syncStoryData calls SB.afterStorySync (German card text is applied after effects are parsed from English); glossary: engine zone 60%, Crippled at 12% Hull, Boarding explains scuttle risk; Boarding Grapples cripple at 18% and cut scuttle risk.
    v3.11.0: Plating renamed Shield Regen (🔋); card cost audit (Rolling Broadside 2⚡, Choir Beam 2⚡, Siege Torpedo 2⚡, Entropy Beam, Recovery Dock, Coolant Vent, Jax Scrap Rig trimmed); officer card offers rotate; Vanguard Deflector 8; glossary: Starbreaker, Threat rises, Solar Charge.
@@ -91,21 +93,21 @@
       'Enemy intent badge': 'The badge above each enemy says what it will do on its turn: ⚔ 12 = attack for 12 (x2 = twice), 🛡 = shields up, 🚀 = launches a drone.'
     } },
     { title: '🚀 Convoy & Resources (top bar on the Star Chart)', items: {
-      'Hull ❤️': 'Your flagship\'s health. Enemies, the Burn Line and 0-fuel jumps damage it. If it reaches 0 the run ends. Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Solar Charge (+5) and automatically (+25%) after each boss.',
+      'Hull ❤️': 'Your flagship\'s health. Enemies, the Hunter Fleet and 0-fuel jumps damage it. If it reaches 0 the run ends. Repair at 🔧 Drydocks (+32%), through Flagship Deck events, with repair cards, with Solar Charge (+5) and automatically (+25%) after each boss.',
       'Fuel ⛽': 'Every jump to a new star costs 1 Fuel. Jumping with 0 Fuel overloads the reactor: -16 Hull, -140 Sleepers, -14% Morale, -5 Trust with every officer and 2 Overheat cards in your next battle. Earn Fuel from Elites, bosses (+2), boarding, events and Solar Charge (+2).',
-      'Sleepers 🧬': 'The people asleep in your vault: tested-clean civilians you are carrying to Haven, plus anyone you rescue on the way (untested). The Burn Line and 0-fuel jumps kill them; rescues add more. Your ending tells you how many made it, so treat it as your score.',
-      'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Burn Line hits, on 0-fuel jumps and after harsh decisions.',
+      'Sleepers 🧬': 'The people asleep in your vault: tested-clean civilians you are carrying to Haven, plus anyone you rescue on the way (untested). The Hunter Fleet and 0-fuel jumps kill them; rescues add more. Your ending tells you how many made it, so treat it as your score.',
+      'Morale ⚖️': 'How the crew and civilians are holding up (0–100%). 75%+ = Inspired: draw +1 card at the start of every battle. 30% or less = Shaken: start every battle with 1 less ⚡ Energy. It rises with mercy, shore leave at Drydocks and kind choices, and falls when the Hunter Fleet hits, on 0-fuel jumps and after harsh decisions.',
       'Credits 💳': 'Money. Spend it at 🛒 Black Markets on cards, subsystems and fuel, or to remove cards you don\'t want. Earned from battles, boarding, salvage and events.',
       'Sector 🌌': 'Which Act you are in (1–3) and how far across that Act\'s star chart you have travelled. Beat the 👑 Sector Warden at the far end to move to the next Act.',
-      'Burn Line 🚨': 'Starbreaker\'s fleet, sterilising Solarius under the Cordon Law and burning its way outward one station at a time. Any ship leaving a sealed system is treated as a carrier, so it is hunting you. It advances every jump (faster on 0-fuel jumps); detours and Solar Charge let it gain, Hyperlanes and Long Jumps pull you ahead. If it reaches your star: -14 Hull, -160 Sleepers, -10% Morale and a Concord Hunter joins the next fight.',
+      'Hunter Fleet 🚨': 'When the Concord sealed Solarius, Starbreaker sent a hunter squadron after every ship that ran. One of them is following your drive trail: it jumps every time you jump. Each jump it gets a little closer (more on 0-fuel jumps); detours and Solar Charge let it gain, Hyperlanes and Long Jumps pull you ahead. If it catches you: -14 Hull, -160 Sleepers, -10% Morale and a Concord Hunter joins the next fight. The red line on the star chart shows how far it has come.',
       'Clean Papers': 'Certificates saying a ship\'s passengers scanned clean. Haven checks them at the border; the Concord checks the blood. The Syndicate sells forged ones, and the freighter that broke the blockade on Day -2 was flying on them.',
-      'Hyperlane ✦': 'A long gold lane on the star chart that skips over a column of stars. Costs 2 ⛽ instead of 1, but the Burn Line only advances one step — the best way to pull ahead of it on the map.',
-      'Long Jump ⏭': 'Skip a stop: jump to any star exactly two jumps away for 2 ⛽ while the Burn Line advances only one step. Limited charges per run: the ⏳ Skip Drive upgrade, a Skip Coil at some Black Markets, and a few salvaged jump cores.',
-      'Legacy Echoes ⏳': 'Earned every time a run ends: 1 per run, +2 per act reached, +1 per elite, +2 per boss, +5 for a victory. Spend them in ⏳ Legacy on the title screen for permanent upgrades: more fuel, hull, Long Jumps, a head start on the Burn Line and more. Most first runs end in failure; each one makes the next one stronger.',
+      'Hyperlane ✦': 'A long gold lane on the star chart that skips over a column of stars. Costs 2 ⛽ instead of 1, but the Hunter Fleet only advances one step — the best way to pull ahead of it on the map.',
+      'Long Jump ⏭': 'Skip a stop: jump to any star exactly two jumps away for 2 ⛽ while the Hunter Fleet advances only one step. Limited charges per run: the ⏳ Skip Drive upgrade, a Skip Coil at some Black Markets, and a few salvaged jump cores.',
+      'Legacy Echoes ⏳': 'Earned every time a run ends: 1 per run, +2 per act reached, +1 per elite, +2 per boss, +5 for a victory. Spend them in ⏳ Legacy on the title screen for permanent upgrades: more fuel, hull, Long Jumps, a head start on the Hunter Fleet and more. Most first runs end in failure; each one makes the next one stronger.',
       'Crew Voices 🗣': 'Some choices only appear because a particular officer (or someone with a particular trait) is aboard. Taking one sides with them, and an officer who sees it differently will remember. Different crews see different options in the same crisis.',
       'Starbreaker': 'The Concord\'s sterilisation dreadnought. Under the Cordon Law it burns any world with the Bloom on it, and it is burning Solarius now. It waits at the border gate, scanning every ship that tries to leave.',
       'Threat rises': 'Enemies get tougher the deeper you push into each act, and again in each new act. Rushing straight for the boss leaves you too weak for it: take detours, fight, upgrade and recruit to keep up.',
-      'Solar Charge ☀️': 'Stop for one cycle instead of jumping and unfurl the solar sails: you charge +2 Fuel while drones weld +5 Hull. The Burn Line gains on you while you sit still.',
+      'Solar Charge ☀️': 'Stop for one cycle instead of jumping and unfurl the solar sails: you charge +2 Fuel while drones weld +5 Hull. The Hunter Fleet gains on you while you sit still.',
       'Faction Reputation': 'Your standing with the Syndicate, the Choir and the Free Fleet. At 25+ a faction sends a ship to strike every enemy (12 damage) and shield you (+10) at the start of Elite and Boss battles. Showing mercy when boarding raises it; scuttling ships lowers it.'
     } },
     { title: '👥 Crew', items: {
@@ -137,7 +139,7 @@
       '🛒 Black Market': 'Buy cards, subsystems and fuel; remove cards you don\'t want.',
       '❓ Signal': 'A story event: a distress call, a discovery or a hard choice.',
       '👑 Sector Warden': 'The boss at the end of each Act. Beating it repairs 25% hull, gives +2 fuel and opens the next Act.',
-      'Lanes & Jumps': 'You can only jump along lit lanes to connected stars. Already-cleared stars can be crossed safely unless the Burn Line has reached them.'
+      'Lanes & Jumps': 'You can only jump along lit lanes to connected stars. Already-cleared stars can be crossed safely unless the Hunter Fleet has reached them.'
     } },
     { title: '🛸 Away Missions', items: {
       'Squad Integrity': 'Your boarding team\'s health. Risky orders cost Integrity; at 0 the team is evacuated (-7 Hull, -8% Morale, trust loss) but keeps what it found.',
@@ -709,8 +711,8 @@
     c_drone_foundry: {
       id: 'c_drone_foundry', name: 'Automated Flight Foundry', ship: 'sovereign', type: 'module', rarity: 'rare',
       cost: 2, target: 'self', art: 'card_carrier', mount: 'hangar_bay', sfx: 'hangar', vfx: 'buff',
-      fx: { autoCraftTurn: 1, exhaust: true }, desc: 'Start of each turn: automatically assemble & launch a random squadron craft. Single-Use.',
-      up: { cost: 1, fx: { autoCraftTurn: 1, exhaust: true }, desc: 'Start of each turn: automatically assemble & launch a random squadron craft. Single-Use.' }
+      fx: { autoCraftTurn: 1, exhaust: true }, desc: 'Start of each turn: launch 1 squadron craft (Viper, then Aegis, then Bomber). Shows as 🏭 in your status row. Single-Use.',
+      up: { cost: 1, fx: { autoCraftTurn: 1, exhaust: true }, desc: 'Start of each turn: launch 1 squadron craft (Viper, then Aegis, then Bomber). Shows as 🏭 in your status row. Single-Use.' }
     },
     c_ark_spinal: {
       id: 'c_ark_spinal', name: 'Mandible Convergence Beam', ship: 'sovereign', type: 'weapon', rarity: 'rare',
@@ -2036,7 +2038,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.13.0',
+    VERSION: '3.15.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

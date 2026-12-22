@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+   v3.15.0: auto-launch is visible: the Flight Foundry shows a 🏭 status icon with the next craft, and the bay pill, the 🛫 Automated Flight Deck panel and the squadron panel list every automatic launch; morale and launch text in German.
+   v3.14.0: hand cards show the cost badge on the visible left edge, effect icons on the art, and one short effect line (full text in the hold-to-inspect popup); Hunter Fleet ambush banner.
    v3.13.0: battle text for story v7: Burn Line ambush banner, faction names (Syndicate, Choir, Free Fleet, Concord), boarding and boss logs, victory screen.
    v3.12.0: engine-zone shots deal 60% damage; drives only fail at 12% Hull (18% with Grapples, +8% for cripple cards, which no longer disable a healthy ship); boarding has a scuttle risk that destroys the prize and damages you.
    v3.11.0: player low-left / enemies high-right so labels never overlap; every enemy shows a CORE reticle (escorts add WEAPONS); card cost badge keeps its ⚡; skipping salvage asks first; Shield Regen naming.
@@ -216,7 +218,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.13.0',
+    VERSION: '3.15.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -501,14 +503,14 @@
       try {
         this.showPhaseBanner(
           this.nodeType === 'boss' ? '👑 SECTOR WARDEN ENGAGEMENT' : this.nodeType === 'elite' ? '💀 ELITE HUNTER INTERCEPT' : '⚔️ TACTICAL ENGAGEMENT // TURN 1',
-          caughtByPurge ? '🚨 BURN LINE AMBUSH!' : '3KM HARDPOINT TELEMETRY ONLINE',
+          caughtByPurge ? '🚨 HUNTER FLEET AMBUSH!' : '3KM HARDPOINT TELEMETRY ONLINE',
           caughtByPurge ? '#f43f5e' : (this.nodeType === 'boss' ? '#fbbf24' : '#38bdf8')
         );
         await wait(340);
         const r = SB.run;
         if (!r || !this.active) return;
 
-        if (caughtByPurge) this.addPopup(220, 90, '🚨 BURN LINE HUNTER!', '#f43f5e');
+        if (caughtByPurge) this.addPopup(220, 90, '🚨 HUNTER FLEET HUNTER!', '#f43f5e');
         if (injectedOverheats > 0) this.addPopup(200, 114, `🔥 +${injectedOverheats} OVERHEAT (0-FUEL BURN)`, '#fb923c');
 
         if (r.subsystems.includes('cryo_capacitor')) { this.energy += 1; this.addPopup(150, 120, '+1⚡ CRYO', '#fbbf24'); }
@@ -1741,9 +1743,9 @@
 
       const mech = document.getElementById('cb-mech-pill');
       if (r.shipId === 'sovereign' || this.squadron.length > 0) {
-        mech.textContent = `🚀 ${this.squadron.length}/${this.maxBays}${this.wingFocus ? ' +' + this.wingFocus : ''}`;
+        mech.textContent = `🚀 ${this.squadron.length}/${this.maxBays}${this.wingFocus ? ' +' + this.wingFocus : ''}${this.player.autoCraftTurn > 0 ? ' 🏭' : ''}`;
         mech.setAttribute('data-tip-title', 'Carrier Squadron Bays');
-        mech.setAttribute('data-tip', `Orbiting autonomous craft (${this.squadron.length}/${this.maxBays}). Wing Focus: +${this.wingFocus}. Click for bay details.`);
+        mech.setAttribute('data-tip', `Orbiting autonomous craft (${this.squadron.length}/${this.maxBays}). Wing Focus: +${this.wingFocus}.${this.autoLaunchLines().length ? ' ' + this.autoLaunchLines().join(' ').replace(/<[^>]+>/g, '') : ''} Click for bay details.`);
       } else if (r.shipId === 'aeon' || this.stance !== 'neutral') {
         mech.textContent = `⚛️ ${this.stance.toUpperCase()}`;
         const stDef = this.stance === 'solar' ? SB.Data.KEYWORDS['Solar Flare']
@@ -1767,7 +1769,8 @@
       const pills = r.subsystems.map(sid => {
         const s = SB.Data.SUBSYSTEMS[sid];
         if (!s) return '';
-        const safeDesc = s.desc.split('"').join('&quot;');
+        let safeDesc = s.desc.split('"').join('&quot;');
+        if (sid === 'flight_uplink' && this.player.autoCraftTurn > 0) safeDesc += ' ' + this.autoLaunchLines().filter(l => l.startsWith('🏭')).join(' ').replace(/<[^>]+>/g, '');
         return `<span class="fx-ind" data-action="inspect-subsys" data-sub="${sid}" data-tip-title="${s.icon} ${s.name}" data-tip="${safeDesc}">${s.icon}</span>`;
       });
       /* v3.10.3: morale is always visible in battle, with its number */
@@ -1780,6 +1783,11 @@
       if (this.player.plating) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Shield Regen" data-val="${this.player.plating}" data-tip-title="🔋 Shield Regen +${this.player.plating}" data-tip="${SB.Data.KEYWORDS['Shield Regen']}">🔋+${this.player.plating}</span>`);
       if (this.player.evasion) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Evasion" data-val="${this.player.evasion}" data-tip-title="👻 Evasion (${this.player.evasion})" data-tip="${SB.Data.KEYWORDS['Evasion']}">👻${this.player.evasion}</span>`);
       if (this.player.thorns) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Thorns" data-val="${this.player.thorns}" data-tip-title="🌵 Thorns ${this.player.thorns}" data-tip="${SB.Data.KEYWORDS['Thorns']}">🌵${this.player.thorns}</span>`);
+      if (this.player.autoCraftTurn > 0) {
+        const nx = this.craftLabel(this.nextAutoCraft());
+        const de = SB.lang === 'de';
+        pills.push(`<span class="fx-ind buff" data-action="inspect-class-mech" data-tip-title="${de ? '🏭 Fluggießerei aktiv' : '🏭 Flight Foundry active'}" data-tip="${de ? `Startet für den Rest dieses Kampfes zu Beginn jedes Zuges 1 Staffelflugkörper (Viper, dann Aegis, dann Bomber). Nächster Zug: ${nx}.` : `Launches 1 squadron craft at the start of every turn for the rest of this battle (Viper, then Aegis, then Bomber). Next turn: ${nx}.`}">🏭${nx.split(' ')[0]}</span>`);
+      }
       if (this.wingFocus) pills.push(`<span class="fx-ind buff" data-action="inspect-kw" data-kw="Wing Focus" data-val="${this.wingFocus}" data-tip-title="🚀 Wing Focus +${this.wingFocus}" data-tip="${SB.Data.KEYWORDS['Wing Focus']}">🚀+${this.wingFocus}</span>`);
       if (this.player.exposed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Exposed" data-val="${this.player.exposed}" data-tip-title="🎯 Exposed (${this.player.exposed})" data-tip="${SB.Data.KEYWORDS['Exposed']}">🎯${this.player.exposed}</span>`);
       if (this.player.jammed) pills.push(`<span class="fx-ind debuff" data-action="inspect-kw" data-kw="Jammed" data-val="${this.player.jammed}" data-tip-title="📵 Jammed (${this.player.jammed})" data-tip="${SB.Data.KEYWORDS['Jammed']}">📵${this.player.jammed}</span>`);
@@ -1792,6 +1800,108 @@
       if (this.inspectedUid && this.isFriendlyInspect(this.inspectedUid)) this.renderFriendlyInspector(this.inspectedUid);
     },
 
+    /* v3.14.0: compact effect lines for cards in hand (one effect per line, left-aligned so they stay readable when
+       cards overlap). The full card text is still in the inspect pop-up. */
+    _onceWord() { return SB.lang === 'de' ? 'Einmalig' : 'Single-use'; },
+
+    /* v3.15: which craft the Flight Foundry launches next turn (it rotates Viper → Aegis → Bomber) */
+    nextAutoCraft() { const types = ['viper', 'aegis', 'bomber']; return types[(this.turn + 1) % types.length]; },
+    craftLabel(t) { return (SB.lang === 'de' ? { viper: '🛩 Viper-Jäger', aegis: '🛡 Aegis-Drohne', bomber: '💣 Ionenbomber' } : { viper: '🛩 Viper Fighter', aegis: '🛡 Aegis Drone', bomber: '💣 Ion Bomber' })[t] || t; },
+    /* v3.15: one list of everything that launches craft automatically (shown in the status row, bay pill and flight deck panel) */
+    autoLaunchLines() {
+      const L = [];
+      const r = SB.run;
+      const de = SB.lang === 'de';
+      if (r && r.subsystems.includes('flight_uplink')) L.push(de ? `🛫 Automatisches Flugdeck: startet in Zug 1 einen Viper-Jäger${this.turn > 1 ? ' (in diesem Kampf erledigt)' : ''}.` : `🛫 Automated Flight Deck: launches 1 Viper Fighter on turn 1${this.turn > 1 ? ' (done this battle)' : ''}.`);
+      if (this.player.autoCraftTurn > 0) L.push(de ? `🏭 Fluggießerei: startet zu Beginn jedes Zuges 1 Flugkörper. Nächster Zug: <strong>${this.craftLabel(this.nextAutoCraft())}</strong>.` : `🏭 Flight Foundry: launches 1 craft at the start of every turn. Next turn: <strong>${this.craftLabel(this.nextAutoCraft())}</strong>.`);
+      return L;
+    },
+
+    /* v3.14: up to three big effect icons down the card's left edge, the part that stays visible when cards overlap */
+    fxIcons(card, dynDmg, dynShd) {
+      const fx = card.fx || {};
+      const T = [];
+      const all = /ALL enemies|AoE|ALLE Feinde|Flächen/i.test(card.desc || '');
+      if (fx.dmg !== undefined) { const d = dynDmg !== null && dynDmg !== undefined ? dynDmg : fx.dmg; T.push(`⚔${d}${fx.hits > 1 ? '×' + fx.hits : ''}${all ? '✷' : ''}`); }
+      if (fx.shield !== undefined) { const sh = dynShd !== null && dynShd !== undefined ? dynShd : fx.shield; T.push(`🛡${sh}`); }
+      if (fx.heal) T.push(`✚${fx.heal}`);
+      if (fx.draw) T.push(`🃏${fx.draw}`);
+      if (fx.energy) T.push(`⚡${fx.energy}`);
+      if (fx.burn) T.push(`🔥${fx.burn}`);
+      if (fx.exposed) T.push(`🎯${fx.exposed}`);
+      if (fx.jammed) T.push(`📡${fx.jammed}`);
+      if (fx.evasion) T.push(`💨${fx.evasion}`);
+      if (fx.plating) T.push(`♻${fx.plating}`);
+      if (fx.launch) T.push(`🛫${Array.isArray(fx.launch) ? fx.launch.length : 1}`);
+      if (fx.power) T.push(`💪${fx.power}`);
+      if (fx.nextShield) T.push(`🛡${fx.nextShield}›`);
+      const once = fx.exhaust ? `<span class="fx-once" title="${this._onceWord()}">1×</span>` : '';
+      if (!T.length && !once) return '';
+      return `<div class="fx-icons">${T.slice(0, 3).map(t => `<span>${t}</span>`).join('')}${once}</div>`;
+    },
+
+    shortFx(card, dynDmg, dynShd) {
+      const de = SB.lang === 'de';
+      const W = de
+        ? { dmg: 'Schaden', all: 'alle', hull: 'Rumpf', draw: 'ziehe', exposed: 'Entblößt', jam: 'Gestört', burn: 'Brand', regen: 'Schildregen.', evade: 'Ausweichen',
+            cleanse: 'Debuffs weg', craft: 'Staffel', wing: 'Staffel feuert', cripple: 'Antrieb lähmen', power: 'Kraft', morale: 'Moral', breakS: 'Schilde brechen',
+            next: 'nächste Runde', once: 'Einmalig', thorns: 'Dornen', overheat: '+Überhitzung', perCard: '/Karte', perCraft: '/Staffel', bays: 'Hangarplätze',
+            focus: 'Staffelfokus', keepE: '⚡ behalten', returns: 'kehrt zurück', ifExposed: 'wenn Entblößt', solar: 'Sonnenflare', voidS: 'Leerschale', apex: 'Apex', exitS: 'Haltung verlassen',
+            dmgEqS: 'Schaden = Schilde', dblS: 'Schilde ×2', dblBurn: 'Brand ×2', flip: 'Haltung wechseln', recall: 'Staffel zurück', dart: 'Dart/Runde', craftTurn: 'Staffel/Runde' }
+        : { dmg: 'dmg', all: 'all', hull: 'Hull', draw: 'Draw', exposed: 'Exposed', jam: 'Jammed', burn: 'Burn', regen: 'Regen', evade: 'Evasion',
+            cleanse: 'Clear debuffs', craft: 'craft', wing: 'Wing fires', cripple: 'Cripple engines', power: 'Power', morale: 'Morale', breakS: 'Break shields',
+            next: 'next turn', once: 'Single-use', thorns: 'Thorns', overheat: '+Overheat', perCard: '/card', perCraft: '/craft', bays: 'bays',
+            focus: 'Wing Focus', keepE: 'Keep ⚡', returns: 'Returns', ifExposed: 'if Exposed', solar: 'Solar Flare', voidS: 'Void Shell', apex: 'Apex', exitS: 'Exit stance',
+            dmgEqS: 'Dmg = Shields', dblS: 'Shields ×2', dblBurn: 'Burn ×2', flip: 'Flip stance', recall: 'Recall craft', dart: 'Dart/turn', craftTurn: 'Craft/turn' };
+      const fx = card.fx || {};
+      const L = [];
+      const allEnemies = /ALL enemies|AoE|ALLE Feinde|Flächen/i.test(card.desc || '');
+      if (fx.stripShield) L.push(W.breakS);
+      if (fx.dmg !== undefined) {
+        const d = dynDmg !== null && dynDmg !== undefined ? dynDmg : fx.dmg;
+        L.push(`${d}${fx.hits > 1 ? '×' + fx.hits : ''} ${W.dmg}${allEnemies ? ' (' + W.all + ')' : ''}${fx.perCardPlayed ? ' +' + fx.perCardPlayed + W.perCard : ''}${fx.perCraftDmg ? ' +' + fx.perCraftDmg + W.perCraft : ''}`);
+      }
+      if (fx.powerMult) L.push(`${W.power} ×${fx.powerMult}`);
+      if (fx.exposed) L.push(`${fx.exposed} ${W.exposed}`);
+      if (fx.jammed) L.push(`${fx.jammed} ${W.jam}`);
+      if (fx.burn) L.push(`${fx.burn} ${W.burn}`);
+      if (fx.crippleEngines) L.push(W.cripple);
+      if (fx.shield !== undefined) {
+        const sh = dynShd !== null && dynShd !== undefined ? dynShd : fx.shield;
+        L.push(`+${sh} 🛡${fx.perCraftShield ? ' +' + fx.perCraftShield + W.perCraft : ''}`);
+      }
+      if (fx.nextShield) L.push(`+${fx.nextShield} 🛡 ${W.next}`);
+      if (fx.plating) L.push(`+${fx.plating} ${W.regen}`);
+      if (fx.evasion) L.push(`+${fx.evasion} ${W.evade}`);
+      if (fx.heal) L.push(`+${fx.heal} ${W.hull}`);
+      if (fx.selfHp) L.push(`-${fx.selfHp} ${W.hull}`);
+      if (fx.energy) L.push(`+${fx.energy}⚡`);
+      if (fx.energyOnExposed) L.push(`+${fx.energyOnExposed}⚡ ${W.ifExposed}`);
+      if (fx.draw) L.push(`${W.draw} ${fx.draw}`);
+      if (fx.cleanse) L.push(W.cleanse);
+      if (fx.launch) L.push(`+${Array.isArray(fx.launch) ? fx.launch.length : 1} ${W.craft}`);
+      if (fx.triggerWing) L.push(W.wing);
+      if (fx.wingFocus) L.push(`+${fx.wingFocus} ${W.focus}`);
+      if (fx.maxBays) L.push(`+${fx.maxBays} ${W.bays}`);
+      if (fx.autoCraftTurn) L.push(W.craftTurn);
+      if (fx.turnDart) L.push(W.dart);
+      if (fx.addHand) L.push(`+${Array.isArray(fx.addHand) ? fx.addHand.length : 1} Dart`);
+      if (fx.power) L.push(`+${fx.power} ${W.power}`);
+      if (fx.thorns) L.push(`${fx.thorns} ${W.thorns}`);
+      if (fx.retainEnergy) L.push(W.keepE);
+      if (fx.returnOnStance) L.push(W.returns);
+      if (fx.credits) L.push(`+${fx.credits}¢`);
+      if (fx.morale) L.push(`+${fx.morale}% ${W.morale}`);
+      const SP = { shield_slam: W.dmgEqS, double_shield: W.dblS, double_burn: W.dblBurn, flip_stance: W.flip, recall_craft: W.recall, exit_draw2: W.exitS,
+                   evasion_double: '×2 ' + W.evade, burn_refund: '+⚡ ' + W.burn, bomber_debuff: W.exposed + '+', void_jam: W.jam + ' (' + W.voidS + ')' };
+      if (fx.special && SP[fx.special]) L.push(SP[fx.special]);
+      const ST = { solar: W.solar, void: W.voidS, apex: W.apex, neutral: W.exitS };
+      if (fx.stance && ST[fx.stance]) L.push('→ ' + ST[fx.stance]);
+      if (fx.addDiscard) L.push(W.overheat);
+      if (fx.exhaust) L.push(W.once);
+      return L.length ? L : null;
+    },
+
     renderHand() {
       const dock = document.getElementById('zone4-hand');
       const r = SB.run;
@@ -1800,8 +1910,10 @@
       const n = this.hand.length;
       const vw = dock.clientWidth || window.innerWidth;
       const cardW = Math.min(118, Math.max(92, Math.floor((vw - 18) / Math.max(3.2, n * 0.72))));
-      const maxSpan = Math.min(vw - cardW - 14, (n - 1) * (cardW * 0.82));
-      const startX = (vw - cardW) / 2 - maxSpan / 2;
+      /* v3.14: leave room for the outer cards' tilt so the leftmost cost badge is never cut off by the screen edge */
+      const tiltPad = Math.round(cardW * 0.16) + 6;
+      const maxSpan = Math.max(0, Math.min(vw - cardW - tiltPad * 2, (n - 1) * (cardW * 0.82)));
+      const startX = Math.max(tiltPad, (vw - cardW) / 2 - maxSpan / 2);
       const stepX = n > 1 ? maxSpan / (n - 1) : 0;
 
       dock.innerHTML = this.hand.map((cid, idx) => {
@@ -1823,6 +1935,7 @@
         if (dynDmg !== null && card.fx.dmg !== undefined) desc = desc.replace(/\b\d+(\s+)(damage|dmg|Schaden)/i, (m, sp, w) => `${dynDmg}${sp}${w}`);
         if (dynShd !== null && card.fx.shield !== undefined) desc = desc.replace(/\+\d+(\s+)(Shields|Schilde)/i, (m, sp, w) => `+${dynShd}${sp}${w}`);
 
+        const shortLines = this.shortFx(card, dynDmg, dynShd);
         const mountShort = card.mount === 'dorsal_turret' ? '▲ DORSAL'
           : card.mount === 'ventral_turret' ? '▼ VENTRAL'
           : card.mount === 'dual_turret' ? '⇅ DUAL'
@@ -1840,13 +1953,16 @@
           style="width:${cardW}px;left:${left}px;top:${6 + Math.round(arcY)}px;z-index:${10 + idx};transform:rotate(${rot.toFixed(1)}deg);"
           data-rot="${rot.toFixed(1)}">
           <div class="hand-card-inner" style="${playable ? 'opacity:1;' : 'opacity:0.48;filter:saturate(0.45);'}">
+            <span class="card-cost" style="background:${orbColor};">${cost}</span>
             <div class="card-hdr">
-              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0;margin-right:3px;">${card.name}</span>
-              <span class="card-cost" style="background:${orbColor};">${cost}</span>
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0;">${card.name}</span>
             </div>
-            <img class="card-art" src="${img.src}" alt="${card.name}" draggable="false">
+            <div class="card-art-wrap">
+              <img class="card-art" src="${img.src}" alt="${card.name}" draggable="false">
+              ${this.fxIcons(card, dynDmg, dynShd)}
+            </div>
             <div class="card-type">${typeLabel}</div>
-            <div class="card-desc">${desc}</div>
+            ${shortLines ? `<div class="card-fx">${shortLines.filter(t => t !== this._onceWord()).join(' • ')}</div>` : `<div class="card-desc">${desc}</div>`}
           </div>
         </div>`;
       }).join('');
@@ -2065,9 +2181,10 @@
     isFriendlyInspect(uid) { return uid === 'player' || String(uid).indexOf('craft:') === 0; },
 
     moraleState(m) {
-      if (m >= 75) return { icon: '★', label: 'Inspired', cls: 'buff', effect: 'Inspired (75%+): you draw +1 extra card at the start of every battle.' };
-      if (m <= 30) return { icon: '⚠', label: 'Shaken', cls: 'debuff', effect: 'Shaken (30% or less): you start every battle with 1 less ⚡ Energy.' };
-      return { icon: '⚖️', label: 'Steady', cls: '', effect: `Steady: no bonus or penalty. Reach 75% for Inspired (+1 card each battle); at 30% or less the crew is Shaken (-1⚡ on turn 1).` };
+      const de = SB.lang === 'de';
+      if (m >= 75) return { icon: '★', label: de ? 'Begeistert' : 'Inspired', cls: 'buff', effect: de ? 'Begeistert (ab 75 %): Du ziehst zu Beginn jedes Kampfes +1 Karte.' : 'Inspired (75%+): you draw +1 extra card at the start of every battle.' };
+      if (m <= 30) return { icon: '⚠', label: de ? 'Erschüttert' : 'Shaken', cls: 'debuff', effect: de ? 'Erschüttert (30 % oder weniger): Du beginnst jeden Kampf mit 1 ⚡ Energie weniger.' : 'Shaken (30% or less): you start every battle with 1 less ⚡ Energy.' };
+      return { icon: '⚖️', label: de ? 'Stabil' : 'Steady', cls: '', effect: de ? 'Stabil: kein Bonus, keine Strafe. Ab 75 % ist die Crew Begeistert (+1 Karte pro Kampf); bei 30 % oder weniger Erschüttert (-1⚡ in Zug 1).' : `Steady: no bonus or penalty. Reach 75% for Inspired (+1 card each battle); at 30% or less the crew is Shaken (-1⚡ on turn 1).` };
     },
 
     statusLine(icon, kw, label, detail, val, bad) {
@@ -3039,7 +3156,8 @@
       'inspect-subsys': (b) => {
         const s = SB.Data.SUBSYSTEMS[b.getAttribute('data-sub')];
         if (!s) return;
-        SB.openModal(`FLAGSHIP SUBSYSTEM // ${s.name.toUpperCase()}`, `<p style="font-size:13px;line-height:1.5;">${s.icon} <strong>${s.name}</strong> — ${s.desc}</p>${SB.Data.renderKeywordBox(s.desc)}`);
+        const autoBox = (s.id === 'flight_uplink' && Combat.autoLaunchLines().length) ? `<div class="kw-box"><strong>Automated Launches this battle:</strong><br>${Combat.autoLaunchLines().join('<br>')}</div>` : '';
+        SB.openModal(`FLAGSHIP SUBSYSTEM // ${s.name.toUpperCase()}`, `<p style="font-size:13px;line-height:1.5;">${s.icon} <strong>${s.name}</strong> — ${s.desc}</p>${autoBox}${SB.Data.renderKeywordBox(s.desc)}`);
       },
       'inspect-kw': (b) => {
         const kw = b.getAttribute('data-kw');
@@ -3063,6 +3181,7 @@
           <div class="kw-box"><strong>Mounted Hull Hardware:</strong> Dorsal Turrets: ${dCount} • Ventral Turrets: ${vCount} • Spinal Lance: ${Combat.mounts.spinal ? '✅ BOLTED' : '—'} • Torpedo Shutters: ${Combat.mounts.torpedo ? '✅ BOLTED' : '—'} • Sliding Hangars: ${Combat.mounts.hangar ? '✅ ACTIVE' : '—'}</div>
           <div class="kw-box"><strong>Active Stance:</strong> ${Combat.stance.toUpperCase()} • <strong>Wing Focus:</strong> +${Combat.wingFocus}</div>
           <div class="kw-box"><strong>Orbiting Squadron (${Combat.squadron.length}/${Combat.maxBays}):</strong> ${sq}</div>
+          <div class="kw-box"><strong>Automated Launches:</strong> ${Combat.autoLaunchLines().length ? Combat.autoLaunchLines().join('<br>') : 'None. Cards and systems that launch craft by themselves show up here.'}</div>
         `);
       },
       'open-boarding': (b) => { SB.Audio.playSfx('ui'); Combat.boardingChoice = 'trophy'; Combat.openBoardingModal(b.getAttribute('data-uid')); },

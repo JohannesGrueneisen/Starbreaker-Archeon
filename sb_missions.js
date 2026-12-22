@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.13.0 (game build 3.13.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+   v3.15.0: every choice gets a conclusion: a choice without an outcome scene plays its result line (fx.result, or its archive log as a sentence) as a short scene; outcome scenes know which officer is speaking.
+   v3.14.0: talk and deck countdowns count moves (a jump or a Solar Charge stop), not jumps; a failed trait gamble always costs more Squad than the room's safe order, and every gamble shows its failure cost; Hunter Fleet wording.
    v3.13.0: choices accept anyFlagOrTrust (a flag, or an officer aboard with enough trust); flagship deck 04 is the Isolation Bay; Sleepers and Burn Line wording; false endings start a new run.
    v3.12.0: event intros with an interior painting play as interior scenes (no ship sprite).
    v3.11.0: away missions roll for success (trait match 80%, assist 68%, ⭐ double match 92% +50% salvage, no match 34%), extra search/treat options in every room, Clean Sweep bonus, two-officer explainer; false-ending runner; story scenes after jumps; removeCrew; new crew neglect lines.
@@ -152,7 +154,7 @@
       id: 'anom_refugee_skiff', type: 'anomaly', act: 1,
       title: 'DRIFTING SLEEPER BARGE "BELLWETHER"',
       sceneMode: 'space', artId: 'bg_act1', planet: null, speaker: 'saba', cinematicIntro: true,
-      text: 'Three hundred civilian sleeper pods drift on reserve batteries ahead of the Burn Line. Dr. Saba Venn requests fuel to tow their hull into formation; Cmdr. Kael warns the extra mass will tax our jump capacitors.',
+      text: 'Three hundred civilian sleeper pods drift on reserve batteries ahead of the Hunter Fleet. Dr. Saba Venn requests fuel to tow their hull into formation; Cmdr. Kael warns the extra mass will tax our jump capacitors.',
       choices: [
         {
           id: 'tow_pods', label: 'Transfer fuel cells and lock all 300 pods onto our tow grid',
@@ -708,7 +710,7 @@
       id: 'chat_orin_1b', type: 'crew_chat', crewId: 'orin', isFollowup: true,
       title: 'OBSERVATION BLISTER // HYMN AGAINST THE SILENCE',
       artId: 'deck_cryo', speaker: 'orin',
-      text: 'A faint smile touches his gaunt face. "Before I wore Choir crimson, I was an astrophysicist at Helios Array. When the first tachyon flare blinded me, I heard structure inside the chaos—so I joined the Choir hoping to understand it. Instead, they began worshipping extinction itself, sailing unshielded into the Burn Line. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
+      text: 'A faint smile touches his gaunt face. "Before I wore Choir crimson, I was an astrophysicist at Helios Array. When the first tachyon flare blinded me, I heard structure inside the chaos—so I joined the Choir hoping to understand it. Instead, they began worshipping extinction itself, sailing unshielded into the Hunter Fleet. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
       choices: [
         {
           id: 'tune_shields', label: '"Then teach our shield emitters your harmonic—help us carry the song out of here."',
@@ -886,7 +888,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.13.0',
+    VERSION: '3.15.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -998,7 +1000,7 @@
     purgeBannerHtml() {
       if (!this.caughtNotice) return '';
       return `<div class="kw-box" style="margin-bottom:10px;border-left-color:var(--red);background:rgba(88,12,32,0.55);color:#fecdd3;">
-        <strong>🚨 BURN LINE LANCE BARRAGE (-14 ❤️ HULL, -160 🧬 SLEEPERS):</strong> This star is inside the Burn Line! Resolve your business and jump forward out of the burn zone!
+        <strong>🚨 HUNTER FLEET BARRAGE (-14 ❤️ HULL, -160 🧬 SLEEPERS):</strong> The Hunter Fleet has reached this star! Resolve your business and jump forward before it catches you!
       </div>`;
     },
 
@@ -1288,11 +1290,11 @@
         });
         if (SB.Combat && SB.Combat.refreshDeckMounts) SB.Combat.refreshDeckMounts();
       }
-      /* v3.10: push the Burn Line back N jumps / gain Long Jump charges */
+      /* v3.10: push the Hunter Fleet back N jumps / gain Long Jump charges */
       if (fx.purgePush) {
         const step = ((SB.BALANCE && SB.BALANCE.purge && SB.BALANCE.purge.jump) || 0.104) / ((r.map && r.map.len) || 1);
         r.purgeWave = (typeof r.purgeWave === 'number' ? r.purgeWave : -0.14) - step * fx.purgePush;
-        summary.push(fx.purgePush > 0 ? `📡 Burn Line pushed back ${fx.purgePush} jump${fx.purgePush > 1 ? 's' : ''}` : `🚨 Burn Line surges ${-fx.purgePush} jump${fx.purgePush < -1 ? 's' : ''} closer`);
+        summary.push(fx.purgePush > 0 ? `📡 Hunter Fleet pushed back ${fx.purgePush} jump${fx.purgePush > 1 ? 's' : ''}` : `🚨 Hunter Fleet surges ${-fx.purgePush} jump${fx.purgePush < -1 ? 's' : ''} closer`);
       }
       if (fx.longJumps) {
         r.longJumps = Math.max(0, (r.longJumps || 0) + fx.longJumps);
@@ -1401,9 +1403,21 @@
       }
 
       const customSpec = fx.outcomeCutscene || fx.cutsceneBeats || fx.cutscene || fx.cutsceneId;
+      const resOfficer = fx._activeSpeakerId ? r.crew.find(c => cleanCid(c.id) === cleanCid(fx._activeSpeakerId)) : null;
+      const resCtx = { run: r, shipName: r.shipName, shipSprite: r.sprite, souls: r.souls, officer: resOfficer || null };
       if (customSpec) {
-        const beats = this.resolveCustomCutsceneBeats(customSpec, { run: r, shipName: r.shipName, shipSprite: r.sprite, souls: r.souls });
+        const beats = this.resolveCustomCutsceneBeats(customSpec, resCtx);
         if (beats.length) this.pendingCutsceneQueue.unshift(...beats);
+      } else if (!fx.triggerCombat && !fx.nextNodeId && !fx._noResult) {
+        /* v3.15: every choice gets a conclusion. A choice with no outcome scene shows its result line
+           (fx.result, or the archive log written as a sentence) as one short scene before the summary. */
+        const rawRes = fx.result || (fx.log ? String(fx.log).replace(/^[A-Z0-9][A-Z0-9 -]*:\s*/, '') : '');
+        if (rawRes) {
+          const beat = { chyron: fx._resultChyron ? String(fx._resultChyron) : 'WHAT HAPPENED', narrator: true, speaker: '', expression: 'neutral',
+            text: rawRes, bg: fx._resultBg || 'deck_bridge', sceneMode: fx._resultMode || 'interior', planet: null, shipSprite: null };
+          const beats = this.resolveCustomCutsceneBeats([beat], resCtx);
+          if (beats.length) this.pendingCutsceneQueue.unshift(...beats);
+        }
       }
 
       const logTxt = fx.log || fx.unlockArchiveEntry;
@@ -1540,7 +1554,7 @@
       return this.normalizeStoryNode({
         id: 'anom_quiet_sector', type: 'anomaly', sceneMode: 'space', artId: 'bg_act' + ((SB.run && SB.run.act) || 1),
         title: 'QUIET SECTOR // DEAD AIR',
-        text: 'Long-range sensors sweep an empty reach. No beacons, no wrecks, no hunters — just the slow crimson glow of the Burn Line on the aft scopes. For once, the convoy can breathe.',
+        text: 'Long-range sensors sweep an empty reach. No beacons, no wrecks, no hunters — just the slow crimson glow of the Hunter Fleet on the aft scopes. For once, the convoy can breathe.',
         choices: [
           { id: 'sweep', label: 'Run a slow salvage sweep of the debris drift.', preview: '+30 Credits', fx: { credits: 30 } },
           { id: 'rest', label: 'Stand down half the watch and let the crew sleep.', preview: '+8% Morale', fx: { morale: 8 } }
@@ -1638,7 +1652,7 @@
       SB.Audio.playSfx('confirm');
       r.flags['seen_' + ev.id] = true;
       const speakerOff = pickAboardOfficer(r, ev.speaker, '');
-      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: ev.id }, ch.fx || {});
+      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: ev.id, _resultChyron: ev.title, _resultBg: ev.artId, _resultMode: ev.sceneMode === 'space' ? 'space' : 'interior' }, ch.fx || {});
       const logSummary = this.applyEffects(fxWithSub);
       if (this.pendingFalseEnding) {
         const fe = this.pendingFalseEnding; this.pendingFalseEnding = null;
@@ -1872,6 +1886,15 @@
       return { ok: comboOk, by: L ? 'leader' : S ? 'support' : null, comboOk, match: L && S ? 'both' : L ? 'leader' : S ? 'support' : 'none' };
     },
 
+    /* v3.14: what a failed order costs. A failed gamble always costs more than the safe order in the same room,
+       so the safe order is never strictly worse than gambling and losing. */
+    awayFailDamage(act, room) {
+      const own = (act.fx && act.fx.squadDmg) || 0;
+      const safe = ((room && room.actions) || []).filter(a => a !== act && !a.trait && !a.requiresCombo && a.fx && !a.fx.stay)
+        .reduce((m, a) => Math.max(m, a.fx.squadDmg || 0), 0);
+      return Math.max(12, Math.round(own * 2 + 6), act.trait ? safe + 10 : 0);
+    },
+
     /* v3.11: success odds for an order. Deeper rooms and a hurt squad make everything harder. */
     awayChance(act, acc, aw) {
       const base = { free: 0.86, both: 0.92, leader: 0.8, support: 0.68, none: 0.34 }[acc.match] || 0.5;
@@ -2038,7 +2061,7 @@
             <strong>Leader</strong> — their traits count fully: an order that matches one of them succeeds about <strong>80%</strong> of the time.<br>
             <strong>Support</strong> (optional) — their traits count as an assist (<strong>~68%</strong>), and certain trait pairs unlock <strong>combo perks</strong>.<br>
             <strong>⭐ Double match</strong> — if <em>both</em> officers cover an order, it succeeds <strong>~92%</strong> of the time and pays <strong>+50% salvage</strong>.<br>
-            <strong>No match</strong> — you can still try anything, but it's a gamble (<strong>~34%</strong>). A failed order still gets the team through, but costs a lot more Squad Integrity and most of the reward.<br>
+            <strong>No match</strong> — you can still try anything, but it's a gamble (<strong>~34%</strong>). A failed order still gets the team through, but always costs more Squad Integrity than the room's safe order, and most of the reward. Each button shows its failure cost.<br>
             Odds drop the deeper you go and when the squad is hurt. Finish with <strong>80%+ integrity</strong> for a 🏅 Clean Sweep bonus (credits and a free card upgrade).
           </div>
         </details>
@@ -2099,7 +2122,7 @@
         const isSel = sel && sel.id === act.id;
         return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${enabled ? '' : 'disabled'}>
           <strong style="color:${isSel ? 'var(--gold)' : enabled ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} <span style="font-size:10.5px;color:${acc.match === 'both' ? '#fde68a' : acc.match === 'none' ? '#fca5a5' : acc.by === 'support' || act.requiresCombo ? '#6ee7b7' : 'inherit'};">${tag}</span></strong>
-          <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${SB.cleanPreview(act.preview)}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}</span>
+          <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${SB.cleanPreview(act.preview)}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}${enabled && pct < 100 ? ` <span style="color:#fca5a5;">• If it fails: -${this.awayFailDamage(act, room)}% Squad, little salvage</span>` : ''}</span>
         </button>`;
       }).join('');
 
@@ -2180,7 +2203,7 @@
         /* a failed order still gets you through — at a price, and with less to show for it */
         ['credits', 'souls', 'fuel', 'maxHull'].forEach(k => { if (fx[k] > 0) fx[k] = Math.floor(fx[k] * 0.3); });
         delete fx.addCard; delete fx.upgradeRandom;
-        fx.squadDmg = Math.max(12, Math.round((fx.squadDmg || 0) * 2 + 6));
+        fx.squadDmg = this.awayFailDamage(act, room);
         aw.lootLog.push(`✖ ${act.label.split(' ').slice(0, 3).join(' ')}… went wrong`);
       }
       if (fx.credits > 0 && pfx.creditMult !== 1) fx.credits = Math.round(fx.credits * pfx.creditMult);
@@ -2423,7 +2446,7 @@
         SB.saveAll();
         if (pick && SB.toast) {
           const off = r.crew.find(c => cleanCid(c.id) === pick);
-          if (off) setTimeout(() => SB.toast(`💬 <strong>${off.name}</strong> would like a word, Commander. They'll wait <strong>two jumps</strong>. <span style="opacity:.7">(tap 💬 on their crew badge or the call bar)</span>`, 6200), 900);
+          if (off) setTimeout(() => SB.toast(`💬 <strong>${off.name}</strong> would like a word, Commander. They'll wait <strong>two moves</strong> (each jump or Solar Charge stop is one move). <span style="opacity:.7">(tap 💬 on their crew badge or the call bar)</span>`, 6200), 900);
         }
       }
       return r.chatSlot.crewId;
@@ -2596,7 +2619,7 @@
         }
       }
       const sceneRoot = String(cc.node.id || '').replace(/([0-9])[a-z]$/, '$1');
-      const gained = this.applyEffects(Object.assign({ _sceneId: cc.node.isAmbient ? null : sceneRoot }, ch.fx || {}));
+      const gained = this.applyEffects(Object.assign({ _sceneId: cc.node.isAmbient ? null : sceneRoot, _activeSpeakerId: cc.crewId, _resultChyron: cc.node.title, _resultBg: cc.node.artId || cc.node.bg || 'deck_bridge', _resultMode: 'interior' }, ch.fx || {}));
       const nextId = ch.fx && ch.fx.nextNodeId;
 
       const afterCinema = () => {
@@ -2702,7 +2725,7 @@
           const pn = list.find(x => x && x.id === r.deckPending);
           const dk = this.deckKeyOf(pn);
           const dd = this.deckDefinitions().find(d => d.k === dk);
-          setTimeout(() => SB.toast(`⚠ <strong>Incident on ${dd ? dd.short : 'a deck'}</strong>. Someone needs a decision within <strong>3 jumps</strong>. <span style="opacity:.7">(🚀 DECKS)</span>`, 6200), 1500);
+          setTimeout(() => SB.toast(`⚠ <strong>Incident on ${dd ? dd.short : 'a deck'}</strong>. Someone needs a decision within <strong>3 moves</strong> (each jump or Solar Charge stop is one move). <span style="opacity:.7">(🚀 DECKS)</span>`, 6200), 1500);
         }
         return r.deckPending;
       }
@@ -2749,14 +2772,14 @@
       bar.style.display = 'flex';
       bar.innerHTML = calls.map(c => {
         const last = c.left <= 1;
-        const when = last ? 'LAST CHANCE — they give up if you jump' : `${c.left} jumps left`;
+        const when = last ? 'LAST CHANCE: gone after your next move' : `${c.left} moves left`;
         if (c.kind === 'chat') {
-          return `<div class="ship-call ${last ? 'last' : ''}" data-tip-title="💬 ${c.name} wants to talk" data-tip="Officers rarely ask. If you jump away ${c.left} more time${c.left > 1 ? 's' : ''} without talking, they'll stop waiting, lose trust in you, and remember it.">
+          return `<div class="ship-call ${last ? 'last' : ''}" data-tip-title="💬 ${c.name} wants to talk" data-tip="Officers rarely ask. Every jump or Solar Charge stop is one move. After ${c.left} more move${c.left > 1 ? 's' : ''} without talking, they'll stop waiting, lose trust in you, and remember it.">
             <span>💬 <strong>${c.name}</strong> wants a word • <em>${when}</em></span>
             <button data-action="talk-crew" data-crew="${c.crewId}" class="btn-gold">TALK</button></div>`;
         }
-        const harm = { bridge: 'morale and crew trust', cryo: 'sleepers in the vault', engineering: 'hull and fuel', hold00: 'the Burn Line gaining on you' }[c.deck] || 'the ship';
-        return `<div class="ship-call deck ${last ? 'last' : ''}" data-tip-title="⚠ ${c.label}: ${c.title}" data-tip="Someone on ${c.label} needs a decision. Leave it too long and it will cost you ${harm}.">
+        const harm = { bridge: 'morale and crew trust', cryo: 'sleepers in the vault', engineering: 'hull and fuel', hold00: 'time against the Hunter Fleet' }[c.deck] || 'the ship';
+        return `<div class="ship-call deck ${last ? 'last' : ''}" data-tip-title="⚠ ${c.label}: ${c.title}" data-tip="Someone on ${c.label} needs a decision. Every jump or Solar Charge stop is one move. Leave it too long and it will cost you ${harm}.">
           <span>⚠ <strong>${c.label}</strong>: ${c.title} • <em>${when}</em></span>
           <button data-action="open-flagship" class="btn-gold">GO TO DECK</button></div>`;
       }).join('');
@@ -2780,7 +2803,7 @@
       bridge: { chyron: 'BRIDGE DECK 01 // UNANSWERED', narr: "No one made the call, so everyone made their own. Two watch officers came to blows over the plot, and the night shift saw it.", fx: { morale: -8 }, crewTrust: -3, pool: ['kael', 'lyra', 'rook'] },
       cryo: { chyron: 'CRYO-VAULT 07 // POD BANK C', narr: "The coolant reroute was never signed off. Pod bank C warmed by four degrees before anyone noticed. Eighty sleepers didn't wake up.", fx: { souls: -80, morale: -4 }, pool: ['saba', 'nephalia', 'orin'] },
       engineering: { chyron: 'SPINAL FOUNDRY // COUPLING FAILURE', narr: "The coupling everyone kept flagging let go mid-jump. It tore a gash down the keel and vented a fuel cell.", fx: { hull: -10, fuel: -1 }, pool: ['jax', 'kael', 'rook'] },
-      hold00: { chyron: 'ISOLATION BAY // UNWATCHED', narr: "With no one on watch, someone in the isolation bay used the emergency beacon to call for help. Behind us, the Burn Line turned toward the signal.", fx: { purgePush: -1, morale: -5 }, pool: ['sable', 'orin', 'saba'] }
+      hold00: { chyron: 'ISOLATION BAY // UNWATCHED', narr: "With no one on watch, someone in the isolation bay used the emergency beacon to call for help. The Hunter Fleet heard it and turned toward the signal.", fx: { purgePush: -1, morale: -5 }, pool: ['sable', 'orin', 'saba'] }
     },
 
     /* Runs once per jump (idempotent), before the next encounter opens. */
@@ -3054,7 +3077,7 @@
       r.flags['done_' + quest.id] = true;
 
       const speakerOff = pickAboardOfficer(r, quest.speaker, dk);
-      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: String(quest.id).replace(/_[a-d]$/, '') }, ch.fx || {});
+      const fxWithSub = Object.assign({ _activeSpeakerId: speakerOff ? speakerOff.id : '', _sceneId: String(quest.id).replace(/_[a-d]$/, ''), _resultChyron: quest.title, _resultBg: quest.artId || quest.bg || 'deck_bridge', _resultMode: 'interior' }, ch.fx || {});
       this.applyEffects(fxWithSub);
       /* v3.8: deck incidents come one at a time — this one is resolved, the decks go quiet for a jump */
       if (r.deckPending === quest.id || !ch.fx || !ch.fx.nextNodeId) { r.deckPending = null; r.deckRest = 1; }
@@ -3108,7 +3131,7 @@
       } else if (tab === 'scrub') {
         body = `<div class="card-box" style="border-color:#f43f5e;">
           <strong style="color:#fda4af;font-size:13.5px;">📡 DRIVE SIGNATURE SCRUB</strong>
-          <p style="font-size:12.5px;color:#e2e8f0;margin-top:6px;">The yard crews re-tune your drive signature so the blockade loses your trail. <strong>The Burn Line falls back 2 jumps.</strong></p>
+          <p style="font-size:12.5px;color:#e2e8f0;margin-top:6px;">The yard crews re-tune your drive signature so the blockade loses your trail. <strong>The Hunter Fleet falls back 2 jumps.</strong></p>
         </div>`;
       } else {
         const selIdx = this.drydock.selCardIdx;
@@ -3195,10 +3218,10 @@
       const util = [
         { kind: 'fuel', id: 'fuel_pack', name: '⛽ +2 Hyper-Deuterium Fuel Cells', price: 42, desc: 'Adds +2 Hyper-Fuel for Convoy Star Chart jumps.', sold: false },
         { kind: 'purge', id: 'hull_purge', name: '🔥 Strip / Purge 1 Card From Deck', price: 60, desc: 'Permanently unbolts 1 selected card (and its weapon mount if last copy) from your Flagship Deck.', sold: false },
-        { kind: 'baffle', id: 'ion_baffle', name: '📡 Ion Baffle Burst', price: 55, desc: 'Scrambles the convoy\'s drive signature for a while. The Burn Line loses track of you and falls back one jump.', sold: false }
+        { kind: 'baffle', id: 'ion_baffle', name: '📡 Ion Baffle Burst', price: 55, desc: 'Scrambles the convoy\'s drive signature for a while. The Hunter Fleet loses your trail and falls back one jump.', sold: false }
       ];
       /* v3.10: a Long Jump charge is sometimes on the shelf (35%) */
-      if (Math.random() < 0.35) util.push({ kind: 'skip', id: 'skip_coil', name: '⏭ Skip Coil', price: 80, desc: 'One Long Jump charge: leap two stars at once from the star chart, skipping a stop (or a Burn Line catch).', sold: false });
+      if (Math.random() < 0.35) util.push({ kind: 'skip', id: 'skip_coil', name: '⏭ Skip Coil', price: 80, desc: 'One Long Jump charge: leap two stars at once from the star chart, skipping a stop (or a Hunter Fleet catch).', sold: false });
       this.market = { items: [...cards, ...subs, ...util], selIdx: -1, purgeCardIdx: -1 };
       this.setActiveEncounter('market', 'SYNDICATE BLACK MARKET');
       this.renderMarketModal();
@@ -3237,7 +3260,7 @@
 
       SB.openModal(`SYNDICATE BLACK MARKET ANCHORAGE (💳 ${r.credits} CR)`, `
         ${this.purgeBannerHtml()}
-        <div style="font-size:11px;color:#94a3b8;margin:-2px 0 8px;font-style:italic;">The anchorage broadcasts a bought Concord patrol pass. As far as the blockade is concerned it belongs here, so the Burn Line rolls past it. You don't have that luxury.</div>
+        <div style="font-size:11px;color:#94a3b8;margin:-2px 0 8px;font-style:italic;">The anchorage broadcasts a bought Concord patrol pass. As far as the blockade is concerned it belongs here, so the Hunter Fleet rolls past it. You don't have that luxury.</div>
         <div class="grid-2">
           ${mk.items.map((it, idx) => {
             const p = priceOf(it);

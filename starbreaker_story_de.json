@@ -1,5 +1,5 @@
 {
-  "version": "de-7",
+  "version": "de-7.2",
   "crew": {
     "kael": {
       "name": "Kmdt. Vance Kael",
@@ -16,7 +16,7 @@
     "sable": {
       "name": "CAIRN",
       "role": "Navigations-KI",
-      "prologueLine": "Kurs berechnet, {callsign}. Ich habe ihn elftausendmal überprüft. Kael teilt mir mit, das nenne man „sich Sorgen machen“.",
+      "prologueLine": "Kurs berechnet, {callsign}. Ich habe ihn mehrmals geprüft. Er stimmt.",
       "bio": "Die Navigationsintelligenz des Schiffs: ein gewöhnliches System mit trockener Stimme und exaktem Gedächtnis. Es plant die Sprünge, überwacht die Kryotelemetrie und führt jede medizinische Akte an Bord. Es lügt nicht, und es ist sehr schlecht darin, so zu tun, als hätte es etwas nicht bemerkt."
     },
     "jax": {
@@ -34,7 +34,7 @@
     "orin": {
       "name": "Kantor Orin Vane",
       "role": "Ehemaliger Akustiklauscher des Chors",
-      "prologueLine": "Ich kann die Sterne nicht sehen, Commander, aber ich kann den Tresor hören. Zwölfhundert Menschen, die sehr langsam atmen. Es ist eine Art Hymne.",
+      "prologueLine": "Ich kann die Sterne nicht sehen, Commander, aber ich kann den Tresor hören. Zwölfhundert Menschen, die sehr langsam atmen. Das beruhigt mich.",
       "bio": "Ein Kantor des Chors, der ein Hospiz für erblühte Träger leitete, in den letzten Wochen, wenn sie ihre eigenen Namen vergessen. Er verlor sein Augenlicht in einem Lampenfeuer in der Nacht, als die Quarantänetrupps seine Station versiegelten. Der Chor lehrt, dass die Kranken bis zuletzt Menschen sind. Er hat nie einen Grund gefunden, etwas anderes zu glauben."
     },
     "rook": {

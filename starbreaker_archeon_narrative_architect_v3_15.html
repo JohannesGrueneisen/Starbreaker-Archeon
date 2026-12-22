@@ -1,5 +1,7 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.13.0 (game build 3.13.0, 2026-12-21)
+<!-- STARBREAKER: ARCHEON — App 1 Narrative Architect — v3.15.0 (game build 3.15.0, 2026-12-21)
+     v3.15.0: co-author rule: every choice needs a conclusion (fx.result or an outcome scene).
+     v3.14.0: Hunter Fleet replaces the Burn Line (co-author rules and sample text); co-author style rule: plain sentences, no similes, every cutscene gives its context.
      v3.13.0: story v7 terms in the co-author rules and labels (Burn Line, Sleepers, CAIRN, Legacy); art catalog prompts for the Isolation Bay and the three act backdrops (The Cordon, Tessaly, The Border Gate).
      v3.12.0: 🇩🇪 Deutsch (DE) tab — German translation workbench for starbreaker_story_de.json (coverage per section, side-by-side EN/DE, token & marker checks, import / load from repo / export).
      v3.11.0: story_beat (mid-act) and false_ending cutscene triggers with their fields; co-author rules for pacing, show-don't-tell images, false endings, removeCrew.
@@ -13,7 +15,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.13.0 (App 1 of 3)</title>
+<title>STARBREAKER: ARCHEON // NARRATIVE ARCHITECT v3.15.0 (App 1 of 3)</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -680,7 +682,7 @@
         {
           id: 'kael', name: 'Cmdr. Vance Kael', role: 'Executive Tactical Officer', starter: true, trust: 62,
           traits: ['Tactics', 'Ordnance'],
-          prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Burn Line is closing from astern. Keep fuel in the tanks and keep our guns hot.',
+          prologueLine: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Hunter Fleet is closing from astern. Keep fuel in the tanks and keep our guns hot.',
           appearance: { gender: 'Male', ethnicity: 'Mediterranean-descended Terran', age: '46', skinTone: 'Weathered olive skin', faceShape: 'Angular jaw with a thin cheekbone scar', hair: 'Close-cropped iron-grey hair with silver temples', eyes: 'Steel-grey eyes', attire: 'Charcoal Solarius Navy XO tunic with torn gold collar insignia' },
           bio: 'Former destroyer captain searching every Rim transponder for Transport Ark-04, where his nine-year-old daughter Mira was manifested prior to the Dyson collapse.',
           cards: ['crew_kael_strike', 'crew_kael_brace']
@@ -905,7 +907,7 @@
           id: 'cs_prologue', trigger: 'prologue', title: 'Prologue: The Solarius Exodus',
           beats: [
             { chyron: '2384.11 // OUTER RIM EMERGENCE', speaker: 'CAIRN (ASTROGATION)', crewId: 'sable', expression: 'neutral', badge: 'TELEMETRY', sceneMode: 'space', bg: 'cutscene_exodus', planet: 'planet_act1', shipSprite: 'player', text: 'Solarius Dyson arrays are failing in cascade. Fleet Command blames an ARCHON-ZERO revolt, leaving hyper-fuel for barely twelve percent of civilian arks.' },
-            { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Archeon Burn Line is closing from astern. Keep fuel in the tanks and keep us moving.' },
+            { chyron: '{shipName} // BRIDGE DECK 01', speaker: 'CMDR. VANCE KAEL', crewId: 'kael', expression: 'neutral', badge: 'COMMAND', sceneMode: 'interior', bg: 'deck_bridge', planet: null, shipSprite: null, text: 'Hardpoints online, {callsign}. Twelve hundred sleepers are locked to our tow spine and the Hunter Fleet is closing from astern. Keep fuel in the tanks and keep us moving.' },
             { chyron: 'LOWER DECK 14 // CRYO-VAULT 07', speaker: 'DR. SABA VENN', crewId: 'saba', expression: 'neutral', badge: 'CRYO-MED', sceneMode: 'interior', bg: 'deck_cryo', planet: null, shipSprite: null, text: 'Talk with your officers between jumps, Commander. Out here in the dark, trust is the only bulkhead that truly holds.' }
           ]
         },
@@ -1274,7 +1276,7 @@
         {
           id: 'chat_orin_1b', type: 'crew_chat', crewId: 'orin', speaker: 'orin', minAct: 1, isFollowup: true,
           sceneMode: 'interior', artId: 'deck_cryo', title: 'OBSERVATION BLISTER // HYMN AGAINST SILENCE',
-          text: '"Before Choir crimson, I was a helioseismologist at Helios Array. When the Choir began worshipping extinction itself—sailing unshielded into the Burn Line—I walked out. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
+          text: '"Before Choir crimson, I was a helioseismologist at Helios Array. When the Choir began worshipping extinction itself—sailing unshielded toward the burning worlds—I walked out. There is nothing holy about silence, {callsign}. Music requires someone left alive to hear it."',
           choices: [
             { id: 'tune_shields', label: '"Then teach our shield emitters your harmonic—help us carry the song out of here."', preview: '+12 Orin Trust • Repair +10 Hull HP • +5% Morale', fx: { trust: { orin: 12 }, hull: 10, morale: 5, setFlags: { orin_bonded_1: true }, log: 'CREW-ORIN: Former Helios astrophysicist Orin Vane broke with the Choir\'s extinction cult to defend living arks.' } },
             { id: 'choir_codes', label: '"Use your Choir frequencies to help us parley with Choir patrols ahead."', preview: '+10 Orin Trust • +12 Choir Rep', fx: { trust: { orin: 10 }, rep: { choir: 12 }, setFlags: { orin_bonded_1: true } } }
@@ -1420,7 +1422,7 @@
           id: 'anom_refugee_skiff', type: 'anomaly', act: 1, minAct: 1,
           sceneMode: 'space', artId: 'bg_act1', planet: null, speaker: 'saba', cinematicIntro: true,
           title: 'DRIFTING SLEEPER BARGE "BELLWETHER"',
-          text: 'Three hundred civilian sleeper pods drift on reserve batteries ahead of the Burn Line. Dr. Saba requests fuel to tow their hull into formation; Kael warns the extra mass will tax our jump margin.',
+          text: 'Three hundred civilian sleeper pods drift on reserve batteries ahead of the Hunter Fleet. Dr. Saba requests fuel to tow their hull into formation; Kael warns the extra mass will tax our jump margin.',
           choices: [
             { id: 'tow_pods', label: 'Transfer fuel cells and lock all 300 pods onto our tow grid', preview: '-1 ⛽ Fuel • +300 🧬 Sleepers • +14 Saba Trust • +8% Morale', fx: { fuel: -1, souls: 300, morale: 8, trust: { saba: 14 } } },
             {
@@ -3239,7 +3241,9 @@ CREW-AWARE WRITING (the player drafts only 3 of the officers each run — never 
 - False endings (v3.11): a choice fx.falseEnding {id, cutscene, mode:'end'|'twist', title, text, log, logId, after, combat} plays a scene that looks like the finale, then either ends the run with a twist reveal (Black-Box rewind, +3 echoes the first time) or springs a trap and continues. Pair with a requires.logs option that lets the player avoid it next loop.
 - fx.removeCrew: id makes an officer leave for good (their cards leave the deck).
 - Neglect flags (v3.10.4): the game sets {id}_ignored and {id}_ignored_twice when the player lets an officer's talk request lapse, and neglected_<interiorNodeId> when a deck incident is left too long. React to them with [[?kael_ignored: …]] lines or requires.flags.
-- Burn Line tools: fx.purgePush:n pushes the wave back n jumps (negative = it gains on you); fx.longJumps:n grants Long Jump charges. requires.minCredits gates options that cost credits.
+- Every choice needs a conclusion. If a choice has no fx.outcomeCutscene, give it fx.result: one or two plain sentences saying what happened (the game plays it as a short scene). Never end a choice with only stat changes.
+- Writing style: plain, direct sentences. No similes or comparisons ("the way a surgeon...", "like a struck bell"), no quotable one-liners or aphorisms. Every cutscene must say who found what and why it matters; never drop a fact on the player without context.
+- Hunter Fleet tools (the Concord squadron following the player's drive trail): fx.purgePush:n makes it fall back n jumps (negative = it gains on you); fx.longJumps:n grants Long Jump charges. requires.minCredits gates options that cost credits.
 - requires may also use anyFlags:[...] (at least one was set), and logs:[...] / notLogs:[...]: Black-Box memory that survives Tachyon loops. A logs entry matches a fx.logId recorded earlier, or any archived log text containing that phrase. Use logs to reward players who remember a past timeline (e.g. a better option after a loop where they made the bad call). Give the log-granting choice "logId":"short_id" next to its "log" text.
 - Choice previews only show tangible costs (fuel, hull, souls, credits, morale, Combat). Trust, reputation, cards gained and story consequences are hidden from the player in-game, so never rely on the preview to explain a consequence.
 - Cutscene beats may use "speakerPool" instead of crewId; beats spoken by an officer who isn't aboard are skipped. Endings and act intros can add one conditional beat per officer (requires:{aboard:[id], minTrust:{id:65}}).

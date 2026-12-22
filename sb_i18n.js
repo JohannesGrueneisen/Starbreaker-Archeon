@@ -1,4 +1,6 @@
-/* STARBREAKER: ARCHEON — MODULE 5 sb_i18n.js — v3.13.2 (game build 3.13.2, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 5 sb_i18n.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+   v3.15.0: build bump.
+   v3.14.0: build bump.
    v3.13.2: records whether the story translation file loaded (version, officer text) or failed (HTTP status) for the title-screen pill.
    v3.12.1: officer bios and roles of any length are registered for translation (older saves show German bios).
    v3.12.0: NEW. Language selector (English / Deutsch). How it works:

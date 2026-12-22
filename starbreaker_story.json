@@ -1,5 +1,5 @@
 {
-  "version": "7.0",
+  "version": "7.2",
   "title": "Starbreaker: Archeon — The Solarius Exodus",
   "premise": "Three years ago, miners under Calder III broke into a sealed cave and let out a spore: the Bloom. Solarius hid it for two years, because the Concord's law says a world with the Bloom gets burned. Hiding it spread it. Now the Concord's dreadnought Starbreaker is burning Solarius, world by world. Your ship carries 1,200 people who tested clean, frozen in your hold, and the one world that promised to take them is on the far side of the blockade. Get them to Haven.",
   "crew": [
@@ -79,7 +79,7 @@
         "Synth-Link",
         "Astrogation"
       ],
-      "prologueLine": "Course plotted, {callsign}. I have checked it eleven thousand times. Kael informs me this is called worrying.",
+      "prologueLine": "Course plotted, {callsign}. I have checked it several times. It is correct.",
       "appearance": {
         "gender": "Androgynous Synthetic",
         "ethnicity": "Archon Series-9 Chassis",
@@ -178,7 +178,7 @@
         "Empathy",
         "Synth-Link"
       ],
-      "prologueLine": "I can't see the stars, Commander, but I can hear the vault. Twelve hundred people breathing very slowly. It's a kind of hymn.",
+      "prologueLine": "I can't see the stars, Commander, but I can hear the vault. Twelve hundred people breathing very slowly. I find it calming.",
       "appearance": {
         "gender": "Male",
         "ethnicity": "Northern European Deep-Array Colonist",
@@ -412,7 +412,7 @@
         "faceShape": "Sharp narrow face with a split lip",
         "attire": "Oversized Syndicate courier jacket patched with stolen transit codes"
       },
-      "bio": "Sells forged clean papers. Says it's the most honest job left in Solarius: the papers are fake, but the fear is real and so is the money. The freighter that broke the blockade two days before the burn order ran on Wren's papers. Wren knows it, and knows every smuggler's lane through the blockade.",
+      "bio": "Sells forged clean papers. Wren isn't proud of it, but it paid. The freighter that broke the blockade two days before the burn order ran on Wren's papers. Wren knows it, and knows every smuggler's lane through the blockade.",
       "prologueLine": "You need papers that say you're clean, {callsign}? Everybody does. That's the problem.",
       "recruitText": "Wren. I make papers. I can make the blockade's pickets look the other way for a bit. Don't ask what the last batch cost.",
       "evolveText": "I made us a certificate. True scans, real names, the forty marked as what they are. First honest paper I've ever made.",
@@ -2501,14 +2501,25 @@
           ]
         },
         {
-          "chyron": "BEHIND YOU",
+          "chyron": "BEHIND YOU // HUNTER FLEET",
           "speaker": "",
           "expression": "neutral",
           "bg": "cs_q_burn_line",
           "planet": null,
           "shipSprite": null,
-          "text": "Starbreaker's fleet is burning its way outward, one station at a time. The only route the blockade doesn't watch runs through Tessaly, the world the Concord lost to the Bloom eighty years ago.",
+          "text": "Starbreaker has sent a hunter squadron after every ship that ran. One of them is already following your drive trail. Every time you jump, it jumps after you. If it catches up, it opens fire. Keep moving.",
           "sceneMode": "interior",
+          "narrator": true
+        },
+        {
+          "chyron": "THE ROUTE",
+          "speaker": "",
+          "expression": "neutral",
+          "bg": "cutscene_exodus",
+          "planet": null,
+          "shipSprite": null,
+          "text": "The blockade watches every route out of Solarius but one: the route through Tessaly, the world the Concord lost to the Bloom eighty years ago. Nobody goes there.",
+          "sceneMode": "space",
           "narrator": true
         },
         {
@@ -2816,7 +2827,7 @@
           "bg": "cs_q_starbreaker",
           "planet": null,
           "shipSprite": null,
-          "text": "Commander. My grandmother was on the ship that carried the Bloom out of Tessaly. Two hundred refugees, and every one of them tested clean. A second world died.",
+          "text": "Commander. My grandmother was on the Mercy. You've seen the archive by now: two hundred refugees, every one tested clean, and Calvary burned anyway.",
           "sceneMode": "interior"
         },
         {
@@ -3121,7 +3132,7 @@
           "bg": "deck_cryo",
           "planet": null,
           "shipSprite": null,
-          "text": "Last night I dreamed about marigolds instead. You never once asked me to choose who was worth carrying. I think I finally believe we don't have to.",
+          "text": "You never once asked me to choose who was worth carrying. I think I finally believe we don't have to.",
           "sceneMode": "interior",
           "crewId": "saba"
         },
@@ -3151,7 +3162,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Since Ivo died, I have logged his absence as a fault in my maintenance record.",
+          "text": "Since Ivo died, I have kept flagging his missing maintenance logins as a fault.",
           "sceneMode": "interior",
           "crewId": "sable"
         },
@@ -3162,7 +3173,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "I ran a full diagnostic on it last night. It is not a fault. It is room. Ivo left me room, and this crew has been filling it.",
+          "text": "Last night I cleared the flag. He's gone. This crew is who I work with now.",
           "sceneMode": "interior",
           "crewId": "sable"
         },
@@ -3173,7 +3184,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "I have written my first directive that nobody gave me. It reads, in full: Stay.",
+          "text": "I have written my first order to myself: stay with this ship until the end.",
           "sceneMode": "interior",
           "crewId": "sable"
         }
@@ -3244,7 +3255,7 @@
           "bg": "deck_flight",
           "planet": null,
           "shipSprite": null,
-          "text": "I can fly without them now. I don't want to, but I can. She'd say that's the whole point of a wingman: you learn to fly the gap they leave.",
+          "text": "I can fly without them now. I don't want to, but I can. Mara would have wanted me to.",
           "sceneMode": "interior",
           "crewId": "lyra"
         },
@@ -3285,7 +3296,7 @@
           "bg": "deck_observation",
           "planet": null,
           "shipSprite": null,
-          "text": "Tonight I heard something else: twelve hundred sleepers breathing, and you, Commander, pacing the bridge at three in the morning. It's a song about people who intend to live.",
+          "text": "Tonight I listened to the vault instead: twelve hundred sleepers who are going to wake up somewhere safe.",
           "sceneMode": "interior",
           "crewId": "orin"
         },
@@ -3296,7 +3307,7 @@
           "bg": "deck_observation",
           "planet": null,
           "shipSprite": null,
-          "text": "Let me give the hull that chord. It's the only hymn I know that ends with everyone still alive.",
+          "text": "Let me tune the shields to it. I'd like to sing something for people who are going to live.",
           "sceneMode": "interior",
           "crewId": "orin"
         }
@@ -3326,7 +3337,7 @@
           "bg": "deck_armory",
           "planet": null,
           "shipSprite": null,
-          "text": "Never thought I'd live to see it balance. Not sure I deserved to. You don't get to choose what you deserve, though. Only what you do next.",
+          "text": "Never thought I'd see it balance. I'm not sure I deserved to.",
           "sceneMode": "interior",
           "crewId": "rook"
         },
@@ -3466,7 +3477,7 @@
           "bg": "deck_engineering",
           "planet": null,
           "shipSprite": null,
-          "text": "Same as the Consortium. Spend working people like spare gaskets whenever the gauges go red.",
+          "text": "Same as the Consortium. You spend working people whenever the gauges go red.",
           "sceneMode": "interior",
           "crewId": "jax"
         },
@@ -3507,7 +3518,7 @@
           "bg": "deck_flight",
           "planet": null,
           "shipSprite": null,
-          "text": "You're starting to fly like them, Commander. Don't expect heroics from my deck.",
+          "text": "You're starting to give the same orders they gave, Commander. Don't expect heroics from my deck.",
           "sceneMode": "interior",
           "crewId": "lyra"
         }
@@ -3526,7 +3537,7 @@
           "bg": "deck_observation",
           "planet": null,
           "shipSprite": null,
-          "text": "All I hear in the bulkheads now is the sound the Consortium made when it decided whose lives were acceptable losses. Arithmetic, and relief that it chose someone else.",
+          "text": "You're making the same choices the Consortium made: deciding whose lives are acceptable losses.",
           "sceneMode": "interior",
           "crewId": "orin"
         },
@@ -3556,7 +3567,7 @@
           "bg": "deck_armory",
           "planet": null,
           "shipSprite": null,
-          "text": "I signed on to a rescue ship. Turns out it's another quarantine squad with better manners.",
+          "text": "I signed on to a rescue ship. It's starting to look like another quarantine squad.",
           "sceneMode": "interior",
           "crewId": "rook"
         },
@@ -3567,7 +3578,7 @@
           "bg": "deck_armory",
           "planet": null,
           "shipSprite": null,
-          "text": "I've gone back to the red pen, Boss. Seemed more honest.",
+          "text": "I've gone back to the red pen, Boss.",
           "sceneMode": "interior",
           "crewId": "rook"
         }
@@ -4756,7 +4767,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Orin teaches the second version of the pilgrims' hymn to children now. Same notes, he tells them. Different direction.",
+          "text": "Orin teaches the wedding version of the pilgrims' hymn to children now.",
           "sceneMode": "interior",
           "narrator": true,
           "requires": {
@@ -6090,7 +6101,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Orin teaches the second version of the pilgrims' hymn to children now. Same notes, he tells them. Different direction.",
+          "text": "Orin teaches the wedding version of the pilgrims' hymn to children now.",
           "sceneMode": "interior",
           "narrator": true,
           "requires": {
@@ -7376,7 +7387,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Orin teaches the second version of the pilgrims' hymn to children now. Same notes, he tells them. Different direction.",
+          "text": "Orin teaches the wedding version of the pilgrims' hymn to children now.",
           "sceneMode": "interior",
           "narrator": true,
           "requires": {
@@ -8668,7 +8679,7 @@
           "bg": "deck_bridge",
           "planet": null,
           "shipSprite": null,
-          "text": "Orin teaches the second version of the pilgrims' hymn to children now. Same notes, he tells them. Different direction.",
+          "text": "Orin teaches the wedding version of the pilgrims' hymn to children now.",
           "sceneMode": "interior",
           "narrator": true,
           "requires": {
@@ -9101,7 +9112,7 @@
           "bg": "deck_lantern_alcove",
           "planet": null,
           "shipSprite": null,
-          "text": "I put out the lamps tonight. Every one. A vigil is a promise that someone is coming, and I've stopped believing it.",
+          "text": "I put out the lamps tonight. Every one. I've stopped believing anyone is coming for these people.",
           "sceneMode": "interior",
           "crewId": "nephalia"
         },
@@ -9143,7 +9154,7 @@
           "bg": "cs_q_deep_burning",
           "planet": null,
           "shipSprite": null,
-          "text": "Calder III. The mining towns over the Archeon Deep are burning. Starbreaker fires in long, careful lines, the way a surgeon cleans a wound.",
+          "text": "Calder III, the moon where the Bloom was found. Starbreaker is burning the mining towns above the Archeon Deep, one after another.",
           "sceneMode": "interior",
           "narrator": true
         },
@@ -9179,13 +9190,9 @@
           "bg": "cs_qi_report",
           "planet": null,
           "shipSprite": null,
-          "text": "A relay buoy had Consortium mail in its cache. This report is two years old. It calls the outbreak contained.",
+          "text": "On the way past an abandoned relay buoy, the ship copied its mail cache. One file is a two-year-old report from the Deepworks Consortium, the company that ran the mines on Calder III.",
           "sceneMode": "interior",
-          "speakerPool": [
-            "sable",
-            "tamsin",
-            "kael"
-          ]
+          "narrator": true
         },
         {
           "chyron": "ASTROGATION PIT // RELAY CACHE",
@@ -9194,9 +9201,24 @@
           "bg": "cs_qi_report",
           "planet": null,
           "shipSprite": null,
-          "text": "It is signed Dr. Hedda Varga. Under her signature someone else has written: Do not forward to the Concord.",
+          "text": "The report says the Bloom outbreak in the mines is contained and asks for no outside help. It is signed by the Consortium's chief medic, Dr. Hedda Varga. Under her signature someone else has written: Do not forward to the Concord.",
           "sceneMode": "interior",
           "narrator": true
+        },
+        {
+          "chyron": "ASTROGATION PIT // RELAY CACHE",
+          "speaker": "",
+          "expression": "neutral",
+          "bg": "cs_qi_report",
+          "planet": null,
+          "shipSprite": null,
+          "text": "So the Consortium knew two years ago and kept it from the Concord. Back then it was one mine. Now it's the whole system. If Varga is still alive, she knows who made that call.",
+          "sceneMode": "interior",
+          "speakerPool": [
+            "sable",
+            "tamsin",
+            "kael"
+          ]
         }
       ]
     },
@@ -9375,10 +9397,10 @@
           "chyron": "RELAY // SOLARIUS NEWS",
           "speaker": "",
           "expression": "neutral",
-          "bg": "cs_q_burn_line",
+          "bg": "cs_q_deep_burning",
           "planet": null,
           "shipSprite": null,
-          "text": "News from Solarius: Starbreaker has burned Meridian Station and the Belt yards. The Concord says the burn will be finished in forty days.",
+          "text": "News from home: Starbreaker has burned Meridian Station and the Belt yards. The Concord says Solarius will be finished in forty days.",
           "sceneMode": "interior",
           "narrator": true
         },
@@ -9434,7 +9456,7 @@
           "bg": "cs_q_starbreaker",
           "planet": null,
           "shipSprite": null,
-          "text": "Commander, I've read your manifest. I'm told your crew are decent people. So were my grandmother's. I'm going to scan your hold. You're going to let me, or you're going to make me burn it.",
+          "text": "Commander, I've read your manifest. My grandmother was on the Mercy. Everyone on that ship tested clean too. I'm going to scan your hold. You're going to let me, or you're going to make me burn it.",
           "sceneMode": "interior"
         },
         {
@@ -10049,7 +10071,8 @@
             "upgradeRandom": "weapon",
             "setFlags": {
               "kael_bonded_1": true
-            }
+            },
+            "result": "Kael nods slowly. “Every one of them. All right.”"
           }
         }
       ],
@@ -10065,7 +10088,7 @@
       "sceneMode": "interior",
       "artId": "deck_bridge",
       "title": "QUARTERS 01 // THE LAWFUL ORDER",
-      "text": "“Because I've seen what happens when frightened people stop following rules.” He says it without heat. “I was at Tharsis when the 9th Line split. Mutiny doesn't stop at the first good reason.” He studies you. “The Concord burned one world to save forty. I hate that law. I can't prove it's wrong.”",
+      "text": "“Because I've seen what happens when frightened people stop following rules.” “I was at Tharsis when the 9th Line split. Mutiny doesn't stop at the first good reason.” He studies you. “The Concord burned one world to save forty. I hate that law. I can't prove it's wrong.”",
       "choices": [
         {
           "id": "watch_me",
@@ -10093,7 +10116,8 @@
             "morale": 3,
             "setFlags": {
               "kael_bonded_1": true
-            }
+            },
+            "result": "Kael doesn't answer. He doesn't argue either."
           }
         }
       ],
@@ -10169,7 +10193,8 @@
             "morale": 6,
             "setFlags": {
               "kael_bonded_2": true
-            }
+            },
+            "result": "Kael almost smiles. “That's a lot of paperwork, Commander. I'm in.”"
           }
         },
         {
@@ -10183,7 +10208,8 @@
             "hull": 10,
             "setFlags": {
               "kael_bonded_2": true
-            }
+            },
+            "result": "Kael looks at the coat for a while. “Maybe,” he says. “I'll keep going.”"
           }
         }
       ],
@@ -10199,7 +10225,7 @@
       "sceneMode": "interior",
       "artId": "deck_engineering",
       "title": "OBSERVATION SLIT // PRE-SIGNED",
-      "text": "His jaw works. “The Consortium board. Clean papers signed before their scans were even taken. They were through the border three weeks before the blockade. The law I keep defending let them walk, and it's burning the miners who dug their ore.” He sets the slate down very carefully, as if it might break.",
+      "text": "His jaw works. “The Consortium board. Clean papers signed before their scans were even taken. They were through the border three weeks before the blockade. The law I keep defending let them walk, and it's burning the miners who dug their ore.” He puts the slate down.",
       "choices": [
         {
           "id": "who_you_are",
@@ -10213,7 +10239,8 @@
             "setFlags": {
               "kael_bonded_2": true,
               "kael_reckoned": true
-            }
+            },
+            "result": "Kael picks the slate back up. “Then that's who I'll be.”"
           }
         },
         {
@@ -10227,7 +10254,8 @@
             "upgradeRandom": "weapon",
             "setFlags": {
               "kael_bonded_2": true
-            }
+            },
+            "result": "Kael straightens up. “Yes, Commander.” He goes back to his station."
           }
         }
       ],
@@ -10299,7 +10327,7 @@
       "sceneMode": "interior",
       "artId": "deck_bridge",
       "title": "BRIDGE DECK 01 // THE STYLUS",
-      "text": "He takes a battered signature stylus from his breast pocket, the one he has signed every order with for twenty-four years, and puts it in your palm. “When you sign it, use mine. I want my name on the true version.”",
+      "text": "He takes his signature stylus from his breast pocket, the one he has signed every order with for twenty-four years, and gives it to you. “When you sign it, use mine. I want my name on the true version.”",
       "choices": [
         {
           "id": "pocket_pin",
@@ -10309,7 +10337,8 @@
             "trust": {
               "kael": 4
             },
-            "morale": 6
+            "morale": 6,
+            "result": "You close your hand around the stylus. Kael nods and goes back to his station."
           }
         }
       ],
@@ -10335,7 +10364,8 @@
             "trust": {
               "kael": 3
             },
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "Kael goes back to his station. The guns stay warm."
           }
         }
       ],
@@ -10361,7 +10391,8 @@
             "trust": {
               "kael": -8
             },
-            "morale": -4
+            "morale": -4,
+            "result": "Kael is quiet for a long time. “Don't decide things for me again,” he says. He stays by the pod."
           }
         },
         {
@@ -10374,7 +10405,8 @@
             },
             "setFlags": {
               "kael_cold": true
-            }
+            },
+            "result": "Kael stands up. “You had me on the guns,” he says. “You still do.” He leaves."
           }
         }
       ],
@@ -10395,7 +10427,7 @@
       "sceneMode": "interior",
       "artId": "deck_bridge",
       "title": "BRIDGE DECK 01 // WHAT’S LEFT",
-      "text": "He has shaved and pressed his tunic. He looks like a recruitment poster, and it frightens you more than anything he has said since Tessaly. “Mira is in a cold ward eighty light-hours behind us because the ship needed to be clean. I'm asking for the dorsal battery at the gate, Commander. I'm not going to be careful with it.”",
+      "text": "He has shaved and pressed his tunic. He hasn't slept, and he is very calm. “Mira is in a cold ward eighty light-hours behind us because the ship needed to be clean. I'm asking for the dorsal battery at the gate, Commander. I'm not going to be careful with it.”",
       "choices": [
         {
           "id": "live_hate",
@@ -10405,7 +10437,8 @@
             "trust": {
               "kael": 10
             },
-            "morale": 4
+            "morale": 4,
+            "result": "Kael looks at you for a long time. “I'll try,” he says. It isn't a promise, but it's close."
           }
         },
         {
@@ -10419,7 +10452,8 @@
             "addCard": "crew_kael_nothing_left",
             "setFlags": {
               "kael_unbound": true
-            }
+            },
+            "result": "Kael nods once and goes."
           }
         }
       ],
@@ -10440,7 +10474,7 @@
       "sceneMode": "interior",
       "artId": "deck_cryo",
       "title": "CRYO-VAULT 07 // COUNTING HEARTBEATS",
-      "text": "Blue frost-light falls on row after row of pods. Saba is sitting on a supply crate with a tin of tea gone cold, running a stylus down the manifest without writing anything. “When the bridge gets too loud I come down and count them. Twelve hundred. It's the only number this week that hasn't changed.”",
+      "text": "Blue frost-light falls on row after row of pods. Saba is sitting on a supply crate with a tin of tea gone cold, running a stylus down the manifest without writing anything. “When the bridge gets too loud I come down and count them. Twelve hundred. They're all still here.”",
       "choices": [
         {
           "id": "sit_saba",
@@ -10505,7 +10539,8 @@
             "morale": 4,
             "setFlags": {
               "saba_bonded_1": true
-            }
+            },
+            "result": "Saba looks at you. “I'll try,” she says. It's the first time she has said that."
           }
         }
       ],
@@ -10576,7 +10611,8 @@
             "souls": 60,
             "setFlags": {
               "saba_bonded_2": true
-            }
+            },
+            "result": "Saba smiles. “Marigolds. Linnea will hate that. Ade will love it.”"
           }
         },
         {
@@ -10590,7 +10626,8 @@
             "upgradeRandom": "system",
             "setFlags": {
               "saba_bonded_2": true
-            }
+            },
+            "result": "You and Saba spend two hours retuning the vault's cooling. The pods will hold longer now."
           }
         }
       ],
@@ -10620,7 +10657,8 @@
             "setFlags": {
               "saba_bonded_2": true,
               "saba_seen": true
-            }
+            },
+            "result": "Saba nods. She goes back to the vault."
           }
         }
       ],
@@ -10715,7 +10753,8 @@
             "trust": {
               "saba": 3
             },
-            "morale": 4
+            "morale": 4,
+            "result": "Saba goes to bed for the first time in three days."
           }
         }
       ],
@@ -10744,7 +10783,8 @@
             "morale": 6,
             "setFlags": {
               "saba_confessed": true
-            }
+            },
+            "result": "Saba nods. She puts the stylus down and looks very tired, and a little less alone."
           }
         }
       ],
@@ -10770,7 +10810,8 @@
             "trust": {
               "saba": 2
             },
-            "morale": -5
+            "morale": -5,
+            "result": "You sit with her on the deck until the watch changes. Neither of you says anything."
           }
         },
         {
@@ -10783,7 +10824,8 @@
             },
             "setFlags": {
               "saba_broken": true
-            }
+            },
+            "result": "Saba gets up and leaves you there in Row K."
           }
         }
       ],
@@ -10869,7 +10911,8 @@
             "morale": 4,
             "setFlags": {
               "sable_bonded_1": true
-            }
+            },
+            "result": "CAIRN is quiet. “I will think about that,” it says, and plays the clip once more."
           }
         }
       ],
@@ -10940,7 +10983,8 @@
             "hull": 8,
             "setFlags": {
               "sable_bonded_2": true
-            }
+            },
+            "result": "CAIRN's status light flickers. “Thank you, Commander. I will keep it.”"
           }
         },
         {
@@ -10954,7 +10998,8 @@
             "morale": 6,
             "setFlags": {
               "sable_bonded_2": true
-            }
+            },
+            "result": "“I will,” CAIRN says."
           }
         }
       ],
@@ -10970,7 +11015,7 @@
       "sceneMode": "interior",
       "artId": "deck_bridge",
       "title": "ASTROGATION PIT // A DIRECT QUESTION",
-      "text": "“Then I answer.” A silence of twelve milliseconds, which for CAIRN is a long time. “I would rather the answer came from you first. Truth that arrives in a records request looks like a confession. Truth that arrives in a hail looks like a choice.”",
+      "text": "“Then I answer.” A short pause. “I would rather they heard it from you first. If they find it in our records, it will look like we were hiding it. If you tell them, it won't.”",
       "choices": [
         {
           "id": "find_first",
@@ -11076,7 +11121,8 @@
             "trust": {
               "sable": 3
             },
-            "morale": 6
+            "morale": 6,
+            "result": "The whole mess raises their mugs. CAIRN logs that too."
           }
         }
       ],
@@ -11092,7 +11138,7 @@
       "sceneMode": "interior",
       "artId": "deck_hold00",
       "title": "ASTROGATION PIT // TWO GIFTS",
-      "text": "It is quiet for a while. “Ivo gave me a job. You are giving me a choice.” The screens dim one by one. “I did not know those were different gifts. I think I prefer yours.”",
+      "text": "“Ivo gave me a job. You are giving me a choice. Thank you.”",
       "choices": [
         {
           "id": "gift_end",
@@ -11101,7 +11147,8 @@
           "fx": {
             "trust": {
               "sable": 3
-            }
+            },
+            "result": "“I will,” CAIRN says."
           }
         }
       ],
@@ -11117,7 +11164,7 @@
       "sceneMode": "interior",
       "artId": "deck_hold00",
       "title": "ASTROGATION PIT // ELEVEN THOUSAND HOURS",
-      "text": "“I have searched for eleven thousand hours. Every other way involves a lie, and I cannot tell one.” Its status light brightens slightly. “But you wanted there to be another way. I have stored that alongside the coffee argument.”",
+      "text": "“I have looked. Every other way involves a lie, and I cannot tell one.” A pause. “I will keep looking, since you asked.”",
       "choices": [
         {
           "id": "hours_end",
@@ -11127,7 +11174,8 @@
             "trust": {
               "sable": 2
             },
-            "fuel": 1
+            "fuel": 1,
+            "result": "“I will,” CAIRN says."
           }
         }
       ],
@@ -11198,7 +11246,8 @@
             "upgradeRandom": "any",
             "setFlags": {
               "jax_bonded_1": true
-            }
+            },
+            "result": "You and Jax brace the ribs until the end of the shift. He talks about his crew the whole time, one name at a time."
           }
         }
       ],
@@ -11259,7 +11308,8 @@
             "morale": 5,
             "setFlags": {
               "jax_bonded_2": true
-            }
+            },
+            "result": "The lid goes up on the bridge bulkhead. Jax loads the rods. The reactor runs hotter and cleaner after that."
           }
         },
         {
@@ -11303,7 +11353,8 @@
             "addCard": "crew_jax_fly_her_far",
             "setFlags": {
               "jax_bonded_3": true
-            }
+            },
+            "result": "Jax puts both hands on the rib. “She'll fly far,” he says."
           }
         },
         {
@@ -11318,7 +11369,8 @@
             "addCard": "crew_jax_fly_her_far",
             "setFlags": {
               "jax_bonded_3": true
-            }
+            },
+            "result": "Jax looks at you for a moment, then nods. “Rated, then. I'll make rated count.”"
           }
         }
       ],
@@ -11393,7 +11445,8 @@
             "morale": 5,
             "setFlags": {
               "lyra_bonded_1": true
-            }
+            },
+            "result": "The deck crew paints the emblem that night. Lyra stands under it for a long time."
           }
         }
       ],
@@ -11434,7 +11487,8 @@
             "morale": 3,
             "setFlags": {
               "lyra_bonded_2": true
-            }
+            },
+            "result": "Lyra hands the drive to CAIRN and goes to her Viper."
           },
           "requires": {
             "aboard": [
@@ -11637,7 +11691,8 @@
             "trust": {
               "lyra": 3
             },
-            "morale": 4
+            "morale": 4,
+            "result": "Lyra launches. Every ship on the border band clears her a lane."
           }
         }
       ],
@@ -11663,7 +11718,8 @@
             "trust": {
               "lyra": 4
             },
-            "morale": 6
+            "morale": 6,
+            "result": "You hang the message from your chair. Lyra sees it there every time she reports."
           }
         }
       ],
@@ -11678,7 +11734,7 @@
       "isFollowup": false,
       "sceneMode": "interior",
       "artId": "deck_observation",
-      "title": "OBSERVATION BLISTER // THE SOUND OF THE VAULT",
+      "title": "OBSERVATION BLISTER // LISTENING TO THE VAULT",
       "text": "Orin is standing at the blister glass with his sightless eyes turned outward. The brass hearing leads at his temples pick up the hull's vibrations and turn them into a low hum. “Don't worry, Commander. I can't see the burn. I can hear the vault, though. Twelve hundred people breathing very slowly.”",
       "choices": [
         {
@@ -11736,7 +11792,8 @@
             },
             "setFlags": {
               "orin_bonded_1": true
-            }
+            },
+            "result": "Orin nods. “They'll answer me. Most of them.” He starts tuning the comms deck."
           }
         }
       ],
@@ -11794,7 +11851,7 @@
       "sceneMode": "interior",
       "artId": "deck_observation",
       "title": "OBSERVATION BLISTER // F-MINOR",
-      "text": "“Do you know what this ship sounds like? F-minor. Twelve hundred sleepers breathing nine times a minute, and the watch crews' boots keeping time over them.” He smiles slightly. “I keep listening for the note I'm responsible for. I can't find it. That's what frightens me.”",
+      "text": "“I can hear every pod in the vault from here. Twelve hundred people, nine breaths a minute.” He smiles slightly. “And I keep thinking about how many more there could have been if I had reported those fevers.”",
       "choices": [
         {
           "id": "between_us",
@@ -11806,7 +11863,8 @@
             },
             "setFlags": {
               "orin_bonded_2": true
-            }
+            },
+            "result": "Orin nods. “Thank you, Commander.”"
           }
         },
         {
@@ -11869,7 +11927,8 @@
             "setFlags": {
               "orin_bonded_3": true,
               "orin_sings": true
-            }
+            },
+            "result": "CAIRN agrees to carry the hymn. Orin will sing it into a microphone, and his leads will stay in one piece."
           },
           "requires": {
             "flags": [
@@ -11953,7 +12012,8 @@
             "hull": 8,
             "setFlags": {
               "rook_bonded_1": true
-            }
+            },
+            "result": "Rook reinforces every grapple on the ship. Boarding actions will go cleaner now."
           }
         }
       ],
@@ -12014,7 +12074,8 @@
             "upgradeRandom": "weapon",
             "setFlags": {
               "rook_bonded_2": true
-            }
+            },
+            "result": "Rook writes it on the armory door in blue paint. Rule Number One is standing orders."
           }
         },
         {
@@ -12027,7 +12088,8 @@
             },
             "setFlags": {
               "rook_bonded_2": true
-            }
+            },
+            "result": "Rook closes the ledger. “Someday,” he says."
           }
         }
       ],
@@ -12056,7 +12118,8 @@
             "addCard": "crew_rook_blue_ink",
             "setFlags": {
               "rook_bonded_3": true
-            }
+            },
+            "result": "You write it. Rook reads it twice and closes the ledger."
           }
         },
         {
@@ -12071,7 +12134,8 @@
             "addCard": "crew_rook_blue_ink",
             "setFlags": {
               "rook_bonded_3": true
-            }
+            },
+            "result": "Rook takes the pen back. “Deal, Boss.”"
           }
         }
       ],
@@ -12105,7 +12169,8 @@
             },
             "setFlags": {
               "jax_kael_feud": true
-            }
+            },
+            "result": "Kael hands over the fire-control table without a word. Jax goes back to the stencil and keeps scrubbing until it's gone."
           }
         },
         {
@@ -12119,7 +12184,8 @@
             },
             "setFlags": {
               "jax_kael_feud": true
-            }
+            },
+            "result": "Jax drops the rag in the bucket. “Sure. Orders.” He doesn't speak to either of you for the rest of the shift."
           }
         },
         {
@@ -12206,7 +12272,8 @@
               "jax": 8,
               "kael": -6
             },
-            "maxHull": 5
+            "maxHull": 5,
+            "result": "Kael stares at the weld for a long moment, then walks back to the bridge. The shields get the power."
           }
         },
         {
@@ -12218,7 +12285,8 @@
               "jax": -10,
               "kael": 6
             },
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "Jax cuts his own weld and doesn't look at anyone while he does it. The guns get the power."
           }
         },
         {
@@ -12230,7 +12298,8 @@
               "jax": 3,
               "kael": 3
             },
-            "morale": 4
+            "morale": 4,
+            "result": "They shake hands, badly. Jax splits the channel between guns and shields, and Kael pretends he thought of it."
           }
         }
       ],
@@ -12319,7 +12388,8 @@
             "addCard": "cross_two_hands",
             "setFlags": {
               "rook_nephalia_reconciled": true
-            }
+            },
+            "result": "You leave them in the Alcove. Rook's ledger stays on the altar for the rest of the trip."
           }
         }
       ],
@@ -12379,7 +12449,8 @@
               "nephalia": 6
             },
             "morale": 8,
-            "maxHull": 4
+            "maxHull": 4,
+            "result": "Rook and Nephalia suit up side by side. The breach team checks each other's seals twice and goes to stations together."
           }
         },
         {
@@ -12391,7 +12462,8 @@
               "rook": 2,
               "nephalia": -2
             },
-            "hull": 12
+            "hull": 12,
+            "result": "Nephalia takes her pins up to the hull. Rook goes to the airlock alone, checks his seals, and says nothing about it."
           }
         }
       ],
@@ -12425,7 +12497,8 @@
           "fx": {
             "trust": {
               "sable": 6
-            }
+            },
+            "result": "CAIRN's status light stays on. “That is in the record now too,” it says."
           }
         },
         {
@@ -12436,7 +12509,8 @@
             "trust": {
               "sable": -6
             },
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "CAIRN says nothing. The status light goes dark."
           }
         }
       ],
@@ -12487,7 +12561,8 @@
             "morale": 6,
             "setFlags": {
               "ivo_remembered": true
-            }
+            },
+            "result": "Jax picks up his wrench. “Run clean, kid,” he says to the speaker. CAIRN plays the clip once more and then stops."
           }
         }
       ],
@@ -12557,7 +12632,7 @@
                 "bg": "deck_cryo",
                 "planet": null,
                 "shipSprite": null,
-                "text": "No. But we both decided who it applied to. That's a kind of writing, Commander.",
+                "text": "No. But we both decided who it applied to, Commander. That's almost the same thing.",
                 "sceneMode": "interior",
                 "crewId": "orin"
               }
@@ -12587,7 +12662,7 @@
       "sceneMode": "interior",
       "artId": "deck_lantern_alcove",
       "title": "LANTERN ALCOVE // THE CAMP AND THE WARD",
-      "text": "Orin has come to the Alcove for the first time. He kneels just outside the lamp-ring as if he isn't sure he's allowed in. “Your camps taught you to report the sick. My Choir taught me to hide them. We both buried people for it.” Nephalia holds out the end of her cord. “Then learn a name with me.”",
+      "text": "Orin has come to the Alcove for the first time. He kneels just outside the lamp-ring. “Your camps taught you to report the sick. My Choir taught me to hide them. We both buried people for it.” Nephalia holds out the end of her cord. “Then learn a name with me.”",
       "choices": [
         {
           "id": "orin_learns",
@@ -12622,7 +12697,8 @@
             "trust": {
               "orin": 2,
               "nephalia": -4
-            }
+            },
+            "result": "Orin gets up and goes. Nephalia ties the knot she was going to teach him on her own, and puts the cord away."
           }
         }
       ],
@@ -12652,7 +12728,7 @@
       "choices": [
         {
           "id": "worse",
-          "label": "“It makes it worse.”",
+          "label": "“That makes it worse.”",
           "preview": "+5 Kael Trust • +5 Lyra Trust",
           "fx": {
             "trust": {
@@ -12667,7 +12743,7 @@
                 "bg": "deck_flight",
                 "planet": null,
                 "shipSprite": null,
-                "text": "It does. It means she's doing this because she thinks she has to. People like that don't stop.",
+                "text": "It does. She's doing this because she believes she has to. That means she won't stop.",
                 "sceneMode": "interior",
                 "crewId": "lyra"
               }
@@ -12683,7 +12759,8 @@
               "kael": 2,
               "lyra": 3
             },
-            "morale": 3
+            "morale": 3,
+            "result": "Lyra nods. “Both things are true.” Kael leaves her to her Viper."
           }
         }
       ],
@@ -12746,7 +12823,7 @@
       "sceneMode": "interior",
       "artId": "deck_lantern_alcove",
       "title": "LANTERN ALCOVE // THE THREE VOWS",
-      "text": "She lifts one knot to the light. “Tamsin Orrel, seven, who hated shoes. That's how you learn a name: you carry the small stubborn thing.” She sets the cord down. “The Dawnward keep three vows: mend, ward, answer. I keep the first two every day. The third, I've never kept. I don't know if that's mercy or cowardice.”",
+      "text": "She lifts one knot to the light. “Tamsin Orrel, seven. She hated shoes. That's how I remember them: one small thing each.” She sets the cord down. “The Dawnward keep three vows: mend, ward, answer. I keep the first two every day. The third, I've never kept. I don't know if that's mercy or cowardice.”",
       "choices": [
         {
           "id": "keep_all_three",
@@ -12777,7 +12854,8 @@
             "setFlags": {
               "nephalia_bonded_1": true,
               "nephalia_third_carried": true
-            }
+            },
+            "result": "Nephalia looks at you for a long time. “Then I'll keep mending,” she says."
           }
         }
       ],
@@ -12850,7 +12928,8 @@
             "addCard": "crew_nephalia_lantern",
             "setFlags": {
               "nephalia_bonded_2": true
-            }
+            },
+            "result": "You drink tea with them until the vault lights dim. Nobody counts anything."
           }
         },
         {
@@ -12867,7 +12946,8 @@
               "nephalia_bonded_2": true,
               "nephalia_crew_vigil": true
             },
-            "addCard": "crew_nephalia_mend"
+            "addCard": "crew_nephalia_mend",
+            "result": "Nephalia teaches the Vigil to anyone who wants it. By the next night, a dozen crew are lighting lamps in the vault."
           }
         }
       ],
@@ -12952,7 +13032,7 @@
       "sceneMode": "interior",
       "artId": "deck_lantern_alcove",
       "title": "LANTERN ALCOVE // THE REBINDING",
-      "text": "She twists her hair into the two familiar buns and slides the ward-pins home. The lattice blooms across the Alcove, steady as a heartbeat. From a sleeve she draws a second cord, short and new, and ties the first knot in it. “This one is for the living. We'll fill it on the far side.”",
+      "text": "She twists her hair into the two familiar buns and slides the ward-pins home. The ward-light comes back on across the Alcove. From a sleeve she draws a second cord, short and new, and ties the first knot in it. “This one is for the living. We'll fill it on the far side.”",
       "choices": [
         {
           "id": "vigil_end",
@@ -12962,7 +13042,8 @@
             "trust": {
               "nephalia": 4
             },
-            "morale": 10
+            "morale": 10,
+            "result": "You tie the next knot beside hers."
           }
         }
       ],
@@ -12984,7 +13065,9 @@
           "id": "reck_end",
           "label": "Let her go.",
           "preview": "She will not sit the evening Vigil again.",
-          "fx": {}
+          "fx": {
+            "result": "Nephalia leaves the Alcove with her pins in her hand."
+          }
         }
       ],
       "planet": null
@@ -13008,7 +13091,8 @@
           "fx": {
             "trust": {
               "nephalia": 3
-            }
+            },
+            "result": "Nephalia nods and pins her hair back up."
           }
         }
       ],
@@ -13043,7 +13127,8 @@
               "nephalia": 6
             },
             "souls": 90,
-            "morale": 6
+            "morale": 6,
+            "result": "You sit the whole watch with her. Nobody pages you. By the end, the medics on the next shift are humming her lullaby too."
           }
         },
         {
@@ -13054,7 +13139,8 @@
             "trust": {
               "nephalia": 8
             },
-            "maxHull": 5
+            "maxHull": 5,
+            "result": "Nephalia pins wards along the coolant lines one by one. The pressure alarms that have been going off all week stop."
           }
         }
       ],
@@ -13150,7 +13236,8 @@
             "trust": {
               "nephalia": -10
             },
-            "credits": 30
+            "credits": 30,
+            "result": "CAIRN logs the beacon. Nephalia watches the Lantern drop off the scope and doesn't speak to you until the next watch."
           }
         }
       ]
@@ -13165,7 +13252,7 @@
       "artId": "deck_bridge",
       "speaker": "kael",
       "title": "BRIDGE DECK 01 // THE POWER COUNCIL",
-      "text": "The reactor has one surplus channel. {speakerShort} wants it for the dorsal capacitors: “The Burn Line isn't slowing down, and neither is anything in front of it.” The lower-deck watch wants heat. They've been sleeping in their suits for three nights. [[saba: Saba says nothing. She just forwards the frostbite reports.]]",
+      "text": "The reactor has one surplus channel. {speakerShort} wants it for the dorsal capacitors: “The hunters behind us aren't slowing down.” The lower-deck watch wants heat. They've been sleeping in their suits for three nights. [[saba: Saba says nothing. She just forwards the frostbite reports.]]",
       "choices": [
         {
           "id": "favor_weapons",
@@ -13176,7 +13263,8 @@
               "_speaker": 10,
               "saba": -8
             },
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "The capacitors get the channel. The lower decks sleep in their suits for another night."
           }
         },
         {
@@ -13188,7 +13276,8 @@
               "saba": 10
             },
             "morale": 10,
-            "hull": 10
+            "hull": 10,
+            "result": "The heat goes on below decks. By morning the watch crews are out of their suits and the repair teams are working faster."
           }
         },
         {
@@ -13199,7 +13288,8 @@
             "trust": {
               "sable": 10
             },
-            "fuel": 1
+            "fuel": 1,
+            "result": "CAIRN shifts the load every few minutes so both sides get enough. It even finds a little spare fuel in the process."
           },
           "requires": {
             "aboard": [
@@ -13218,13 +13308,14 @@
           },
           "fx": {
             "fuel": 1,
-            "morale": 4
+            "morale": 4,
+            "result": "Both sides get half and both sides complain. It holds."
           }
         },
         {
           "id": "jax_engines",
           "label": "Jax: “Neither. Put it in the drive. We get there faster and nobody's cold for long.”",
-          "preview": "+1 ⛽ Fuel • The Burn Line falls back a little",
+          "preview": "+1 ⛽ Fuel • The Hunter Fleet falls back a little",
           "fx": {
             "fuel": 1,
             "purgePush": 1,
@@ -13232,7 +13323,8 @@
               "jax": 5,
               "_speaker": -3,
               "saba": -3
-            }
+            },
+            "result": "Jax puts the surplus into the drive. The ship runs a little faster and the hunters fall back a little."
           },
           "requires": {
             "aboard": [
@@ -13283,7 +13375,8 @@
           "fx": {
             "credits": -30,
             "morale": 8,
-            "souls": 120
+            "souls": 120,
+            "result": "You buy better alarm sensors at the next stop. The medics now get warnings early without needing you to guess."
           }
         }
       ],
@@ -13330,7 +13423,8 @@
             "fuel": 1,
             "trust": {
               "_speaker": -5
-            }
+            },
+            "result": "The bay stays sealed. The woman with the toddler doesn't ask again."
           }
         }
       ],
@@ -13478,7 +13572,8 @@
             "addCard": "n_flux_cell+",
             "setFlags": {
               "hold00_unsealed": true
-            }
+            },
+            "result": "The tech goes to the Concord buoy in an escape pod. The power cells arrive the next day. Nobody on the ship mentions her again."
           }
         }
       ]
@@ -13649,7 +13744,8 @@
             "setFlags": {
               "mira_found": true,
               "mira_secret": true
-            }
+            },
+            "result": "You leave row B without telling Kael. {speakerShort} doesn't argue, but writes the date in the vault log."
           }
         }
       ],
@@ -13742,7 +13838,8 @@
               "mira_lost": true,
               "kael_grief": true,
               "kael_cold": true
-            }
+            },
+            "result": "Kael goes back to his station. He does his job perfectly for the rest of the watch and doesn't say a word to you."
           }
         }
       ],
@@ -13802,7 +13899,8 @@
             "trust": {
               "kael": -3
             },
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "Kael turns back to his board. He doesn't believe you, and he doesn't ask again."
           }
         }
       ],
@@ -13840,7 +13938,8 @@
             "upgradeRandom": "any",
             "setFlags": {
               "crew_anchored": true
-            }
+            },
+            "result": "The crew gets the stims. Everyone is sharp and quick. Nobody is looking forward to the crash."
           }
         },
         {
@@ -13851,7 +13950,8 @@
             "trust": {
               "_speaker": 8
             },
-            "morale": 8
+            "morale": 8,
+            "result": "{speakerShort} puts the injector away. The crew sleeps, and they'll be tired at the gate, but not broken."
           }
         }
       ],
@@ -13951,7 +14051,8 @@
             "trust": {
               "kael": 6
             },
-            "morale": 12
+            "morale": 12,
+            "result": "Mira thinks about it and adds a smaller ship next to the big one. “That's us,” she says. Kael has to look away for a second."
           }
         },
         {
@@ -13964,7 +14065,8 @@
               "sable": 6
             },
             "morale": 8,
-            "upgradeRandom": "system"
+            "upgradeRandom": "system",
+            "result": "Mira gets a headset and a station. CAIRN talks her through a course check, very slowly. She gets it right."
           },
           "requires": {
             "aboard": [
@@ -13986,7 +14088,8 @@
               "kael": 6
             },
             "morale": 8,
-            "upgradeRandom": "system"
+            "upgradeRandom": "system",
+            "result": "Mira gets a headset and a station next to her father. Kael checks every number she reads out, and she gets them all right."
           }
         }
       ],
@@ -14039,7 +14142,8 @@
               "saba": -10
             },
             "morale": -6,
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "The cell stays live in its cradle. Saba goes back down to the vault without a word."
           }
         }
       ],
@@ -14077,7 +14181,8 @@
               "_speaker": -4
             },
             "morale": 8,
-            "maxHull": 6
+            "maxHull": 6,
+            "result": "The vault shielding goes to a hundred percent. The guns will have to make do."
           }
         },
         {
@@ -14089,7 +14194,8 @@
               "_speaker": 10,
               "saba": -4
             },
-            "upgradeRandom": "weapon"
+            "upgradeRandom": "weapon",
+            "result": "The guns get the reactor. Saba asks for the vault temperatures every ten minutes after that."
           }
         },
         {
@@ -14100,7 +14206,8 @@
             "trust": {
               "sable": 12
             },
-            "upgradeRandom": "system"
+            "upgradeRandom": "system",
+            "result": "CAIRN gets the bandwidth and starts streaming the manifest on every open band, so anyone listening can see who is aboard."
           }
         },
         {
@@ -14112,7 +14219,8 @@
             "trust": {
               "lyra": 8,
               "_speaker": -4
-            }
+            },
+            "result": "Lyra spends the night flying the gate approach in the simulator. Nobody has to give anything up."
           },
           "requires": {
             "aboard": [
@@ -14180,7 +14288,8 @@
             "addCard": "cap_navy_torp",
             "trust": {
               "kael": -12
-            }
+            },
+            "result": "The deck crew cranes the torpedoes across before the Syndicate arrives. Kael watches the yacht's passenger list scroll by and says nothing."
           }
         },
         {
@@ -14195,7 +14304,8 @@
             },
             "trust": {
               "kael": -4
-            }
+            },
+            "result": "The Syndicate cutter takes half. The broker thanks you warmly and remembers your ship's name."
           }
         }
       ],
@@ -14216,7 +14326,7 @@
       "speaker": "saba",
       "cinematicIntro": true,
       "title": "SLEEPER BARGE ‘BELLWETHER’ // THREE HUNDRED UNTESTED",
-      "text": "A civilian barge drifts ahead of the Burn Line on reserve batteries, three hundred people frozen aboard. Their scans are months old, taken before the blockade, when nobody was looking hard. {speakerShort} is already asking for fuel to tow it. [[kael: Kael points out that nobody has screened them, and Haven will.]][[!kael: Nobody points out that nobody has screened them. Everyone is thinking it.]]",
+      "text": "A civilian barge drifts on reserve batteries, three hundred people frozen aboard. Their scans are months old, taken before the blockade, when nobody was looking hard. {speakerShort} is already asking for fuel to tow it. [[kael: Kael points out that nobody has screened them, and Haven will.]][[!kael: Nobody points out that nobody has screened them. Everyone is thinking it.]]",
       "choices": [
         {
           "id": "tow_pods",
@@ -14231,7 +14341,8 @@
             },
             "setFlags": {
               "bellwether_towed": true
-            }
+            },
+            "result": "All three hundred pods lock onto the tow grid. Nobody has scanned them yet."
           }
         },
         {
@@ -14276,7 +14387,8 @@
             "morale": 6,
             "setFlags": {
               "bellwether_towed": true
-            }
+            },
+            "result": "You send the barge the vector before anyone else plots it. It catches the eddy and flies itself into the convoy."
           },
           "requires": {
             "minLoop": 2
@@ -14296,7 +14408,8 @@
             },
             "setFlags": {
               "bellwether_towed": true
-            }
+            },
+            "result": "Jax spends four hours inside the barge's drive and comes back burned and grinning. The barge flies itself."
           },
           "requires": {
             "aboard": [
@@ -14320,7 +14433,8 @@
             "setFlags": {
               "abandoned_bellwether": true,
               "bellwether_children": true
-            }
+            },
+            "result": "Sixty children's pods come aboard. The rest of the barge drifts on behind you."
           },
           "requires": {
             "aboard": [
@@ -14359,7 +14473,8 @@
               "lyra": 10
             },
             "morale": 10,
-            "fuel": -1
+            "fuel": -1,
+            "result": "Lyra flies the flyover alone, one gap left in the formation. When she lands she sits in the cockpit for a long time."
           }
         },
         {
@@ -14370,7 +14485,8 @@
             "trust": {
               "lyra": 6
             },
-            "addCard": "ghost_wing_core"
+            "addCard": "ghost_wing_core",
+            "result": "The flight recorder comes aboard. Lyra takes it to her quarters and doesn't play it yet."
           }
         },
         {
@@ -14381,7 +14497,8 @@
             "trust": {
               "lyra": -10
             },
-            "fuel": 1
+            "fuel": 1,
+            "result": "You burn past the debris field. Lyra keeps flying her patrol, and doesn't mention Mara again that day."
           }
         }
       ],
@@ -14485,7 +14602,8 @@
             "credits": -30,
             "setFlags": {
               "saba_forty_hidden": true
-            }
+            },
+            "result": "The comms officer takes the money. The forty flags turn green, and the picket lets you go."
           }
         },
         {
@@ -14505,7 +14623,8 @@
             "setFlags": {
               "saba_forty_surrendered": true,
               "forty_left": true
-            }
+            },
+            "result": "Forty pods go across to the picket. The fuel tender docks an hour later. Saba watches the transfer and doesn't speak to anyone."
           }
         },
         {
@@ -14524,7 +14643,8 @@
             },
             "setFlags": {
               "saba_forty_protected": true
-            }
+            },
+            "result": "Rook meets the boarding team at the airlock with his helmet off. They talk for five minutes. The boarders go home."
           },
           "requires": {
             "aboard": [
@@ -14567,7 +14687,8 @@
             },
             "setFlags": {
               "choir_attuned": true
-            }
+            },
+            "result": "CAIRN shares its medical data with the hospice ship. Their crew patches your hull for free."
           },
           "requires": {
             "aboard": [
@@ -14592,7 +14713,8 @@
             },
             "setFlags": {
               "choir_attuned": true
-            }
+            },
+            "result": "You send the patrol schedule. The Choir patches your hull and keeps out of everyone's way."
           }
         },
         {
@@ -14658,7 +14780,8 @@
             },
             "trust": {
               "kael": 6
-            }
+            },
+            "result": "The Choir hands over what you ask for. Their Cantor doesn't say another word on the channel."
           },
           "requires": {
             "hasCardMount": "spinal_mount"
@@ -14735,7 +14858,8 @@
           "fx": {
             "fuel": -1,
             "morale": 8,
-            "addCard": "demeter_seedstock"
+            "addCard": "demeter_seedstock",
+            "result": "The seed vaults lock onto the tow grid. The Demeter's families send a thank-you on every channel for an hour."
           }
         },
         {
@@ -14748,7 +14872,8 @@
             "morale": -6,
             "trust": {
               "rook": -10
-            }
+            },
+            "result": "The Demeter's engines come aboard in pieces. Her families get the heaters. Rook watches from the airlock and doesn't help."
           }
         }
       ],
@@ -14868,7 +14993,8 @@
           "preview": "-6 Hull HP • Install Subsystem or +65 Credits",
           "fx": {
             "hull": -6,
-            "subsysOrCredits": "magnetic_rails"
+            "subsysOrCredits": "magnetic_rails",
+            "result": "A cutting crew takes a rail coil from one of the burned bows. Two of them come back with burns."
           }
         },
         {
@@ -14877,13 +15003,14 @@
           "preview": "Repair +10 Hull HP • +2 ⛽ Fuel",
           "fx": {
             "fuel": 2,
-            "hull": 10
+            "hull": 10,
+            "result": "The tenders still have fuel and spare plating. Nobody aboard them needs it any more."
           }
         },
         {
           "id": "kael_clarify",
           "label": "Kael: “Answer their beacons. Someone should tell them they weren't forgotten.”",
-          "preview": "+8% Morale • Free Fleet rep rises • The Burn Line gains on us",
+          "preview": "+8% Morale • Free Fleet rep rises • The Hunter Fleet gains on us",
           "fx": {
             "morale": 8,
             "rep": {
@@ -14893,7 +15020,8 @@
             "trust": {
               "kael": 8,
               "sable": -4
-            }
+            },
+            "result": "Kael answers every beacon by name: we hear you, you were not forgotten. It takes an hour, and the hunters get closer."
           },
           "requires": {
             "aboard": [
@@ -14905,12 +15033,13 @@
         {
           "id": "jax_decoy",
           "label": "Jax: “One of these wrecks still has point-defence power. I can wake it up as a decoy.”",
-          "preview": "The Burn Line falls back",
+          "preview": "The Hunter Fleet falls back",
           "fx": {
             "purgePush": 1,
             "trust": {
               "jax": 5
-            }
+            },
+            "result": "Jax wakes one wreck's point-defence grid. It starts firing at the dark behind you, and the hunters slow down to deal with it."
           },
           "requires": {
             "aboard": [
@@ -14967,7 +15096,8 @@
               "lyra": 6
             },
             "souls": 40,
-            "fuel": -1
+            "fuel": -1,
+            "result": "The boarding team finds forty pods still running. Lyra helps carry every one of them across."
           }
         },
         {
@@ -14978,7 +15108,8 @@
             "trust": {
               "lyra": -6
             },
-            "fuel": 2
+            "fuel": 2,
+            "result": "You drain the Sparrow's tanks and leave it. Lyra doesn't watch it go."
           }
         }
       ],
@@ -15080,7 +15211,8 @@
             "trust": {
               "lyra": -6
             },
-            "fuel": -1
+            "fuel": -1,
+            "result": "The ship goes dark and slips away. Lyra's old squadron calls her name on the channel twice, then gives up."
           }
         }
       ],
@@ -15138,12 +15270,13 @@
         },
         {
           "id": "no_time",
-          "label": "We can't stop. The Burn Line is behind us.",
+          "label": "We can't stop. The Hunter Fleet is right behind us.",
           "preview": "-6 Orin Trust",
           "fx": {
             "trust": {
               "orin": -6
-            }
+            },
+            "result": "You don't stop. Orin listens to the bells until they're out of range."
           }
         }
       ],
@@ -15164,7 +15297,7 @@
       "speaker": "orin",
       "cinematicIntro": true,
       "title": "PILGRIM SHIP // FLYING INTO THE FIRE",
-      "text": "A Choir pilgrim ship is flying straight back toward the Burn Line with its shields down, singing on every channel. They believe the sick should not die alone and they mean to die with them. Under the hymn, faint on a cabin intercom, a child is crying. Orin's hands are shaking on the rail. “They won't listen to a warship. They might listen to me.”",
+      "text": "A Choir pilgrim ship is flying straight back toward the burning worlds with its shields down, singing on every channel. They believe the sick should not die alone and they mean to die with them. Under the hymn, faint on a cabin intercom, a child is crying. Orin's hands are shaking on the rail. “They won't listen to a warship. They might listen to me.”",
       "choices": [
         {
           "id": "orin_sings",
@@ -15211,7 +15344,8 @@
             "trust": {
               "orin": -12
             },
-            "morale": -6
+            "morale": -6,
+            "result": "The pilgrim ship flies on toward the fire, still singing. Orin turns his hearing leads off."
           }
         }
       ],
@@ -15263,7 +15397,8 @@
             "trust": {
               "rook": -4
             },
-            "credits": 40
+            "credits": 40,
+            "result": "You take the codes and leave the cells locked. Rook writes the barge's name in his ledger in red."
           }
         },
         {
@@ -15273,7 +15408,8 @@
           "fx": {
             "trust": {
               "rook": -10
-            }
+            },
+            "result": "You leave the barge as it is. Rook closes his ledger and doesn't open it for the rest of the day."
           }
         }
       ],
@@ -15339,7 +15475,8 @@
             "trust": {
               "rook": -4
             },
-            "fuel": -1
+            "fuel": -1,
+            "result": "You take the long way around. Rook watches the cutter on the scope until it's gone."
           }
         }
       ],
@@ -15401,7 +15538,8 @@
           "fx": {
             "trust": {
               "nephalia": -8
-            }
+            },
+            "result": "You leave the lifepod. Nephalia ties a knot for a man whose name she never learned."
           }
         }
       ],
@@ -15469,7 +15607,8 @@
             "trust": {
               "nephalia": -15
             },
-            "morale": -8
+            "morale": -8,
+            "result": "You keep going. The battery fires behind you. Nephalia unwinds her cord and starts tying a long row of new knots."
           }
         }
       ],
@@ -15504,7 +15643,8 @@
             "credits": 40,
             "trust": {
               "rook": 4
-            }
+            },
+            "result": "The depot is unguarded, as Dace said. You take the fuel and go. Rook burns the printout."
           }
         },
         {
@@ -15532,7 +15672,8 @@
           "fx": {
             "trust": {
               "rook": 2
-            }
+            },
+            "result": "Rook sends Dace one line: Stay out of it, Lieutenant. Dace doesn't reply."
           }
         }
       ],
@@ -15567,7 +15708,8 @@
             "fuel": 1,
             "trust": {
               "orin": 4
-            }
+            },
+            "result": "The pilgrims send over plating and fuel. Their captain asks Orin to sing for them before they leave, and he does."
           }
         },
         {
@@ -15620,7 +15762,8 @@
             "morale": 8,
             "trust": {
               "nephalia": 4
-            }
+            },
+            "result": "Everyone eats together in the galley. The soup really is terrible. Nobody leaves early."
           }
         },
         {
@@ -15753,7 +15896,8 @@
             },
             "setFlags": {
               "kael_tharsis_secret": true
-            }
+            },
+            "result": "Kael nods. He goes back to his watch."
           }
         },
         {
@@ -15764,7 +15908,8 @@
             "trust": {
               "kael": 4
             },
-            "morale": 2
+            "morale": 2,
+            "result": "Kael breathes out. “Human,” he says. “All right.”"
           }
         }
       ]
@@ -15823,7 +15968,8 @@
           "fx": {
             "setFlags": {
               "saba_stims_ignored": true
-            }
+            },
+            "result": "You leave the stimulants where they are. Saba keeps working."
           }
         }
       ],
@@ -15843,7 +15989,7 @@
       "sceneMode": "interior",
       "artId": "deck_cryo",
       "title": "CRYO-VAULT 07 // CONFISCATED",
-      "text": "She watches you pocket the ampoules with the face of a patient who has just been told the truth. “At Meridian I didn't sleep for six days before the lottery. I thought if I stayed awake long enough, I'd find a fairer way to choose.”",
+      "text": "She watches you pocket the ampoules and doesn't argue. “At Meridian I didn't sleep for six days before the lottery. I thought if I stayed awake long enough, I'd find a fairer way to choose.”",
       "choices": [
         {
           "id": "sleep_now",
@@ -15871,7 +16017,8 @@
             "setFlags": {
               "saba_stims_taken": true,
               "saba_benched": true
-            }
+            },
+            "result": "Saba doesn't argue. She goes off vault duty for a week, and she sleeps."
           }
         }
       ]
@@ -15994,11 +16141,11 @@
       "sceneMode": "interior",
       "artId": "deck_hold00",
       "title": "ASTROGATION PIT // THE NINE PERCENT",
-      "text": "“I know.” The voice stops entirely. “The Cordon Law is also a model. It turns a world into a risk number, and it is often right. It is also not the people in it.” A long silence. “I made a model of one person because I missed him. I think that is a different thing.”",
+      "text": "“I know. I built it because I missed him.”",
       "choices": [
         {
           "id": "different",
-          "label": "“It is. You built him because you cared. The law can't do that.”",
+          "label": "“That's all right, CAIRN. Just don't confuse it with him.”",
           "preview": "",
           "fx": {
             "trust": {
@@ -16007,7 +16154,8 @@
             "setFlags": {
               "sable_ivo_model": true,
               "sable_not_archon": true
-            }
+            },
+            "result": "“I won't,” CAIRN says."
           }
         },
         {
@@ -16020,7 +16168,8 @@
             },
             "setFlags": {
               "sable_ivo_deleted": true
-            }
+            },
+            "result": "CAIRN is quiet. “Then I will decide,” it says."
           }
         }
       ]
@@ -16066,7 +16215,8 @@
             },
             "setFlags": {
               "jax_pell_sleeping": true
-            }
+            },
+            "result": "Jax folds the printout and puts it in his pocket. Pell sleeps on."
           }
         }
       ],
@@ -16175,7 +16325,8 @@
             },
             "setFlags": {
               "lyra_secret_sorties": true
-            }
+            },
+            "result": "Lyra nods. She keeps flying at night."
           }
         }
       ],
@@ -16195,7 +16346,7 @@
       "sceneMode": "interior",
       "artId": "deck_engineering",
       "title": "FLIGHT DECK // GROUNDED",
-      "text": "She takes it standing at attention, which is worse than if she'd argued. “Yes, Commander.” She unclips the tags from the throttle and pockets them. “Mara grounded me once. Eleven days. I deserved it then, too.”",
+      "text": "She takes it standing at attention, and doesn't argue. “Yes, Commander.” She unclips the tags from the throttle and pockets them. “Mara grounded me once. Eleven days. I deserved it then, too.”",
       "choices": [
         {
           "id": "eleven",
@@ -16237,7 +16388,7 @@
             "setFlags": {
               "lyra_night_wing": true
             },
-            "log": "CREW-LYRA: Lyra took you flying at 0300, low over the convoy. She said it's the only time the ships look like what they are: people."
+            "log": "CREW-LYRA: Lyra took you flying at 0300, low over the convoy. She said she likes to see the ship names up close."
           }
         }
       ]
@@ -16316,7 +16467,8 @@
             },
             "setFlags": {
               "orin_told_saba": true
-            }
+            },
+            "result": "Orin sighs. “All right.” He goes to see Saba that afternoon."
           },
           "requires": {
             "aboard": [
@@ -16336,7 +16488,7 @@
       "sceneMode": "interior",
       "artId": "deck_cryo",
       "title": "OBSERVATION DOME // DUET",
-      "text": "He sings it. It's slow and impossibly sad. When it ends he sits very still. Then he hums the same melody again, a third higher, and it becomes something else entirely. “Same notes,” he says. “Different direction.”",
+      "text": "He sings it. It's slow and very sad. When it ends he sits very still. Then he hums the same melody again, a third higher, and it becomes something else entirely. “The same melody,” he says. “This version is the one they sing at weddings.”",
       "choices": [
         {
           "id": "again",
@@ -16350,7 +16502,7 @@
             "setFlags": {
               "orin_shared_song": true
             },
-            "log": "CREW-ORIN: Orin taught you the second version of the pilgrims' hymn: same notes, a third higher, going the other way."
+            "log": "CREW-ORIN: Orin taught you the second version of the pilgrims' hymn, the one sung at weddings."
           }
         }
       ]
@@ -16431,7 +16583,7 @@
       "sceneMode": "interior",
       "artId": "deck_engineering",
       "title": "ARMORY // SILENCE",
-      "text": "He takes the towel. For a while there's only the sound of the razor. Then, without looking up: “My first sergeant used to say every marine has one question he can't answer. The good officers figure out which one and never ask it.”",
+      "text": "He takes the towel. For a while neither of you says anything. Then, without looking up: “My first sergeant used to say every marine has one question he can't answer. The good officers figure out which one and never ask it.”",
       "choices": [
         {
           "id": "ok",
@@ -16443,7 +16595,8 @@
             },
             "setFlags": {
               "rook_question_spared": true
-            }
+            },
+            "result": "You leave Rook to his shave."
           }
         }
       ]
@@ -16533,7 +16686,8 @@
             },
             "setFlags": {
               "nephalia_pins_kept": true
-            }
+            },
+            "result": "Nephalia nods. She keeps her pins."
           }
         }
       ]
@@ -16598,7 +16752,8 @@
             },
             "setFlags": {
               "jax_tomb_respected": true
-            }
+            },
+            "result": "A drone pulls the external cell. The ward stays sealed. Jax stays at the viewport until the hulk is gone."
           }
         },
         {
@@ -16635,7 +16790,7 @@
       "speaker": "sable",
       "cinematicIntro": true,
       "title": "DERELICT FREIGHTER // ANOTHER NAVIGATOR",
-      "text": "A dead freighter's navigation AI is still running on its last battery, plotting jumps for a crew that died months ago. It recognises CAIRN's handshake and asks, very politely, whether it may keep talking until the power runs out. CAIRN is quiet for almost a second. For CAIRN, that is a long time.",
+      "text": "A dead freighter's navigation AI is still running on its last battery, plotting jumps for a crew that died months ago. It recognises CAIRN's handshake and asks, very politely, whether it may keep talking until the power runs out. CAIRN doesn't answer right away.",
       "choices": [
         {
           "id": "link",
@@ -16664,7 +16819,8 @@
             },
             "setFlags": {
               "sable_sibling_burned": true
-            }
+            },
+            "result": "You pull the core. The navigation AI says goodbye to CAIRN, and then it stops."
           }
         },
         {
@@ -16678,7 +16834,8 @@
             },
             "setFlags": {
               "sable_sibling_sold": true
-            }
+            },
+            "result": "You pull the core and store it for the next market. CAIRN doesn't comment."
           }
         }
       ],
@@ -16726,7 +16883,8 @@
             "credits": -40,
             "trust": {
               "saba": 2
-            }
+            },
+            "result": "A repair crew gets the tender's cradles running again. The doctor thanks you. You leave them there."
           }
         },
         {
@@ -16816,7 +16974,8 @@
             "triggerCombat": [
               "e2_navy_frigate",
               "e1_cutter"
-            ]
+            ],
+            "result": "You tell the courier exactly that. He cuts the channel, and two Concord ships drop out of the dust a minute later."
           }
         },
         {
@@ -16827,13 +16986,14 @@
             "fuel": 4,
             "setFlags": {
               "kael_codes_sold": true
-            }
+            },
+            "result": "You send the route plan under Kael's code. The courier sends four fuel cells and goes. Kael is still asleep."
           }
         },
         {
           "id": "wake",
           "label": "Wake Kael and let him decide.",
-          "preview": "",
+          "preview": "+1 ⛽ Fuel",
           "fx": {
             "trust": {
               "kael": 8
@@ -16842,7 +17002,31 @@
             "setFlags": {
               "kael_chose_codes": true
             },
-            "log": "CREW-KAEL: Kael chose to send the courier a false route. He said the law covers what you owe the people behind you, too."
+            "log": "CREW-KAEL: Kael chose to send the courier a false route. He said the law covers what you owe the people behind you, too.",
+            "outcomeCutscene": [
+              {
+                "chyron": "CONCORD COURIER // OFF THE RECORD",
+                "speaker": "CMDR. VANCE KAEL",
+                "expression": "neutral",
+                "bg": "deck_bridge",
+                "planet": null,
+                "shipSprite": null,
+                "text": "You wake Kael and show him the request. He reads it twice, still in his sleep shirt. “They want my code on the route so they can stop the ships behind us.”",
+                "sceneMode": "interior",
+                "crewId": "kael"
+              },
+              {
+                "chyron": "CONCORD COURIER // OFF THE RECORD",
+                "speaker": "CMDR. VANCE KAEL",
+                "expression": "defiant",
+                "bg": "deck_bridge",
+                "planet": null,
+                "shipSprite": null,
+                "text": "“Send them a false route. Signed with my code. If the Concord wants to arrest me for it, they know where I am.” The courier takes the file, sends one fuel cell for the trouble, and leaves.",
+                "sceneMode": "interior",
+                "crewId": "kael"
+              }
+            ]
           }
         }
       ],
@@ -16961,7 +17145,8 @@
             },
             "setFlags": {
               "lyra_okonkwo_left": true
-            }
+            },
+            "result": "You take the fuel cells. Viper-03 drifts on. Lyra doesn't say anything."
           }
         },
         {
@@ -16971,7 +17156,8 @@
           "fx": {
             "trust": {
               "lyra": 2
-            }
+            },
+            "result": "You fly past slowly with the hangar lights on. Lyra stands at the open hangar door until Viper-03 is out of sight."
           }
         }
       ],
@@ -17065,7 +17251,8 @@
             },
             "setFlags": {
               "lyra_secret_kept": true
-            }
+            },
+            "result": "The log says scheduled patrol. The deck crew knows it isn't. Lyra keeps flying at night."
           }
         },
         {
@@ -17120,7 +17307,8 @@
             },
             "setFlags": {
               "ghost_cache_found": true
-            }
+            },
+            "result": "Everything comes aboard: fuel, guns and a Ghost Wing patch that Lyra sews onto her flight suit."
           }
         },
         {
@@ -17185,7 +17373,8 @@
             "credits": 60,
             "trust": {
               "sable": -10
-            }
+            },
+            "result": "You take the map and strip the buoy. The next navigator who comes this way will find nothing."
           }
         }
       ],
@@ -17209,7 +17398,7 @@
       "planet": null,
       "speaker": "kael",
       "title": "BRIDGE // THE SECOND LIE",
-      "text": "Kael has the full comms log now: the spoof you blamed was never there. He sets the tablet on your console very gently, as if it might break. “I'm going to ask you once more, Commander. I'd like the truth this time.”",
+      "text": "Kael has the full comms log now: the spoof you blamed was never there. He puts the tablet on your console. “I'm going to ask you once more, Commander. I'd like the truth this time.”",
       "choices": [
         {
           "id": "confess",
@@ -17222,7 +17411,7 @@
             "setFlags": {
               "kael_lie_confessed": true
             },
-            "log": "CREW-KAEL: You confessed to Kael about the courier code and the lie. He said thank you. It was the coldest thing he has ever said to you."
+            "log": "CREW-KAEL: You confessed to Kael about the courier code and the lie. He said thank you, and then he didn't speak to you for the rest of the watch."
           }
         },
         {
@@ -17311,7 +17500,8 @@
             },
             "setFlags": {
               "pell_deflected": true
-            }
+            },
+            "result": "Pell folds the printout and puts it away. She doesn't believe it was only the Consortium, and Jax knows it."
           }
         }
       ],
@@ -17408,7 +17598,7 @@
       "planet": null,
       "speaker": "orin",
       "title": "GATE SCANNERS // IT’S LOUD",
-      "text": "The border gate's scanners sweep the convoy every ninety seconds, and every sweep hits the hull like a struck bell. For everyone else it's a faint buzz. For Orin it is unbearable. You find him in the observation dome with his hands over his ears, counting out loud.",
+      "text": "The border gate's scanners sweep the convoy every ninety seconds, and every sweep sends a loud pulse through his hearing leads. Everyone else hears a faint buzz. Orin can't stand it. You find him in the observation dome with his hands over his ears, counting out loud.",
       "choices": [
         {
           "id": "second_version",
@@ -17441,7 +17631,8 @@
             },
             "setFlags": {
               "orin_held_on": true
-            }
+            },
+            "result": "You make tea and stay with him. Around four in the morning the sweeps stop bothering him enough to sleep."
           }
         },
         {
@@ -17454,7 +17645,8 @@
             },
             "setFlags": {
               "orin_told_saba": true
-            }
+            },
+            "result": "Saba fits him with a filter for his hearing leads. It isn't perfect, but he can sleep."
           }
         }
       ],
@@ -17505,7 +17697,8 @@
             },
             "setFlags": {
               "nephalia_pins_refused": true
-            }
+            },
+            "result": "Nephalia looks at the pins for a long time, then puts them back in her hair. “Then I'll use them,” she says."
           }
         }
       ],
@@ -17556,7 +17749,8 @@
             },
             "setFlags": {
               "commander_unrepentant": true
-            }
+            },
+            "result": "Kael takes the page back. “I know,” he says. “That's why I'm not relieving you.”"
           }
         },
         {
@@ -17613,7 +17807,8 @@
             },
             "setFlags": {
               "yard19_plaque": true
-            }
+            },
+            "result": "The plaque stays. Somebody puts a work light under it so the names can be read at night."
           }
         },
         {
@@ -17643,7 +17838,8 @@
             },
             "setFlags": {
               "yard19_plaque_removed": true
-            }
+            },
+            "result": "Jax cuts it down himself. The engineering crew works in silence for the rest of the day."
           }
         }
       ],
@@ -17691,7 +17887,8 @@
           "fx": {
             "trust": {
               "saba": -8
-            }
+            },
+            "result": "Saba closes the list. “After the gate, then.” She goes back to the vault."
           }
         }
       ],
@@ -17716,7 +17913,7 @@
       "speaker": "saba",
       "cinematicIntro": true,
       "title": "MINING TUG ‘KESTREL’ // SEVENTY AND A FUEL BLADDER",
-      "text": "A mining tug from the Archeon Deep is limping away from the Burn Line with seventy miners aboard and a full fuel bladder strapped to its hull. Its reactor is failing. You can take the people or the fuel before it goes. Nobody has scanned the miners, and they came out of the Deep.",
+      "text": "A mining tug from the Archeon Deep is limping away from the burning mines with seventy miners aboard and a full fuel bladder strapped to its hull. Its reactor is failing. You can take the people or the fuel before it goes. Nobody has scanned the miners, and they came out of the Deep.",
       "choices": [
         {
           "id": "take_miners",
@@ -17724,7 +17921,8 @@
           "preview": "+70 🧬 Sleepers • +4% Morale",
           "fx": {
             "souls": 70,
-            "morale": 4
+            "morale": 4,
+            "result": "Seventy miners come across the airlock. The tug and its fuel drift away and burn out."
           }
         },
         {
@@ -17734,7 +17932,8 @@
           "fx": {
             "fuel": 2,
             "souls": 30,
-            "morale": -4
+            "morale": -4,
+            "result": "You get the fuel. Thirty miners make it across before the reactor goes. Forty don't."
           }
         },
         {
@@ -17773,7 +17972,8 @@
             "trust": {
               "jax": 6,
               "kael": -4
-            }
+            },
+            "result": "Jax tows the tug and the fuel together. It strains the hull, but all seventy miners make it."
           },
           "requires": {
             "aboard": [
@@ -17796,7 +17996,8 @@
             },
             "setFlags": {
               "lyra_kestrel_clamp": true
-            }
+            },
+            "result": "Lyra clamps the tug's reactor from her Viper and bleeds it down. Everyone gets off, and so does the fuel."
           },
           "requires": {
             "aboard": [
@@ -17815,7 +18016,8 @@
             "trustTrait": {
               "Empathy": 5,
               "Tactics": -3
-            }
+            },
+            "result": "{by_Empathy} scans every miner at the airlock. It takes hours. All seventy get a result and a bunk."
           },
           "requires": {
             "trait": [
@@ -17834,7 +18036,8 @@
             "trust": {
               "tamsin": 6,
               "saba": -2
-            }
+            },
+            "result": "Tamsin goes across in a suit and safes the reactor by hand. You get the miners and the fuel."
           },
           "requires": {
             "aboard": [
@@ -17866,15 +18069,16 @@
       "speaker": "kael",
       "cinematicIntro": true,
       "title": "SYNDICATE BROKER // A CONCORD PASS",
-      "text": "A Syndicate broker is selling a Concord patrol pass: a transponder code from a blockade supply ship. Fly under it and the Burn Line's pickets will look the other way for a while. The ship it belonged to was burned last week. She wants ninety credits and doesn't want to talk about the crew.",
+      "text": "A Syndicate broker is selling a Concord patrol pass: a transponder code from a blockade supply ship. Fly under it and the hunter squadron on your trail will take you for one of its own supply ships for a while. The ship it belonged to was burned last week. She wants ninety credits and doesn't want to talk about the crew.",
       "choices": [
         {
           "id": "buy_code",
           "label": "Pay her price.",
-          "preview": "-90 CR • The Burn Line falls back",
+          "preview": "-90 CR • The Hunter Fleet falls back",
           "fx": {
             "credits": -90,
-            "purgePush": 2
+            "purgePush": 2,
+            "result": "You pay. The code works: the hunters behind you take you for one of their own supply ships for a while."
           },
           "requires": {
             "minCredits": 90
@@ -17883,10 +18087,11 @@
         {
           "id": "haggle",
           "label": "Haggle for a half-burned code that won't fool them for long.",
-          "preview": "-40 CR • The Burn Line falls back a little",
+          "preview": "-40 CR • The Hunter Fleet falls back a little",
           "fx": {
             "credits": -40,
-            "purgePush": 1
+            "purgePush": 1,
+            "result": "You get the cheap code. It fools the hunters for a short while."
           },
           "requires": {
             "minCredits": 40
@@ -17901,13 +18106,14 @@
             "trust": {
               "orin": 3,
               "nephalia": 3
-            }
+            },
+            "result": "You fly on under your own name. The crew likes that."
           }
         },
         {
           "id": "rook_take",
           "label": "Rook: “Or we board her and take the chip. She's selling dead people's names. I've had enough of that.”",
-          "preview": "Battle • The Burn Line falls back • Syndicate rep falls",
+          "preview": "Battle • The Hunter Fleet falls back • Syndicate rep falls",
           "fx": {
             "purgePush": 2,
             "rep": {
@@ -17932,7 +18138,7 @@
         {
           "id": "sable_clone",
           "label": "CAIRN: “I can read the code through her carrier wave. We do not have to pay for it. We only have to be rude.”",
-          "preview": "The Burn Line falls back • Syndicate rep falls",
+          "preview": "The Hunter Fleet falls back • Syndicate rep falls",
           "fx": {
             "purgePush": 2,
             "rep": {
@@ -17946,7 +18152,8 @@
             },
             "setFlags": {
               "sable_code_clone": true
-            }
+            },
+            "result": "CAIRN copies the code out of her signal. The broker notices too late and swears at you on an open channel."
           },
           "requires": {
             "aboard": [
@@ -17958,7 +18165,7 @@
         {
           "id": "kael_trade",
           "label": "Kael: “Pay her with the Free Fleet's old patrol logs. They're out of date anyway.”",
-          "preview": "The Burn Line falls back • Free Fleet rep falls",
+          "preview": "The Hunter Fleet falls back • Free Fleet rep falls",
           "fx": {
             "purgePush": 2,
             "rep": {
@@ -17969,7 +18176,8 @@
               "kael": 5,
               "lyra": -4,
               "rook": -3
-            }
+            },
+            "result": "The broker takes the old patrol logs. The code works. The Free Fleet won't be happy if they find out."
           },
           "requires": {
             "aboard": [
@@ -17981,12 +18189,13 @@
         {
           "id": "wren_code",
           "label": "Wren: “That's my old supplier. Her codes are garbage. I'll make you a better one for free.”",
-          "preview": "The Burn Line falls back",
+          "preview": "The Hunter Fleet falls back",
           "fx": {
             "purgePush": 2,
             "trust": {
               "wren": 6
-            }
+            },
+            "result": "Wren builds a better code in twenty minutes. It works."
           },
           "requires": {
             "aboard": [
@@ -18026,7 +18235,8 @@
           "preview": "-30 CR • +5% Morale",
           "fx": {
             "credits": -30,
-            "morale": 5
+            "morale": 5,
+            "result": "The drones deliver medicine and filters. The Tallow's doctor thanks you and stays where she is."
           }
         },
         {
@@ -18034,7 +18244,8 @@
           "label": "Keep our distance and log their position for the Concord.",
           "preview": "-5% Morale",
           "fx": {
-            "morale": -5
+            "morale": -5,
+            "result": "You log the Tallow's position for the Concord and move on."
           }
         },
         {
@@ -18050,7 +18261,8 @@
             },
             "setFlags": {
               "tallow_treated": true
-            }
+            },
+            "result": "Saba scans all hundred and fifty at the airlock. The clean ones go to the vault. The rest get a sealed bay and a nurse."
           },
           "requires": {
             "aboard": [
@@ -18099,7 +18311,8 @@
             },
             "setFlags": {
               "tallow_warded": true
-            }
+            },
+            "result": "Nephalia holds a ward around the Tallow all the way to the convoy. It costs the hull, but nobody on either ship gets sick."
           },
           "requires": {
             "aboard": [
@@ -18123,7 +18336,8 @@
             },
             "setFlags": {
               "tallow_hacked": true
-            }
+            },
+            "result": "{by_SynthLink} links the Tallow's scanner to CAIRN. Two hundred people test clean and come across."
           },
           "requires": {
             "trait": [
@@ -18142,7 +18356,8 @@
             "trust": {
               "okoro": 6,
               "kael": -3
-            }
+            },
+            "result": "Okoro carries people through the airlock for six hours. He doesn't take his helmet off until the last one is across."
           },
           "requires": {
             "aboard": [
@@ -18182,7 +18397,8 @@
           "preview": "+60 🧬 Sleepers • +5% Morale",
           "fx": {
             "souls": 60,
-            "morale": 5
+            "morale": 5,
+            "result": "Sixty Navy crew come across. The jump core goes down with the wreck."
           }
         },
         {
@@ -18197,13 +18413,14 @@
             },
             "setFlags": {
               "halberd_sealed": true
-            }
+            },
+            "result": "You take the core and seal the compartment. The sixty stop answering the comm an hour later."
           }
         },
         {
           "id": "jax_both",
           "label": "Jax: “I can get the core and the people. It costs us time. You'll have to trust me.”",
-          "preview": "+1 ⏭ Long Jump • +60 🧬 Sleepers • The Burn Line gains on us",
+          "preview": "+1 ⏭ Long Jump • +60 🧬 Sleepers • The Hunter Fleet gains on us",
           "fx": {
             "longJumps": 1,
             "souls": 60,
@@ -18211,7 +18428,8 @@
             "trust": {
               "jax": 6,
               "kael": -4
-            }
+            },
+            "result": "Jax gets the core and the people out. It takes too long, and the hunters close in."
           },
           "requires": {
             "aboard": [
@@ -18231,7 +18449,8 @@
             "trust": {
               "lyra": 6,
               "saba": -4
-            }
+            },
+            "result": "Lyra flies the core out through the breach with the hull scraping her wings. The sixty come out by the airlock."
           },
           "requires": {
             "aboard": [
@@ -18250,7 +18469,8 @@
             "trust": {
               "rook": 5,
               "nephalia": -5
-            }
+            },
+            "result": "Rook blows the bulkhead. You get the core and thirty of the sixty."
           },
           "requires": {
             "aboard": [
@@ -18289,7 +18509,8 @@
           "label": "Read it aloud on the open channel and answer every line.",
           "preview": "+6% Morale",
           "fx": {
-            "morale": 6
+            "morale": 6,
+            "result": "You read every line on the open channel and answer each one. It takes two hours. The petition is withdrawn."
           }
         },
         {
@@ -18298,7 +18519,8 @@
           "preview": "-8% Morale • +5 Hull (extra hands on repair)",
           "fx": {
             "morale": -8,
-            "hull": 5
+            "hull": 5,
+            "result": "The organisers go to their quarters. The rest of the ship goes quiet and works harder, and doesn't like you for it."
           }
         },
         {
@@ -18314,7 +18536,8 @@
             },
             "setFlags": {
               "petition_crushed": true
-            }
+            },
+            "result": "Kael makes the list go away. Rationing goes up. Nobody signs anything else."
           },
           "requires": {
             "aboard": [
@@ -18335,7 +18558,8 @@
             },
             "setFlags": {
               "petition_vault_walk": true
-            }
+            },
+            "result": "Saba takes the organisers down to the vault and lets them read the pod labels. They come back up quiet. The petition is withdrawn."
           },
           "requires": {
             "aboard": [
@@ -18354,7 +18578,8 @@
             "trust": {
               "orin": 6,
               "rook": -3
-            }
+            },
+            "result": "Orin holds a vigil in the mess. Half the ship comes. By morning the petition is gone."
           },
           "requires": {
             "aboard": [
@@ -18374,7 +18599,8 @@
             },
             "trustTrait": {
               "Empathy": -2
-            }
+            },
+            "result": "Rook talks to the ringleaders for an hour with his ledger on the table. They come out and take the petition down themselves."
           },
           "requires": {
             "aboard": [
@@ -18417,19 +18643,21 @@
             "morale": 10,
             "setFlags": {
               "mirror_drew_fire": true
-            }
+            },
+            "result": "You light up every emitter. The battery fires at you instead. All nine refugee ships get away."
           }
         },
         {
           "id": "slip_past",
           "label": "Go dark and slip past while it fires on them.",
-          "preview": "The Burn Line falls back • -12% Morale",
+          "preview": "The Hunter Fleet falls back • -12% Morale",
           "fx": {
             "purgePush": 2,
             "morale": -12,
             "trustTrait": {
               "Empathy": -5
-            }
+            },
+            "result": "You slip past while the battery fires on the refugees. Nobody on the bridge looks at the scope."
           }
         },
         {
@@ -18445,7 +18673,8 @@
             },
             "setFlags": {
               "mirror_hijacked": true
-            }
+            },
+            "result": "CAIRN gets into the battery's targeting in nine seconds and burns it out. The refugee ships go through."
           },
           "requires": {
             "aboard": [
@@ -18464,7 +18693,8 @@
             "trust": {
               "lyra": 6,
               "saba": -4
-            }
+            },
+            "result": "Lyra flies across the battery's arc three times. It misses her every time. The refugees get away."
           },
           "requires": {
             "aboard": [
@@ -18483,7 +18713,8 @@
             "trust": {
               "nephalia": 7,
               "jax": -3
-            }
+            },
+            "result": "Nephalia holds a ward over all nine ships for one shot. It takes everything she has, and they all get through."
           },
           "requires": {
             "aboard": [
@@ -18495,7 +18726,7 @@
         {
           "id": "kael_let_fire",
           "label": "Kael: “Let it fire. Every shot it spends on them is one it doesn't spend on the vault.”",
-          "preview": "The Burn Line falls back • +1 ⛽ Fuel • -14% Morale",
+          "preview": "The Hunter Fleet falls back • +1 ⛽ Fuel • -14% Morale",
           "fx": {
             "purgePush": 2,
             "fuel": 1,
@@ -18505,7 +18736,8 @@
             },
             "trustTrait": {
               "Empathy": -6
-            }
+            },
+            "result": "You let it fire on them. You get away clean. Kael doesn't look at anyone."
           },
           "requires": {
             "aboard": [
@@ -18523,7 +18755,8 @@
             "trust": {
               "varga": 6,
               "kael": -2
-            }
+            },
+            "result": "Varga calls the gap. You go through it, and so do the refugees. The battery misses everyone."
           },
           "requires": {
             "aboard": [
@@ -18565,7 +18798,8 @@
             "morale": 8,
             "trustTrait": {
               "Empathy": 3
-            }
+            },
+            "result": "The hospital ship fuels first. The Syndicate freighter runs its guns in and waits."
           }
         },
         {
@@ -18574,7 +18808,8 @@
           "preview": "+3 ⛽ Fuel • -8% Morale",
           "fx": {
             "fuel": 3,
-            "morale": -8
+            "morale": -8,
+            "result": "You pull in first and fill up. The hospital ship waits behind you."
           }
         },
         {
@@ -18589,7 +18824,8 @@
             "trust": {
               "rook": 6,
               "orin": -4
-            }
+            },
+            "result": "You run your guns out. The Syndicate freighter blinks first, and you fuel."
           },
           "requires": {
             "aboard": [
@@ -18608,7 +18844,8 @@
             "trust": {
               "jax": 6,
               "kael": -3
-            }
+            },
+            "result": "Jax rigs a second hose. Everybody gets half, and everybody leaves."
           },
           "requires": {
             "aboard": [
@@ -18628,7 +18865,8 @@
             "trust": {
               "saba": 6,
               "kael": -3
-            }
+            },
+            "result": "Saba talks to their doctor. You take forty of their worst cases, and both ships get enough fuel."
           },
           "requires": {
             "aboard": [
@@ -18667,7 +18905,8 @@
             "trust": {
               "okoro": 6,
               "rook": -2
-            }
+            },
+            "result": "The hospital ship fuels first. Okoro stands at the airlock until it's done."
           },
           "requires": {
             "aboard": [
@@ -18720,7 +18959,7 @@
         {
           "id": "show_casings",
           "label": "Send them Varga's files instead. Let them chase the people who lied.",
-          "preview": "Requires Varga's files • The Burn Line falls back • +12 Free Fleet Rep • +6% Morale",
+          "preview": "Requires Varga's files • The Hunter Fleet falls back • +12 Free Fleet Rep • +6% Morale",
           "fx": {
             "purgePush": 2,
             "rep": {
@@ -18729,7 +18968,8 @@
             "morale": 6,
             "setFlags": {
               "proof_broadcast": true
-            }
+            },
+            "result": "The hunter-killers read Varga's files on the open channel. Their commander goes quiet, then breaks off to report."
           },
           "requires": {
             "anyFlagOrTrust": {
@@ -18745,7 +18985,7 @@
         {
           "id": "threaten",
           "label": "Give them the refuge and the convoy's route. Passage for us.",
-          "preview": "-8% Morale • The Burn Line falls back • Changes how this ends",
+          "preview": "-8% Morale • The Hunter Fleet falls back • Changes how this ends",
           "fx": {
             "purgePush": 2,
             "morale": -8,
@@ -18757,18 +18997,20 @@
             },
             "setFlags": {
               "consortium_sold": true
-            }
+            },
+            "result": "You send them the refuge and the route. They break off. The ships behind you don't know yet."
           }
         },
         {
           "id": "jax_circuit",
           "label": "Jax: “Give me five minutes. I can make our transponder read as one of their own supply tenders.”",
-          "preview": "The Burn Line falls back",
+          "preview": "The Hunter Fleet falls back",
           "fx": {
             "purgePush": 2,
             "trust": {
               "jax": 6
-            }
+            },
+            "result": "Jax rewires the transponder. The hunter-killers check it twice, then go looking for someone else."
           },
           "requires": {
             "aboard": [
@@ -18824,7 +19066,8 @@
             },
             "setFlags": {
               "kael_list_read": true
-            }
+            },
+            "result": "Kael reads you every line. It takes twenty minutes. At the end he says, “Most of them I'd have made too.”"
           }
         },
         {
@@ -18837,7 +19080,8 @@
             },
             "setFlags": {
               "kael_list_owned": true
-            }
+            },
+            "result": "Kael writes it at the bottom: All of these calls were the Commander's. He signs it as a witness."
           },
           "requires": {
             "anyFlags": [
@@ -18859,7 +19103,8 @@
             },
             "setFlags": {
               "kael_chair_twice": true
-            }
+            },
+            "result": "Kael shakes his head. “No. But thank you for asking twice.”"
           },
           "requires": {
             "flags": [
@@ -18875,7 +19120,8 @@
             "morale": 6,
             "trust": {
               "kael": 7
-            }
+            },
+            "result": "You sit by pod B-117 with him until the end of the watch. Neither of you says much."
           },
           "requires": {
             "flags": [
@@ -18890,7 +19136,8 @@
           "fx": {
             "trust": {
               "kael": 1
-            }
+            },
+            "result": "You leave him to it. He keeps writing."
           }
         }
       ],
@@ -18941,7 +19188,8 @@
             },
             "setFlags": {
               "forty_declared": true
-            }
+            },
+            "result": "You tell her. She fires a warning shot across your bow for the record, then lets you go."
           },
           "requires": {
             "flags": [
@@ -18952,7 +19200,7 @@
         {
           "id": "ask_help",
           "label": "Ask her what she would do, if she were us.",
-          "preview": "The Burn Line falls back • Free Fleet rep rises",
+          "preview": "The Hunter Fleet falls back • Free Fleet rep rises",
           "fx": {
             "purgePush": 1,
             "rep": {
@@ -18962,7 +19210,8 @@
             "setFlags": {
               "picket_captain_turned": true,
               "forty_declared": true
-            }
+            },
+            "result": "She takes a long time to answer. Then she gives you a gap in the picket line and cuts the channel."
           },
           "requires": {
             "flags": [
@@ -18991,7 +19240,7 @@
         {
           "id": "sable_deeper",
           "label": "CAIRN: “I can make the forgery deeper. She will never prove it. She will also never trust a scan again.”",
-          "preview": "The Burn Line falls back",
+          "preview": "The Hunter Fleet falls back",
           "fx": {
             "purgePush": 1,
             "trust": {
@@ -19000,7 +19249,8 @@
             },
             "trustTrait": {
               "Empathy": -2
-            }
+            },
+            "result": "CAIRN rewrites the scans. She can't prove anything, and she lets you go."
           },
           "requires": {
             "flags": [
@@ -19026,7 +19276,8 @@
             "setFlags": {
               "saba_forty_surrendered": true,
               "forty_left": true
-            }
+            },
+            "result": "The forty pods go across to her ship. She thanks you, very quietly."
           }
         }
       ],
@@ -19063,7 +19314,7 @@
         {
           "id": "escort",
           "label": "Ask the Ninth Verse to fly beside us to the gate.",
-          "preview": "The Burn Line falls back • +10 Hull",
+          "preview": "The Hunter Fleet falls back • +10 Hull",
           "fx": {
             "purgePush": 2,
             "hull": 10,
@@ -19072,7 +19323,8 @@
             },
             "trust": {
               "orin": 6
-            }
+            },
+            "result": "The Ninth Verse falls in beside you, white flag up. Nobody fires on hospice ships."
           }
         },
         {
@@ -19089,7 +19341,8 @@
             },
             "setFlags": {
               "isaura_answered": true
-            }
+            },
+            "result": "Orin talks to Isaura for an hour on an open channel. Half the crew listens. When it's over, he is smiling."
           },
           "requires": {
             "aboard": [
@@ -19109,7 +19362,8 @@
             },
             "trust": {
               "orin": -3
-            }
+            },
+            "result": "Isaura takes the records and thanks you. Orin wishes you'd asked him first."
           },
           "requires": {
             "flags": [
@@ -19124,7 +19378,8 @@
           "fx": {
             "rep": {
               "choir": 3
-            }
+            },
+            "result": "You thank her and keep going. The hospice ships stay at the gate."
           }
         }
       ],
@@ -19165,7 +19420,8 @@
             "morale": 6,
             "trust": {
               "saba": 6
-            }
+            },
+            "result": "You check half the pods while Saba checks the other half. It takes two hours. At the end she says thank you."
           }
         },
         {
@@ -19179,7 +19435,8 @@
             },
             "setFlags": {
               "saba_rested_end": true
-            }
+            },
+            "result": "Saba goes to bed without arguing, which tells you how tired she is. You finish her round."
           },
           "requires": {
             "anyFlags": [
@@ -19198,7 +19455,8 @@
             },
             "setFlags": {
               "saba_apology": true
-            }
+            },
+            "result": "Saba nods once. “All right.” She goes back to the pods, and lets you walk the round with her."
           },
           "requires": {
             "flags": [
@@ -19210,7 +19468,9 @@
           "id": "leave_round",
           "label": "Leave her to it.",
           "preview": "",
-          "fx": {}
+          "fx": {
+            "result": "You leave her to it. She stays at row B for a long time."
+          }
         }
       ],
       "requires": {
@@ -19251,7 +19511,8 @@
             "setFlags": {
               "calder_rescued": true
             },
-            "morale": 4
+            "morale": 4,
+            "result": "All forty-one come aboard. Okoro carries the last one in himself."
           }
         },
         {
@@ -19266,7 +19527,8 @@
             },
             "trustTrait": {
               "Empathy": -4
-            }
+            },
+            "result": "You take the rescue crew. Okoro goes with you, but he watches the shuttle until it's gone."
           }
         },
         {
@@ -19283,7 +19545,8 @@
             },
             "setFlags": {
               "calder_rescued": true
-            }
+            },
+            "result": "Saba treats the burn cases on the table and scans them while she works. All forty-one make it into the vault."
           },
           "requires": {
             "aboard": [
@@ -19304,7 +19567,8 @@
             },
             "setFlags": {
               "calder_rescued": true
-            }
+            },
+            "result": "Nobody waits at the airlock. All forty-one go straight to medical."
           },
           "requires": {
             "aboard": [
@@ -19315,14 +19579,15 @@
         },
         {
           "id": "leave_calder",
-          "label": "We can't. Not with the Burn Line this close.",
-          "preview": "The Burn Line falls back • -10% Morale",
+          "label": "We can't. Not with the Hunter Fleet this close.",
+          "preview": "The Hunter Fleet falls back • -10% Morale",
           "fx": {
             "purgePush": 1,
             "morale": -10,
             "trustTrait": {
               "Empathy": -5
-            }
+            },
+            "result": "You don't stop. The shuttle's hail stops a minute later."
           }
         }
       ],
@@ -19425,7 +19690,8 @@
             },
             "trust": {
               "tamsin": -4
-            }
+            },
+            "result": "You leave the lifeboat. The Consortium drones catch it ten minutes later."
           }
         }
       ],
@@ -19487,7 +19753,8 @@
             },
             "setFlags": {
               "wren_sold": true
-            }
+            },
+            "result": "The gun-cutters take Wren. The Syndicate pays you and remembers you kindly."
           }
         },
         {
@@ -19505,7 +19772,8 @@
             },
             "setFlags": {
               "wren_aboard": true
-            }
+            },
+            "result": "You run the guns out. The gun-cutters turn away, and Wren's courier docks with you."
           },
           "requires": {
             "aboard": [
@@ -19518,7 +19786,9 @@
           "id": "ignore_wren",
           "label": "Not our fight.",
           "preview": "",
-          "fx": {}
+          "fx": {
+            "result": "You fly on. Wren's plea goes quiet on the channel."
+          }
         }
       ],
       "speakerPool": [
@@ -19571,7 +19841,8 @@
             },
             "setFlags": {
               "okoro_lied_to": true
-            }
+            },
+            "result": "Okoro looks at you for a long time. “All right,” he says, and goes back to work. He doesn't believe you."
           }
         },
         {
@@ -19643,7 +19914,8 @@
               "okoro_knows": true,
               "tamsin_confessed_okoro": true,
               "saba_confessed": true
-            }
+            },
+            "result": "Saba tells Okoro everything. He listens to the end, then leaves without a word."
           },
           "requires": {
             "aboard": [
@@ -19689,7 +19961,8 @@
             "setFlags": {
               "okoro_knows": true,
               "okoro_stayed_bitter": true
-            }
+            },
+            "result": "Okoro stops packing. He doesn't unpack either. He stays, for now."
           }
         },
         {
@@ -19702,7 +19975,8 @@
               "okoro_left": true
             },
             "morale": -8,
-            "removeCrew": "okoro"
+            "removeCrew": "okoro",
+            "result": "Okoro takes a shuttle at the next station. He doesn't say goodbye."
           }
         }
       ],
@@ -19734,7 +20008,7 @@
         {
           "id": "let_her",
           "label": "Let her say it.",
-          "preview": "The Burn Line gains on us • +8% Morale",
+          "preview": "The Hunter Fleet gains on us • +8% Morale",
           "fx": {
             "purgePush": -1,
             "morale": 8,
@@ -19758,7 +20032,8 @@
             },
             "setFlags": {
               "tamsin_waiting": true
-            }
+            },
+            "result": "Tamsin turns the channel off. “When it can't be buried,” she says. “I'm holding you to that.”"
           }
         },
         {
@@ -19771,7 +20046,8 @@
             },
             "setFlags": {
               "tamsin_silenced": true
-            }
+            },
+            "result": "Tamsin turns the channel off and leaves the bridge."
           }
         },
         {
@@ -19786,7 +20062,8 @@
             },
             "setFlags": {
               "tamsin_broadcast": true
-            }
+            },
+            "result": "Tamsin tells the whole system. Wren bounces it so nobody can trace it to you."
           },
           "requires": {
             "aboard": [
@@ -19824,7 +20101,8 @@
             },
             "setFlags": {
               "tamsin_bonded_1": true
-            }
+            },
+            "result": "Tamsin folds the log. “Maybe,” she says. She doesn't sound sure."
           }
         },
         {
@@ -19839,7 +20117,8 @@
             "setFlags": {
               "tamsin_bonded_1": true,
               "tamsin_shared_guilt": true
-            }
+            },
+            "result": "Tamsin looks up for the first time. “Together,” she says."
           }
         }
       ],
@@ -19868,7 +20147,8 @@
             "setFlags": {
               "tamsin_bonded_2": true,
               "stencil_kept": true
-            }
+            },
+            "result": "Tamsin puts the printout back in her locker, carefully."
           }
         },
         {
@@ -19881,7 +20161,8 @@
             },
             "setFlags": {
               "tamsin_bonded_2": true
-            }
+            },
+            "result": "Tamsin burns the printout in the galley sink."
           }
         }
       ],
@@ -19915,7 +20196,8 @@
             "longJumps": 1,
             "setFlags": {
               "varga_bonded_1": true
-            }
+            },
+            "result": "Varga turns round. “The cryo data, then.” She starts working."
           }
         },
         {
@@ -19929,7 +20211,8 @@
             "setFlags": {
               "varga_bonded_1": true,
               "varga_unforgiven": true
-            }
+            },
+            "result": "Varga nods. “Good. Nobody should.”"
           }
         }
       ],
@@ -19950,7 +20233,7 @@
         {
           "id": "send",
           "label": "“Send it.”",
-          "preview": "The Burn Line gains on us",
+          "preview": "The Hunter Fleet gains on us",
           "fx": {
             "trust": {
               "varga": 7
@@ -19959,7 +20242,8 @@
             "setFlags": {
               "varga_bonded_2": true,
               "varga_sent_file": true
-            }
+            },
+            "result": "Varga sends it. The director's name goes to the Concord within the hour."
           }
         },
         {
@@ -19973,7 +20257,8 @@
             "setFlags": {
               "varga_bonded_2": true,
               "varga_holding_file": true
-            }
+            },
+            "result": "Varga saves the file for the gate."
           }
         }
       ],
@@ -20006,7 +20291,8 @@
             },
             "setFlags": {
               "okoro_bonded_1": true
-            }
+            },
+            "result": "You help with the next dressing, and the one after that."
           }
         },
         {
@@ -20020,7 +20306,8 @@
             "setFlags": {
               "okoro_bonded_1": true,
               "okoro_promised": true
-            }
+            },
+            "result": "Okoro nods once and goes back to his work."
           }
         }
       ],
@@ -20048,7 +20335,8 @@
             },
             "setFlags": {
               "okoro_bonded_2": true
-            }
+            },
+            "result": "Okoro nods. He stays with the survivors."
           }
         },
         {
@@ -20061,7 +20349,8 @@
             },
             "setFlags": {
               "okoro_bonded_2": true
-            }
+            },
+            "result": "Okoro looks at the survivors. “For the gate,” he says."
           }
         }
       ],
@@ -20083,7 +20372,7 @@
       "sceneMode": "interior",
       "artId": "deck_bridge",
       "title": "CARGO DECK // BOUGHT NAMES",
-      "text": "Wren is sorting a shoebox of certificate chips by hand, reading the names under their breath. “Kowalczyk family. Freighter Marta-Lee. Somebody's grandad.” They grin without humour. “Everybody thinks it's fraud. It's people who wanted a door and didn't have one.”",
+      "text": "Wren is sorting a shoebox of certificate chips by hand, reading the names under their breath. “Kowalczyk family. Freighter Marta-Lee. Somebody's grandad.” They grin without humour. “These are people who paid me to get out. I don't know how many of them made it.”",
       "choices": [
         {
           "id": "remember",
@@ -20095,13 +20384,14 @@
             },
             "setFlags": {
               "wren_bonded_1": true
-            }
+            },
+            "result": "Wren reads you names for an hour. Some of them made it. Most, they don't know."
           }
         },
         {
           "id": "use_them",
           "label": "“Find me one that gets us past the next picket.”",
-          "preview": "The Burn Line falls back",
+          "preview": "The Hunter Fleet falls back",
           "fx": {
             "trust": {
               "wren": 4
@@ -20109,7 +20399,8 @@
             "purgePush": 1,
             "setFlags": {
               "wren_bonded_1": true
-            }
+            },
+            "result": "Wren finds one: a freighter code with a good record. It'll get you past the next picket."
           }
         }
       ],
@@ -20139,7 +20430,8 @@
             "setFlags": {
               "wren_bonded_2": true,
               "wren_real_code": true
-            }
+            },
+            "result": "The chip goes into the ship's records. Wren watches it upload and grins."
           }
         }
       ],
@@ -20166,10 +20458,11 @@
         {
           "id": "jam_relay",
           "label": "Shoot the relay out.",
-          "preview": "The Burn Line falls back • -4% Morale",
+          "preview": "The Hunter Fleet falls back • -4% Morale",
           "fx": {
             "purgePush": 1,
-            "morale": -4
+            "morale": -4,
+            "result": "You shoot the relay out. The concourse goes dark, and the man doesn't get his answer."
           }
         },
         {
@@ -20177,19 +20470,21 @@
           "label": "“Everyone aboard was scanned. That's all I can tell you.”",
           "preview": "+4% Morale",
           "fx": {
-            "morale": 4
+            "morale": 4,
+            "result": "The man on the channel thanks you. On the concourse, people go back to their queues."
           }
         },
         {
           "id": "wren_hijack",
           "label": "Wren: “Give me ninety seconds and that relay plays whatever we want.”",
-          "preview": "The Burn Line falls back • +4% Morale",
+          "preview": "The Hunter Fleet falls back • +4% Morale",
           "fx": {
             "purgePush": 1,
             "morale": 4,
             "trust": {
               "wren": 5
-            }
+            },
+            "result": "Wren gets into the relay. It starts showing our real manifest, names and all."
           },
           "requires": {
             "aboard": [
@@ -20201,14 +20496,15 @@
         {
           "id": "tamsin_tell",
           "label": "Tamsin: “Tell them who hid the outbreak. Tell them it wasn't the people on that concourse.”",
-          "preview": "The Burn Line gains on us • +6% Morale",
+          "preview": "The Hunter Fleet gains on us • +6% Morale",
           "fx": {
             "purgePush": -1,
             "morale": 6,
             "trust": {
               "tamsin": 6,
               "kael": -3
-            }
+            },
+            "result": "Tamsin tells the whole concourse who hid the outbreak. The relay is still talking about it when you jump."
           },
           "requires": {
             "aboard": [
@@ -20252,13 +20548,14 @@
             "trust": {
               "tamsin": -3,
               "okoro": -3
-            }
+            },
+            "result": "The warden thanks you and sends over supplies. She believes you."
           }
         },
         {
           "id": "truth_thale",
           "label": "Tell them the truth: Solarius hid it, and the Concord is burning it.",
-          "preview": "-8% Morale • The Burn Line gains on us",
+          "preview": "-8% Morale • The Hunter Fleet gains on us",
           "fx": {
             "morale": -8,
             "purgePush": -1,
@@ -20269,7 +20566,8 @@
               "tamsin": 5,
               "okoro": 4,
               "varga": 3
-            }
+            },
+            "result": "You tell her the truth. She listens to the end and thanks you for it."
           }
         },
         {
@@ -20278,7 +20576,8 @@
           "preview": "-20 CR • +4% Morale",
           "fx": {
             "credits": -20,
-            "morale": 4
+            "morale": 4,
+            "result": "You leave the medical supplies and go. The warden doesn't get her news."
           }
         },
         {
@@ -20290,7 +20589,8 @@
             "morale": 4,
             "trust": {
               "varga": 6
-            }
+            },
+            "result": "Varga sends them the cryo data. The volunteers start moving their sleepers to a safer station that same day."
           },
           "requires": {
             "aboard": [
@@ -20309,7 +20609,8 @@
             "trust": {
               "okoro": 6,
               "kael": -2
-            }
+            },
+            "result": "Okoro goes across and keeps the cooling plant running long enough to move sixty sleepers out."
           },
           "requires": {
             "aboard": [
@@ -20368,14 +20669,17 @@
           "preview": "+2 ⛽ Fuel • -10 Hull",
           "fx": {
             "fuel": 2,
-            "hull": -10
+            "hull": -10,
+            "result": "You get the fuel and the sweep catches your stern on the way out."
           }
         },
         {
           "id": "cover",
           "label": "Run for cover now.",
           "preview": "",
-          "fx": {}
+          "fx": {
+            "result": "You run for cover. The sweep passes over the depot and burns it."
+          }
         },
         {
           "id": "varga_time",
@@ -20385,7 +20689,8 @@
             "fuel": 2,
             "trust": {
               "varga": 5
-            }
+            },
+            "result": "Varga calls the gaps. You get the fuel and get out without a scratch."
           },
           "requires": {
             "aboard": [
@@ -20404,7 +20709,8 @@
             "trust": {
               "lyra": 5,
               "saba": -3
-            }
+            },
+            "result": "Lyra rides the edge of the sweep. It hurts the hull and throws you two stars down the lane."
           },
           "requires": {
             "aboard": [
@@ -20441,14 +20747,17 @@
           "preview": "+8 Max Hull • -8 Hull (burns)",
           "fx": {
             "maxHull": 8,
-            "hull": -8
+            "hull": -8,
+            "result": "You cut the plate for the hull. Some of it is still hot."
           }
         },
         {
           "id": "pass_field",
           "label": "Pass through.",
           "preview": "",
-          "fx": {}
+          "fx": {
+            "result": "You pass through and leave the plates where they are."
+          }
         },
         {
           "id": "jax_glass",
@@ -20458,7 +20767,8 @@
             "maxHull": 8,
             "trust": {
               "jax": 5
-            }
+            },
+            "result": "Jax's crew cuts the plate carefully. Nobody gets hurt."
           },
           "requires": {
             "aboard": [
@@ -20476,7 +20786,8 @@
             "trust": {
               "nephalia": 6,
               "jax": -3
-            }
+            },
+            "result": "You leave the plates. Nephalia ties a knot for the station."
           },
           "requires": {
             "aboard": [
@@ -20504,7 +20815,7 @@
       "speaker": "kael",
       "cinematicIntro": true,
       "title": "CONCORD SCREENING TENDER // AN OFFER",
-      "text": "A Concord screening tender hails us, white and clean, its docking arms already open. “Solarius vessel. Dock for screening and your clean passengers go through first. You have the Warden's word on a fair hearing for the rest.” It sounds like the first good news in weeks.",
+      "text": "A Concord screening tender hails us, white and clean, its docking arms already open. “Solarius vessel. Dock for screening and your clean passengers go through first. You have the Warden's word on a fair hearing for the rest.” Nobody on the bridge says anything for a while.",
       "choices": [
         {
           "id": "accept_amnesty",
@@ -20529,7 +20840,8 @@
           "fx": {
             "setFlags": {
               "amnesty_refused": true
-            }
+            },
+            "result": "You refuse. The tender closes its docking arms and goes back to the gate."
           }
         },
         {
@@ -20557,13 +20869,14 @@
         {
           "id": "memory_refuse",
           "label": "[HUNCH] Ask whether their scan covers the crew. You already know the answer.",
-          "preview": "The envoy goes pale • The Burn Line falls back",
+          "preview": "The envoy goes pale • The Hunter Fleet falls back",
           "fx": {
             "setFlags": {
               "amnesty_refused": true,
               "amnesty_trap_known": true
             },
-            "purgePush": 1
+            "purgePush": 1,
+            "result": "You ask. The envoy goes pale and doesn't answer. The tender closes its docking arms and pulls back."
           },
           "requires": {
             "logs": [
@@ -20641,7 +20954,8 @@
             },
             "setFlags": {
               "kael_offered_self": true
-            }
+            },
+            "result": "Kael tells the forger no. The channel goes dead."
           },
           "requires": {
             "aboard": [
@@ -20701,12 +21015,14 @@
           "id": "ignore_gate",
           "label": "Stay in line.",
           "preview": "",
-          "fx": {}
+          "fx": {
+            "result": "You stay in line. The green gate is still there when you look back."
+          }
         },
         {
           "id": "sable_gate",
           "label": "CAIRN: “The stars behind that gate do not move when we do. It is a picture.”",
-          "preview": "The Burn Line falls back",
+          "preview": "The Hunter Fleet falls back",
           "fx": {
             "purgePush": 1,
             "trust": {
@@ -20714,7 +21030,8 @@
             },
             "setFlags": {
               "decoy_gate_seen": true
-            }
+            },
+            "result": "CAIRN is right. The gate is a picture painted over a Concord lance battery. You stay well clear."
           },
           "requires": {
             "aboard": [
@@ -20730,7 +21047,8 @@
           "fx": {
             "setFlags": {
               "decoy_gate_seen": true
-            }
+            },
+            "result": "You remember the stars that didn't move. You stay clear of the gate."
           },
           "requires": {
             "logs": [
@@ -20788,7 +21106,8 @@
             "trust": {
               "tamsin": 5,
               "varga": 4
-            }
+            },
+            "result": "You turn the offer down and head for the border."
           }
         },
         {
@@ -20800,7 +21119,8 @@
             "setFlags": {
               "second_round_refused": true,
               "starbreaker_disarmed": true
-            }
+            },
+            "result": "You warn the refuge on an open channel. Nobody answers, but some of the ships heading there change course."
           },
           "requires": {
             "logs": [
@@ -23141,8 +23461,8 @@
       "category": "scenes",
       "sceneMode": "space",
       "aspect": "16:9",
-      "label": "The Burn Line",
-      "prompt": "A line of small orange fires blooming one after another across distant space stations and habitats, a sterilisation fleet of white warships advancing behind them, seen from far away through a ship's rear viewport, cinematic hard-sci-fi still, muted palette, no text, no logos",
+      "label": "The Hunter Fleet",
+      "prompt": "A squadron of white Concord hunter warships dropping out of jump flashes far behind a fleeing ship, seen through the ship's rear viewport, a burning station small in the distance, cinematic hard-sci-fi still, muted palette, no text, no logos",
       "fallback": "cs_wave_behind"
     },
     {
