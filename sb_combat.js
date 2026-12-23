@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 3 sb_combat.js — v3.16.0 (game build 3.16.0, 2026-12-22)
+   v3.16.0: one Flight Deck panel (squadron, wing focus, automatic launches) opened from the 🛫 subsystem, the 🚀 bay pill and the 🏭 icon; the old reactor/hardpoints panel is gone.
    v3.15.0: auto-launch is visible: the Flight Foundry shows a 🏭 status icon with the next craft, and the bay pill, the 🛫 Automated Flight Deck panel and the squadron panel list every automatic launch; morale and launch text in German.
    v3.14.0: hand cards show the cost badge on the visible left edge, effect icons on the art, and one short effect line (full text in the hold-to-inspect popup); Hunter Fleet ambush banner.
    v3.13.0: battle text for story v7: Burn Line ambush banner, faction names (Syndicate, Choir, Free Fleet, Concord), boarding and boss logs, victory screen.
@@ -218,7 +219,7 @@
 
   const Combat = {
     READY: true,
-    VERSION: '3.15.0',
+    VERSION: '3.16.0',
     active: false,
     rafId: null,
     nodeType: 'combat',
@@ -1745,7 +1746,9 @@
       if (r.shipId === 'sovereign' || this.squadron.length > 0) {
         mech.textContent = `🚀 ${this.squadron.length}/${this.maxBays}${this.wingFocus ? ' +' + this.wingFocus : ''}${this.player.autoCraftTurn > 0 ? ' 🏭' : ''}`;
         mech.setAttribute('data-tip-title', 'Carrier Squadron Bays');
-        mech.setAttribute('data-tip', `Orbiting autonomous craft (${this.squadron.length}/${this.maxBays}). Wing Focus: +${this.wingFocus}.${this.autoLaunchLines().length ? ' ' + this.autoLaunchLines().join(' ').replace(/<[^>]+>/g, '') : ''} Click for bay details.`);
+        { const de = SB.lang === 'de'; const al = this.autoLaunchLines().join(' ').replace(/<[^>]+>/g, '');
+        mech.setAttribute('data-tip-title', de ? '🛫 Flugdeck' : '🛫 Flight Deck');
+        mech.setAttribute('data-tip', de ? `Flugkörper im Orbit: ${this.squadron.length}/${this.maxBays}.${this.wingFocus ? ` Staffelfokus +${this.wingFocus}.` : ''}${al ? ' ' + al : ''} Tippen für das Flugdeck.` : `Craft in orbit: ${this.squadron.length}/${this.maxBays}.${this.wingFocus ? ` Wing Focus +${this.wingFocus}.` : ''}${al ? ' ' + al : ''} Tap for the flight deck.`); }
       } else if (r.shipId === 'aeon' || this.stance !== 'neutral') {
         mech.textContent = `⚛️ ${this.stance.toUpperCase()}`;
         const stDef = this.stance === 'solar' ? SB.Data.KEYWORDS['Solar Flare']
@@ -1808,6 +1811,21 @@
     nextAutoCraft() { const types = ['viper', 'aegis', 'bomber']; return types[(this.turn + 1) % types.length]; },
     craftLabel(t) { return (SB.lang === 'de' ? { viper: '🛩 Viper-Jäger', aegis: '🛡 Aegis-Drohne', bomber: '💣 Ionenbomber' } : { viper: '🛩 Viper Fighter', aegis: '🛡 Aegis Drone', bomber: '💣 Ion Bomber' })[t] || t; },
     /* v3.15: one list of everything that launches craft automatically (shown in the status row, bay pill and flight deck panel) */
+    /* v3.16: ONE flight deck panel (opened from the 🛫 subsystem, the 🚀 bay pill and the 🏭 icon):
+       squadron in orbit, wing focus and every automatic launch. Replaces the old reactor/hardpoints panel. */
+    openFlightDeck() {
+      const de = SB.lang === 'de', T = (en, d) => de ? d : en;
+      const sq = this.squadron.length ? this.squadron.map((c, i) => `<div class="aw-row">${T('Bay', 'Hangar')} ${i + 1}: ${this.craftLabel(c.type)}</div>`).join('') : `<div class="aw-row muted">${T('No craft in orbit.', 'Keine Flugkörper im Orbit.')}</div>`;
+      const auto = this.autoLaunchLines();
+      SB.openModal(`🛫 ${T('FLIGHT DECK', 'FLUGDECK')}`, `
+        <div class="aw-detail" style="margin-top:0;">
+          <div class="aw-grp ok" style="margin-top:0;">${T('Squadron in orbit', 'Staffel im Orbit')} (${this.squadron.length}/${this.maxBays})</div>
+          ${sq}
+          ${this.wingFocus ? `<div class="aw-row">${T('Wing Focus', 'Staffelfokus')} +${this.wingFocus}: ${T('every craft is stronger this battle', 'jeder Flugkörper ist in diesem Kampf stärker')}</div>` : ''}
+          <div class="aw-grp ok">${T('Automatic launches', 'Automatische Starts')}</div>
+          ${auto.length ? auto.map(l => `<div class="aw-row">${l}</div>`).join('') : `<div class="aw-row muted">${T('None this battle.', 'Keine in diesem Kampf.')}</div>`}
+        </div>`);
+    },
     autoLaunchLines() {
       const L = [];
       const r = SB.run;
@@ -3156,8 +3174,8 @@
       'inspect-subsys': (b) => {
         const s = SB.Data.SUBSYSTEMS[b.getAttribute('data-sub')];
         if (!s) return;
-        const autoBox = (s.id === 'flight_uplink' && Combat.autoLaunchLines().length) ? `<div class="kw-box"><strong>Automated Launches this battle:</strong><br>${Combat.autoLaunchLines().join('<br>')}</div>` : '';
-        SB.openModal(`FLAGSHIP SUBSYSTEM // ${s.name.toUpperCase()}`, `<p style="font-size:13px;line-height:1.5;">${s.icon} <strong>${s.name}</strong> — ${s.desc}</p>${autoBox}${SB.Data.renderKeywordBox(s.desc)}`);
+        if (b.getAttribute('data-sub') === 'flight_uplink') { Combat.openFlightDeck(); return; }
+        SB.openModal(`FLAGSHIP SUBSYSTEM // ${s.name.toUpperCase()}`, `<p style="font-size:13px;line-height:1.5;">${s.icon} <strong>${s.name}</strong> — ${s.desc}</p>${SB.Data.renderKeywordBox(s.desc)}`);
       },
       'inspect-kw': (b) => {
         const kw = b.getAttribute('data-kw');
@@ -3172,18 +3190,7 @@
         }
         SB.openModal(`TACTICAL STATUS // ${ic} ${kw.toUpperCase()}`, `${now}<div class="kw-box"><strong>${ic} ${kw}:</strong> ${SB.Data.KEYWORDS[kw] || ''}</div>${Combat.iconLegendHtml()}`);
       },
-      'inspect-class-mech': () => {
-        const sq = Combat.squadron.length ? Combat.squadron.map((c, i) => `Bay ${i + 1}: <strong>${c.type.toUpperCase()}</strong>`).join(' • ') : 'No autonomous craft currently deployed.';
-        const tCount = (Combat.player._turrets || []);
-        const dCount = tCount.filter(t => t.mount === 'dorsal_turret').length;
-        const vCount = tCount.filter(t => t.mount === 'ventral_turret').length;
-        SB.openModal('3KM FLAGSHIP REACTOR, HARDPOINTS & SQUADRON TELEMETRY', `
-          <div class="kw-box"><strong>Mounted Hull Hardware:</strong> Dorsal Turrets: ${dCount} • Ventral Turrets: ${vCount} • Spinal Lance: ${Combat.mounts.spinal ? '✅ BOLTED' : '—'} • Torpedo Shutters: ${Combat.mounts.torpedo ? '✅ BOLTED' : '—'} • Sliding Hangars: ${Combat.mounts.hangar ? '✅ ACTIVE' : '—'}</div>
-          <div class="kw-box"><strong>Active Stance:</strong> ${Combat.stance.toUpperCase()} • <strong>Wing Focus:</strong> +${Combat.wingFocus}</div>
-          <div class="kw-box"><strong>Orbiting Squadron (${Combat.squadron.length}/${Combat.maxBays}):</strong> ${sq}</div>
-          <div class="kw-box"><strong>Automated Launches:</strong> ${Combat.autoLaunchLines().length ? Combat.autoLaunchLines().join('<br>') : 'None. Cards and systems that launch craft by themselves show up here.'}</div>
-        `);
-      },
+      'inspect-class-mech': () => Combat.openFlightDeck(),
       'open-boarding': (b) => { SB.Audio.playSfx('ui'); Combat.boardingChoice = 'trophy'; Combat.openBoardingModal(b.getAttribute('data-uid')); },
       'pick-boarding': (b) => { SB.Audio.playSfx('ui'); Combat.boardingChoice = b.getAttribute('data-choice'); Combat.openBoardingModal(Combat.boardingTargetUid); },
       'confirm-boarding': () => Combat.executeBoardingProtocol(),

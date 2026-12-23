@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 5 sb_i18n.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 5 sb_i18n.js — v3.16.0 (game build 3.16.0, 2026-12-22)
+   v3.16.0: build bump.
    v3.15.0: build bump.
    v3.14.0: build bump.
    v3.13.2: records whether the story translation file loaded (version, officer text) or failed (HTTP status) for the title-screen pill.

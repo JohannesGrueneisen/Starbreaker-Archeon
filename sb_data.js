@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 2 sb_data.js — v3.16.0 (game build 3.16.0, 2026-12-22)
+   v3.16.0: build bump.
    v3.15.0: Automated Flight Foundry description says what it launches (Viper, then Aegis, then Bomber) and where to see it.
    v3.14.0: glossary: Hunter Fleet replaces the Burn Line, with what it is and how to outrun it.
    v3.13.0: glossary rewritten for story v7 (Burn Line, Sleepers, Clean Papers, Legacy Echoes, Starbreaker, archive, hunches); enemies are Concord blockade, Consortium security, Syndicate and Choir escorts (bosses VIGIL, LEDGER, STARBREAKER); renamed Concord/Consortium items and CAIRN cards.
@@ -2038,7 +2039,7 @@
 
   SB.Data = {
     READY: true,
-    VERSION: '3.15.0',
+    VERSION: '3.16.0',
     KEYWORDS,
     SHIPS,
     DEFAULT_RIGS,

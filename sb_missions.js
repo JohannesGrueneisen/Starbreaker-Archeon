@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 4 sb_missions.js — v3.16.0 (game build 3.16.0, 2026-12-22)
+   v3.16.0: away orders are one line each with a fixed-size success bar (green = success, red = fail) and the %; the selected order's results are itemised below, grouped into success and fail; salvage lists add up and drop repeats.
    v3.15.0: every choice gets a conclusion: a choice without an outcome scene plays its result line (fx.result, or its archive log as a sentence) as a short scene; outcome scenes know which officer is speaking.
    v3.14.0: talk and deck countdowns count moves (a jump or a Solar Charge stop), not jumps; a failed trait gamble always costs more Squad than the room's safe order, and every gamble shows its failure cost; Hunter Fleet wording.
    v3.13.0: choices accept anyFlagOrTrust (a flag, or an officer aboard with enough trust); flagship deck 04 is the Isolation Bay; Sleepers and Burn Line wording; false endings start a new run.
@@ -888,7 +889,7 @@
      ========================================================================= */
   const Missions = {
     READY: true,
-    VERSION: '3.15.0',
+    VERSION: '3.16.0',
     animRaf: null,
     curEvent: null,
     selChoiceId: null,
@@ -2061,7 +2062,7 @@
             <strong>Leader</strong> — their traits count fully: an order that matches one of them succeeds about <strong>80%</strong> of the time.<br>
             <strong>Support</strong> (optional) — their traits count as an assist (<strong>~68%</strong>), and certain trait pairs unlock <strong>combo perks</strong>.<br>
             <strong>⭐ Double match</strong> — if <em>both</em> officers cover an order, it succeeds <strong>~92%</strong> of the time and pays <strong>+50% salvage</strong>.<br>
-            <strong>No match</strong> — you can still try anything, but it's a gamble (<strong>~34%</strong>). A failed order still gets the team through, but always costs more Squad Integrity than the room's safe order, and most of the reward. Each button shows its failure cost.<br>
+            <strong>No match</strong> — you can still try anything, but it's a gamble (<strong>~34%</strong>). A failed order still gets the team through, but always costs more Squad Integrity than the room's safe order, and most of the reward. Tap an order to see its odds and what happens on success or failure.<br>
             Odds drop the deeper you go and when the squad is hurt. Finish with <strong>80%+ integrity</strong> for a 🏅 Clean Sweep bonus (credits and a free card upgrade).
           </div>
         </details>
@@ -2086,6 +2087,26 @@
       });
     },
 
+    /* group a list of results: add up numbers with the same unit, drop repeats */
+    groupLoot(list) {
+        const sums = {}, order = [], other = [];
+        (list || []).forEach(raw => {
+          const t = String(raw).replace(/<[^>]+>/g, '').trim();
+          const m = t.match(/^([+-]\d+)\s*(%?)\s*(.+)$/);
+          if (m) {
+            let unit = (m[2] ? '% ' : '') + m[3].replace(/^CR$/, 'Credits').replace(/^Credits?$/, 'Credits');
+            if (!(unit in sums)) { sums[unit] = 0; order.push(unit); }
+            sums[unit] += parseInt(m[1], 10);
+          } else if (t && !other.includes(t) && !/appreciated that|remember that|forget that|didn't like|will not forget|hat das geschätzt|wird sich|vergisst/i.test(t)) other.push(t);
+        });
+        const head = other.filter(t => /^(🏅|✔|🩸)/.test(t)); const rest = other.filter(t => !head.includes(t));
+        return head.concat(order.filter(u => sums[u]).map(u => `${sums[u] > 0 ? '+' : ''}${sums[u]}${u.startsWith('% ') ? '% ' + u.slice(2) : ' ' + u}`)).concat(rest);
+    },
+    lootRows(list, empty) {
+      const g = this.groupLoot(list);
+      return g.length ? g.map(x => `<div class="aw-row">${x}</div>`).join('') : `<div class="aw-row muted">${empty}</div>`;
+    },
+
     renderAwayRoomModal() {
       const aw = this.away, r = SB.run;
       if (!aw || !r) return;
@@ -2100,58 +2121,119 @@
       const pfx = this.perkEffects(perks);
       const sel = room.actions.find(a => a.id === aw.selActionId) || null;
 
-      const actHtml = room.actions.map(act => {
+      const de = SB.lang === 'de';
+      const T = (en, dd) => de ? dd : en;
+      /* v3.16: each order is one line (what you do) plus a success bar; the details of the selected order go in one panel below */
+      const info = room.actions.map(act => {
         const acc = this.actionAccess(act, leader, support, perkIds);
-        if (act.hidden && !acc.comboOk && !pfx.revealMap) return '';
-        if (act.hidden && !pfx.revealMap && !act.requiresCombo) return '';
+        if (act.hidden && !acc.comboOk && !pfx.revealMap) return null;
+        if (act.hidden && !pfx.revealMap && !act.requiresCombo) return null;
         const used = !act.repeatable && aw.used[aw.roomIdx + ':' + act.id];
-        const tgt = this.resolveRoomIdx(aw.mission, act.fx.next);
-        const route = act.fx.complete ? '✓ EXTRACT POINT' : tgt >= 0 ? `→ ${aw.mission.rooms[tgt].name}${aw.visited.includes(tgt) ? ' (visited)' : ''}` : '';
-        const comboName = act.requiresCombo ? ((perks.find(p => p.id === act.requiresCombo) || this.TRAIT_COMBOS.find(p => p.id === act.requiresCombo) || { name: act.requiresCombo }).name) : '';
         const onceUsed = act.fx.oncePerMission && aw.once && aw.once[act.fx.oncePerMission];
+        const comboName = act.requiresCombo ? ((perks.find(p => p.id === act.requiresCombo) || this.TRAIT_COMBOS.find(p => p.id === act.requiresCombo) || { name: act.requiresCombo }).name) : '';
         const pct = Math.round(this.awayChance(act, acc, aw) * 100);
-        const tag = (used || onceUsed) ? '✓ DONE'
-          : !acc.comboOk ? `🔒 Requires ${comboName} combo`
-          : act.requiresCombo ? `⚡ COMBO: ${comboName} • ${pct}%`
-          : acc.match === 'both' ? `⭐ DOUBLE MATCH • ${pct}% • +50% salvage`
-          : acc.match === 'support' ? `🤝 ASSIST: ${support.name.split(' ').pop()} • ${pct}%`
-          : acc.match === 'leader' ? `✓ TRAIT MATCH • ${pct}%`
-          : acc.match === 'none' ? `⚠ NO ${act.trait.join('/').toUpperCase()} • ${pct}% gamble`
-          : `${pct}%`;
         const enabled = acc.ok && !used && !onceUsed;
+        return { act, acc, used, onceUsed, comboName, pct, enabled };
+      }).filter(Boolean);
+
+      const bar = (pct) => `<span class="aw-bar" aria-hidden="true"><span style="width:${pct}%"></span></span>`;
+      const actHtml = info.map(({ act, acc, used, onceUsed, comboName, pct, enabled }) => {
         const isSel = sel && sel.id === act.id;
-        return `<button class="choice-btn ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${enabled ? '' : 'disabled'}>
-          <strong style="color:${isSel ? 'var(--gold)' : enabled ? '#f8fafc' : '#64748b'};font-size:12.5px;">▸ ${act.label} <span style="font-size:10.5px;color:${acc.match === 'both' ? '#fde68a' : acc.match === 'none' ? '#fca5a5' : acc.by === 'support' || act.requiresCombo ? '#6ee7b7' : 'inherit'};">${tag}</span></strong>
-          <span style="font-size:11px;color:${enabled ? 'var(--cyan)' : '#64748b'};">${SB.cleanPreview(act.preview)}${route ? ` <span style="color:#fde68a;">${route}</span>` : ''}${enabled && pct < 100 ? ` <span style="color:#fca5a5;">• If it fails: -${this.awayFailDamage(act, room)}% Squad, little salvage</span>` : ''}</span>
+        const icon = act.requiresCombo ? '⚡' : acc.match === 'both' ? '⭐' : acc.match === 'support' ? '🤝' : acc.match === 'leader' ? '✓' : acc.match === 'none' ? '⚠' : '';
+        const right = (used || onceUsed) ? `<span class="aw-note">${T('✓ Done', '✓ Erledigt')}</span>`
+          : !acc.comboOk ? `<span class="aw-note">🔒 ${T('Needs', 'Braucht')} ${comboName}</span>`
+          : `${bar(pct)}<span class="aw-pct">${pct}%</span><span class="aw-ico">${icon}</span>`;
+        return `<button class="choice-btn aw-order ${isSel ? 'selected' : ''}" data-action="pick-away-action" data-aid="${act.id}" ${enabled ? '' : 'disabled'}>
+          <span class="aw-label">${String(act.label).replace(/^\[[^\]]+\]\s*/, '')}</span><span class="aw-right">${right}</span>
         </button>`;
       }).join('');
 
+
+      let detail = `<div class="aw-detail aw-empty">${T('Pick an order to see what can happen.', 'Wähle einen Befehl, um zu sehen, was passieren kann.')}</div>`;
+      if (aw.selActionId === '__extract__') {
+        const kept = this.groupLoot(aw.lootLog);
+        detail = `<div class="aw-detail">
+          <div class="aw-dhead">🛸 ${T('Return to the ship now', 'Jetzt zum Schiff zurückkehren')}</div>
+          <div class="aw-grp ok">${T('You keep everything found so far:', 'Du behältst alles, was bisher gefunden wurde:')}</div>
+          ${kept.length ? kept.map(k => `<div class="aw-row">${k}</div>`).join('') : `<div class="aw-row muted">${T('Nothing yet.', 'Noch nichts.')}</div>`}
+          <div class="aw-row muted">${T('The rest of this wreck is left behind.', 'Der Rest des Wracks bleibt zurück.')}</div>
+        </div>`;
+      } else if (sel) {
+        const it = info.find(i => i.act.id === sel.id);
+        if (it) {
+          const { act, acc, pct } = it;
+          const fx = act.fx || {};
+          /* itemise the result from the order's real effects, one row each */
+          const gains = [];
+          const m15 = (v) => acc.match === 'both' ? Math.round(v * 1.5) : v;  /* double match: +50% salvage, shown already added */
+          const sqd = T('Squad Integrity', 'Truppenintegrität');
+          if (fx.squadDmg > 0) gains.push(`-${fx.squadDmg}% ${sqd}`);
+          else if (!fx.squadHeal) gains.push(T('No Squad damage', 'Kein Truppenschaden'));
+          if (fx.squadHeal > 0) gains.push(`+${fx.squadHeal}% ${sqd}`);
+          if (fx.credits > 0) gains.push(`+${m15(fx.credits)} ${T('Credits', 'Credits')}`);
+          if (fx.fuel > 0) gains.push(`+${m15(fx.fuel)} ⛽ ${T('Fuel', 'Treibstoff')}`);
+          if (fx.searchBonus) gains.push(T('30% chance of +1 ⛽ Fuel', '30 % Chance auf +1 ⛽ Treibstoff'));
+          if (fx.souls > 0) gains.push(`+${m15(fx.souls)} 🧬 ${T('Sleepers', 'Schläfer')}`);
+          if (fx.hull > 0) gains.push(`+${fx.hull} ${T('Hull', 'Rumpf')}`);
+          if (fx.maxHull > 0) gains.push(`+${fx.maxHull} ${T('max Hull', 'max. Rumpf')}`);
+          if (fx.addCard) gains.push(T('A new card for your deck', 'Eine neue Karte für dein Deck'));
+          if (fx.upgradeRandom) gains.push(T('A card upgrade', 'Ein Karten-Upgrade'));
+          if (fx.grantSubsys) gains.push(T('A new ship system', 'Ein neues Schiffssystem'));
+          if (fx.recruitNextCrew) gains.push(T('Someone here may join your crew', 'Jemand hier könnte sich deiner Crew anschließen'));
+          const notes = fx.oncePerMission ? [T('Once per mission', 'Einmal pro Mission')] : [];
+          const tgt = this.resolveRoomIdx(aw.mission, fx.next);
+          const route = fx.stay ? T('You stay in this room.', 'Du bleibst in diesem Raum.')
+            : fx.complete ? T('Then you reach the extraction point and the mission ends.', 'Danach erreichst du den Abholpunkt, und die Mission endet.')
+            : tgt >= 0 ? `${T('Then on to', 'Danach weiter:')} ${aw.mission.rooms[tgt].name}${aw.visited.includes(tgt) ? T(' (visited)', ' (besucht)') : ''}.` : '';
+          const who = act.requiresCombo ? `⚡ ${T('Combo', 'Kombo')}: ${it.comboName}`
+            : acc.match === 'both' ? `⭐ ${T('Both officers have the right skill (+50% salvage)', 'Beide Offiziere haben die passende Fähigkeit (+50 % Beute)')}`
+            : acc.match === 'support' ? `🤝 ${support.name} ${T('helps with this', 'hilft dabei')}`
+            : acc.match === 'leader' ? `✓ ${leader.name} ${T('has the right skill', 'hat die passende Fähigkeit')}`
+            : acc.match === 'none' ? `⚠ ${T('Nobody on the team has', 'Niemand im Team hat')} ${(act.trait || []).join('/')}`
+            : '';
+          const fail = 100 - pct;
+          const failRows = [`-${this.awayFailDamage(act, room)}% ${T('Squad Integrity', 'Truppenintegrität')}`];
+          if (['credits', 'souls', 'fuel', 'maxHull'].some(k => fx[k] > 0)) failRows.push(T('Only about a third of the salvage', 'Nur etwa ein Drittel der Beute'));
+          if (fx.addCard || fx.upgradeRandom) failRows.push(T('No card or upgrade', 'Keine Karte und kein Upgrade'));
+          detail = `<div class="aw-detail">
+            <div class="aw-dhead">${String(act.label).replace(/^\[[^\]]+\]\s*/, '')}</div>
+            ${who ? `<div class="aw-row muted">${who}</div>` : ''}
+            <div class="aw-grp ok">${pct}% ${T('success', 'Erfolg')}${gains.length ? ':' : ''}</div>
+            ${gains.map(g => `<div class="aw-row">${g}</div>`).join('')}
+            ${fail > 0 ? `<div class="aw-grp bad">${fail}% ${T('fail', 'Fehlschlag')}:</div>${failRows.map(g => `<div class="aw-row">${g}</div>`).join('')}` : ''}
+            ${route || notes.length ? `<div class="aw-row muted">${[route].concat(notes.map(n => n + '.')).filter(Boolean).join(' ')}</div>` : ''}
+          </div>`;
+        }
+      }
+
+      const team = `👤 ${leader.name.split(' ').pop()}${support ? ` · 🤝 ${support.name.split(' ').pop()}` : ''}`;
       SB.openModal(`AWAY TEAM TELEMETRY // ${aw.mission.title}`, `
         <div style="position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--border);margin-bottom:10px;background:#030712;">
-          <canvas id="away-anim-canvas" style="width:100%;height:clamp(170px,30dvh,245px);display:block;"></canvas>
+          <canvas id="away-anim-canvas" style="width:100%;height:clamp(150px,26dvh,230px);display:block;"></canvas>
         </div>
-        <div class="pill-row" style="margin-bottom:8px;">
-          <span class="pill ${aw.squadHp > 45 ? 'ok' : 'danger'}">🛡️ SQUAD INTEGRITY: ${aw.squadHp}%</span>
-          <span class="pill warn">⚠️ ${room.hazard.toUpperCase()}</span>
-          <span class="pill">👤 ${leader.name.toUpperCase()}</span>
-          ${support ? `<span class="pill" style="border-color:var(--emerald);color:#a7f3d0;">🤝 ${support.name.toUpperCase()}</span>` : ''}
-          ${perks.map(p => `<span class="pill ok" data-tip-title="${p.icon} ${p.name}" data-tip="${String(p.desc || '').split('"').join('&quot;')}">${p.icon} ${p.name}</span>`).join('')}
+        <div class="pill-row" style="margin-bottom:6px;">
+          <span class="pill ${aw.squadHp > 45 ? 'ok' : 'danger'}">🛡️ ${T('SQUAD', 'TRUPP')} ${aw.squadHp}%</span>
+          <span class="pill" data-tip-title="⚠️ ${room.hazard}" data-tip="${T('The hazard in this part of the wreck.', 'Die Gefahr in diesem Teil des Wracks.')}">⚠️ ${room.hazard}</span>
+          <span class="pill">${team}</span>
+          ${perks.map(p => `<span class="pill" data-tip-title="${p.icon} ${p.name}" data-tip="${String(p.desc || '').split('"').join('&quot;')}">${p.icon}</span>`).join('')}
         </div>
-        <p style="font-size:12.5px;line-height:1.48;color:#e2e8f0;margin-bottom:10px;"><strong>${room.name}:</strong> ${room.text}</p>
+        <p style="font-size:12.5px;line-height:1.48;color:#e2e8f0;margin-bottom:8px;"><strong>${room.name}:</strong> ${room.text}</p>
         ${actHtml}
-        <button class="choice-btn ${aw.selActionId === '__extract__' ? 'selected' : ''}" data-action="pick-away-action" data-aid="__extract__">
-          <strong style="color:var(--emerald);font-size:12px;">🛸 EMERGENCY AIRLOCK EXTRACTION (RETURN TO FLAGSHIP)</strong>
-          <span style="font-size:11px;color:#a7f3d0;">Extract now, keeping salvage recovered so far (${aw.lootLog.length ? aw.lootLog.join(', ') : 'No losses'}).</span>
+        <button class="choice-btn aw-order ${aw.selActionId === '__extract__' ? 'selected' : ''}" data-action="pick-away-action" data-aid="__extract__">
+          <span class="aw-label">🛸 ${T('Return to the ship', 'Zum Schiff zurückkehren')}</span><span class="aw-right"><span class="aw-note">${T('safe', 'sicher')}</span></span>
         </button>
+        ${detail}
       `, `
-        <span style="font-size:11px;color:var(--muted);">${aw.selActionId ? 'Order locked in preview — confirm to execute.' : 'Tap an order to preview. Forked hulks let you choose your route.'}</span>
+        <span></span>
         <div class="pill-row">
-          ${aw.selActionId ? `<button data-action="clear-away-action">← CANCEL</button><button data-action="confirm-away-action" class="btn-gold">⚡ EXECUTE ORDER</button>` : ''}
+          ${aw.selActionId ? `<button data-action="clear-away-action">← ${T('BACK', 'ZURÜCK')}</button><button data-action="confirm-away-action" class="btn-gold">⚡ ${T('GO', 'LOS')}</button>` : ''}
         </div>
       `, {
         closeLabel: '🗺️ PEEK STAR CHART',
         onClose: () => this.pauseToStarChart()
       });
+      /* keep the selected order's details in view on a phone */
+      if (aw.selActionId) setTimeout(() => { const d = document.querySelector('.aw-detail'); if (d && d.scrollIntoView) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30);
       this.ensureModalAnimLoop();
     },
 
@@ -2166,7 +2248,7 @@
         SB.openModal(`SHUTTLE DOCKED // ${titleSnap}`, `
           <div class="card-box" style="border-color:var(--emerald);">
             <strong style="color:var(--emerald);">AWAY TEAM EXTRACTED SAFELY</strong>
-            <p style="font-size:12.5px;margin-top:6px;color:#e2e8f0;">Recovered Salvage: ${lootSnap.length ? lootSnap.join(' • ') : 'Team returned intact.'}</p>
+            <div style="font-size:12.5px;margin-top:6px;color:#e2e8f0;">${this.lootRows(lootSnap, 'Team returned intact.')}</div>
           </div>
         `, `<span></span><button data-action="close-modal" class="btn-cyan">🚀 RETURN TO STAR CHART →</button>`);
         return;
@@ -2195,7 +2277,6 @@
       if (success) {
         if (acc.match === 'both') {
           ['credits', 'souls', 'fuel'].forEach(k => { if (fx[k] > 0) fx[k] = Math.round(fx[k] * 1.5); });
-          aw.lootLog.push('⭐ Double match');
         }
         if (searchBonus && Math.random() < 0.3) { fx.fuel = (fx.fuel || 0) + 1; }
         if (heal) { const h = Math.min(100 - aw.squadHp, heal); aw.squadHp += h; if (h) aw.lootLog.push(`🩹 +${h}% Squad`); }
@@ -2204,7 +2285,7 @@
         ['credits', 'souls', 'fuel', 'maxHull'].forEach(k => { if (fx[k] > 0) fx[k] = Math.floor(fx[k] * 0.3); });
         delete fx.addCard; delete fx.upgradeRandom;
         fx.squadDmg = this.awayFailDamage(act, room);
-        aw.lootLog.push(`✖ ${act.label.split(' ').slice(0, 3).join(' ')}… went wrong`);
+        aw.lootLog.push(`✖ ${String(act.label).replace(/^\[[^\]]+\]\s*/, '')}: went wrong`);
       }
       if (fx.credits > 0 && pfx.creditMult !== 1) fx.credits = Math.round(fx.credits * pfx.creditMult);
       if (fx.souls > 0 && pfx.soulsMult !== 1) fx.souls = Math.round(fx.souls * pfx.soulsMult);
@@ -2240,7 +2321,7 @@
         this.clearActiveEncounter();
         const showMedEvac = () => {
           SB.openModal(`EMERGENCY MED-EVAC // ${titleSnap}`, `
-            <p style="font-size:12.5px;color:#fecdd3;line-height:1.5;">Breaching squads sustained critical suit breaches during extraction (-7 Flagship Hull, -8% Morale). Salvage retained: ${lootSnap.join(' • ') || 'None'}.</p>
+            <p style="font-size:12.5px;color:#fecdd3;line-height:1.5;">Breaching squads sustained critical suit breaches during extraction (-7 Flagship Hull, -8% Morale). Salvage retained:</p><div style="font-size:12.5px;color:#e2e8f0;">${this.lootRows(lootSnap, 'Nothing.')}</div>
           `, `<span></span><button data-action="close-modal" class="btn-red">UNDOCK SHUTTLE</button>`);
         };
         if (allScenes.length && SB.Cutscene) { SB.closeModal(); SB.Cutscene.play(allScenes, showMedEvac); }
@@ -2272,7 +2353,7 @@
           SB.openModal(`DERELICT CLEARED // ${titleSnap}`, `
             <div class="card-box" style="border-color:var(--gold);">
               <strong style="color:var(--gold);font-size:13.5px;">MISSION ACCOMPLISHED</strong>
-              <p style="font-size:12.5px;margin-top:6px;line-height:1.5;color:#e2e8f0;">Total Recovered: ${lootSnap.length ? lootSnap.join(' • ') : 'Compartments secured.'}</p>
+              <div style="font-size:12.5px;margin-top:6px;line-height:1.5;color:#e2e8f0;">${this.lootRows(lootSnap, 'Compartments secured.')}</div>
               ${perkSnap.length ? `<p style="font-size:11px;margin-top:4px;color:#a7f3d0;">Combo perks: ${perkSnap.join(' • ')}</p>` : ''}
             </div>
           `, `<span></span><button data-action="close-modal" class="btn-gold">🚀 RETURN TO EXODUS CONVOY →</button>`);

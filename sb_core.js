@@ -1,4 +1,5 @@
-/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.15.0 (game build 3.15.0, 2026-12-21)
+/* STARBREAKER: ARCHEON — MODULE 1 sb_core.js — v3.16.0 (game build 3.16.0, 2026-12-22)
+   v3.16.0: build bump.
    v3.15.0: build bump.
    v3.14.0: the Burn Line is now the Hunter Fleet (a Concord squadron following your drive trail), explained in the intro, tutorial, tooltips and map; cutscene lines with a speaker pool never drop (any officer aboard speaks).
    v3.13.2: title screen shows a STORY DE pill: whether starbreaker_story_de.json loaded, and its version, or that it is missing.
@@ -1456,7 +1457,7 @@
 
   /* MAIN APPLICATION SINGLETON */
   const SB = window.SB = {
-    BUILD: '3.15.0',
+    BUILD: '3.16.0',
     Data: {}, Combat: {}, Missions: {},
     Audio: AudioEngine,
     Cutscene,

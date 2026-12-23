@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.15.0 (game build 3.15.0, 2026-12-21)
+<!-- STARBREAKER: ARCHEON — App 3 index.html — v3.16.0 (game build 3.16.0, 2026-12-22)
+     v3.16.0: away-order styles (success bar, itemised result panel); Flight Deck pill tooltip.
      v3.15.0: build label + cache-busters.
      v3.14.0: build label + cache-busters; card cost/effect-icon styles for phone-width hands; Hunter Fleet pill tooltip.
      v3.13.2: build label + cache-busters.
@@ -308,6 +309,27 @@ button:disabled { opacity: 0.42; pointer-events: none; }
 .card-cost::after { content: '⚡'; position: absolute; right: -5px; bottom: -4px; font-size: 9px; }
 .card-art-wrap { position: relative; }
 .card-art { width: 100%; height: 58px; border-radius: 5px; object-fit: cover; border: 1px solid rgba(148,163,184,0.22); background: #050b16; display: block; }
+/* v3.16 away orders: one line + success bar; details of the selected order in one panel */
+.choice-btn.aw-order { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; }
+.aw-label { font-size: 13px; font-weight: 700; color: #f1f5f9; text-align: left; flex: 1; line-height: 1.3; }
+.choice-btn.selected .aw-label { color: var(--gold); }
+.choice-btn:disabled .aw-label { color: #64748b; }
+.aw-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.aw-bar { width: 56px; height: 7px; border-radius: 4px; background: #b91c1c; overflow: hidden; display: inline-block; }
+.aw-bar > span { display: block; height: 100%; background: #22c55e; }
+.aw-pct { font-size: 11.5px; color: #cbd5e1; width: 32px; text-align: right; font-variant-numeric: tabular-nums; }
+.aw-ico { font-size: 12px; width: 16px; text-align: center; }
+.aw-note { font-size: 11px; color: #94a3b8; }
+.aw-detail { margin-top: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: rgba(2,6,15,0.6); font-size: 12.5px; line-height: 1.45; color: #e2e8f0; }
+.aw-detail.aw-empty { color: #94a3b8; font-size: 12px; }
+.aw-dhead { font-weight: 700; margin-bottom: 4px; }
+.aw-grp { margin-top: 6px; font-weight: 700; }
+.aw-grp.ok { color: #4ade80; }
+.aw-grp.bad { color: #f87171; }
+.aw-row { padding-left: 12px; position: relative; }
+.aw-row::before { content: '•'; position: absolute; left: 2px; color: #64748b; }
+.aw-row.muted { color: #94a3b8; padding-left: 0; margin-top: 4px; }
+.aw-row.muted::before { content: none; }
 .fx-icons { position: absolute; left: 2px; top: 2px; display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .fx-icons > span { background: rgba(2,6,15,0.82); border: 1px solid rgba(56,189,248,0.45); border-radius: 6px; padding: 0 4px;
   font-size: 11.5px; font-weight: 900; color: #f0f9ff; line-height: 16px; white-space: nowrap; }
@@ -442,7 +464,7 @@ input[type="text"], textarea {
       <div class="hero-banner">
         <div>
           <div class="title-h1">STARBREAKER: <span>ARCHEON</span></div>
-          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.15.0</span></div>
+          <div class="sub-tag">THE SOLARIUS EXODUS • 3KM CAPITAL SHIP DECKBUILDER &amp; CREW RPG <span style="opacity:0.55;">• BUILD 3.16.0</span></div>
         </div>
         <div class="pill-row">
           <button data-action="open-tutorial" class="btn-gold" data-tip-title="Tactical Guide" data-tip="5-slide visual guide covering Hardpoint Combat, Crew Loyalty, Away Missions & the Hunter Fleet.">🎓 GUIDE</button>
@@ -581,7 +603,7 @@ input[type="text"], textarea {
   <div id="zone3-controls">
     <div class="pill-row">
       <span id="cb-energy" class="pill" style="border-color:var(--gold);color:var(--gold);font-size:12.5px;" data-tip-title="Energy ⚡" data-tip="Pays for cards — the number in each card's corner is its cost. Refills to full at the start of every turn; anything you don't spend is lost.">⚡ 3/3</span>
-      <button data-action="inspect-class-mech" id="cb-mech-pill" class="pill" data-tip-title="Flagship Systems & Squadron" data-tip="Click to inspect mounted hull hardware, active Horizon Stance, and orbiting Squadron bays.">🛡 0</button>
+      <button data-action="inspect-class-mech" id="cb-mech-pill" class="pill" data-tip-title="🛫 Flight Deck" data-tip="Craft in orbit and automatic launches. Tap for the flight deck.">🛡 0</button>
       <button data-action="open-pile" data-pile="draw" id="cb-draw-btn" class="icon-btn" data-tip-title="Draw Pile 📥" data-tip="Cards you haven't drawn yet this battle. You draw 5 each turn; when this runs out, your Discard pile is shuffled back in.">📥 0</button>
       <button data-action="open-pile" data-pile="discard" id="cb-disc-btn" class="icon-btn" data-tip-title="Discard Pile ♻️" data-tip="Cards you played or didn't use this turn. They get shuffled back into the Draw pile when it runs out.">♻️ 0</button>
       <button data-action="open-pile" data-pile="exhaust" id="cb-burn-btn" class="icon-btn" data-tip-title="Burned Pile 🔥" data-tip="Single-Use cards and vented Overheat cards. They're gone for the rest of this battle but come back next fight.">🔥 0</button>
@@ -616,13 +638,13 @@ window.addEventListener('unhandledrejection', function(e) {
   if (b) { b.style.display = 'block'; b.textContent = 'Async Notice: ' + (e.reason && e.reason.message ? e.reason.message : e.reason); }
 });
 </script>
-<script>window.SB_EXPECTED_BUILD = '3.15.0'; /* bump with every release: forces fresh scripts */</script>
-<script src="sb_core.js?v=3.15.0"></script>
-<script src="sb_data.js?v=3.15.0"></script>
-<script src="sb_combat.js?v=3.15.0"></script>
-<script src="sb_missions.js?v=3.15.0"></script>
-<script src="sb_lang_de.js?v=3.15.0"></script>
-<script src="sb_i18n.js?v=3.15.0"></script>
+<script>window.SB_EXPECTED_BUILD = '3.16.0'; /* bump with every release: forces fresh scripts */</script>
+<script src="sb_core.js?v=3.16.0"></script>
+<script src="sb_data.js?v=3.16.0"></script>
+<script src="sb_combat.js?v=3.16.0"></script>
+<script src="sb_missions.js?v=3.16.0"></script>
+<script src="sb_lang_de.js?v=3.16.0"></script>
+<script src="sb_i18n.js?v=3.16.0"></script>
 <script>
 window.addEventListener('DOMContentLoaded', function() {
   if (window.SB && typeof SB.boot === 'function') SB.boot();
